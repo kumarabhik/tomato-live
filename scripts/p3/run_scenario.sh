@@ -50,6 +50,14 @@ asampler=$!
 trap 'kill $sampler $qsampler $asampler 2>/dev/null || true' EXIT
 
 echo "simulator_mode=${P3_SIM:-docker}" >>"$out/run-info.txt"
+# Optional P3-05 fault schedule (e.g. P3_CHAOS=scripts/p3/chaos_events.sh),
+# sourced in a subshell so it can use `compose` on THIS project only.
+chaos=""
+if [ -n "${P3_CHAOS:-}" ]; then
+  echo "chaos_schedule=$P3_CHAOS" >>"$out/run-info.txt"
+  ( source "$P3_CHAOS" ) >"$out/chaos.log" 2>&1 &
+  chaos=$!
+fi
 set +e
 if [ "${P3_SIM:-docker}" = "host" ]; then
   go run ./cmd/simulator --base-url "http://127.0.0.1:$api" --webhook-secret "$secret" --metrics-out "$out/simulator.json" "$@" >"$out/simulator-stdout.txt" 2>"$out/simulator-stderr.txt"
@@ -64,6 +72,11 @@ else
 fi
 set -e
 echo "simulator_exit=$simexit finished=$(date -u +%FT%TZ)" >>"$out/run-info.txt"
+if [ -n "$chaos" ]; then
+  # Let the schedule finish so the stack is whole before final checks.
+  wait "$chaos" || echo "chaos schedule exited non-zero" >>"$out/run-info.txt"
+  compose up -d --wait >>"$out/stack-up.txt" 2>&1 || echo "stack not healthy after chaos" >>"$out/run-info.txt"
+fi
 kill $sampler $qsampler $asampler 2>/dev/null || true
 sed -i '1i time,wait_event_type,wait_event,state,sessions,max_query_age_s' "$out/pg-activity.csv"
 # Final Prometheus scrape of the internal metrics listeners (never published).
@@ -78,7 +91,13 @@ compose exec -T postgres psql -U tomato -d tomato -v ON_ERROR_STOP=1 <scripts/p3
 compose logs --no-color api worker 2>&1 | grep -E '"level":"(ERROR|WARN)"' | sed -E 's/"(token|authorization)":"[^"]*"/"\1":"[redacted]"/g' | head -200 >"$out/app-warnings-errors.txt" || true
 compose logs --no-color api worker 2>&1 | grep -cE '"level":"ERROR"' >"$out/app-error-count.txt" || true
 compose logs --no-color api worker 2>&1 | grep -cE '"msg":"client closed request"' >"$out/app-client-closed-count.txt" || true
-compose logs --no-color postgres 2>&1 | grep -E 'checkpoint|duration:|lock|still waiting|deadlock|automatic' | sed -E 's/(password|secret)=[^ ]*/\1=[redacted]/g' | head -400 >"$out/pg-diagnostics.log" || true
+# Keep matching records together with their continuation lines (multi-line
+# statement text, DETAIL/CONTEXT/STATEMENT), so slow statements are identifiable.
+compose logs --no-color postgres 2>&1 | awk '
+  /\| [0-9]{4}-[0-9]{2}-[0-9]{2} [0-9:.]+ UTC/ {
+    keep = ($0 ~ /checkpoint|duration:|lock|still waiting|deadlock|automatic/) || (keep && $0 ~ /(DETAIL|CONTEXT|STATEMENT|HINT):/)
+  }
+  keep' | sed -E 's/(password|secret)=[^ ]*/\1=[redacted]/g' | head -2000 >"$out/pg-diagnostics.log" || true
 if [ "${P3_KEEP:-0}" != "1" ]; then compose down -v --remove-orphans >"$out/stack-down.txt" 2>&1; fi
 echo "scenario $name done (simulator exit $simexit); evidence in $out"
 exit $simexit

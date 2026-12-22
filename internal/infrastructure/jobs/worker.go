@@ -98,8 +98,11 @@ func (w *Worker) RunOnce(ctx context.Context) (int, error) {
 
 func (w *Worker) run(ctx context.Context, j Job) {
 	h := w.Handlers[j.Type]
-	// Bound each handler by the lease so it cannot outlive its ownership.
-	hctx, cancel := context.WithTimeout(ctx, w.Lease)
+	// Bound each handler by the lease so it cannot outlive its ownership, but
+	// do not inherit shutdown cancellation: Run promises that in-flight jobs
+	// drain (finish and settle) after ctx is cancelled. A hard kill still
+	// leaves the lease to expire and the job re-runs idempotently.
+	hctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), w.Lease)
 	started := time.Now()
 	err := h(hctx, j)
 	took := time.Since(started)
