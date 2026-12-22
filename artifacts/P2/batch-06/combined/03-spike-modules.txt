@@ -1,0 +1,9 @@
+== spikes/h3
+ok  	tomatolive-h3-spike	1.167s
+exit=0
+== spikes/rate
+ok  	tomatolive-rate-spike	1.929s
+exit=0
+== spikes/observability
+?   	tomatolive-observability-spike	[no test files]
+exit=0

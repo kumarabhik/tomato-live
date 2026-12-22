@@ -1,0 +1,63 @@
+?   	tomatolive/api	[no test files]
+?   	tomatolive/cmd/invariantcheck	[no test files]
+?   	tomatolive/cmd/simulator	[no test files]
+?   	tomatolive/cmd/tomato	[no test files]
+?   	tomatolive/internal/application/apperr	[no test files]
+ok  	tomatolive/internal/application/auth	2.319s
+?   	tomatolive/internal/application/dispatch	[no test files]
+ok  	tomatolive/internal/application/eval	2.417s
+?   	tomatolive/internal/application/jobresult	[no test files]
+ok  	tomatolive/internal/application/location	2.133s
+ok  	tomatolive/internal/application/orders	1.543s
+ok  	tomatolive/internal/application/payments	1.438s
+?   	tomatolive/internal/application/recovery	[no test files]
+?   	tomatolive/internal/application/relay	[no test files]
+ok  	tomatolive/internal/application/support	1.587s
+ok  	tomatolive/internal/application/tracking	1.338s
+ok  	tomatolive/internal/application/wake	1.683s
+ok  	tomatolive/internal/archtest	1.924s
+ok  	tomatolive/internal/config	1.613s
+ok  	tomatolive/internal/domain/delay	1.758s
+ok  	tomatolive/internal/domain/dispatch	1.416s
+ok  	tomatolive/internal/domain/eta	1.393s
+ok  	tomatolive/internal/domain/geo	1.501s
+ok  	tomatolive/internal/domain/money	1.579s
+ok  	tomatolive/internal/domain/order	1.054s
+?   	tomatolive/internal/domain/payment	[no test files]
+ok  	tomatolive/internal/domain/presence	1.001s
+ok  	tomatolive/internal/infrastructure/anthropic	1.017s
+ok  	tomatolive/internal/infrastructure/jobs	1.630s
+ok  	tomatolive/internal/infrastructure/osrm	3.222s
+ok  	tomatolive/internal/infrastructure/postgres	35.519s
+?   	tomatolive/internal/infrastructure/redis	[no test files]
+ok  	tomatolive/internal/invariantcheck	1.008s
+?   	tomatolive/internal/jsonx	[no test files]
+?   	tomatolive/internal/simulator	[no test files]
+?   	tomatolive/internal/testutil	[no test files]
+ok  	tomatolive/internal/transport/http	4.057s
+ok  	tomatolive/internal/verification	1.011s
+?   	tomatolive/internal/worker	[no test files]
+?   	tomatolive/migrations	[no test files]
+ok  	tomatolive/spikes/osrm	2.852s
+ok  	tomatolive/tests/blackbox	2.437s
+ok  	tomatolive/tests/integration	356.560s
+ok  	tomatolive/tests/property	0.674s
+ok  	tomatolive/tests/simulator	1.240s
+exit=0
+== OSRM-gated tests, verbose
+=== RUN   TestLegsAgainstRealEngine
+    client_test.go:90: real OSRM legs (synthetic grid): [166 186] s
+--- PASS: TestLegsAgainstRealEngine (0.05s)
+PASS
+ok  	tomatolive/internal/infrastructure/osrm	3.016s
+=== RUN   TestRoutePlanETAWithRealOSRM
+=== RUN   TestRoutePlanETAWithRealOSRM/engine
+    route_eta_test.go:119: engine: eta_seconds=268 method=osrm
+=== RUN   TestRoutePlanETAWithRealOSRM/unreachable_falls_back
+    route_eta_test.go:119: unreachable falls back: eta_seconds=339 method=heuristic
+--- PASS: TestRoutePlanETAWithRealOSRM (4.73s)
+    --- PASS: TestRoutePlanETAWithRealOSRM/engine (2.51s)
+    --- PASS: TestRoutePlanETAWithRealOSRM/unreachable_falls_back (2.22s)
+PASS
+ok  	tomatolive/tests/integration	5.550s
+exit=0

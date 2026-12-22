@@ -1,0 +1,56 @@
+== HEAD 1fa3faa (integration/p1)
+== gofmt -l . (whole repo incl. spikes; empty = clean)
+== go vet ./... and -tags integration
+vet exit=0
+== go build ./...
+build exit=0
+== unit
+?   	tomatolive/api	[no test files]
+?   	tomatolive/cmd/invariantcheck	[no test files]
+?   	tomatolive/cmd/simulator	[no test files]
+?   	tomatolive/cmd/tomato	[no test files]
+?   	tomatolive/internal/application/apperr	[no test files]
+ok  	tomatolive/internal/application/auth	1.851s
+?   	tomatolive/internal/application/dispatch	[no test files]
+ok  	tomatolive/internal/application/eval	1.635s
+?   	tomatolive/internal/application/jobresult	[no test files]
+ok  	tomatolive/internal/application/location	2.267s
+ok  	tomatolive/internal/application/orders	1.265s
+ok  	tomatolive/internal/application/payments	2.542s
+?   	tomatolive/internal/application/recovery	[no test files]
+?   	tomatolive/internal/application/relay	[no test files]
+ok  	tomatolive/internal/application/support	1.434s
+ok  	tomatolive/internal/application/tracking	2.420s
+ok  	tomatolive/internal/application/wake	1.830s
+ok  	tomatolive/internal/archtest	2.505s
+ok  	tomatolive/internal/config	0.968s
+ok  	tomatolive/internal/domain/delay	1.809s
+ok  	tomatolive/internal/domain/dispatch	0.987s
+ok  	tomatolive/internal/domain/eta	1.081s
+ok  	tomatolive/internal/domain/geo	1.431s
+ok  	tomatolive/internal/domain/money	0.977s
+ok  	tomatolive/internal/domain/order	1.041s
+?   	tomatolive/internal/domain/payment	[no test files]
+ok  	tomatolive/internal/domain/presence	1.217s
+ok  	tomatolive/internal/infrastructure/anthropic	1.498s
+ok  	tomatolive/internal/infrastructure/jobs	1.145s
+ok  	tomatolive/internal/infrastructure/osrm	2.006s
+?   	tomatolive/internal/infrastructure/postgres	[no test files]
+?   	tomatolive/internal/infrastructure/redis	[no test files]
+ok  	tomatolive/internal/invariantcheck	1.077s
+?   	tomatolive/internal/jsonx	[no test files]
+?   	tomatolive/internal/simulator	[no test files]
+?   	tomatolive/internal/testutil	[no test files]
+ok  	tomatolive/internal/transport/http	2.580s
+ok  	tomatolive/internal/verification	1.023s
+?   	tomatolive/internal/worker	[no test files]
+?   	tomatolive/migrations	[no test files]
+ok  	tomatolive/spikes/osrm	1.379s
+ok  	tomatolive/tests/blackbox	1.421s
+?   	tomatolive/tests/integration	[no test files]
+ok  	tomatolive/tests/property	0.920s
+ok  	tomatolive/tests/simulator	1.415s
+unit exit=0
+== go mod verify
+all modules verified
+verify exit=0
