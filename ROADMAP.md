@@ -1,7 +1,7 @@
 # Tomato Live — Implementation Roadmap
 
 **Baseline:** docs/design_doc_v1.1.md (frozen).  
-**Status:** P0 batches 1–2 finished; P0 is implemented and verified **locally**. Batch 3 verified P1-01, P1-02 and P1-04 … P1-10 locally; Batch 4 verified P1-11 … P1-15 locally; P1-03 is IN PROGRESS (reconciler outstanding). Public repository, public deployment and GitHub CI are **BLOCKED** pending authorization (see Progress record). No public URL or benchmark exists.  
+**Status:** P0 batches 1–2 finished; P0 is implemented and verified **locally**. Batch 3 verified P1-01, P1-02 and P1-04 … P1-10 locally; Batch 4 verified P1-11 … P1-15 locally; Batch 5 verified P1-03 (reconciler), P1-16, P1-17 and P1-18 locally; P1-19 is verified locally but its public deploy smoke is BLOCKED, so gate G-P1 is **not** passed. Public repository, public deployment and GitHub CI are **BLOCKED** pending authorization (see Progress record). No public URL or benchmark exists.  
 **Objective:** Deliver M1–M7, G1–G2 on a live public evaluator-compatible endpoint first; bonuses only after the baseline is demonstrably correct.  
 **Authority:** Read AGENTS.md, SYSTEM.md, design, DECISIONS.md and EVAL_COMPATIBILITY.md before work.
 
@@ -19,23 +19,25 @@
 
 | Field | Value |
 |---|---|
-| Current phase | P1 (P1-01 … P1-15 done except the P1-03 reconciler; P0 public parts still blocked) |
-| Last completed batch | **Batch 4: P1-11 to P1-15**, local branch `p1-batch-04` (based on `p1-batch-03` @ `f5f2ba1`). Evidence: `artifacts/P1/batch-04/README.md`. Reuse decisions: `docs/OSS_INTEGRATION_MATRIX.md`. |
+| Current phase | P1 (P1-01 … P1-18 verified locally; P1-19 local gate verified, public deploy smoke BLOCKED; P0 public parts still blocked) |
+| Last completed batch | **Batch 5: checkpoint + P1-16 to P1-19 + P1-03 reconciler**, local branch `p1-batch-05` (code `5ef227d`, `e19a6b8`); integration branch `integration/p1` merges it with `codex/batch-02` @ `0af01c9` and the Kiro evidence. Evidence: `artifacts/P1/batch-05/README.md`. |
+| Batch 4 | **P1-11 to P1-15**, local branch `p1-batch-04` (based on `p1-batch-03` @ `f5f2ba1`). Evidence: `artifacts/P1/batch-04/README.md`. Reuse decisions: `docs/OSS_INTEGRATION_MATRIX.md`. |
 | Batch 3 | P1-01 to P1-10, code commit `c054f32` on `p1-batch-03`. Evidence: `artifacts/P1/batch-03/README.md`. |
 | Previous batch | Batch 2: P0-11 to P0-17 (status **BLOCKED**: P0-15/P0-16 need an authorized hosting target and P0-17's "CI green" needs the GitHub repo; every executed check passed) |
 | Code commit verified by the gate | `dcdb668` on local branch `p0-batch-02` (based on `p0-batch-01`; no remote exists) |
-| Verified | P0-01, P0-03 … P0-14; P1-01, P1-02, P1-04, P1-05, P1-06, P1-07, P1-08, P1-09, P1-10 (batch 3); P1-11, P1-12, P1-13, P1-14, P1-15 (batch 4) |
-| In progress | P1-03: queue leasing, token ack/retry, due jobs, 200 ms poll fallback, bounded concurrency, expiry and refund jobs verified; the **reconciler** is not implemented (delivered with P1-18). |
-| Blocked | **P0-02** public GitHub repo (needs brief unlock + explicit authorization; no license chosen). **P0-15** public deployment (no hosting authorized; production compose + Caddy TLS verified locally only). **P0-16** public smoke (needs P0-15; the same script passed 52/52 locally over verified TLS). **P0-17** docs done locally, but "CI green" cannot be claimed: the workflow has never run on GitHub (CI-equivalent steps ran locally). |
+| Verified | P0-01, P0-03 … P0-14; P1-01, P1-02, P1-04, P1-05, P1-06, P1-07, P1-08, P1-09, P1-10 (batch 3); P1-11, P1-12, P1-13, P1-14, P1-15 (batch 4); P1-03, P1-16, P1-17, P1-18 (batch 5) |
+| In progress | — |
+| Blocked | **P0-02** public GitHub repo (needs brief unlock + explicit authorization; no license chosen). **P0-15** public deployment (no hosting authorized; production compose + Caddy TLS verified locally only). **P0-16** public smoke (needs P0-15; the same script passed 52/52 locally over verified TLS). **P0-17** docs done locally, but "CI green" cannot be claimed: the workflow has never run on GitHub (CI-equivalent steps ran locally). **P1-19** deployed P1 smoke (needs P0-15; passed 97/97 locally). |
 | Remaining in P0 | Only the externally blocked parts of P0-02, P0-15, P0-16, P0-17. |
-| Remaining in P1 | P1-03 reconciler, P1-16 … P1-19. Wake rows are written (now also on delivery and decline) but not consumed (P1-16). |
-| Evidence | `artifacts/P1/batch-04/` (batch 4); `artifacts/P1/batch-03/` (batch 3); `artifacts/P0/batch-02/` (README.md indexes every file); batch 1 in `artifacts/P0/batch-01/` |
-| Latest results (batch 4) | gofmt/vet clean; unit ok; race (container) 147 tests + 21 subtests pass, 0 data races; concurrency ×5 under race 155/155 (31 tests), 0 races; mutation negative control 9/9; invariant-SQL negative controls 9/9 and 11/11; migrations fresh `[1..5]`, upgrades from batch 1/2/3 schemas and real compose DB `[5]`; compose smoke 97/97 (real 30 s expiry, accept, pickup, delivery, decline); P0 38/0 and P1 38/0 invariants on API traffic with accepts/deliveries/declines; Redocly 0 errors / 5 warnings |
+| Remaining in P1 | Only the public part of P1-19 (deploy + public smoke), then gate G-P1. An independent Codex run of batch 5 is requested (`artifacts/P1/batch-05/CODEX_HANDOFF.md`). |
+| Evidence | `artifacts/P1/batch-05/` (batch 5); `artifacts/P1/batch-04/` (batch 4); `artifacts/P1/batch-03/` (batch 3); `artifacts/P0/batch-02/` (README.md indexes every file); batch 1 in `artifacts/P0/batch-01/` |
+| Latest results (batch 5) | gofmt/vet clean; unit ok; race (container) 166 tests + 32 subtests pass, 0 data races; concurrency ×5 under race 220/220 (44 tests), 0 races; mutation negative control 11/11; invariant-SQL negative controls 9/9, 11/11, 4/4; migrations fresh `[1..6]`, upgrades from batch 1–4 schemas and real compose DB `[6]`; compose smoke 97/97; P0 38/0 and P1 43/0 invariants on API traffic (every wake final); Redocly 0 errors / 5 warnings |
+| Batch 4 results | gofmt/vet clean; unit ok; race (container) 147 tests + 21 subtests pass, 0 data races; concurrency ×5 under race 155/155 (31 tests), 0 races; mutation negative control 9/9; invariant-SQL negative controls 9/9 and 11/11; migrations fresh `[1..5]`, upgrades from batch 1/2/3 schemas and real compose DB `[5]`; compose smoke 97/97 (real 30 s expiry, accept, pickup, delivery, decline); P0 38/0 and P1 38/0 invariants on API traffic with accepts/deliveries/declines; Redocly 0 errors / 5 warnings |
 | Batch 3 results | gofmt/vet clean; unit ok; host integration ok; race (container) 129 tests + 21 subtests pass, 0 data races; P0+P1 concurrency ×5 under race 115/115, 0 races; mutation negative control 9/9 detected; invariant-SQL negative control 9/9; migrations fresh `[1 2 3 4]`, upgrades `[3 4]`/`[4]` and real compose DB `[4]`; compose smoke 74/74 (offer expired at 31 s); P0 invariants 38/0 and P1 invariants 24/0 on API-driven traffic (188 offers); Redocly 0 errors / 5 warnings |
 | Batch 2 results | gofmt clean; vet clean; unit 45/45; unit+integration 91/91 (+13 subtests); race (linux/amd64 container) 91/91, 0 data races; concurrency/refund suites ×5 under race 75/75, 0 data races; migrations fresh `[1 2 3]` and existing-DB upgrade `[3]` then `[]`; Redocly 0 errors / 5 warnings; local compose smoke 52/52; prod-shaped TLS rehearsal smoke 52/52; invariant SQL 38 checks / 0 violations on 307 API-created orders, 365 payment events, 161 refunds (negative control detects 8/8 planted violations); batch-1 regression 50/50 tests still pass |
 | Carried forward to P1 (from batch 2; resolved in batch 3 where noted) | READY dispatch wired in P1-04 (resolved); cancellation releases live claims and ends stops; delivery releases the exact claim (resolved in batch 4, P1-13); `dispatch_jobs` (0003) is the shared queue P1 extends (offer_id FK added with offers in P1-01). Worker has no health endpoint yet (process liveness only). The original challenge brief is not in the workspace (recorded in docs/EVAL_COMPATIBILITY.md §5; requested from the user). |
 | Local dev facts | Docker Desktop must be running. The Windows host cgo toolchain fails `go test -race`, so run race suites in `golang:1.26.3-bookworm` on network `tomato_default` (command in `artifacts/P0/batch-02/README.md`). Windows curl is schannel: TLS rehearsal uses a curlrc with `cacert` + `ssl-no-revoke`. |
-| Next recommended batch | Batch 5: P1-16 … P1-19 plus the P1-03 reconciler (wake consumption, refill under load, crash/reconcile, P1 gate) — only after user approval. |
+| Next recommended batch | Batch 6 (P2): P2 tickets per the proposal in the batch 5 report — only after user approval. |
 
 ## Evidence and gate protocol
 
@@ -109,7 +111,7 @@ flowchart LR
 ### P1.1 — Schema and worker skeleton
 - [x] P1-01 **VERIFIED (batch 3, `artifacts/P1/batch-03`)** Add offers, claims, job leases, wake events, route stops and indexes/check/FKs; complete physical slots migration. Partial unique constraints demonstrated with direct conflicting inserts.
 - [x] P1-02 **VERIFIED (batch 3, `artifacts/P1/batch-03`)** SQL transaction helpers and fixed lock order; no network under business locks. Use-case interfaces; generation and exact claim IDs.
-- [ ] P1-03 **IN PROGRESS (batch 3):** everything except the reconciler is verified; reconciler moves with P1-18. Durable queue leasing SKIP LOCKED, token conditional ack/retry, due jobs, poll fallback, bounded concurrency; expiry/refund jobs and reconciler.
+- [x] P1-03 **VERIFIED (batch 3 + batch 5 reconciler, `artifacts/P1/batch-05`)** Durable queue leasing SKIP LOCKED, token conditional ack/retry, due jobs, poll fallback, bounded concurrency; expiry/refund jobs and reconciler.
 - [x] P1-04 **VERIFIED (batch 3, `artifacts/P1/batch-03`)** READY writes dispatch generation + job + event atomically; HTTP returns after commit. Worker crash before/after create job tests.
 
 ### P1.2 — Location and sessions
@@ -128,10 +130,10 @@ flowchart LR
 - [x] P1-15 **VERIFIED (batch 4; custody assumption in DECISIONS D30 §9)** Offline recovery: known stale grace600s, READY exact claim only; no Redis UNKNOWN revoke or after pickup; legacy revoked rider not reoffered same order; race pickup vs revoke. Document physical custody assumption.
 
 ### P1.4 — Wake events and recovery
-- [ ] P1-16 Durable wake written per release, lease and radius/scope-targeted oldest queued job SKIP LOCKED; mark consumed atomically after scheduled; any unfinished job check and capped retry; polling no-candidate <=~2s healthy.
-- [ ] P1-17 Test 20 concurrent deliveries + 100 eligible waiting orders, no deadlocks in fixture and 20 slots refilled eventually; oldest outside radius not woken; worker mid-search release and RUNNING->QUEUED interleavings. Reconnect hint coalescing; no shared wake row.
-- [ ] P1-18 Worker crash after reserve commit before ack, lease expiration, relay/wake failure, Redis failure. Reconciler missing/overdue work, dead job alert; old generation no effects.
-- [ ] P1-19 Run real integration repeatedly and Go race detector; independent invariant checker initial cmd; record SQL queries/results and random seeds. Deploy P1 smoke: full paid READY -> offer -> accept -> pickup -> deliver, timeout and next rider.
+- [x] P1-16 **VERIFIED (batch 5, D32)** Durable wake written per release, lease and radius/scope-targeted oldest queued job SKIP LOCKED; mark consumed atomically after scheduled; any unfinished job check and capped retry; polling no-candidate <=~2s healthy.
+- [x] P1-17 **VERIFIED (batch 5)** Test 20 concurrent deliveries + 100 eligible waiting orders, no deadlocks in fixture and 20 slots refilled eventually; oldest outside radius not woken; worker mid-search release and RUNNING->QUEUED interleavings. Reconnect hint coalescing; no shared wake row.
+- [x] P1-18 **VERIFIED (batch 5; relay failure moves to P2 with the relay)** Worker crash after reserve commit before ack, lease expiration, relay/wake failure, Redis failure. Reconciler missing/overdue work, dead job alert; old generation no effects.
+- [ ] P1-19 **BLOCKED (public deploy) — local part VERIFIED in batch 5** Run real integration repeatedly and Go race detector; independent invariant checker initial cmd; record SQL queries/results and random seeds. Deploy P1 smoke: full paid READY -> offer -> accept -> pickup -> deliver, timeout and next rider.
 
 **Gate G-P1:** zero live duplicate/capacity/terminal-slot violations across repeated tests; exact 30s deployment and DB deadline boundary; no ghost eval cohort; all required P1 test cases verified, public endpoint updated. This is the highest-value gate. Stop and fix if any invariant fails.
 
@@ -198,9 +200,9 @@ flowchart LR
 | M5 tracking ETA | P2 | pending | NOT STARTED |
 | M6 webhook | P0 | artifacts/P0/batch-02 (HMAC/freshness/dedup/receipts/refunds verified locally; public check pending P0-15) | IN PROGRESS |
 | M7 grounded support | P2 | pending | NOT STARTED |
-| G1 race integration | P1/P3 | artifacts/P1/batch-03, batch-04 (race ×5, invariants, mutation control) | IN PROGRESS |
+| G1 race integration | P1/P3 | artifacts/P1/batch-03, batch-04, batch-05 (race ×5, invariants, mutation control, wake/refill/reconcile) | IN PROGRESS |
 | G2 moving simulator | P3 | pending | NOT STARTED |
 | Bonus flags | P4/P5 | pending | NOT STARTED |
 | Live public validation | P0–P3 | pending | NOT STARTED |
 
-**Next action:** Batch 4 (P1-11 … P1-15) is finished locally and waiting for user approval. Do not start P1-16 until approved. Still awaiting authorization for the public repo (P0-02), a hosting target (P0-15/P0-16) and GitHub CI (P0-17), plus the original challenge brief. Do not mark P0 or P1 fully verified until the public deployment and CI have actually run.
+**Next action:** Batch 5 (checkpoint, P1-16 … P1-19, P1-03 reconciler) is finished locally and waiting for user approval. Do not start P2 until approved. Still awaiting authorization for the public repo (P0-02), a hosting target (P0-15/P0-16) and GitHub CI (P0-17), plus the original challenge brief. Do not mark P0 or P1 fully verified until the public deployment and CI have actually run.
