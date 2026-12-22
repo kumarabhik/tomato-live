@@ -58,6 +58,9 @@ func (c *Client) do(ctx context.Context, method, path string, body []byte, token
 	}
 	resp, err := c.http.Do(req)
 	if err != nil {
+		if c.metrics != nil {
+			c.metrics.RecordOperationFailure()
+		}
 		return err
 	}
 	defer resp.Body.Close()
@@ -66,13 +69,24 @@ func (c *Client) do(ctx context.Context, method, path string, body []byte, token
 		c.metrics.Record(path, resp.StatusCode, time.Since(start))
 	}
 	if readErr != nil {
+		if c.metrics != nil {
+			c.metrics.RecordOperationFailure()
+		}
 		return readErr
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		if c.metrics != nil {
+			c.metrics.RecordOperationFailure()
+		}
 		return fmt.Errorf("%s %s: HTTP %d: %s", method, path, resp.StatusCode, strings.TrimSpace(string(raw)))
 	}
 	if out != nil && len(raw) > 0 {
-		return json.Unmarshal(raw, out)
+		if err := json.Unmarshal(raw, out); err != nil {
+			if c.metrics != nil {
+				c.metrics.RecordOperationFailure()
+			}
+			return err
+		}
 	}
 	return nil
 }
