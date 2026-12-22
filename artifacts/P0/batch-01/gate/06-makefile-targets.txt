@@ -1,0 +1,20 @@
+GNU Make 4.3
+go vet ./...
+go vet -tags integration ./...
+make lint: OK
+ok  	tomatolive/internal/transport/http	0.500s
+?   	tomatolive/migrations	[no test files]
+?   	tomatolive/tests/integration	[no test files]
+make test: OK
+ok  	tomatolive/internal/application/auth	0.340s
+ok  	tomatolive/internal/application/eval	0.351s
+ok  	tomatolive/internal/application/orders	0.010s
+ok  	tomatolive/internal/config	0.013s
+ok  	tomatolive/internal/domain/eta	0.006s
+ok  	tomatolive/internal/domain/geo	0.006s
+ok  	tomatolive/internal/domain/money	0.009s
+ok  	tomatolive/internal/infrastructure/postgres	3.502s
+ok  	tomatolive/internal/transport/http	0.488s
+ok  	tomatolive/tests/integration	5.094s
+make integration: OK
+exit=0

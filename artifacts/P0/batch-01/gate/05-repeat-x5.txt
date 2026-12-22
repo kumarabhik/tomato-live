@@ -1,0 +1,4 @@
+ok  	tomatolive/internal/infrastructure/postgres	18.349s
+ok  	tomatolive/tests/integration	26.637s
+ok  	tomatolive/internal/transport/http	2.303s
+repeat x5 exit=0

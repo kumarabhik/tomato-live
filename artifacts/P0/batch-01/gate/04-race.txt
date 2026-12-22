@@ -1,0 +1,146 @@
+image golang:1.26.3-bookworm@sha256:386d475a660466863d9f8c766fec64d7fdad3edac2c6a05020c09534d71edb4b (linux/amd64, glibc, gcc), commit 0b9be8d247a7f3f610f9e353d01914be5263ff6c
+go version go1.26.3 linux/amd64
+go: downloading github.com/google/uuid v1.6.0
+go: downloading github.com/golang-jwt/jwt/v5 v5.2.1
+go: downloading golang.org/x/crypto v0.31.0
+go: downloading github.com/redis/go-redis/v9 v9.7.0
+go: downloading github.com/jackc/pgx/v5 v5.7.2
+go: downloading github.com/cespare/xxhash/v2 v2.2.0
+go: downloading github.com/dgryski/go-rendezvous v0.0.0-20200823014737-9f7001d12a5f
+go: downloading github.com/jackc/pgpassfile v1.0.0
+go: downloading github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761
+go: downloading golang.org/x/text v0.21.0
+go: downloading github.com/jackc/puddle/v2 v2.2.2
+go: downloading golang.org/x/sync v0.10.0
+?   	tomatolive/api	[no test files]
+?   	tomatolive/cmd/tomato	[no test files]
+?   	tomatolive/internal/application/apperr	[no test files]
+=== RUN   TestIssueVerifyRoundTrip
+--- PASS: TestIssueVerifyRoundTrip (0.00s)
+=== RUN   TestVerifyRejects
+--- PASS: TestVerifyRejects (0.00s)
+=== RUN   TestAuthenticatePolicy
+--- PASS: TestAuthenticatePolicy (0.00s)
+PASS
+ok  	tomatolive/internal/application/auth	4.631s
+=== RUN   TestParseExactShape
+--- PASS: TestParseExactShape (0.00s)
+=== RUN   TestParseRejects
+--- PASS: TestParseRejects (0.00s)
+=== RUN   TestSeededPositionsDeterministicAndBounded
+--- PASS: TestSeededPositionsDeterministicAndBounded (0.01s)
+PASS
+ok  	tomatolive/internal/application/eval	4.586s
+=== RUN   TestCanonicalBody
+--- PASS: TestCanonicalBody (0.00s)
+=== RUN   TestEquivalentSpellingsHashEqual
+--- PASS: TestEquivalentSpellingsHashEqual (0.00s)
+=== RUN   TestDifferentSemanticsHashDiffer
+--- PASS: TestDifferentSemanticsHashDiffer (0.00s)
+=== RUN   TestSeededDropoffFallback
+--- PASS: TestSeededDropoffFallback (0.00s)
+=== RUN   TestTotalRules
+--- PASS: TestTotalRules (0.00s)
+=== RUN   TestStructuralValidation
+--- PASS: TestStructuralValidation (0.00s)
+=== RUN   TestGlobalCoordinatesNoGeofence
+--- PASS: TestGlobalCoordinatesNoGeofence (0.00s)
+PASS
+ok  	tomatolive/internal/application/orders	1.034s
+=== RUN   TestDefaults
+--- PASS: TestDefaults (0.00s)
+=== RUN   TestValidationErrors
+--- PASS: TestValidationErrors (0.00s)
+=== RUN   TestStringRedactsSecrets
+--- PASS: TestStringRedactsSecrets (0.00s)
+PASS
+ok  	tomatolive/internal/config	1.035s
+=== RUN   TestTravelSecondsDesignExample
+--- PASS: TestTravelSecondsDesignExample (0.00s)
+=== RUN   TestPromiseComposition
+--- PASS: TestPromiseComposition (0.00s)
+PASS
+ok  	tomatolive/internal/domain/eta	1.031s
+=== RUN   TestValidate
+--- PASS: TestValidate (0.00s)
+=== RUN   TestHaversineAndDestination
+--- PASS: TestHaversineAndDestination (0.00s)
+=== RUN   TestDestinationWrapsAndReflects
+--- PASS: TestDestinationWrapsAndReflects (0.00s)
+PASS
+ok  	tomatolive/internal/domain/geo	1.027s
+=== RUN   TestParseEquivalentRepresentations
+--- PASS: TestParseEquivalentRepresentations (0.00s)
+=== RUN   TestParseRejects
+--- PASS: TestParseRejects (0.00s)
+=== RUN   TestBoundaryAndArithmetic
+--- PASS: TestBoundaryAndArithmetic (0.00s)
+=== RUN   TestJSONRoundTrip
+--- PASS: TestJSONRoundTrip (0.00s)
+PASS
+ok  	tomatolive/internal/domain/money	1.032s
+=== RUN   TestIdempotencyKeyUniqueAndDeferredFK
+--- PASS: TestIdempotencyKeyUniqueAndDeferredFK (1.04s)
+=== RUN   TestOrderEventSeqAndPublicVersion
+--- PASS: TestOrderEventSeqAndPublicVersion (0.44s)
+=== RUN   TestPaymentLedgerConstraints
+--- PASS: TestPaymentLedgerConstraints (0.49s)
+=== RUN   TestOrderStateChecks
+--- PASS: TestOrderStateChecks (0.64s)
+=== RUN   TestIdentityConstraints
+--- PASS: TestIdentityConstraints (0.39s)
+=== RUN   TestMigrateFreshIdempotentAndComplete
+--- PASS: TestMigrateFreshIdempotentAndComplete (0.38s)
+=== RUN   TestPendingBeforeMigrate
+--- PASS: TestPendingBeforeMigrate (0.21s)
+=== RUN   TestMigrateConcurrentAdvisoryLock
+--- PASS: TestMigrateConcurrentAdvisoryLock (0.36s)
+=== RUN   TestMigrateDetectsEditedMigration
+--- PASS: TestMigrateDetectsEditedMigration (0.25s)
+=== RUN   TestLoadMigrationsRejectsGaps
+--- PASS: TestLoadMigrationsRejectsGaps (0.00s)
+PASS
+ok  	tomatolive/internal/infrastructure/postgres	8.599s
+?   	tomatolive/internal/infrastructure/redis	[no test files]
+?   	tomatolive/internal/jsonx	[no test files]
+?   	tomatolive/internal/testutil	[no test files]
+=== RUN   TestOpenAPIMatchesRouteTable
+    openapi_test.go:97: documented operations: 15
+--- PASS: TestOpenAPIMatchesRouteTable (0.01s)
+=== RUN   TestOpenAPIRefsResolveAndErrorsUseEnvelope
+--- PASS: TestOpenAPIRefsResolveAndErrorsUseEnvelope (0.01s)
+=== RUN   TestErrorEnvelopeAndAuthPolicy
+--- PASS: TestErrorEnvelopeAndAuthPolicy (3.33s)
+=== RUN   TestEvalHookDisabledIsPlain404
+--- PASS: TestEvalHookDisabledIsPlain404 (0.00s)
+=== RUN   TestEvalHookExactShape
+--- PASS: TestEvalHookExactShape (0.00s)
+=== RUN   TestEvalHookSeedFailureReportsNothing
+--- PASS: TestEvalHookSeedFailureReportsNothing (0.00s)
+=== RUN   TestHealth
+--- PASS: TestHealth (0.00s)
+=== RUN   TestDocsAndSpecServed
+--- PASS: TestDocsAndSpecServed (0.00s)
+PASS
+ok  	tomatolive/internal/transport/http	7.771s
+?   	tomatolive/migrations	[no test files]
+=== RUN   TestAdminProvisionAndLogin
+--- PASS: TestAdminProvisionAndLogin (23.84s)
+=== RUN   TestEvalHookEvaluatorScale
+    eval_hook_test.go:67: provisioned 100/10/200 in 139.333969ms
+--- PASS: TestEvalHookEvaluatorScale (0.55s)
+=== RUN   TestEvalTokensRoleAndOwnership
+--- PASS: TestEvalTokensRoleAndOwnership (0.90s)
+=== RUN   TestEvalCohortIsolationAndGlobalCoordinates
+--- PASS: TestEvalCohortIsolationAndGlobalCoordinates (0.94s)
+=== RUN   TestEvalSeedFailureRedisDownLeavesNoActors
+--- PASS: TestEvalSeedFailureRedisDownLeavesNoActors (0.76s)
+=== RUN   TestEvalSeedFailureCleansRedisAndDB
+--- PASS: TestEvalSeedFailureCleansRedisAndDB (0.39s)
+=== RUN   TestSeedingCohortTokensRejected
+--- PASS: TestSeedingCohortTokensRejected (0.35s)
+=== RUN   TestEvalHookDisabledInNormalMode
+--- PASS: TestEvalHookDisabledInNormalMode (0.38s)
+PASS
+ok  	tomatolive/tests/integration	32.359s
+race exit=0

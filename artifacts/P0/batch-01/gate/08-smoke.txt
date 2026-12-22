@@ -1,0 +1,17 @@
+# smoke base=http://127.0.0.1:8080 at 2026-12-22T04:32:40Z
+PASS GET /health/live -> 200
+PASS GET /health/ready -> 200
+PASS GET /docs -> 200
+PASS GET /openapi.json -> 200
+PASS GET unknown path (envelope) -> 404
+PASS POST /api/eval/actors 100/10/200 (no auth header) -> 201
+PASS actor hook exact shape: riders[id,token,capacity] restaurants/customers[id,token], counts 100/10/200
+PASS rider A own offers (auth+ownership ok, not implemented) -> 501
+PASS rider A -> rider B offers -> 403
+PASS customer POST /api/orders (not implemented) -> 501
+PASS restaurant POST /api/orders -> 403
+PASS no token POST /api/orders -> 401
+PASS forged token -> 401
+PASS webhook (not implemented) -> 501
+PASS error envelope keys ['code', 'details', 'message', 'request_id']
+exit=0

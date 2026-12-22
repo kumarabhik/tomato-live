@@ -1,0 +1,11 @@
+commit=0b9be8d247a7f3f610f9e353d01914be5263ff6c  date=2026-12-22T04:26:07Z  go version go1.26.3 windows/amd64  os=windows/amd64  pg=postgres:17.2-alpine redis=7.4.2-alpine(noeviction)
+
+## 1 gofmt -l .
+<clean>
+exit=0
+
+## 2 go vet ./... && go vet -tags integration ./...
+exit=0
+
+## 3 go build ./...
+exit=0

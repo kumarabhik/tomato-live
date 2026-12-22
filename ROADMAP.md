@@ -1,7 +1,7 @@
 # Tomato Live — Implementation Roadmap
 
 **Baseline:** docs/design_doc_v1.1.md (frozen).  
-**Status:** All items initially NOT STARTED. The design is complete; no code, repository, deployment, benchmark or test is claimed.  
+**Status:** P0 batch 1 finished (see Progress record). No public repository, deployment or benchmark exists yet.  
 **Objective:** Deliver M1–M7, G1–G2 on a live public evaluator-compatible endpoint first; bonuses only after the baseline is demonstrably correct.  
 **Authority:** Read AGENTS.md, SYSTEM.md, design, DECISIONS.md and EVAL_COMPATIBILITY.md before work.
 
@@ -14,6 +14,22 @@
 - No bonus that jeopardizes mandatory requirements. If time constrained, cut P5 first, then surge; protect G1/G2 and public deployment.
 - Public GitHub repo must be created after brief unlock. Do not create/publish before actual authorization/unlock, and do not expose credentials. Live endpoint is a P0 deliverable; if hosting or credentials unavailable, disclose blocker, keep local reproducible and get user input rather than falsely mark deployed.
 - Default eval auto-cancel disabled, offer TTL 30s, presence offline 60s, offline revoke grace 600s. Short test timers isolated; do not deploy them.
+
+## Progress record (resume point for any agent or new conversation)
+
+| Field | Value |
+|---|---|
+| Current phase | P0 |
+| Last completed batch | Batch 1: P0-01 to P0-10 (status **BLOCKED**, only because P0-02 needs public-repo authorization; every executed check passed) |
+| Code commit verified by the gate | `0b9be8d` on local branch `p0-batch-01` (no remote exists) |
+| Verified | P0-01, P0-03, P0-04, P0-05, P0-06, P0-07, P0-08, P0-09, P0-10 |
+| Blocked | P0-02: the public GitHub repo can be created only after brief unlock and explicit user authorization. Local repo, CI file, Makefile, image and README are done; the CI workflow has never run on GitHub; no license chosen yet. |
+| Remaining in P0 | P0-11, P0-12, P0-13, P0-14, P0-15, P0-16, P0-17 (plus P0-02 public-repo part) |
+| Evidence | `artifacts/P0/batch-01/` (README.md indexes every file) |
+| Latest results | gofmt clean; vet clean; unit 33/33 pass; unit+integration 51/51 pass; race (linux/amd64 container) 51/51 pass with 0 data races; integration packages repeated ×5 pass; Redocly OpenAPI lint 0 errors / 5 warnings; local compose smoke 15/15; independent invariant SQL 0 violations (negative control detects planted violations) |
+| Carried forward | The P0-10 promise/prep values are computed and have columns; they are persisted by the transactional create in P0-11, which must assert stored `prep_estimate_seconds`/`promised_at`. P0-12 mock refunds need a durable job table, not yet created (planned under P1-01/P1-03); P0-12 must add it in a new migration or sequence after it. CORS allowlist not implemented yet (design §15). |
+| Local dev facts | Docker Desktop must be running. The Windows host cgo toolchain fails `go test -race` (cgo.exe exit 2), so run the race suite in `golang:1.26.3-bookworm` on network `tomato_default` (command in `artifacts/P0/batch-01/README.md`). `make` is not installed on the host; Makefile targets were verified in that container. |
+| Next recommended batch | Batch 2: P0-11 to P0-17 (7 tickets, rest of P0) |
 
 ## Evidence and gate protocol
 
@@ -35,21 +51,31 @@ flowchart LR
 **Critical dependencies:** confirm evaluator assumptions, repo unlock, hosting access or explicit blocker.
 
 ### P0.1 — Repository, tooling and contract
-- [ ] P0-01 Read frozen design and compatibility appendix; map all exact required endpoints before writing code. Record only actual clarifications.
-- [ ] P0-02 Initialize newly created public repo after unlock; Go module, .gitignore, license as appropriate, directory layout, gofmt/vet/CI, Docker multi-stage non-root image, Makefile targets, README quickstart.
-- [ ] P0-03 Compose PostgreSQL + Redis noeviction + migrations + API; persistent DB volume, environment config validation, health probes, graceful shutdown. Build with pinned versions.
-- [ ] P0-04 Write OpenAPI for exact brief routes, request examples, error envelopes, proposed aliases explicitly; /docs and /openapi.json; route/schema contract tests. Avoid exposing unimplemented mandatory endpoints as successfully working.
-- [ ] P0-05 Structured logs/request IDs, body/timeouts, error mapper, auth middleware, resource ownership policy, secret handling.
+- [x] **VERIFIED** P0-01 Read frozen design and compatibility appendix; map all exact required endpoints before writing code. Record only actual clarifications.
+  - Evidence: docs/ROUTE_MAP.md; route⇄spec contract test `TestOpenAPIMatchesRouteTable`. The original brief is not in the workspace; routes come from the frozen docs. No evaluator clarifications have been received.
+- [ ] **BLOCKED** P0-02 Initialize newly created public repo after unlock; Go module, .gitignore, license as appropriate, directory layout, gofmt/vet/CI, Docker multi-stage non-root image, Makefile targets, README quickstart.
+  - Done locally: git repo (branch `p0-batch-01`), Go module with pinned deps, .gitignore/.gitattributes (LF so migration checksums stay stable), layout per design §2.1, Dockerfile (multi-stage, digest-pinned, distroless nonroot, 5.1 MB), Makefile (lint/test/integration verified in container: artifacts/P0/batch-01/gate/06-makefile-targets.txt), CI workflow (YAML parses; **never run on GitHub**), README quickstart. **Blocked:** creating the public GitHub repo needs brief unlock plus user authorization; license not chosen (user decision).
+- [x] **VERIFIED** P0-03 Compose PostgreSQL + Redis noeviction + migrations + API; persistent DB volume, environment config validation, health probes, graceful shutdown. Build with pinned versions.
+  - Evidence: artifacts/P0/batch-01/gate/07-migration-and-image.txt, artifacts/P0/batch-01/operational-checks.txt (Redis outage gives degraded/200, invalid config exits 1, SIGTERM drain exits 0), artifacts/P0/batch-01/local-compose-smoke.txt. Redis noeviction asserted by the test harness. PG volume `pgdata`; DB/Redis ports bound to 127.0.0.1 only.
+- [x] **VERIFIED** P0-04 Write OpenAPI for exact brief routes, request examples, error envelopes, proposed aliases explicitly; /docs and /openapi.json; route/schema contract tests. Avoid exposing unimplemented mandatory endpoints as successfully working.
+  - Evidence: api/openapi.json served at /openapi.json and /docs; contract tests in internal/transport/http/openapi_test.go; Redocly lint 0 errors (artifacts/P0/batch-01/openapi-redocly-lint.txt). Unimplemented contract routes return 501 FEATURE_NOT_READY after auth (never fabricated success). /docs loads Swagger UI assets from the unpkg CDN (spec itself is self-hosted).
+- [x] **VERIFIED** P0-05 Structured logs/request IDs, body/timeouts, error mapper, auth middleware, resource ownership policy, secret handling.
+  - Evidence: `TestErrorEnvelopeAndAuthPolicy` and the HTTP stack integration tests. Covers per-request server UUID request IDs, JSON logs without headers/tokens, body limit (413), per-request timeout, panic recovery, the single envelope, Bearer-only auth (query tokens rejected), rider ownership, redacted config. Gap: CORS allowlist (design §15) not done.
 
 ### P0.2 — Identity and actor hook
-- [ ] P0-06 Actor/restaurant/rider/customer/cohort migrations, provisioned user login, fixed JWT algorithm/claims, admin credentials separate. Actor token role tests and access denial.
-- [ ] P0-07 EVAL_MODE hook exact request and response; counts, UUIDs, capacity physical slots, cohort, restaurant exactly near, deterministic customer/rider seeded positions, valid arbitrary global GEO. Redis initial presence setup with cleanup upon seed failure.
-- [ ] P0-08 Verify public eval mode isolation, protected hook disabled normal, no admin minted from hook, no required hidden header, role-based ownership.
+- [x] **VERIFIED** P0-06 Actor/restaurant/rider/customer/cohort migrations, provisioned user login, fixed JWT algorithm/claims, admin credentials separate. Actor token role tests and access denial.
+  - Evidence: migrations/0001_identity.sql (role-typed composite FKs, exact-slot deferred trigger, immutable capacity); HS256-only JWT with iss/aud/exp/sub/role/tv (`TestVerifyRejects`: alg none, HS512, tampering, expiry...); `TestAdminProvisionAndLogin` (operator CLI, bcrypt, token_version rotation, no escalation); `TestEvalTokensRoleAndOwnership`.
+- [x] **VERIFIED** P0-07 EVAL_MODE hook exact request and response; counts, UUIDs, capacity physical slots, cohort, restaurant exactly near, deterministic customer/rider seeded positions, valid arbitrary global GEO. Redis initial presence setup with cleanup upon seed failure.
+  - Evidence: `TestEvalHookEvaluatorScale` (100/10/200 → 310 actors, 200 slots, restaurants exactly at near, Redis GEO/presence with real_ping=0, offsets 300–1500 m, 24 h retention); cohort isolation and Delhi/London/Sydney/NYC near points; seed failure with Redis down or mid-seed → 503 with no DB rows or Redis keys; a SEEDING cohort's tokens are rejected.
+- [x] **VERIFIED** P0-08 Verify public eval mode isolation, protected hook disabled normal, no admin minted from hook, no required hidden header, role-based ownership.
+  - Evidence: `TestEvalHookDisabledIsPlain404`, `TestEvalHookDisabledInNormalMode`, `TestEvalHookExactShape` (no auth header needed, no admin token), ownership tests; the eval secret is refused at startup without EVAL_MODE (artifacts/P0/batch-01/operational-checks.txt). Deployment-level isolation is re-checked against the live URL in P0-15/P0-16.
 
 ### P0.3 — Orders and payment
-- [ ] P0-09 Migrations for orders/idempotency, exact decimal amount type, order events event_seq/public_version, outbox, payment events/receipts/refunds/rejections.
-- [ ] P0-10 Normalization adapter: aliases, total/items, seeded location fallback, canonical hash. Strict semantic validation; eval trusted supplied total; no guessed currency conversion. Store prep estimate/promise.
-- [ ] P0-11 Transactional create, GET, allowed state machine foundation, illegal transition/ownership tests. READY behavior must only enqueue when P1 installed; if not available yet return clear feature-not-ready error rather than fake assignment. P0 paid ACCEPTED path works.
+- [x] **VERIFIED** P0-09 Migrations for orders/idempotency, exact decimal amount type, order events event_seq/public_version, outbox, payment events/receipts/refunds/rejections.
+  - Evidence: migrations/0002_orders_payments.sql; direct conflicting-insert tests in internal/infrastructure/postgres/constraints_integration_test.go (idempotency PK + deferred FK, event_seq/public_version, applied receipt, refund per receipt with amount FK, paid gate, refund-only-cancelled, no cancel after pickup); migrations fresh/idempotent/concurrent/checksum-drift tests. Note: NUMERIC(18,2) rounds excess precision on input, so the 2-decimal rule is enforced in the money domain type (unit tested).
+- [x] **VERIFIED** P0-10 Normalization adapter: aliases, total/items, seeded location fallback, canonical hash. Strict semantic validation; eval trusted supplied total; no guessed currency conversion. Store prep estimate/promise.
+  - Evidence: internal/application/orders/normalize_test.go (aliases, contradiction 400, exact money, seeded dropoff fallback in eval only, eval-authoritative total with discrepancy flag, normal-mode sum check, canonical hash invariance and sensitivity, no geofence); promise formula in internal/domain/eta (design 1 km example = 260 s). Persisting prep/promise happens in transactional create and is asserted in **P0-11**. Fixed during testing: encoding/json accepts quoted strings into json.Number; replaced it with strict `jsonx.Number`.
+- [ ] P0-11 Transactional create (must persist and assert `prep_estimate_seconds`/`promised_at` carried from P0-10), GET, allowed state machine foundation, illegal transition/ownership tests. READY behavior must only enqueue when P1 installed; if not available yet return clear feature-not-ready error rather than fake assignment. P0 paid ACCEPTED path works.
 - [ ] P0-12 Raw HMAC timestamp verification, event ID outcome, corrected invalid amount, first applied receipt, extra/cancelled receipts, mock refund durable processing. Verify no accepting unpaid.
 - [ ] P0-13 Cancel before pickup, receipt refund; timeouts configurable and off eval. Include payment race and duplicate tests: same valid webhook, stale, forged, raw body mutation, wrong amount correction, three distinct successes, cancellation late payment.
 - [ ] P0-14 100 concurrent create retries; same key diff request, normalized aliases/amounts; independent order/payment SQL checks.
@@ -152,16 +178,16 @@ flowchart LR
 
 | Requirement | Phase | Evidence artifact | Status |
 |---|---|---|---|
-| M1 exact API/auth/docs | P0–P2 | pending | NOT STARTED |
-| M2 FSM/idempotency | P0/P1 | pending | NOT STARTED |
+| M1 exact API/auth/docs | P0–P2 | artifacts/P0/batch-01 (auth, docs, hook; other routes 501) | IN PROGRESS |
+| M2 FSM/idempotency | P0/P1 | artifacts/P0/batch-01 (schema + normalization/hash only) | IN PROGRESS |
 | M3 location & age | P1 | pending | NOT STARTED |
 | M4 concurrency/expiry | P1/P3 | pending | NOT STARTED |
 | M5 tracking ETA | P2 | pending | NOT STARTED |
-| M6 webhook | P0 | pending | NOT STARTED |
+| M6 webhook | P0 | artifacts/P0/batch-01 (ledger schema only) | IN PROGRESS |
 | M7 grounded support | P2 | pending | NOT STARTED |
 | G1 race integration | P1/P3 | pending | NOT STARTED |
 | G2 moving simulator | P3 | pending | NOT STARTED |
 | Bonus flags | P4/P5 | pending | NOT STARTED |
 | Live public validation | P0–P3 | pending | NOT STARTED |
 
-**Next action:** P0-01 then P0-02. Do not launch all phases at once. After each gate run evidence review; record deviations in docs/DECISIONS.md.
+**Next action:** Batch 2 (P0-11 to P0-17) awaits user approval; P0-02 public repo awaits authorization. Do not launch all phases at once. After each gate run evidence review; record deviations in docs/DECISIONS.md.

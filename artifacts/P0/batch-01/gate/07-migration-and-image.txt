@@ -1,0 +1,10 @@
+commit=0b9be8d247a7f3f610f9e353d01914be5263ff6c worktree_clean=yes
+ Image tomato:local Building 
+ Image tomato:local Built 
+ Container tomato-api-1 Healthy 
+## migrate rerun on existing DB (must apply nothing)
+migrations applied: []
+## schema_migrations
+1 0001_identity.sql 7c1b4abccf5b
+2 0002_orders_payments.sql 17a1cb9c147f
+## served spec == committed spec: 53ec0fd45c57cd22 vs 53ec0fd45c57cd22
