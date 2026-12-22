@@ -4,8 +4,11 @@
 # results are what was measured at those rates, never extrapolated.
 #
 # usage: scripts/p3/run_perf.sh <outdir>
-# env:   PERF_ORDERS_RATES ("10 25 50"/s), PERF_GPS_RATES ("250 500 1000"), PERF_OFFERS_RATES
-#        ("500 1000 2000 5000"), PERF_READ_RATES ("200"), PERF_SUPPORT_RATES ("10 25"),
+# env:   (an explicitly empty rate list skips that phase; defaults stay below the
+#        rates at which a 5 s probe took down the shared Docker Desktop VM, see
+#        artifacts/P3/batch-07/perf/aborted-5s-steps)
+#        PERF_ORDERS_RATES ("10 25 50"/s), PERF_GPS_RATES ("100 250 500"), PERF_OFFERS_RATES
+#        ("100 250 500 1000"), PERF_READ_RATES ("200"), PERF_SUPPORT_RATES ("10 25"),
 #        PERF_DURATION (60s per step), PERF_SSE_STREAMS (1000), PERF_SSE_HOLD (60s)
 set -euo pipefail
 out="$1"; mkdir -p "$out"
@@ -38,11 +41,11 @@ k6phase() { # name rate [extra env...]; one k6 run per (phase, rate)
 }
 # Stepped open-loop rates: each step is a separate measurement; a step that
 # misses its rate or errors is reported as such (the ceiling), not hidden.
-for r in ${PERF_ORDERS_RATES:-10 25 50}; do k6phase orders "$r"; done
-for r in ${PERF_GPS_RATES:-250 500 1000}; do k6phase gps "$r" -e RIDERS=1000; done
-for r in ${PERF_OFFERS_RATES:-500 1000 2000 5000}; do k6phase offers "$r" -e RIDERS=1000; done
-for r in ${PERF_READ_RATES:-200}; do k6phase track_snapshot "$r"; done
-for r in ${PERF_SUPPORT_RATES:-10 25}; do k6phase support "$r"; done
+for r in ${PERF_ORDERS_RATES-10 25 50}; do k6phase orders "$r"; done
+for r in ${PERF_GPS_RATES-100 250 500}; do k6phase gps "$r" -e RIDERS=1000; done
+for r in ${PERF_OFFERS_RATES-100 250 500 1000}; do k6phase offers "$r" -e RIDERS=1000; done
+for r in ${PERF_READ_RATES-200}; do k6phase track_snapshot "$r"; done
+for r in ${PERF_SUPPORT_RATES-10 25}; do k6phase support "$r"; done
 
 echo "$(date -u +%T) phase sse streams=${PERF_SSE_STREAMS:-1000} hold=${PERF_SSE_HOLD:-60s}" >>"$out/phases.txt"
 MSYS_NO_PATHCONV=1 docker run --rm --network "${proj}_default" -v "$repo:/src:ro" -v "$outabs:/out" -v tomato-gomod:/go/pkg/mod \

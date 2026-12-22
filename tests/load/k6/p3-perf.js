@@ -47,7 +47,7 @@ function createPaidOrder(customer, restaurant, i) {
   const body = JSON.stringify({ restaurant_id: restaurant.id, total: 499.0,
     dropoff: { lat: 12.9761 + (i % 50) * 0.0002, lng: 77.6012 }, items: [{ name: 'Load meal', quantity: 1, price: 499.0 }] });
   const r = http.post(`${BASE}/api/orders`, body, { headers: { 'Content-Type': 'application/json',
-    Authorization: `Bearer ${customer.token}`, 'Idempotency-Key': `p3-${__VU}-${__ITER}-${i}-${Date.now()}` }, tags: { op: 'create_order' } });
+    Authorization: `Bearer ${customer.token}`, 'Idempotency-Key': `p3-${typeof __VU === "undefined" ? 0 : __VU}-${typeof __ITER === "undefined" ? "setup" : __ITER}-${i}-${Date.now()}` }, tags: { op: 'create_order' } });
   const o = json(r);
   if (r.status !== 201 || !o) { return { ok: false, create: r }; }
   const pay = JSON.stringify({ id: `evt_${o.id}`, type: 'payment.succeeded', data: { order_id: o.id, amount: 499.0 } });
@@ -56,14 +56,14 @@ function createPaidOrder(customer, restaurant, i) {
 }
 
 export function setup() {
-  const seed = http.post(`${BASE}/api/eval/actors`, JSON.stringify({ riders: RIDERS, restaurants: 10, customers: 200,
+  const seed = http.post(`${BASE}/api/eval/actors`, JSON.stringify({ riders: RIDERS, rider_capacity: 2, restaurants: 10, customers: 200,
     near: { lat: 12.9716, lng: 77.5946 } }), { headers: { 'Content-Type': 'application/json' }, timeout: '120s' });
   const a = json(seed);
-  if (seed.status !== 201 || !a) { throw new Error(`eval seed failed: ${seed.status}`); }
+  if (seed.status !== 201 || !a) { throw new Error(`eval seed failed: ${seed.status} ${String(seed.body).slice(0, 200)}`); }
   // Riders ping once so they are fresh (and dispatchable) during the phase.
   for (const r of a.riders) {
     http.post(`${BASE}/api/riders/${r.id}/location`, JSON.stringify({ lat: 12.9716, lng: 77.5946 }),
-      { headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${r.token}` } });
+      { headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${r.token}` }, tags: { name: 'POST /api/riders/{id}/location', op: 'setup_ping' } });
   }
   const orders = [];
   if (PHASE === 'support' || PHASE === 'track_snapshot') {
@@ -91,17 +91,17 @@ export default function (data) {
   if (PHASE === 'gps') {
     const rider = a.riders[(__VU * 7919 + __ITER) % a.riders.length];
     r = http.post(`${BASE}/api/riders/${rider.id}/location`, JSON.stringify({ lat: 12.9716 + (__ITER % 100) * 0.00001, lng: 77.5946 }),
-      { headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${rider.token}` }, tags: { op: 'gps' } });
+      { headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${rider.token}` }, tags: { name: 'POST /api/riders/{id}/location', op: 'gps' } });
   } else if (PHASE === 'offers') {
     const rider = a.riders[(__VU * 7919 + __ITER) % a.riders.length];
-    r = http.get(`${BASE}/api/riders/${rider.id}/offers`, { headers: { Authorization: `Bearer ${rider.token}` }, tags: { op: 'offers' } });
+    r = http.get(`${BASE}/api/riders/${rider.id}/offers`, { headers: { Authorization: `Bearer ${rider.token}` }, tags: { name: 'GET /api/riders/{id}/offers', op: 'offers' } });
   } else if (PHASE === 'support') {
     const o = data.orders[(__VU + __ITER) % data.orders.length];
     r = http.post(`${BASE}/api/support/ask`, JSON.stringify({ order_id: o.id, question: 'Why is my order late?' }),
       { headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${o.token}` }, tags: { op: 'support' } });
   } else if (PHASE === 'track_snapshot') {
     const o = data.orders[(__VU + __ITER) % data.orders.length];
-    r = http.get(`${BASE}/api/orders/${o.id}`, { headers: { Authorization: `Bearer ${o.token}` }, tags: { op: 'order_read' } });
+    r = http.get(`${BASE}/api/orders/${o.id}`, { headers: { Authorization: `Bearer ${o.token}` }, tags: { name: 'GET /api/orders/{id}', op: 'order_read' } });
   }
   opLatency.add(Date.now() - start, { op: PHASE });
   const ok = r && r.status >= 200 && r.status < 300;

@@ -210,3 +210,49 @@ func TestShutdownCancellationsAreReportedSeparately(t *testing.T) {
 		}
 	}
 }
+
+// The HTTP client records each failure under its classified reason and the
+// endpoint template (not a collapsed "failed" bucket): an HTTP error status
+// and a client-side timeout land in different, named reasons.
+func TestClientRecordsClassifiedFailureReasons(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPost && r.URL.Path == "/api/orders" {
+			w.WriteHeader(http.StatusConflict)
+			_, _ = w.Write([]byte(`{"error":{"code":"CONFLICT","message":"x"}}`))
+			return
+		}
+		select { // offers: hang past the client timeout
+		case <-r.Context().Done():
+		case <-time.After(2 * time.Second):
+		}
+	}))
+	defer srv.Close()
+	m := simulator.NewMetrics(1)
+	c := simulator.NewClient(srv.URL, 200*time.Millisecond, m)
+	if _, err := c.CreateOrder(context.Background(), "tok", "idem-1", "r1", 10, 1, 1); err == nil {
+		t.Fatal("409 must be an error")
+	}
+	rider := simulator.Actor{ID: "0b5f2b9e-1c1a-4c43-9a51-0d2c0a1f3e77", Token: "tok"}
+	if _, err := c.Offers(context.Background(), rider); err == nil {
+		t.Fatal("timeout must be an error")
+	}
+	var snap struct {
+		Failed    int64 `json:"failed_operations"`
+		Breakdown map[string]struct {
+			Total      int64            `json:"total"`
+			ByEndpoint map[string]int64 `json:"by_endpoint"`
+		} `json:"failure_breakdown"`
+	}
+	if err := json.Unmarshal(must(m.JSON()), &snap); err != nil {
+		t.Fatal(err)
+	}
+	if snap.Failed != 2 || len(snap.Breakdown) != 2 {
+		t.Fatalf("want 2 failures under 2 reasons, got %+v", snap)
+	}
+	if snap.Breakdown["http_409"].ByEndpoint["POST /api/orders"] != 1 {
+		t.Fatalf("409 not recorded as http_409 on POST /api/orders: %+v", snap.Breakdown)
+	}
+	if snap.Breakdown["client_timeout"].ByEndpoint["GET /api/riders/{id}/offers"] != 1 {
+		t.Fatalf("timeout not recorded as client_timeout on the offers template: %+v", snap.Breakdown)
+	}
+}
