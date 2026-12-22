@@ -253,13 +253,30 @@ func (s *OrderStore) Transition(ctx context.Context, id uuid.UUID, decide orders
 				prep_due_at = n.t + make_interval(secs => prep_estimate_seconds)
 				FROM (SELECT clock_timestamp() AS t) n WHERE id=$1`, id)
 		case order.Ready:
-			_, err = tx.Exec(ctx, `UPDATE orders SET status='READY', ready_at=clock_timestamp() WHERE id=$1`, id)
+			// READY, the next dispatch generation, its durable dispatch job and
+			// the public event commit atomically (I10, P1-04). Dispatch itself
+			// runs asynchronously in the worker, never in this request.
+			var gen int64
+			if err = tx.QueryRow(ctx, `UPDATE orders SET status='READY', ready_at=clock_timestamp(),
+				dispatch_generation = dispatch_generation + 1 WHERE id=$1 RETURNING dispatch_generation`, id).Scan(&gen); err == nil {
+				_, err = jobs.Enqueue(ctx, tx, jobs.NewJob{DedupKey: fmt.Sprintf("dispatch:%s:%d", id, gen),
+					Type: jobs.TypeDispatchOrder, OrderID: &id, ExpectedGeneration: &gen})
+			}
 		case order.PickedUp:
 			_, err = tx.Exec(ctx, `UPDATE orders SET status='PICKED_UP', picked_up_at=clock_timestamp() WHERE id=$1`, id)
 		case order.Delivered:
 			_, err = tx.Exec(ctx, `UPDATE orders SET status='DELIVERED', delivered_at=clock_timestamp() WHERE id=$1`, id)
 		case order.Cancelled:
 			payload["reason"] = meta.Reason
+			// Release the exact live claim (and end a pending offer) under the
+			// lock order: order (held) -> rider -> slot -> offer/claim (I08).
+			var released []liveClaim
+			if released, err = releaseOrderClaims(ctx, tx, id, "CANCELLED", "CANCELLED"); err != nil {
+				return err
+			}
+			if len(released) > 0 {
+				payload["released_claims"] = len(released)
+			}
 			_, err = tx.Exec(ctx, `UPDATE orders SET status='CANCELLED', cancelled_at=clock_timestamp(), cancel_reason=$2,
 				payment_status = CASE WHEN $3 THEN 'REFUND_PENDING' ELSE payment_status END WHERE id=$1`, id, meta.Reason, d.RefundApplied)
 			if err == nil && d.RefundApplied {

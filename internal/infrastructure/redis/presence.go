@@ -57,7 +57,7 @@ local t = redis.call('TIME')
 local ms = tonumber(t[1]) * 1000 + math.floor(tonumber(t[2]) / 1000)
 redis.call('GEOADD', KEYS[1], ARGV[1], ARGV[2], ARGV[3])
 redis.call('ZADD', KEYS[2], ms, ARGV[3])
-redis.call('HSET', KEYS[3], 'lat', ARGV[2], 'lng', ARGV[1], 'observed_ms', ms, 'real_ping', '0', 'scope', ARGV[4], 'source', 'seed')
+redis.call('HSET', KEYS[3], 'lat', ARGV[2], 'lng', ARGV[1], 'observed_ms', ms, 'hb_ms', ms, 'good_ms', ms, 'real_ping', '0', 'scope', ARGV[4], 'source', 'seed')
 redis.call('EXPIRE', KEYS[3], tonumber(ARGV[5]))
 return ms
 `)

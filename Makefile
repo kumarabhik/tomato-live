@@ -25,7 +25,7 @@ race:
 
 # Race suites repeated with the race detector (barrier-synchronized).
 concurrency:
-	go test -race -tags integration -count=5 -run 'TestConcurrent|TestDeterministic|TestRefund' ./tests/integration/
+	go test -race -tags integration -count=5 -run 'TestConcurrent|TestDeterministic|TestRefund|TestOrdersCompete|TestReservationLockWait|TestWorkerCrash|TestCohortIsolation|TestEvalCohortIsolation|TestRotateHydrate|TestOfferExpiryRedispatches' ./tests/integration/
 
 # End-to-end smoke against the local compose stack (needs EVAL_MODE=true).
 smoke:
@@ -34,6 +34,7 @@ smoke:
 # Independent invariant SQL against the local compose database.
 invariants:
 	$(COMPOSE) exec -T postgres psql -U tomato -d tomato -v ON_ERROR_STOP=1 < tests/sql/p0_invariants.sql
+	$(COMPOSE) exec -T postgres psql -U tomato -d tomato -v ON_ERROR_STOP=1 < tests/sql/p1_invariants.sql
 
 fmt-check:
 	@out=$$(gofmt -l .); if [ -n "$$out" ]; then echo "gofmt needed:"; echo "$$out"; exit 1; fi

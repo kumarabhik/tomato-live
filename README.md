@@ -2,7 +2,7 @@
 
 Order dispatch and live-tracking backend: a Go modular monolith with PostgreSQL as the transactional authority and Redis for GEO/presence.
 
-> **Status: P0 implemented and verified locally; public deployment, public repository and GitHub CI are pending authorization.** Implemented: health, `/docs` and `/openapi.json`, JWT auth, the EVAL_MODE actor hook, orders (idempotent create, GET, legal transitions with the paid gate, cancellation with refunds), the signed payment webhook with receipts and durable mock refunds, and the job worker. Dispatch, location, offers, accept, tracking and support are P1/P2 and answer `501` after authentication. `READY` answers `501 DISPATCH_NOT_READY` without changing the order until the P1 dispatcher exists. See [ROADMAP.md](ROADMAP.md), [docs/ROUTE_MAP.md](docs/ROUTE_MAP.md) and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). There is no public URL.
+> **Status: P0 verified locally; P1-01..P1-10 (dispatch reservation, location ingestion, session epochs, offers) implemented and verified locally in Batch 3. Public deployment, public repository and GitHub CI are pending authorization.** Implemented: health, `/docs` and `/openapi.json`, JWT auth, the EVAL_MODE actor hook, orders (idempotent create, GET, legal transitions with the paid gate, cancellation with refunds), the signed payment webhook with receipts and durable mock refunds, the job worker, `READY` with asynchronous dispatch, rider location pings, rider session rotation and the exact offers list. Accepting an offer (P1-11), tracking (P2) and support (P2) still answer `501 FEATURE_NOT_READY` after authentication. See [ROADMAP.md](ROADMAP.md), [docs/ROUTE_MAP.md](docs/ROUTE_MAP.md) and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). There is no public URL.
 
 ## Requirements
 
@@ -51,6 +51,31 @@ curl -s localhost:8080/api/orders/$ORDER_ID -H "Authorization: Bearer $CUSTOMER"
 
 A fresh redelivery of a processed event is `200` with `"duplicate":true` and no effect. Forged or stale signatures are `401`. The same id with different content is `409`. A wrong amount is `422`, audited, and does not consume the id. Each distinct valid event id is one mock receipt. Only one is applied per order; every other one (and the applied one, on a paid cancellation) is refunded once by the worker. Refunds go through a mock provider ledger: no real money moves.
 
+### Riders: location, offers and sessions (P1)
+
+Marking an order `READY` commits the status change and a durable dispatch job in one transaction. The request does no dispatch work. A worker then reserves one capacity slot of the nearest eligible rider and creates a 30-second offer. Radii grow 2 km → 5 km → 10 km. If the offer expires, the slot is released and the order is redispatched, trying other riders first.
+
+```sh
+# legacy ping (evaluator shape): lat/lng are bare JSON numbers; extra fields optional
+curl -s -X POST localhost:8080/api/riders/$RIDER_ID/location -H "Authorization: Bearer $RIDER" \
+  -H 'Content-Type: application/json' -d '{"lat":12.9611,"lng":77.6387}'
+# -> {"accepted":true,"rider_id":"…","server_time":"…","position_quality":"good","session_aware":false}
+
+# exact offers shape, pending and unexpired offers only
+curl -s localhost:8080/api/riders/$RIDER_ID/offers -H "Authorization: Bearer $RIDER"
+# -> {"offers":[{"offer_id":"…","order_id":"…"}]}
+
+# optional strict session: rotate, then send pings with the new token and an increasing seq
+curl -s -X POST localhost:8080/api/riders/$RIDER_ID/session -H "Authorization: Bearer $RIDER"
+# -> {"token":"…","token_type":"Bearer","session_epoch":1,"expires_at":"…"}
+curl -s -X POST localhost:8080/api/riders/$RIDER_ID/location -H "Authorization: Bearer $SESSION_TOKEN" \
+  -d '{"lat":12.9611,"lng":77.6387,"seq":1,"accuracy":8}'
+```
+
+- **Online and dispatchable.** A ping refreshes the rider's heartbeat even when the coordinates repeat. A rider is online while the last heartbeat is under 60 s old. A rider is offered new orders only if they are online *and* their last trustworthy fix is under 55 s old. A fix with `accuracy` above 100 m counts as a heartbeat only. A rider with no Redis data is `UNKNOWN` (never treated as offline) and is not offered orders.
+- **Strict sessions.** Once a rider has rotated a session, pings with an older session token are `401 SESSION_SUPERSEDED`. Pings with a pre-session token are `401 SESSION_REQUIRED`, and a non-increasing `seq` is `409 STALE_LOCATION_SAMPLE`. If Redis is unavailable the ping is `503 LOCATION_UNAVAILABLE`.
+- **Writes per ping.** Pings write only to Redis; no ping writes to PostgreSQL.
+
 ### Admin (operator-provisioned, never via HTTP)
 
 ```sh
@@ -69,7 +94,7 @@ curl -s -X POST localhost:8080/api/auth/login -d '{"username":"ops-admin","passw
 | `make race` | integration suite under the Go race detector |
 | `make concurrency` | barrier-synchronized race suites ×5 under the race detector |
 | `make smoke` | end-to-end smoke against the local stack |
-| `make invariants` | independent invariant SQL against the local stack database |
+| `make invariants` | independent P0 and P1 invariant SQL against the local stack database |
 | `make lint` | gofmt check + go vet |
 | `make up` / `make down` | full local stack |
 
@@ -77,9 +102,26 @@ curl -s -X POST localhost:8080/api/auth/login -d '{"username":"ops-admin","passw
 
 ## Configuration
 
-All configuration is validated at startup, and invalid values stop the process. The main variables are `DATABASE_URL`, `REDIS_URL`, `JWT_SIGNING_KEY` (≥32 bytes, independent of the webhook secret), `PAYMENT_WEBHOOK_SECRET`, `EVAL_MODE` (default `false`), `OFFER_TTL_SECONDS=30`, `RIDER_OFFLINE_SECONDS=60`, `OFFLINE_REVOKE_GRACE_SECONDS=600`, `AUTO_CANCEL_UNPAID`/`AUTO_CANCEL_UNACCEPTED` (default on in normal mode, off in eval) with `AUTO_CANCEL_UNPAID_SECONDS=900`/`AUTO_CANCEL_UNACCEPTED_SECONDS=600`, `CORS_ALLOWED_ORIGINS` (exact origins, comma-separated; wildcards rejected; empty disables CORS), `WORKER_CONCURRENCY=8`, and `WEBHOOK_MAX_AGE_SECONDS=300`/`WEBHOOK_FUTURE_SKEW_SECONDS=30`. See `internal/config/config.go`.
+All configuration is validated at startup, and invalid values stop the process. The main variables are `DATABASE_URL`, `REDIS_URL`, `JWT_SIGNING_KEY` (≥32 bytes, independent of the webhook secret), `PAYMENT_WEBHOOK_SECRET`, `EVAL_MODE` (default `false`), `OFFER_TTL_SECONDS` and `RIDER_OFFLINE_SECONDS` (contract-fixed: any value other than 30 and 60 is rejected), `DISPATCH_RADII_KM=2,5,10` (strictly ascending), `OFFLINE_REVOKE_GRACE_SECONDS=600`, `AUTO_CANCEL_UNPAID`/`AUTO_CANCEL_UNACCEPTED` (default on in normal mode, off in eval) with `AUTO_CANCEL_UNPAID_SECONDS=900`/`AUTO_CANCEL_UNACCEPTED_SECONDS=600`, `CORS_ALLOWED_ORIGINS` (exact origins, comma-separated; wildcards rejected; empty disables CORS), `WORKER_CONCURRENCY=8`, and `WEBHOOK_MAX_AGE_SECONDS=300`/`WEBHOOK_FUTURE_SKEW_SECONDS=30`. See `internal/config/config.go`.
 
 `/docs` loads a pinned Swagger UI from unpkg with Subresource Integrity. If the CDN is unreachable, the page falls back to a plain same-origin listing of `/openapi.json`.
+
+## Open-source components and acknowledgements
+
+Tomato Live implements the challenge API, the order state machine, transactional rider reservation and expiry, payment idempotency, and authorization logic itself. Generic infrastructure comes from established open-source Go modules, used unmodified at pinned versions:
+
+| Component | Pinned version | Usage | License |
+|---|---|---|---|
+| [jackc/pgx](https://github.com/jackc/pgx) | v5.7.2 | imported module: PostgreSQL driver and pool | MIT |
+| [redis/go-redis](https://github.com/redis/go-redis) | v9.7.0 | imported module: Redis client (GEO, Lua) | BSD-2-Clause |
+| [golang-jwt/jwt](https://github.com/golang-jwt/jwt) | v5.2.1 | imported module: JWT HS256 | MIT |
+| [google/uuid](https://github.com/google/uuid) | v1.6.0 | imported module: UUIDs | BSD-3-Clause |
+| [golang.org/x/crypto](https://cs.opensource.google/go/x/crypto) | v0.31.0 | imported module: bcrypt | BSD-3-Clause |
+| PostgreSQL 17.2, Redis 7.4.2 | digest-pinned images | unchanged services | PostgreSQL License; RSALv2/SSPLv1 |
+
+No upstream source code has been copied or adapted into this repository. Indirect modules, upstream copyright lines and full license texts are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [LICENSES/third-party/](LICENSES/third-party/).
+
+Architectural reference (not integrated source): [Traccar](https://github.com/traccar/traccar), for separating heartbeat freshness from position freshness (ADR D29). OSRM and VROOM are not integrated.
 
 ## Errors
 
@@ -91,4 +133,4 @@ Every error uses one envelope:
 
 ## Documents
 
-[AGENTS.md](AGENTS.md) · [SYSTEM.md](SYSTEM.md) · [ROADMAP.md](ROADMAP.md) · [docs/design_doc_v1.1.md](docs/design_doc_v1.1.md) · [docs/DECISIONS.md](docs/DECISIONS.md) · [docs/EVAL_COMPATIBILITY.md](docs/EVAL_COMPATIBILITY.md) · [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
+[AGENTS.md](AGENTS.md) · [SYSTEM.md](SYSTEM.md) · [ROADMAP.md](ROADMAP.md) · [docs/design_doc_v1.1.md](docs/design_doc_v1.1.md) · [docs/DECISIONS.md](docs/DECISIONS.md) · [docs/EVAL_COMPATIBILITY.md](docs/EVAL_COMPATIBILITY.md) · [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)

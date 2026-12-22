@@ -138,8 +138,8 @@ func TestLoadMigrationsRejectsGaps(t *testing.T) {
 	}
 }
 
-// Batch 2 adds 0003 to databases that already hold Batch 1 data: applying it
-// must be forward-only and leave existing rows untouched.
+// Later batches add 0003 and 0004 to databases that already hold Batch 1
+// data: applying them must be forward-only and leave existing rows untouched.
 func TestMigrateUpgradeFromBatch1Schema(t *testing.T) {
 	pool, _ := testutil.EmptyDB(t, mustAdmin(t))
 	ctx := context.Background()
@@ -167,13 +167,67 @@ func TestMigrateUpgradeFromBatch1Schema(t *testing.T) {
 		}
 	}
 	applied, err := postgres.Migrate(ctx, pool, migrations.FS)
-	if err != nil || len(applied) != 1 || applied[0] != 3 {
-		t.Fatalf("upgrade must apply exactly [3]: %v %v", applied, err)
+	if err != nil || len(applied) != 2 || applied[0] != 3 || applied[1] != 4 {
+		t.Fatalf("upgrade must apply exactly [3 4]: %v %v", applied, err)
 	}
 	if testutil.Count(t, pool, `SELECT count(*) FROM orders WHERE id=$1 AND total=499.00`, order) != 1 {
 		t.Fatal("existing order lost or changed by the upgrade")
 	}
 	if testutil.Count(t, pool, `SELECT count(*) FROM dispatch_jobs`) != 0 {
 		t.Fatal("upgrade must not invent jobs")
+	}
+}
+
+// Batch 3 adds 0004 (dispatch schema) to a Batch 2 database that already holds
+// orders and queued P0 jobs: exactly [4] applies, existing rows and jobs are
+// preserved, and the new constraints accept them.
+func TestMigrateUpgradeFromBatch2Schema(t *testing.T) {
+	pool, _ := testutil.EmptyDB(t, mustAdmin(t))
+	ctx := context.Background()
+	old := fstest.MapFS{}
+	for _, name := range []string{"0001_identity.sql", "0002_orders_payments.sql", "0003_jobs.sql"} {
+		b, err := fs.ReadFile(migrations.FS, name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		old[name] = &fstest.MapFile{Data: b}
+	}
+	if applied, err := postgres.Migrate(ctx, pool, old); err != nil || len(applied) != 3 {
+		t.Fatalf("batch-2 schema: %v %v", applied, err)
+	}
+	cust, rest, rider, order := uuid.New(), uuid.New(), uuid.New(), uuid.New()
+	for _, q := range []string{
+		`INSERT INTO actors(id, role) VALUES ('` + cust.String() + `','customer'),('` + rest.String() + `','restaurant'),('` + rider.String() + `','rider')`,
+		`INSERT INTO customers(actor_id) VALUES ('` + cust.String() + `')`,
+		`INSERT INTO restaurants(actor_id, name, pickup_lat, pickup_lng) VALUES ('` + rest.String() + `','R',1,1)`,
+		`BEGIN; INSERT INTO riders(actor_id, capacity) VALUES ('` + rider.String() + `',2); INSERT INTO rider_slots VALUES ('` + rider.String() + `',1),('` + rider.String() + `',2); COMMIT`,
+		`INSERT INTO orders(id, customer_id, restaurant_id, total, pickup_lat, pickup_lng, dropoff_lat, dropoff_lng, dropoff_source, prep_estimate_seconds, promised_at)
+		 VALUES ('` + order.String() + `','` + cust.String() + `','` + rest.String() + `',499.00,1,1,1,1,'request',900,now())`,
+		`INSERT INTO dispatch_jobs(id, dedup_key, type, order_id, run_at) VALUES (gen_random_uuid(),'auto_cancel_unpaid:` + order.String() + `','AUTO_CANCEL_UNPAID','` + order.String() + `', now() + interval '15 minutes')`,
+	} {
+		if _, err := pool.Exec(ctx, q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	applied, err := postgres.Migrate(ctx, pool, migrations.FS)
+	if err != nil || len(applied) != 1 || applied[0] != 4 {
+		t.Fatalf("upgrade must apply exactly [4]: %v %v", applied, err)
+	}
+	if testutil.Count(t, pool, `SELECT count(*) FROM orders WHERE id=$1 AND total=499.00 AND dispatch_generation=0`, order) != 1 {
+		t.Fatal("existing order lost or changed by the upgrade")
+	}
+	if testutil.Count(t, pool, `SELECT count(*) FROM dispatch_jobs WHERE state='QUEUED' AND type='AUTO_CANCEL_UNPAID'`) != 1 {
+		t.Fatal("queued P0 job lost by the upgrade")
+	}
+	if testutil.Count(t, pool, `SELECT count(*) FROM rider_slots WHERE rider_id=$1`, rider) != 2 {
+		t.Fatal("rider slots changed by the upgrade")
+	}
+	for _, tbl := range []string{"offers", "slot_claims", "wake_events", "route_stops"} {
+		if testutil.Count(t, pool, `SELECT count(*) FROM `+tbl) != 0 {
+			t.Fatalf("upgrade must not invent %s", tbl)
+		}
+	}
+	if again, err := postgres.Migrate(ctx, pool, migrations.FS); err != nil || len(again) != 0 {
+		t.Fatalf("re-run must be a no-op: %v %v", again, err)
 	}
 }

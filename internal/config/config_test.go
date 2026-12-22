@@ -28,6 +28,9 @@ func TestDefaults(t *testing.T) {
 	if !c.AutoCancelUnpaid || !c.AutoCancelUnaccepted {
 		t.Fatal("auto-cancel policies default on in normal mode")
 	}
+	if len(c.DispatchRadiiKm) != 3 || c.DispatchRadiiKm[0] != 2 || c.DispatchRadiiKm[2] != 10 {
+		t.Fatalf("radius ladder default: %v", c.DispatchRadiiKm)
+	}
 	m := base()
 	m["EVAL_MODE"] = "true"
 	m["PAYMENT_WEBHOOK_SECRET"] = EvalWebhookSecret
@@ -78,6 +81,10 @@ func TestValidationErrors(t *testing.T) {
 		"CORS_ALLOWED_ORIGINS: path":     func(m map[string]string) { m["CORS_ALLOWED_ORIGINS"] = "https://a.example/app" },
 		"AUTO_CANCEL_UNPAID_SECONDS":     func(m map[string]string) { m["AUTO_CANCEL_UNPAID_SECONDS"] = "0" },
 		"WORKER_CONCURRENCY":             func(m map[string]string) { m["WORKER_CONCURRENCY"] = "0" },
+		"OFFER_TTL_SECONDS: short":       func(m map[string]string) { m["OFFER_TTL_SECONDS"] = "5" },
+		"RIDER_OFFLINE_SECONDS: short":   func(m map[string]string) { m["RIDER_OFFLINE_SECONDS"] = "10" },
+		"DISPATCH_RADII_KM: order":       func(m map[string]string) { m["DISPATCH_RADII_KM"] = "5,2" },
+		"DISPATCH_RADII_KM: junk":        func(m map[string]string) { m["DISPATCH_RADII_KM"] = "2,x" },
 	}
 	for want, mutate := range cases {
 		m := base()

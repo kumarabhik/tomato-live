@@ -61,3 +61,48 @@ Affected docs/roadmap tickets:
 ```
 
 Do not use ADR to retroactively justify an untested shortcut. Verify actual failure and fix; preserve external contract/hard invariants. If no evidence, keep baseline.
+
+## Accepted changes
+
+### D29: P1 location freshness split and dispatch refinements (Batch 3)
+
+```text
+ADR / date / author: D29 / 2026-12-22 / Batch 3 coding agent (reviewed by repo owner at batch approval)
+Status: ACCEPTED (pending owner approval of Batch 3)
+Affected design section and invariant IDs: §6 presence/location (D11, D12), §7 dispatch (D08), §5 jobs; I12 (stale/unknown never revoked), I10 (durable work)
+Trigger: Batch 3 instruction to apply Traccar-style location quality rules, plus regression tests written for P1-01..P1-10 (artifacts/P1/batch-03/)
+```
+
+Each item below is the smallest change that keeps the external contract and the hard invariants. Each item names its regression test; all of them pass in `artifacts/P1/batch-03/race_full.log`.
+
+1. **Heartbeat freshness and position freshness are separate.** `loc:<rider>` stores `hb_ms` (any authenticated ping) and `good_ms` (last fix with `accuracy` ≤ 100 m or no accuracy given).
+   - *Before:* one `last_seen` timestamp, so a poor or repeated fix and a good fix were indistinguishable.
+   - *Now:* online/offline uses only the heartbeat (60 s). Offering new work additionally requires a good fix under 55 s old. Missing data is `UNKNOWN`, never `OFFLINE`, including in the dispatch evidence counts (`skipped.UNKNOWN` vs `skipped.OFFLINE`).
+   - *Why:* a stationary rider with a valid GPS stays online, while a rider whose GPS has degraded is not sent new orders from a wrong position. `KnownOfflineFor` (used by P1-15 later) is still driven only by a known heartbeat.
+   - *Option rejected:* treating poor accuracy as offline. It would make revocation depend on GPS quality.
+   - *Tests:* `TestDispatchableSeparatesHeartbeatFromGoodPosition`, `TestKnownOfflineNeverFromMissingData`, `TestStationaryPingsKeepOnlineWithoutSQLWrites`, `TestPoorAccuracyIsHeartbeatOnly`, `TestNearestUnavailableNextEligibleChosen/stale_gps`.
+2. **Session and sequence checks are atomic with the GEO write.** One Lua script checks the session epoch and `seq` before any write. It then writes the heartbeat and, for a good fix only, GEOADD.
+   - A rejected sample writes nothing. There are no PostgreSQL writes per ping.
+   - *Tests:* `TestStrictSessionOutOfOrderSequence`, `TestOldSessionRejectedAfterRotation`, `TestRotateHydrateInterleaving`.
+3. **Legacy tokens after strict mode.** Once a rider's durable `session_epoch` is > 0, a token without the `sep` claim gets `401 SESSION_REQUIRED`.
+   - *Why:* the alternative, accepting it in arrival order, would let an old device overwrite the strict session.
+   - Riders that never rotate (the evaluator flow) stay on the legacy path, which uses arrival order.
+   - The cache is hydrated only from PostgreSQL under the per-rider advisory lock, never from a JWT.
+   - *Tests:* `TestNoCacheBootstrapFromJWT`, `TestRedisFlushAndRecovery`.
+4. **`OFFER_TTL_SECONDS` and `RIDER_OFFLINE_SECONDS` are contract-fixed.** Startup rejects any value other than 30 and 60, so a short test TTL cannot be deployed by accident. Tests use an in-process override.
+   - *Test:* `TestValidationErrors`.
+5. **Backlog deferral does not consume job attempts.** When no rider is eligible, the dispatch job is re-queued after 0.5–2 s of jitter (`jobs.DeferError` → `Queue.Defer`), with the same generation.
+   - Using `attempts` would eventually mark a valid backlog order DEAD.
+   - Real errors still back off exponentially and go DEAD after max attempts.
+   - *Test:* `TestNoCandidateRetriesSameGeneration`.
+6. **Cancelling an order releases its live claim in the same transaction.** This is the minimal piece of P1-13 that was needed. The pending offer becomes `CANCELLED`, the exact claim is released, and a wake event is written.
+   - Without it, a cancelled order would hold a slot until the offer expired.
+   - *Test:* `TestCancelReleasesPendingOffer`.
+7. **The zero-rider cohort fallback uses a separate global GEO key.** `geo:{global}:riders` holds only real (non-seed) good fixes. The fallback can therefore reach only genuinely pinging riders, and cohort scopes stay isolated.
+   - *Tests:* `TestCohortIsolationGhostRiders`, `TestZeroRiderCohortFallbackGenuinePingOnly`.
+
+```text
+Compatibility/security effect: legacy {lat,lng} payload unchanged; new optional fields (seq/sequence, accuracy, speed_mps, heading) and POST /api/riders/{id}/session are additive.
+Migration / rollback plan: migration 0004 is additive; Redis keys gain fields only (old readers ignore them).
+Affected docs/roadmap tickets: P1-04..P1-09, README, EVAL_COMPATIBILITY §6, ROUTE_MAP.
+```

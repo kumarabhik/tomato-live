@@ -37,10 +37,13 @@ var signingMethod = jwt.SigningMethodHS256
 // without revealing which check failed.
 var ErrInvalidToken = errors.New("invalid token")
 
-// Claims are the registered claims plus role and token version.
+// Claims are the registered claims plus role and token version. SessionEpoch
+// is present only on session-aware rider tokens issued by session rotation
+// (design §6, D11); evaluator/legacy rider tokens omit it.
 type Claims struct {
-	Role         Role `json:"role"`
-	TokenVersion int  `json:"tv"`
+	Role         Role   `json:"role"`
+	TokenVersion int    `json:"tv"`
+	SessionEpoch *int64 `json:"sep,omitempty"`
 	jwt.RegisteredClaims
 }
 
@@ -62,6 +65,18 @@ func NewTokens(key []byte, issuer, audience string) (*Tokens, error) {
 
 // Issue signs a token for actor id with role and token version.
 func (t *Tokens) Issue(id uuid.UUID, role Role, tokenVersion int, ttl time.Duration) (string, time.Time, error) {
+	return t.issue(id, role, tokenVersion, nil, ttl)
+}
+
+// IssueSession signs a session-aware rider token bound to a durable epoch.
+func (t *Tokens) IssueSession(id uuid.UUID, tokenVersion int, epoch int64, ttl time.Duration) (string, time.Time, error) {
+	if epoch < 1 {
+		return "", time.Time{}, errors.New("session epoch must be >= 1")
+	}
+	return t.issue(id, RoleRider, tokenVersion, &epoch, ttl)
+}
+
+func (t *Tokens) issue(id uuid.UUID, role Role, tokenVersion int, epoch *int64, ttl time.Duration) (string, time.Time, error) {
 	if !role.Valid() {
 		return "", time.Time{}, fmt.Errorf("invalid role %q", role)
 	}
@@ -70,6 +85,7 @@ func (t *Tokens) Issue(id uuid.UUID, role Role, tokenVersion int, ttl time.Durat
 	c := Claims{
 		Role:         role,
 		TokenVersion: tokenVersion,
+		SessionEpoch: epoch,
 		RegisteredClaims: jwt.RegisteredClaims{
 			Issuer:    t.issuer,
 			Subject:   id.String(),
@@ -101,7 +117,8 @@ func (t *Tokens) Verify(token string) (uuid.UUID, Claims, error) {
 		return uuid.Nil, Claims{}, ErrInvalidToken
 	}
 	id, err := uuid.Parse(c.Subject)
-	if err != nil || !c.Role.Valid() || c.TokenVersion < 1 {
+	if err != nil || !c.Role.Valid() || c.TokenVersion < 1 ||
+		(c.SessionEpoch != nil && (*c.SessionEpoch < 1 || c.Role != RoleRider)) {
 		return uuid.Nil, Claims{}, ErrInvalidToken
 	}
 	return id, c, nil

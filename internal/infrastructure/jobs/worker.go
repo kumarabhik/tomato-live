@@ -19,6 +19,15 @@ type PermanentError struct{ Err error }
 func (e *PermanentError) Error() string { return "permanent: " + e.Err.Error() }
 func (e *PermanentError) Unwrap() error { return e.Err }
 
+// DeferError asks the worker to run the job again after Delay without
+// counting a failure (normal backlog, early timer).
+type DeferError struct {
+	Delay  time.Duration
+	Reason string
+}
+
+func (e *DeferError) Error() string { return "deferred: " + e.Reason }
+
 // Worker leases and runs jobs with bounded concurrency.
 type Worker struct {
 	Queue       *Queue
@@ -101,6 +110,7 @@ func (w *Worker) run(ctx context.Context, j Job) {
 	sctx, scancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 	defer scancel()
 	var perm *PermanentError
+	var def *DeferError
 	switch {
 	case err == nil:
 		if aerr := w.Queue.Ack(sctx, j); aerr != nil {
@@ -108,6 +118,11 @@ func (w *Worker) run(ctx context.Context, j Job) {
 			return
 		}
 		w.Log.Info("job done", "job_id", j.ID, "type", j.Type, "attempt", j.Attempts)
+	case errors.As(err, &def):
+		if derr := w.Queue.Defer(sctx, j, def.Delay, def.Reason); derr != nil {
+			w.Log.Warn("job defer settle failed", "job_id", j.ID, "err", derr)
+		}
+		w.Log.Debug("job deferred", "job_id", j.ID, "type", j.Type, "delay", def.Delay.String(), "reason", def.Reason)
 	case errors.As(err, &perm):
 		_ = w.Queue.Retry(sctx, j, 0, err, true)
 		w.Log.Error("job dead (permanent failure)", "job_id", j.ID, "type", j.Type, "err", err)

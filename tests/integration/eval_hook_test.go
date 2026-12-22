@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 
@@ -142,8 +143,10 @@ func TestEvalTokensRoleAndOwnership(t *testing.T) {
 	a, b := out.Riders[0], out.Riders[1]
 	cust, rest := out.Customers[0].Token, out.Restaurants[0].Token
 
-	expect(t, s.call(t, "GET", "/api/riders/"+a.ID.String()+"/offers", a.Token, nil), 501, "FEATURE_NOT_READY")
+	exactEmptyOffers(t, s.call(t, "GET", "/api/riders/"+a.ID.String()+"/offers", a.Token, nil))
 	expect(t, s.call(t, "GET", "/api/riders/"+b.ID.String()+"/offers", a.Token, nil), 403, "FORBIDDEN")
+	// Legacy evaluator token reports location (lat/lng only, arrival order).
+	expect(t, s.call(t, "POST", "/api/riders/"+a.ID.String()+"/location", a.Token, `{"lat":51.5,"lng":-0.12}`), 200, "")
 	expect(t, s.call(t, "POST", "/api/riders/"+b.ID.String()+"/location", a.Token, `{"lat":51.5,"lng":-0.12}`), 403, "FORBIDDEN")
 	expect(t, s.call(t, "GET", "/api/riders/"+a.ID.String()+"/offers", cust, nil), 403, "FORBIDDEN")
 	// The hook's customer token creates a real order (P0-11). No dropoff is
@@ -274,7 +277,15 @@ func TestSeedingCohortTokensRejected(t *testing.T) {
 	if _, err := s.pool.Exec(ctx, `UPDATE eval_cohorts SET status='READY' WHERE id=$1`, c.ID); err != nil {
 		t.Fatal(err)
 	}
-	expect(t, s.call(t, "GET", fmt.Sprintf("/api/riders/%s/offers", c.Riders[0].ID), tok, nil), 501, "FEATURE_NOT_READY")
+	exactEmptyOffers(t, s.call(t, "GET", fmt.Sprintf("/api/riders/%s/offers", c.Riders[0].ID), tok, nil))
+}
+
+// exactEmptyOffers asserts the literal contract body {"offers":[]}.
+func exactEmptyOffers(t *testing.T, r resp) {
+	t.Helper()
+	if r.status != 200 || strings.TrimSpace(string(r.body)) != `{"offers":[]}` {
+		t.Fatalf("want exact {\"offers\":[]}, got %d %s", r.status, r.body)
+	}
 }
 
 func TestEvalHookDisabledInNormalMode(t *testing.T) {

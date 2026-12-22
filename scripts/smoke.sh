@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# P0 end-to-end smoke for a running deployment (local or public).
+# P0 + P1 (batch 3) end-to-end smoke for a running deployment (local or public).
 #
 #   WEBHOOK_SECRET=... scripts/smoke.sh [base_url]
 #
@@ -78,7 +78,8 @@ RA=${X[0]}; TA=${X[1]}; RB=${X[2]}; TC=${X[3]}; TC2=${X[4]}; REST=${X[5]}; TR=${
 
 # --- roles ---
 check "rider A -> rider B offers (ownership)" 403 "$(req GET "/api/riders/$RB/offers" "$TA" "")"
-check "rider A own offers (P1, honest 501)" 501 "$(req GET "/api/riders/$RA/offers" "$TA" "")"
+check "rider A own offers" 200 "$(req GET "/api/riders/$RA/offers" "$TA" "")"
+check "offers exact empty shape" '{"offers":[]}' "$(js 'json.dumps(d,separators=(",",":"))')"
 check "restaurant cannot create orders" 403 "$(req POST /api/orders "$TR" "$(body '{}' e.json)" -H 'Idempotency-Key: x')"
 check "no token" 401 "$(req POST /api/orders "" "$(body '{}' e.json)")"
 check "forged token" 401 "$(req GET "/api/riders/$RA/offers" "${TA%?}x" "")"
@@ -133,8 +134,6 @@ check "corrected event applied" APPLIED "$(js 'd["outcome"]')"
 
 # --- lifecycle ---
 check "restaurant ACCEPTED after payment" 200 "$(req POST "/api/orders/$OID/status" "$TR" "$(body '{"status":"ACCEPTED"}' acc.json)")"
-check "READY (dispatcher is P1)" 501 "$(req POST "/api/orders/$OID/status" "$TR" "$(body '{"status":"READY"}' ready.json)")"
-check "READY code" DISPATCH_NOT_READY "$(js 'd["error"]["code"]')"
 check "customer cancels paid order" 200 "$(req POST "/api/orders/$OID/status" "$TC" "$(body '{"status":"CANCELLED"}' can.json)")"
 check "cancel -> refund pending" "CANCELLED REFUND_PENDING" "$(js 'd["status"], d["payment_status"]' | tr -d "(),'")"
 check "repeat cancel is a no-op" 200 "$(req POST "/api/orders/$OID/status" "$TC" "$(body '{"status":"CANCELLED"}' can.json)")"
@@ -150,6 +149,79 @@ LATE=$(body "{\"id\":\"${EV}_late\",\"type\":\"payment.succeeded\",\"data\":{\"o
 check "late payment on cancelled order" 200 "$(hook "$LATE")"
 check "late payment does not resurrect" LATE_PAYMENT_CANCELLED "$(js 'd["outcome"]')"
 check "order still CANCELLED" CANCELLED "$(req GET "/api/orders/$OID" "$TC" "" >/dev/null; js 'd["status"]')"
+
+# --- P1 dispatch: location, async READY dispatch, exact offers, 30 s deadline ---
+NEAR_LAT=12.9352; NEAR_LNG=77.6245
+check "POST /api/eval/actors dispatch cohort" 201 "$(req POST /api/eval/actors "" "$(body "{\"riders\":2,\"restaurants\":1,\"customers\":1,\"near\":{\"lat\":$NEAR_LAT,\"lng\":$NEAR_LNG},\"rider_capacity\":1}" hook2.json)")"
+"$PY" - "$TMP" <<'PYEOF'
+import json, sys
+d = json.load(open(sys.argv[1] + "/out"))
+with open(sys.argv[1] + "/ids2", "w", newline="\n") as f:
+    f.write("\n".join([d["riders"][0]["id"], d["riders"][0]["token"], d["riders"][1]["id"], d["riders"][1]["token"],
+                       d["restaurants"][0]["id"], d["restaurants"][0]["token"], d["customers"][0]["token"]]))
+PYEOF
+mapfile -t Y < <(tr -d '\r' < "$TMP/ids2")
+DA=${Y[0]}; DTA=${Y[1]}; DB=${Y[2]}; DTB=${Y[3]}; DREST=${Y[4]}; DTR=${Y[5]}; DTC=${Y[6]}
+# ~200 m and ~900 m east of the restaurant (lat/lng only, evaluator style).
+PA=$(body "{\"lat\":$NEAR_LAT,\"lng\":77.62634}" pa.json)
+PBB=$(body "{\"lat\":$NEAR_LAT,\"lng\":77.63280}" pb.json)
+pingboth() { req POST "/api/riders/$DA/location" "$DTA" "$PA" >/dev/null; req POST "/api/riders/$DB/location" "$DTB" "$PBB" >/dev/null; }
+check "rider location ping (legacy lat/lng)" 200 "$(req POST "/api/riders/$DA/location" "$DTA" "$PA")"
+check "ping response" "True good" "$(js 'd["accepted"], d["position_quality"]' | tr -d "(),'")"
+check "second rider ping" 200 "$(req POST "/api/riders/$DB/location" "$DTB" "$PBB")"
+check "invalid coordinates" 400 "$(req POST "/api/riders/$DA/location" "$DTA" "$(body '{"lat":91,"lng":0}' badloc.json)")"
+check "quoted coordinates rejected" 400 "$(req POST "/api/riders/$DA/location" "$DTA" "$(body '{"lat":"12.9","lng":77.6}' qloc.json)")"
+check "ping as another rider" 403 "$(req POST "/api/riders/$DB/location" "$DTA" "$PA")"
+DOB=$(body "{\"restaurant_id\":\"$DREST\",\"total\":250.00}" dorder.json)
+check "dispatch order created" 201 "$(req POST /api/orders "$DTC" "$DOB" -H "Idempotency-Key: ${KEY}-d")"
+DOID=$(js 'd["id"]')
+DEV="${EV}_dispatch"
+check "dispatch order paid" 200 "$(hook "$(body "{\"id\":\"$DEV\",\"type\":\"payment.succeeded\",\"data\":{\"order_id\":\"$DOID\",\"amount\":250.00}}" dpay.json)")"
+check "dispatch order ACCEPTED" 200 "$(req POST "/api/orders/$DOID/status" "$DTR" "$(body '{"status":"ACCEPTED"}' acc.json)")"
+pingboth
+check "READY returns after commit" 200 "$(req POST "/api/orders/$DOID/status" "$DTR" "$(body '{"status":"READY"}' ready.json)")"
+check "READY response: no assignment yet" "READY None" "$(js 'd["status"], d["assignment"]' | tr -d "(),'")"
+T_READY=$(date +%s)
+got=""
+for _ in $(seq 1 40); do
+  req GET "/api/riders/$DA/offers" "$DTA" "" >/dev/null
+  got=$(js 'len(d["offers"])')
+  [ "$got" = 1 ] && break
+  sleep 0.25
+done
+T_SEEN=$(date +%s)
+check "nearest rider receives the offer asynchronously" 1 "$got"
+check "offer element exact keys" "['offer_id', 'order_id']" "$(js 'sorted(d["offers"][0])')"
+check "offer is for the READY order" "$DOID" "$(js 'd["offers"][0]["order_id"]')"
+OFFER1=$(js 'd["offers"][0]["offer_id"]')
+check "farther rider has no offer" '{"offers":[]}' "$(req GET "/api/riders/$DB/offers" "$DTB" "" >/dev/null; js 'json.dumps(d,separators=(",",":"))')"
+check "accept is the next ticket (honest 501)" 501 "$(req POST "/api/riders/$DA/offers/$OFFER1/accept" "$DTA" "")"
+# Observe the deployed deadline: keep both riders fresh, wait for expiry.
+gone=""
+for _ in $(seq 1 90); do
+  pingboth
+  req GET "/api/riders/$DA/offers" "$DTA" "" >/dev/null
+  gone=$(js 'len(d["offers"])')
+  [ "$gone" = 0 ] && break
+  sleep 0.5
+done
+T_GONE=$(date +%s)
+LIFE=$((T_GONE - T_SEEN))
+check "offer expires at the deployed 30 s deadline (observed ${LIFE}s after first seen)" yes "$([ "$gone" = 0 ] && [ $LIFE -ge 27 ] && [ $LIFE -le 36 ] && echo yes || echo no)"
+nxt=""
+for _ in $(seq 1 40); do
+  pingboth
+  req GET "/api/riders/$DB/offers" "$DTB" "" >/dev/null
+  nxt=$(js 'len(d["offers"])')
+  [ "$nxt" = 1 ] && break
+  sleep 0.5
+done
+check "after expiry the next eligible rider is offered" 1 "$nxt"
+check "next offer is the same order" "$DOID" "$(js 'd["offers"][0]["order_id"]')"
+check "next offer is a new offer id" yes "$([ "$(js 'd["offers"][0]["offer_id"]')" != "$OFFER1" ] && echo yes || echo no)"
+check "cancel order holding a pending offer" 200 "$(req POST "/api/orders/$DOID/status" "$DTC" "$(body '{"status":"CANCELLED"}' can.json)")"
+check "cancel released the offer" '{"offers":[]}' "$(req GET "/api/riders/$DB/offers" "$DTB" "" >/dev/null; js 'json.dumps(d,separators=(",",":"))')"
+echo "# dispatch timing: READY->offer visible $((T_SEEN - T_READY))s, offer visible->expired ${LIFE}s"
 
 echo "# smoke done: passed=$passed failed=$fail"
 exit $fail

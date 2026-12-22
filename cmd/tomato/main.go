@@ -20,9 +20,13 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/redis/go-redis/v9"
+
 	"tomatolive/api"
 	"tomatolive/internal/application/auth"
+	"tomatolive/internal/application/dispatch"
 	"tomatolive/internal/application/eval"
+	"tomatolive/internal/application/location"
 	"tomatolive/internal/application/orders"
 	"tomatolive/internal/application/payments"
 	"tomatolive/internal/config"
@@ -140,8 +144,18 @@ func runHealthcheck() error {
 	return nil
 }
 
-// services builds the order/payment use cases from validated config.
-func services(cfg config.Config, pool *pgxpool.Pool, log *slog.Logger) (*orders.Service, *payments.Service, *payments.Refunder) {
+// app holds the use cases built from validated config (composition root).
+type app struct {
+	orders   *orders.Service
+	payments *payments.Service
+	refunder *payments.Refunder
+	location *location.Service
+	dispatch *dispatch.Service
+	locCache *redisx.Location
+}
+
+// services builds the use cases from validated config.
+func services(cfg config.Config, pool *pgxpool.Pool, rdb *redis.Client, tokens *auth.Tokens, log *slog.Logger) app {
 	var unpaid, unaccepted time.Duration
 	if cfg.AutoCancelUnpaid {
 		unpaid = cfg.AutoCancelUnpaidAfter
@@ -150,7 +164,7 @@ func services(cfg config.Config, pool *pgxpool.Pool, log *slog.Logger) (*orders.
 		unaccepted = cfg.AutoCancelUnacceptedAfter
 	}
 	orderSvc := &orders.Service{Store: &postgres.OrderStore{Pool: pool}, Log: log, Cfg: orders.Config{
-		EvalMode: cfg.EvalMode, AutoCancelUnpaidAfter: unpaid,
+		EvalMode: cfg.EvalMode, AutoCancelUnpaidAfter: unpaid, DispatchAvailable: true,
 		ETA: eta.Params{PrepEstimate: cfg.PrepEstimate, DispatchAllowance: cfg.DispatchAllowance, PickupDwell: cfg.PickupDwell,
 			PromiseBuffer: cfg.PromiseBuffer, RoadFactor: cfg.RoadFactor, SpeedMPS: cfg.CitySpeedMPS},
 	}}
@@ -158,7 +172,11 @@ func services(cfg config.Config, pool *pgxpool.Pool, log *slog.Logger) (*orders.
 	paySvc := &payments.Service{Store: store, Log: log, Cfg: payments.Config{
 		Secret: cfg.WebhookSecret, MaxAge: cfg.WebhookMaxAge, FutureSkew: cfg.WebhookFutureSk, AutoCancelUnacceptedAfter: unaccepted}}
 	refunder := &payments.Refunder{Store: store, Provider: &postgres.MockProvider{Pool: pool}}
-	return orderSvc, paySvc, refunder
+	loc := &redisx.Location{Client: rdb}
+	locSvc := &location.Service{Cache: loc, Sessions: &postgres.SessionStore{Pool: pool}, Tokens: tokens, TokenTTL: cfg.JWTTTL}
+	dispSvc := &dispatch.Service{Store: &postgres.DispatchStore{Pool: pool}, Locator: loc,
+		RadiiKm: cfg.DispatchRadiiKm, OfferTTL: cfg.OfferTTL}
+	return app{orders: orderSvc, payments: paySvc, refunder: refunder, location: locSvc, dispatch: dispSvc, locCache: loc}
 }
 
 func openDB(ctx context.Context, cfg config.Config) (*pgxpool.Pool, error) {
@@ -194,10 +212,21 @@ func runWorker() error {
 		return err
 	}
 	defer pool.Close()
-	orderSvc, _, refunder := services(cfg, pool, log)
-	w := &jobs.Worker{Queue: &jobs.Queue{Pool: pool}, Handlers: worker.Handlers(orderSvc, refunder),
+	rdb, err := redisx.New(cfg.RedisURL)
+	if err != nil {
+		return err
+	}
+	defer rdb.Close()
+	a := services(cfg, pool, rdb, nil, log)
+	w := &jobs.Worker{Queue: &jobs.Queue{Pool: pool}, Handlers: worker.Handlers(a.orders, a.refunder, a.dispatch),
 		Concurrency: cfg.WorkerConcurrency, Poll: 200 * time.Millisecond, Lease: 30 * time.Second, Log: log}
+	sweepDone := make(chan struct{})
+	go func() {
+		defer close(sweepDone)
+		worker.RunSweeper(ctx, a.locCache, 5*time.Second, log)
+	}()
 	err = w.Run(ctx)
+	<-sweepDone
 	log.Info("worker stopped")
 	return err
 }
@@ -240,10 +269,10 @@ func runAPI() error {
 			Tokens: tokens, TokenTTL: cfg.EvalTokenTTL, Log: log}
 		log.Warn("EVAL_MODE=true: evaluator actor hook is enabled; use only in an isolated environment")
 	}
-	orderSvc, paySvc, _ := services(cfg, pool, log)
+	a := services(cfg, pool, rdb, tokens, log)
 	handler, _ := httpapi.New(httpapi.Deps{
 		Log: log, Auth: authSvc, Eval: evalSvc, EvalMode: cfg.EvalMode,
-		Orders: orderSvc, Payments: paySvc, CORSOrigins: cfg.CORSAllowedOrigins,
+		Orders: a.orders, Payments: a.payments, Location: a.location, Dispatch: a.dispatch, CORSOrigins: cfg.CORSAllowedOrigins,
 		Postgres:       httpapi.PingFunc(pool.Ping),
 		Redis:          httpapi.PingFunc(func(ctx context.Context) error { return rdb.Ping(ctx).Err() }),
 		OpenAPI:        api.OpenAPI,

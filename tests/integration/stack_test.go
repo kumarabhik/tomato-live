@@ -20,7 +20,9 @@ import (
 
 	"tomatolive/api"
 	"tomatolive/internal/application/auth"
+	"tomatolive/internal/application/dispatch"
 	"tomatolive/internal/application/eval"
+	"tomatolive/internal/application/location"
 	"tomatolive/internal/application/orders"
 	"tomatolive/internal/application/payments"
 	"tomatolive/internal/domain/eta"
@@ -54,6 +56,10 @@ type stack struct {
 	refunder *payments.Refunder
 	queue    *jobs.Queue
 	worker   *jobs.Worker
+	dispatch *dispatch.Service
+	location *location.Service
+	loc      *redisx.Location
+	dstore   *postgres.DispatchStore
 }
 
 type stackOpts struct {
@@ -63,12 +69,21 @@ type stackOpts struct {
 	autoCancelUnpaid, autoCancelUnaccepted time.Duration
 	provider                               payments.Provider // override (failure injection)
 	cors                                   []string
+	// offerTTL shortens the offer lifetime IN-PROCESS for expiry tests only.
+	// Deployed configuration always uses the 30s contract (config rejects
+	// anything else). Zero keeps 30s.
+	offerTTL time.Duration
+	// rdb overrides the Redis client (e.g. a dedicated DB for flush tests).
+	rdb *redis.Client
 }
 
-func newStack(t *testing.T, o stackOpts) *stack {
+func newStack(t testing.TB, o stackOpts) *stack {
 	t.Helper()
 	pool, _ := testutil.FreshDB(t)
-	rdb := testutil.Redis(t)
+	rdb := o.rdb
+	if rdb == nil {
+		rdb = testutil.Redis(t)
+	}
 	tokens, err := auth.NewTokens(jwtKey, "tomato-live", "tomato-live-api")
 	if err != nil {
 		t.Fatal(err)
@@ -84,7 +99,7 @@ func newStack(t *testing.T, o stackOpts) *stack {
 		es = &eval.Service{Store: &postgres.EvalStore{Pool: pool}, Presence: pres, Tokens: tokens, TokenTTL: time.Hour, Log: log}
 	}
 	orderSvc := &orders.Service{Store: &postgres.OrderStore{Pool: pool}, Log: log,
-		Cfg: orders.Config{EvalMode: o.evalMode, ETA: testETA, AutoCancelUnpaidAfter: o.autoCancelUnpaid}}
+		Cfg: orders.Config{EvalMode: o.evalMode, ETA: testETA, AutoCancelUnpaidAfter: o.autoCancelUnpaid, DispatchAvailable: true}}
 	payStore := &postgres.PaymentStore{Pool: pool}
 	paySvc := &payments.Service{Store: payStore, Log: log, Cfg: payments.Config{Secret: webhookSecret,
 		MaxAge: 300 * time.Second, FutureSkew: 30 * time.Second, AutoCancelUnacceptedAfter: o.autoCancelUnaccepted}}
@@ -94,11 +109,15 @@ func newStack(t *testing.T, o stackOpts) *stack {
 	}
 	refunder := &payments.Refunder{Store: payStore, Provider: prov}
 	queue := &jobs.Queue{Pool: pool}
-	wk := &jobs.Worker{Queue: queue, Handlers: worker.Handlers(orderSvc, refunder), Concurrency: 4, Lease: 30 * time.Second, Log: log,
+	loc := &redisx.Location{Client: rdb}
+	locSvc := &location.Service{Cache: loc, Sessions: &postgres.SessionStore{Pool: pool}, Tokens: tokens, TokenTTL: time.Hour}
+	dstore := &postgres.DispatchStore{Pool: pool}
+	dispSvc := &dispatch.Service{Store: dstore, Locator: loc, OfferTTL: o.offerTTL}
+	wk := &jobs.Worker{Queue: queue, Handlers: worker.Handlers(orderSvc, refunder, dispSvc), Concurrency: 4, Lease: 30 * time.Second, Log: log,
 		Backoff: func(int) time.Duration { return 0 }}
 	h, _ := httpapi.New(httpapi.Deps{
 		Log: log, Auth: authSvc, Eval: es, EvalMode: o.evalMode,
-		Orders: orderSvc, Payments: paySvc, CORSOrigins: o.cors,
+		Orders: orderSvc, Payments: paySvc, Location: locSvc, Dispatch: dispSvc, CORSOrigins: o.cors,
 		Postgres:       httpapi.PingFunc(pool.Ping),
 		Redis:          httpapi.PingFunc(func(ctx context.Context) error { return rdb.Ping(ctx).Err() }),
 		OpenAPI:        api.OpenAPI,
@@ -108,7 +127,8 @@ func newStack(t *testing.T, o stackOpts) *stack {
 	srv := httptest.NewServer(h)
 	t.Cleanup(srv.Close)
 	return &stack{srv: srv, pool: pool, rdb: rdb, tokens: tokens, auth: authSvc,
-		orders: orderSvc, payments: paySvc, refunder: refunder, queue: queue, worker: wk}
+		orders: orderSvc, payments: paySvc, refunder: refunder, queue: queue, worker: wk,
+		dispatch: dispSvc, location: locSvc, loc: loc, dstore: dstore}
 }
 
 // drainJobs runs the worker until no due job remains (bounded).

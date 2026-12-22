@@ -212,26 +212,37 @@ func TestStatusTransitionsAndPaidGate(t *testing.T) {
 	if _, _, v, seq2 := orderState(t, s, id); v != 3 || seq2 != seq {
 		t.Fatalf("no-op retry emitted effects: v%d seq %d->%d", v, seq, seq2)
 	}
-	// READY keeps the documented temporary contract until P1 dispatch exists.
+	// READY (P1-04): status, generation 1, its dispatch job and the public
+	// event commit together; the HTTP response does not wait for dispatch.
 	r = s.setStatus(t, w.Restaurant, id, "READY")
-	expect(t, r, 501, "DISPATCH_NOT_READY")
-	if st, _, v, seq2 := orderState(t, s, id); st != "ACCEPTED" || v != 3 || seq2 != seq {
-		t.Fatalf("READY must not change state: %s v%d", st, v)
+	expect(t, r, 200, "")
+	if o := decodeOrder(t, r); o.Status != "READY" || o.Version != 4 || string(o.Assignment) != "null" {
+		t.Fatalf("ready: %+v", o)
 	}
-	eq(t, "no dispatch job from READY", count(t, s, `SELECT count(*) FROM dispatch_jobs WHERE type='DISPATCH_ORDER'`), 0)
+	eq(t, "dispatch job for generation 1", count(t, s, `SELECT count(*) FROM dispatch_jobs j JOIN orders o ON o.id=j.order_id
+		WHERE j.type='DISPATCH_ORDER' AND j.order_id=$1 AND j.expected_generation=1 AND o.dispatch_generation=1
+		AND j.dedup_key='dispatch:'||$1::text||':1' AND j.state='QUEUED'`, id), 1)
+	eq(t, "no offer created inside the READY request", count(t, s, `SELECT count(*) FROM offers WHERE order_id=$1`, id), 0)
+	_, _, _, seq = orderState(t, s, id)
+	r = s.setStatus(t, w.Restaurant, id, "READY") // same-state retry
+	expect(t, r, 200, "")
+	if _, _, v, seq2 := orderState(t, s, id); v != 4 || seq2 != seq {
+		t.Fatalf("READY retry emitted effects: v%d", v)
+	}
+	eq(t, "READY retry adds no job", count(t, s, `SELECT count(*) FROM dispatch_jobs WHERE type='DISPATCH_ORDER'`), 1)
 	expect(t, s.setStatus(t, w.Restaurant, id, "PICKED_UP"), 403, "FORBIDDEN")
 	expect(t, s.setStatus(t, w.Admin, id, "DELIVERED"), 403, "FORBIDDEN")
 
 	r = s.setStatus(t, w.Customer, id, "CANCELLED")
 	expect(t, r, 200, "")
 	o = decodeOrder(t, r)
-	if o.Status != "CANCELLED" || o.PaymentStatus != "REFUND_PENDING" || o.Version != 4 || o.CancelReason == nil {
+	if o.Status != "CANCELLED" || o.PaymentStatus != "REFUND_PENDING" || o.Version != 5 || o.CancelReason == nil {
 		t.Fatalf("cancelled: %+v", o)
 	}
 	expect(t, s.setStatus(t, w.Restaurant, id, "ACCEPTED"), 409, "ORDER_TERMINAL")
 
-	// public_version contiguous 1..4; event_seq contiguous over all events.
-	eq(t, "public versions", count(t, s, `SELECT count(*) FROM order_events WHERE order_id=$1 AND public_version IS NOT NULL`, id), 4)
+	// public_version contiguous 1..5; event_seq contiguous over all events.
+	eq(t, "public versions", count(t, s, `SELECT count(*) FROM order_events WHERE order_id=$1 AND public_version IS NOT NULL`, id), 5)
 	eq(t, "seq gaps", count(t, s, `SELECT count(*) FROM (SELECT event_seq, row_number() OVER (ORDER BY event_seq) rn FROM order_events WHERE order_id=$1) x WHERE event_seq<>rn`, id), 0)
 	eq(t, "outbox per event", count(t, s, `SELECT count(*) FROM order_events e LEFT JOIN outbox_events o USING (order_id, event_seq) WHERE e.order_id=$1 AND o.event_id IS NULL`, id), 0)
 }

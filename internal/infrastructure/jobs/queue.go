@@ -36,18 +36,24 @@ type NewJob struct {
 	Type      string
 	OrderID   *uuid.UUID
 	ReceiptID *uuid.UUID
+	OfferID   *uuid.UUID
+	// ExpectedGeneration fences dispatch work to one order generation.
+	ExpectedGeneration *int64
 	// RunAfter delays the job relative to the DB clock; zero means now.
 	RunAfter time.Duration
+	// RunAt, when set, is the absolute due time (e.g. an offer deadline read
+	// from the same transaction) and takes precedence over RunAfter.
+	RunAt *time.Time
 }
 
 // Enqueue inserts a job; an existing job with the same dedup key wins (the
 // insert is a no-op). Returns whether a new row was created.
 func Enqueue(ctx context.Context, tx pgx.Tx, j NewJob) (bool, error) {
 	tag, err := tx.Exec(ctx, `
-		INSERT INTO dispatch_jobs (id, dedup_key, type, order_id, receipt_id, run_at)
-		VALUES ($1, $2, $3, $4, $5, clock_timestamp() + make_interval(secs => $6))
+		INSERT INTO dispatch_jobs (id, dedup_key, type, order_id, receipt_id, offer_id, expected_generation, run_at)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, coalesce($8, clock_timestamp() + make_interval(secs => $9)))
 		ON CONFLICT (dedup_key) DO NOTHING`,
-		uuid.New(), j.DedupKey, j.Type, j.OrderID, j.ReceiptID, j.RunAfter.Seconds())
+		uuid.New(), j.DedupKey, j.Type, j.OrderID, j.ReceiptID, j.OfferID, j.ExpectedGeneration, j.RunAt, j.RunAfter.Seconds())
 	if err != nil {
 		return false, fmt.Errorf("enqueue %s: %w", j.DedupKey, err)
 	}
@@ -61,7 +67,9 @@ type Job struct {
 	Type       string
 	OrderID    *uuid.UUID
 	ReceiptID  *uuid.UUID
-	Attempts   int // including the current attempt
+	OfferID    *uuid.UUID
+	Generation *int64 // expected_generation
+	Attempts   int    // including the current attempt
 	MaxAttempt int
 	LeaseToken uuid.UUID
 }
@@ -90,7 +98,7 @@ func (q *Queue) Lease(ctx context.Context, types []string, limit int, lease time
 			    lease_until = clock_timestamp() + make_interval(secs => $3),
 			    attempts = j.attempts + 1, updated_at = clock_timestamp()
 			FROM due WHERE j.id = due.id
-			RETURNING j.id, j.dedup_key, j.type, j.order_id, j.receipt_id, j.attempts, j.max_attempts, j.lease_token`,
+			RETURNING j.id, j.dedup_key, j.type, j.order_id, j.receipt_id, j.offer_id, j.expected_generation, j.attempts, j.max_attempts, j.lease_token`,
 			types, limit, lease.Seconds())
 		if err != nil {
 			return err
@@ -98,7 +106,7 @@ func (q *Queue) Lease(ctx context.Context, types []string, limit int, lease time
 		defer rows.Close()
 		for rows.Next() {
 			var j Job
-			if err := rows.Scan(&j.ID, &j.DedupKey, &j.Type, &j.OrderID, &j.ReceiptID, &j.Attempts, &j.MaxAttempt, &j.LeaseToken); err != nil {
+			if err := rows.Scan(&j.ID, &j.DedupKey, &j.Type, &j.OrderID, &j.ReceiptID, &j.OfferID, &j.Generation, &j.Attempts, &j.MaxAttempt, &j.LeaseToken); err != nil {
 				return err
 			}
 			out = append(out, j)
@@ -143,6 +151,28 @@ func (q *Queue) Retry(ctx context.Context, j Job, delay time.Duration, cause err
 		    run_at = clock_timestamp() + make_interval(secs => $3),
 		    lease_token = NULL, lease_until = NULL, last_error = $5, updated_at = clock_timestamp()
 		WHERE id=$1 AND state='RUNNING' AND lease_token=$2`, j.ID, j.LeaseToken, delay.Seconds(), permanent, msg)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() != 1 {
+		return ErrLeaseLost
+	}
+	return nil
+}
+
+// Defer requeues the job after delay without counting the attempt as a
+// failure. It is used for normal backlog (no free rider yet, an expiry job
+// that ran early): such waits must never drive a job to DEAD (design §7.2).
+func (q *Queue) Defer(ctx context.Context, j Job, delay time.Duration, reason string) error {
+	if len(reason) > 1000 {
+		reason = reason[:1000]
+	}
+	tag, err := q.Pool.Exec(ctx, `
+		UPDATE dispatch_jobs
+		SET state = 'QUEUED', run_at = clock_timestamp() + make_interval(secs => $3),
+		    attempts = greatest(attempts - 1, 0),
+		    lease_token = NULL, lease_until = NULL, last_error = $4, updated_at = clock_timestamp()
+		WHERE id=$1 AND state='RUNNING' AND lease_token=$2`, j.ID, j.LeaseToken, delay.Seconds(), reason)
 	if err != nil {
 		return err
 	}

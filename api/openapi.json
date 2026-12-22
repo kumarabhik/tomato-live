@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Tomato Live API",
-    "version": "0.1.0-p0",
+    "version": "0.2.0-p1",
     "description": "Order dispatch and live tracking backend. Routes marked x-implementation-status=not-implemented (dispatch, location, offers, accept, tracking, support) are part of the fixed contract but currently answer 501 FEATURE_NOT_READY after authentication; they never report fabricated success. Request bodies other than the evaluator-specified actor hook, offers list and payment webhook are proposed shapes (see docs/EVAL_COMPATIBILITY.md). All errors use the single ErrorEnvelope."
   },
   "servers": [
@@ -419,7 +419,7 @@
         ],
         "operationId": "changeOrderStatus",
         "summary": "Legal state transition",
-        "description": "Legal transitions only (design §4). Restaurant: ACCEPTED (requires an applied payment, else 409 PAYMENT_REQUIRED), READY, CANCELLED. Customer and admin: CANCELLED. Assigned rider: PICKED_UP, DELIVERED (from P1). Cancellation is allowed before pickup only (409 CANCEL_AFTER_PICKUP); cancelling a paid order sets payment_status=REFUND_PENDING and enqueues a durable mock refund. A same-state retry by an authorized actor returns 200 with no effects. Terminal orders reject changes with 409 ORDER_TERMINAL. READY currently answers 501 DISPATCH_NOT_READY without changing the order until the P1 dispatcher exists.",
+        "description": "Legal transitions only (design §4). Restaurant: ACCEPTED (requires an applied payment, else 409 PAYMENT_REQUIRED), READY, CANCELLED. Customer and admin: CANCELLED. Assigned rider: PICKED_UP, DELIVERED (from P1-11/P1-13). Cancellation is allowed before pickup only (409 CANCEL_AFTER_PICKUP); cancelling a paid order sets payment_status=REFUND_PENDING and enqueues a durable mock refund; cancelling an order that holds a pending offer releases that offer and its reserved slot in the same transaction. READY commits the status, a new dispatch generation, its durable DISPATCH_ORDER job and the public event atomically and returns after commit; rider selection happens asynchronously in the worker (never in this request). A same-state retry by an authorized actor returns 200 with no effects. Terminal orders reject changes with 409 ORDER_TERMINAL.",
         "x-implementation-status": "implemented",
         "x-roadmap-ticket": "P0-11",
         "security": [
@@ -470,9 +470,6 @@
           },
           "409": {
             "$ref": "#/components/responses/Conflict"
-          },
-          "501": {
-            "$ref": "#/components/responses/DispatchNotReady"
           }
         }
       }
@@ -526,7 +523,7 @@
         ],
         "operationId": "riderLocation",
         "summary": "Rider location ping (same rider)",
-        "x-implementation-status": "not-implemented",
+        "x-implementation-status": "implemented",
         "x-roadmap-ticket": "P1-05",
         "security": [
           {
@@ -554,7 +551,14 @@
         },
         "responses": {
           "200": {
-            "description": "Accepted"
+            "description": "Sample recorded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationAccepted"
+                }
+              }
+            }
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
@@ -565,10 +569,14 @@
           "403": {
             "$ref": "#/components/responses/Forbidden"
           },
-          "501": {
-            "$ref": "#/components/responses/NotReady"
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
           }
-        }
+        },
+        "description": "Same rider only. lat/lng are required bare JSON numbers within the Redis GEO range (lat ±85.05112878, lng ±180; no city geofence). Legacy/evaluator tokens: server arrival order, any sequence is ignored. Session-aware tokens (from POST /api/riders/{id}/session) must send a strictly increasing seq within the current epoch; older/duplicate samples are ignored with 409 STALE_LOCATION_SAMPLE and refresh nothing; tokens of a superseded session get 401 SESSION_SUPERSEDED. Presence uses the Redis server clock. A fix with accuracy > 100 m is a heartbeat only (rider stays online; position not updated). Stationary repeated coordinates are valid heartbeats. Pings never write to PostgreSQL. 503 LOCATION_UNAVAILABLE when the sample cannot be recorded."
       }
     },
     "/api/riders/{id}/offers": {
@@ -578,7 +586,7 @@
         ],
         "operationId": "riderOffers",
         "summary": "Pending unexpired offers for this rider (exact shape)",
-        "x-implementation-status": "not-implemented",
+        "x-implementation-status": "implemented",
         "x-roadmap-ticket": "P1-09",
         "security": [
           {
@@ -614,11 +622,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
-          },
-          "501": {
-            "$ref": "#/components/responses/NotReady"
           }
-        }
+        },
+        "description": "Same rider only. Exactly {\"offers\":[{\"offer_id\",\"order_id\"}]}, or {\"offers\":[]} when none. Lists only this rider's PENDING offers whose 30 s database deadline has not passed. Offers are created asynchronously by the dispatch worker after READY."
       }
     },
     "/api/riders/{id}/offers/{offerId}/accept": {
@@ -784,6 +790,52 @@
           }
         }
       }
+    },
+    "/api/riders/{id}/session": {
+      "post": {
+        "tags": [
+          "riders"
+        ],
+        "operationId": "rotateRiderSession",
+        "summary": "Start a new session-aware rider session (same rider)",
+        "description": "Increments the rider's durable session epoch, activates it in the location cache monotonically, then issues a session-aware token bound to that epoch. After success, location pings with any earlier session token are rejected (401 SESSION_SUPERSEDED) and legacy tokens can no longer report location for this rider (401 SESSION_REQUIRED). Optional for evaluator flows, which use legacy tokens. 503 if the cache could not be activated (no token is issued).",
+        "x-implementation-status": "implemented",
+        "x-roadmap-ticket": "P1-07",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RiderId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "New session token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiderSession"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -945,26 +997,6 @@
                 "request_id": "uuid",
                 "details": {
                   "roadmap_ticket": "P0-11"
-                }
-              }
-            }
-          }
-        }
-      },
-      "DispatchNotReady": {
-        "description": "READY needs the P1 dispatcher, which is not installed yet. The order is not changed and no dispatch is faked.",
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/ErrorEnvelope"
-            },
-            "example": {
-              "error": {
-                "code": "DISPATCH_NOT_READY",
-                "message": "READY requires the dispatcher, which is not installed yet; the order was not changed.",
-                "request_id": "uuid",
-                "details": {
-                  "roadmap_ticket": "P1-07"
                 }
               }
             }
@@ -1460,21 +1492,43 @@
           "lat",
           "lng"
         ],
+        "description": "Unrecognised fields are ignored; recognised fields must be well-formed.",
         "properties": {
           "lat": {
-            "type": "number"
+            "type": "number",
+            "minimum": -85.05112878,
+            "maximum": 85.05112878
           },
           "lng": {
-            "type": "number"
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "seq": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Required for session-aware tokens; ignored for legacy tokens."
           },
           "sequence": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0,
+            "description": "Alias of seq; must agree if both are sent."
+          },
+          "accuracy": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000,
+            "description": "Horizontal accuracy in metres; > 100 is treated as a poor fix."
           },
           "speed_mps": {
-            "type": "number"
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
           },
           "heading": {
-            "type": "number"
+            "type": "number",
+            "minimum": 0,
+            "maximum": 360
           }
         }
       },
@@ -1582,6 +1636,67 @@
           "duplicate": {
             "type": "boolean",
             "description": "true for a fresh, semantically identical redelivery of a processed event id: no effect."
+          }
+        }
+      },
+      "LocationAccepted": {
+        "type": "object",
+        "required": [
+          "accepted",
+          "rider_id",
+          "server_time",
+          "position_quality",
+          "session_aware"
+        ],
+        "properties": {
+          "accepted": {
+            "type": "boolean",
+            "const": true
+          },
+          "rider_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "server_time": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Redis server ingestion time"
+          },
+          "position_quality": {
+            "type": "string",
+            "enum": [
+              "good",
+              "poor"
+            ]
+          },
+          "session_aware": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RiderSession": {
+        "type": "object",
+        "required": [
+          "token",
+          "token_type",
+          "session_epoch",
+          "expires_at"
+        ],
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "token_type": {
+            "type": "string",
+            "const": "Bearer"
+          },
+          "session_epoch": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       }

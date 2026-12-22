@@ -18,7 +18,7 @@ func scanActor(row pgx.Row) (auth.ActorRecord, error) {
 	var a auth.ActorRecord
 	var role string
 	var hash *string
-	err := row.Scan(&a.ID, &role, &a.Enabled, &a.TokenVersion, &hash)
+	err := row.Scan(&a.ID, &role, &a.Enabled, &a.TokenVersion, &hash, &a.CohortID)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return auth.ActorRecord{}, auth.ErrNotFound
 	}
@@ -36,7 +36,7 @@ func scanActor(row pgx.Row) (auth.ActorRecord, error) {
 // are treated as nonexistent so a half-seeded token can never authenticate.
 func (s *ActorStore) GetActor(ctx context.Context, id uuid.UUID) (auth.ActorRecord, error) {
 	return scanActor(s.Pool.QueryRow(ctx, `
-		SELECT a.id, a.role, a.enabled AND (c.id IS NULL OR c.status = 'READY'), a.token_version, a.password_hash
+		SELECT a.id, a.role, a.enabled AND (c.id IS NULL OR c.status = 'READY'), a.token_version, a.password_hash, a.cohort_id
 		FROM actors a LEFT JOIN eval_cohorts c ON c.id = a.cohort_id
 		WHERE a.id = $1`, id))
 }
@@ -44,7 +44,7 @@ func (s *ActorStore) GetActor(ctx context.Context, id uuid.UUID) (auth.ActorReco
 // FindByUsername loads a provisioned (login-capable) actor.
 func (s *ActorStore) FindByUsername(ctx context.Context, username string) (auth.ActorRecord, error) {
 	return scanActor(s.Pool.QueryRow(ctx, `
-		SELECT id, role, enabled, token_version, password_hash FROM actors WHERE username = $1`, username))
+		SELECT id, role, enabled, token_version, password_hash, cohort_id FROM actors WHERE username = $1`, username))
 }
 
 // UpsertAdmin creates an admin, or resets an existing admin's password and

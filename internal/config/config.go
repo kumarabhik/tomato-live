@@ -46,6 +46,9 @@ type Config struct {
 	AutoCancelUnpaidAfter     time.Duration
 	AutoCancelUnacceptedAfter time.Duration
 
+	// DispatchRadiiKm is the ascending nearest-rider search ladder.
+	DispatchRadiiKm []float64
+
 	// CORSAllowedOrigins is an exact-match allowlist; empty disables CORS.
 	CORSAllowedOrigins []string
 	WorkerConcurrency  int
@@ -116,6 +119,15 @@ func LoadFrom(getenv func(string) string) (Config, error) {
 	c.WebhookFutureSk = secs("WEBHOOK_FUTURE_SKEW_SECONDS", 30, 0)
 	c.OfferTTL = secs("OFFER_TTL_SECONDS", 30, 1)
 	c.RiderOffline = secs("RIDER_OFFLINE_SECONDS", 60, 1)
+	// The 30s offer and 60s offline timings are contract values (brief,
+	// design §1). Shortened test timings exist only in-process in tests and
+	// can never be deployed through configuration.
+	if c.OfferTTL != 30*time.Second {
+		errs = append(errs, errors.New("OFFER_TTL_SECONDS: the contract value is 30"))
+	}
+	if c.RiderOffline != 60*time.Second {
+		errs = append(errs, errors.New("RIDER_OFFLINE_SECONDS: the contract value is 60"))
+	}
 	c.OfflineRevokeGrace = secs("OFFLINE_REVOKE_GRACE_SECONDS", 600, 1)
 	// Auto-cancel policies default off in eval and on in normal mode.
 	c.AutoCancelUnpaid = boolVar("AUTO_CANCEL_UNPAID", !c.EvalMode)
@@ -143,6 +155,15 @@ func LoadFrom(getenv func(string) string) (Config, error) {
 		errs = append(errs, errors.New("WORKER_CONCURRENCY: integer 1..64"))
 	}
 	c.WorkerConcurrency = wc
+	prev := 0.0
+	for _, f := range strings.Split(get("DISPATCH_RADII_KM", "2,5,10"), ",") {
+		v, err := strconv.ParseFloat(strings.TrimSpace(f), 64)
+		if err != nil || v <= prev || v > 20000 {
+			errs = append(errs, errors.New("DISPATCH_RADII_KM: strictly ascending positive km values, e.g. 2,5,10"))
+			break
+		}
+		c.DispatchRadiiKm, prev = append(c.DispatchRadiiKm, v), v
+	}
 	c.PrepEstimate = secs("PREP_ESTIMATE_SECONDS", 900, 1)
 	c.DispatchAllowance = secs("DISPATCH_ALLOWANCE_SECONDS", 120, 0)
 	c.PickupDwell = secs("PICKUP_DWELL_SECONDS", 60, 0)

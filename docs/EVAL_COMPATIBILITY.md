@@ -121,5 +121,17 @@ Any mismatch: capture sanitized request/response, expected brief behavior, class
 - Replayed create: the stored `201` body byte-for-byte plus `Idempotent-Replayed: true` (A21).
 - Webhook acknowledgement: `200 {"received":true,"event_id","outcome","duplicate"}`; outcomes `APPLIED`, `EXTRA_PAYMENT`, `LATE_PAYMENT_CANCELLED` (A15/A16).
 - Unknown restaurant on create: `422 UNKNOWN_RESTAURANT`. Unknown order on webhook: `404 ORDER_NOT_FOUND`, audited, id not consumed.
-- READY before P1: `501 DISPATCH_NOT_READY`, order unchanged, no job written.
+- READY before P1: `501 DISPATCH_NOT_READY`, order unchanged, no job written. **Superseded in Batch 3 (P1-04):** READY is `200`, commits a durable `dispatch:<order>:<generation>` job in the same transaction, and dispatch runs asynchronously in the worker.
 - Status aliases `new_status`/`newStatus` are accepted only in EVAL_MODE (A11). Outside EVAL_MODE unknown status-body fields are rejected.
+
+## 6. P1 implementation notes (batch 3)
+
+All of these are our documented choices, not evaluator facts.
+
+- **Legacy ping preserved.** `{"lat":…,"lng":…}` with the hook's rider token is accepted in server arrival order. `lat`/`lng` must be bare JSON numbers. Optional fields: `seq` (alias `sequence`, must agree if both are given), `accuracy` (m, 0–100000), `speed_mps` (0–100), `heading` (0–360). Unknown fields are ignored.
+- **Location response:** `200 {"accepted":true,"rider_id","server_time","position_quality","session_aware"}`.
+- **Strict sessions are opt-in.** Strict mode starts at `POST /api/riders/{id}/session`. Evaluator riders that never call it stay on the legacy path.
+- **Offers list:** exactly `{"offers":[{"offer_id","order_id"}]}`. It lists pending offers whose DB deadline has not passed, with no extra keys.
+- **Eligibility:** heartbeat < 60 s and a trustworthy fix < 55 s. Fixes with accuracy > 100 m count as a heartbeat only. A rider with no Redis data is UNKNOWN and is not offered work. Seeded hook riders are fresh for the first 60 s after the hook.
+- **Radius ladder:** 2/5/10 km (configurable). Eval cohorts are searched in their own GEO scope with no geofence. The zero-rider fallback reaches only riders sending real pings.
+- **Offer lifetime:** exactly 30 s from DB `clock_timestamp()` at reservation. Expiry releases the exact claim and redispatches with a new generation.

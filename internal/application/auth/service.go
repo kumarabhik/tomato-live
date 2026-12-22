@@ -15,6 +15,13 @@ import (
 type Principal struct {
 	ID   uuid.UUID
 	Role Role
+	// CohortID is the actor's eval cohort (nil for normal-mode actors). It
+	// selects the rider's location scope server-side.
+	CohortID *uuid.UUID
+	// SessionEpoch is set for session-aware rider tokens only.
+	SessionEpoch *int64
+	// TokenVersion is the verified token version (needed to re-issue).
+	TokenVersion int
 }
 
 // ActorRecord is the authority for whether a token is still acceptable.
@@ -24,6 +31,7 @@ type ActorRecord struct {
 	Enabled      bool
 	TokenVersion int
 	PasswordHash string // empty for seeded actors without login
+	CohortID     *uuid.UUID
 }
 
 // ActorStore is the persistence port used by Service.
@@ -68,7 +76,7 @@ func (s *Service) Authenticate(ctx context.Context, bearer string) (Principal, e
 	if !a.Enabled || a.Role != c.Role || a.TokenVersion != c.TokenVersion {
 		return Principal{}, ErrInvalidToken
 	}
-	return Principal{ID: id, Role: a.Role}, nil
+	return Principal{ID: id, Role: a.Role, CohortID: a.CohortID, SessionEpoch: c.SessionEpoch, TokenVersion: c.TokenVersion}, nil
 }
 
 // LoginResult is returned by Login.

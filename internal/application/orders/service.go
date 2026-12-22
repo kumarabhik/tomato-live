@@ -302,7 +302,7 @@ func MapRuleError(err error) error {
 	}
 	e := apperr.New(kind, re.Code, re.Message)
 	if re.Class == order.ClassNotReady {
-		e = e.WithDetails(map[string]any{"roadmap_ticket": "P1-07"})
+		e = e.WithDetails(map[string]any{"roadmap_ticket": "P1-04"})
 	}
 	return e
 }

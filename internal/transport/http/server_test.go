@@ -19,7 +19,9 @@ import (
 
 	"tomatolive/api"
 	"tomatolive/internal/application/auth"
+	"tomatolive/internal/application/dispatch"
 	"tomatolive/internal/application/eval"
+	"tomatolive/internal/application/location"
 	"tomatolive/internal/application/orders"
 	"tomatolive/internal/application/payments"
 	httpapi "tomatolive/internal/transport/http"
@@ -94,6 +96,14 @@ type harness struct {
 	fe     *fakeEval
 }
 
+// emptyOffers is a dispatch.Store with no offers (only PendingOffers is
+// reachable from HTTP).
+type emptyOffers struct{ dispatch.Store }
+
+func (emptyOffers) PendingOffers(context.Context, uuid.UUID) ([]dispatch.OfferRef, error) {
+	return nil, nil
+}
+
 func newHarness(t *testing.T, evalMode bool, pgErr, redisErr error) *harness {
 	t.Helper()
 	tk, err := auth.NewTokens(key, "tomato-live", "tomato-live-api")
@@ -118,6 +128,10 @@ func newHarness(t *testing.T, evalMode bool, pgErr, redisErr error) *harness {
 		Orders:      &orders.Service{Cfg: orders.Config{EvalMode: evalMode}},
 		Payments:    &payments.Service{Cfg: payments.Config{Secret: []byte("unit-test-webhook-secret"), MaxAge: 300 * time.Second, FutureSkew: 30 * time.Second}},
 		CORSOrigins: []string{"https://ui.example.com"},
+		// Offers read an empty in-memory store; location tests here only
+		// exercise validation that precedes Redis.
+		Dispatch: &dispatch.Service{Store: emptyOffers{}},
+		Location: &location.Service{},
 	})
 	return &harness{h: h, srv: s, tokens: tk, actors: actors, fe: fe}
 }
@@ -211,8 +225,24 @@ func TestErrorEnvelopeAndAuthPolicy(t *testing.T) {
 	assertEnvelope(t, h.do("POST", "/api/riders/"+riderA.String()+"/offers/xyz/accept", tokA, nil), 400, "INVALID_REQUEST")
 
 	// Authorized callers of unimplemented routes get an honest 501.
+	custID := uuid.New()
+	custTok := h.token(t, custID, auth.RoleCustomer)
+	assertEnvelope(t, h.do("GET", "/api/orders/"+order+"/track", custTok, nil), 501, "FEATURE_NOT_READY")
+	assertEnvelope(t, h.do("POST", "/api/riders/"+riderA.String()+"/offers/"+uuid.NewString()+"/accept", tokA, nil), 501, "FEATURE_NOT_READY")
+	// Offers (P1-09) answer the exact contract shape, empty when none.
 	rec := h.do("GET", "/api/riders/"+riderA.String()+"/offers", tokA, nil)
-	assertEnvelope(t, rec, 501, "FEATURE_NOT_READY")
+	if rec.Code != 200 || strings.TrimSpace(rec.Body.String()) != `{"offers":[]}` {
+		t.Fatalf("offers exact empty shape: %d %s", rec.Code, rec.Body.String())
+	}
+	// Location (P1-05) validates strictly before touching Redis.
+	for _, b := range []string{`{"lat":1}`, `{"lng":1}`, `{"lat":"1","lng":1}`, `{"lat":91,"lng":1}`, `{"lat":1,"lng":181}`,
+		`{"lat":85.06,"lng":1}`, `[]`, `{"lat":1,"lng":1,"seq":-1}`, `{"lat":1,"lng":1,"seq":1.5}`, `{"lat":1,"lng":1,"accuracy":-3}`,
+		`{"lat":1,"lng":1,"seq":2,"sequence":3}`, `{"lat":1,"lng":1}{"x":1}`, `{"lat":null,"lng":1}`} {
+		r := h.do("POST", "/api/riders/"+riderA.String()+"/location", tokA, []byte(b))
+		if r.Code != 400 {
+			t.Fatalf("location body %s: want 400 got %d %s", b, r.Code, r.Body.String())
+		}
+	}
 	// Implemented routes validate before touching storage.
 	assertEnvelope(t, h.do("POST", "/api/orders", cust, []byte(`{}`)), 400, "IDEMPOTENCY_KEY_REQUIRED")
 	assertEnvelope(t, h.do("POST", "/api/payments/webhook", "", []byte(`{}`)), 401, "INVALID_SIGNATURE")
@@ -286,7 +316,9 @@ func TestEvalHookExactShape(t *testing.T) {
 	var riderID, riderTok string
 	_ = json.Unmarshal(raw["riders"][0]["id"], &riderID)
 	_ = json.Unmarshal(raw["riders"][0]["token"], &riderTok)
-	assertEnvelope(t, h.do("GET", "/api/riders/"+riderID+"/offers", riderTok, nil), 501, "FEATURE_NOT_READY")
+	if rec := h.do("GET", "/api/riders/"+riderID+"/offers", riderTok, nil); rec.Code != 200 || strings.TrimSpace(rec.Body.String()) != `{"offers":[]}` {
+		t.Fatalf("eval rider token on own offers: %d %s", rec.Code, rec.Body.String())
+	}
 
 	// Validation errors use the envelope.
 	assertEnvelope(t, h.do("POST", "/api/eval/actors", "", []byte(`{"riders":1,"near":{"lat":1,"lng":1}}`)), 400, "INVALID_REQUEST")
