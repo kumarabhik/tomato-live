@@ -1,0 +1,13 @@
+{
+  "backend_sha": "3dfc67252dd2995e47ec4182f4afb485345573ab",
+  "seed": 20261229,
+  "requested_orders": 300,
+  "database_orders": 300,
+  "database_idempotency_rows": 300,
+  "offers": 200,
+  "claims": 200,
+  "live_claims": 200,
+  "capacity_violations": 0,
+  "duplicate_physical_slot_violations": 0,
+  "timing_metrics": "not recorded: metrics output path was invalid; direct database accounting is authoritative"
+}

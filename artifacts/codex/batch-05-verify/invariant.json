@@ -1,0 +1,400 @@
+{
+  "checked_at": "2026-12-22T17:25:26.1235826Z",
+  "database": "configured database",
+  "read_only": true,
+  "population": {
+    "dispatch_jobs": 186,
+    "offers": 86,
+    "order_events": 340,
+    "orders": 40,
+    "payment_events": 40,
+    "payment_receipts": 40,
+    "refunds": 10,
+    "rider_slots": 20,
+    "riders": 10,
+    "route_stops": 20,
+    "slot_claims": 86,
+    "wake_events": 66
+  },
+  "results": [
+    {
+      "name": "idempotency customer matches order customer",
+      "invariant": "I01",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 40
+    },
+    {
+      "name": "orders have exactly one idempotency row",
+      "invariant": "I01",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 40
+    },
+    {
+      "name": "cancelled orders are not cancelled after pickup",
+      "invariant": "I02",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 40
+    },
+    {
+      "name": "orders past PLACED are paid",
+      "invariant": "I02",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 40
+    },
+    {
+      "name": "orders past PLACED have an applied receipt",
+      "invariant": "I02",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 40
+    },
+    {
+      "name": "at most one live claim per order",
+      "invariant": "I03",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 86
+    },
+    {
+      "name": "at most one pending offer per order",
+      "invariant": "I03",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 86
+    },
+    {
+      "name": "at most one live claim per physical slot",
+      "invariant": "I04",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 86
+    },
+    {
+      "name": "live claims stay within rider capacity",
+      "invariant": "I04",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 86
+    },
+    {
+      "name": "rider owns exactly numbered capacity slots",
+      "invariant": "I04",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 10
+    },
+    {
+      "name": "pending offers have one matching reserved claim",
+      "invariant": "I05",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 86
+    },
+    {
+      "name": "reserved claims point to pending offers",
+      "invariant": "I05",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 86
+    },
+    {
+      "name": "accepted offers have matching assignment history",
+      "invariant": "I06",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 86
+    },
+    {
+      "name": "assigned claims have accepted offers and legal order state",
+      "invariant": "I06",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 86
+    },
+    {
+      "name": "picked-up orders have one live assigned claim",
+      "invariant": "I06",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 40
+    },
+    {
+      "name": "accepted offers are strictly before expiry",
+      "invariant": "I07",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 86
+    },
+    {
+      "name": "delivered orders have a delivered release",
+      "invariant": "I08",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 40
+    },
+    {
+      "name": "delivered release belongs to delivered order",
+      "invariant": "I08",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 86
+    },
+    {
+      "name": "pending offers require READY and PAID orders",
+      "invariant": "I08",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 86
+    },
+    {
+      "name": "released claims have release after reservation",
+      "invariant": "I08",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 86
+    },
+    {
+      "name": "terminal orders have no active route stops",
+      "invariant": "I08",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 20
+    },
+    {
+      "name": "terminal orders have no live claim",
+      "invariant": "I08",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 86
+    },
+    {
+      "name": "applied receipt amount equals order total",
+      "invariant": "I09",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 40
+    },
+    {
+      "name": "at most one applied receipt per order",
+      "invariant": "I09",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 40
+    },
+    {
+      "name": "completed refunds have provider movement",
+      "invariant": "I09",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 10
+    },
+    {
+      "name": "non-applied receipts have a refund",
+      "invariant": "I09",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 40
+    },
+    {
+      "name": "payment outcome agrees with applied flag",
+      "invariant": "I09",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 40
+    },
+    {
+      "name": "processed payment event has exactly one receipt",
+      "invariant": "I09",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 40
+    },
+    {
+      "name": "provider movement has refund record",
+      "invariant": "I09",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 10
+    },
+    {
+      "name": "receipt event and order agree",
+      "invariant": "I09",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 40
+    },
+    {
+      "name": "refund count and amount match each receipt",
+      "invariant": "I09",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 40
+    },
+    {
+      "name": "refund idempotency key is canonical",
+      "invariant": "I09",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 10
+    },
+    {
+      "name": "settled net amount agrees with payment status",
+      "invariant": "I09",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 40
+    },
+    {
+      "name": "order events have an outbox row",
+      "invariant": "I10",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 340
+    },
+    {
+      "name": "pending offers have an expiry job",
+      "invariant": "I10",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 86
+    },
+    {
+      "name": "refunds have a durable refund job",
+      "invariant": "I10",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 10
+    },
+    {
+      "name": "released claims have a durable wake event",
+      "invariant": "I10",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 86
+    },
+    {
+      "name": "order event sequence has no gaps",
+      "invariant": "I11",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 40
+    },
+    {
+      "name": "public version has no gaps",
+      "invariant": "I11",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 40
+    },
+    {
+      "name": "public version is increasing with event sequence",
+      "invariant": "I11",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 204
+    },
+    {
+      "name": "",
+      "invariant": "I12",
+      "status": "PENDING",
+      "violations": 0,
+      "rows_examined": 0,
+      "details": "location freshness and SSE visibility are Redis/stream-backed and are not queryable by this SQL checker"
+    },
+    {
+      "name": "dispatch jobs are not DEAD",
+      "invariant": "I13",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 186
+    },
+    {
+      "name": "offer/job generation is not ahead of order",
+      "invariant": "I13",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 86
+    },
+    {
+      "name": "running jobs have leases and done jobs completion",
+      "invariant": "I13",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 186
+    },
+    {
+      "name": "",
+      "invariant": "I14",
+      "status": "PENDING",
+      "violations": 0,
+      "rows_examined": 0,
+      "details": "support tools and evidence are not represented in the inspected relational schema"
+    },
+    {
+      "name": "offline revoke never occurs at or after pickup",
+      "invariant": "I15",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 86
+    },
+    {
+      "name": "revoked rider is not offered same order again",
+      "invariant": "I15",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 86
+    },
+    {
+      "name": "",
+      "invariant": "I16",
+      "status": "PENDING",
+      "violations": 0,
+      "rows_examined": 0,
+      "details": "full session-epoch behavior requires Redis and API checks; only the rider session_epoch column is queryable here"
+    },
+    {
+      "name": "PICKED_UP assigned orders have only dropoff stop",
+      "invariant": "I17",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 86
+    },
+    {
+      "name": "READY assigned orders have pickup and dropoff stops",
+      "invariant": "I17",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 86
+    },
+    {
+      "name": "active route stops have unique order/type",
+      "invariant": "I17",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 20
+    },
+    {
+      "name": "active stops match live claim identity",
+      "invariant": "I17",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 20
+    },
+    {
+      "name": "processed payment event amount equals order total",
+      "invariant": "I18",
+      "status": "PASS",
+      "violations": 0,
+      "rows_examined": 40
+    }
+  ],
+  "pending_invariants": [
+    "I12",
+    "I14",
+    "I16"
+  ]
+}
