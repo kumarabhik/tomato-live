@@ -1,0 +1,112 @@
+package simulator
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"strings"
+	"time"
+)
+
+type Actor struct {
+	ID       string `json:"id"`
+	Token    string `json:"token"`
+	Capacity int    `json:"capacity,omitempty"`
+}
+type ActorResponse struct {
+	Riders      []Actor `json:"riders"`
+	Restaurants []Actor `json:"restaurants"`
+	Customers   []Actor `json:"customers"`
+}
+type Order struct {
+	ID     string      `json:"id"`
+	Status string      `json:"status"`
+	Total  json.Number `json:"total"`
+}
+type Offer struct {
+	OfferID string `json:"offer_id"`
+	OrderID string `json:"order_id"`
+}
+
+type Client struct {
+	base    string
+	http    *http.Client
+	metrics *Metrics
+}
+
+func NewClient(base string, timeout time.Duration, metrics *Metrics) *Client {
+	return &Client{base: strings.TrimRight(base, "/"), http: &http.Client{Timeout: timeout}, metrics: metrics}
+}
+func (c *Client) do(ctx context.Context, method, path string, body []byte, token, idem, signature string, out any) error {
+	start := time.Now()
+	req, err := http.NewRequestWithContext(ctx, method, c.base+path, bytes.NewReader(body))
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	if token != "" {
+		req.Header.Set("Authorization", "Bearer "+token)
+	}
+	if idem != "" {
+		req.Header.Set("Idempotency-Key", idem)
+	}
+	if signature != "" {
+		req.Header.Set("X-Signature", signature)
+	}
+	resp, err := c.http.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	raw, readErr := io.ReadAll(resp.Body)
+	if c.metrics != nil {
+		c.metrics.Record(path, resp.StatusCode, time.Since(start))
+	}
+	if readErr != nil {
+		return readErr
+	}
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return fmt.Errorf("%s %s: HTTP %d: %s", method, path, resp.StatusCode, strings.TrimSpace(string(raw)))
+	}
+	if out != nil && len(raw) > 0 {
+		return json.Unmarshal(raw, out)
+	}
+	return nil
+}
+func (c *Client) Actors(ctx context.Context, nR, nRest, nCust, capacity int, nearLat, nearLng float64) (ActorResponse, error) {
+	body, _ := json.Marshal(map[string]any{"riders": nR, "restaurants": nRest, "customers": nCust, "near": map[string]float64{"lat": nearLat, "lng": nearLng}, "rider_capacity": capacity})
+	var out ActorResponse
+	err := c.do(ctx, http.MethodPost, "/api/eval/actors", body, "", "", "", &out)
+	return out, err
+}
+func (c *Client) CreateOrder(ctx context.Context, customer, idem string, restaurant string, total float64, lat, lng float64) (Order, error) {
+	body, _ := json.Marshal(map[string]any{"restaurant_id": restaurant, "total": total, "dropoff": map[string]float64{"lat": lat, "lng": lng}, "items": []map[string]any{{"name": "Simulator meal", "quantity": 1, "price": total}}})
+	var out Order
+	err := c.do(ctx, http.MethodPost, "/api/orders", body, customer, idem, "", &out)
+	return out, err
+}
+func (c *Client) Webhook(ctx context.Context, secret, orderID string, total float64) error {
+	body := []byte(fmt.Sprintf(`{"id":"%s","type":"payment.succeeded","data":{"order_id":"%s","amount":%.2f}}`, orderID, orderID, total))
+	return c.do(ctx, http.MethodPost, "/api/payments/webhook", body, "", "", SignWebhook(secret, body, time.Now()), nil)
+}
+func (c *Client) Status(ctx context.Context, orderID, status, token string) error {
+	body, _ := json.Marshal(map[string]string{"status": status})
+	return c.do(ctx, http.MethodPost, "/api/orders/"+orderID+"/status", body, token, "", "", nil)
+}
+func (c *Client) Location(ctx context.Context, rider Actor, lat, lng float64) error {
+	body, _ := json.Marshal(map[string]float64{"lat": lat, "lng": lng})
+	return c.do(ctx, http.MethodPost, "/api/riders/"+rider.ID+"/location", body, rider.Token, "", "", nil)
+}
+func (c *Client) Offers(ctx context.Context, rider Actor) ([]Offer, error) {
+	var out struct {
+		Offers []Offer `json:"offers"`
+	}
+	err := c.do(ctx, http.MethodGet, "/api/riders/"+rider.ID+"/offers", nil, rider.Token, "", "", &out)
+	return out.Offers, err
+}
+func (c *Client) Accept(ctx context.Context, rider Actor, offer Offer) error {
+	return c.do(ctx, http.MethodPost, "/api/riders/"+rider.ID+"/offers/"+offer.OfferID+"/accept", []byte(`{}`), rider.Token, "", "", nil)
+}
