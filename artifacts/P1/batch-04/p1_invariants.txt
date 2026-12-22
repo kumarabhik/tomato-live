@@ -1,0 +1,72 @@
+== P1 dispatch invariant checks (each violations column must be 0) ==
+                                         check                                         | violations 
+---------------------------------------------------------------------------------------+------------
+ I03 orders with more than one live claim                                              |          0
+ I03 orders with more than one PENDING offer                                           |          0
+ I04 physical slots with more than one live claim                                      |          0
+ I04 riders with more live claims than capacity                                        |          0
+ I04 live claims on a slot number above rider capacity                                 |          0
+ I05 PENDING offers without exactly one matching RESERVED claim                        |          0
+ I05 RESERVED claims whose offer is not PENDING                                        |          0
+ I06 ASSIGNED claims without an ACCEPTED offer or outside READY/PICKED_UP              |          0
+ I07 offers accepted at or after their deadline                                        |          0
+ I08 terminal orders holding a live claim                                              |          0
+ I08 PENDING offers on orders that are not READY+PAID                                  |          0
+ I08 released claims with release before reservation                                   |          0
+ I10 PENDING offers without their EXPIRE_OFFER job due by the deadline                 |          0
+ I10 READY orders without a dispatch job for their current generation                  |          0
+ I10 released claims without a durable wake event                                      |          0
+ I13 offers or jobs ahead of their order generation                                    |          0
+ I13 READY/later orders that never got a dispatch generation                           |          0
+ D08 offers to a rider outside the restaurant cohort (non-fallback)                    |          0
+ D04 offer lifetime is not the 30 s contract                                           |          0
+ history: offers that left PENDING without an end/accept time (constraint cross-check) |          0
+ history: claims RELEASED without a reason (constraint cross-check)                    |          0
+ D06 offer audit events that bumped the public version                                 |          0
+ D06 assignment events that did not bump the public version                            |          0
+ wake: RUNNING without lease (constraint cross-check)                                  |          0
+ stops: duplicate active stop per order and type                                       |          0
+ I06 ACCEPTED offers whose claim was never assigned or assigned at another time        |          0
+ I06 PICKED_UP orders without exactly one live ASSIGNED claim                          |          0
+ I08 DELIVERED orders without exactly one claim released DELIVERED                     |          0
+ I08 claims released DELIVERED on orders that are not DELIVERED                        |          0
+ I08 terminal orders with active stops                                                 |          0
+ I17 active stops whose claim is not a live ASSIGNED claim of that rider and order     |          0
+ I17 ASSIGNED READY orders without exactly an active PICKUP and DROPOFF                |          0
+ I17 ASSIGNED PICKED_UP orders without exactly one active DROPOFF and no PICKUP        |          0
+ I17 active pickup not before its dropoff                                              |          0
+ I17 riders whose active stop positions are not 0..n-1                                 |          0
+ I17 inactive stops without an end reason (constraint cross-check)                     |          0
+ I15 assignments revoked at or after pickup                                            |          0
+ I15 revoked rider offered the same order again                                        |          0
+
+== P1 population (context, not violations) ==
+     what      |         state         | count 
+---------------+-----------------------+-------
+ dispatch_jobs | DISPATCH_ORDER:DONE   |   342
+ dispatch_jobs | DISPATCH_ORDER:QUEUED |   130
+ dispatch_jobs | EXPIRE_OFFER:DONE     |   339
+ dispatch_jobs | EXPIRE_OFFER:QUEUED   |     3
+ offers        | ACCEPTED              |    16
+ offers        | CANCELLED             |    40
+ offers        | DECLINED              |     5
+ offers        | EXPIRED               |   281
+ orders        | ACCEPTED              |    81
+ orders        | CANCELLED             |   147
+ orders        | DELIVERED             |    10
+ orders        | PICKED_UP             |     3
+ orders        | PLACED                |   190
+ orders        | READY                 |   130
+ route_stops   | ACTIVE:DROPOFF        |     3
+ route_stops   | ENDED:CANCELLED       |     6
+ route_stops   | ENDED:COMPLETED       |    23
+ slot_claims   | ASSIGNED              |     3
+ slot_claims   | RELEASED:CANCELLED    |    43
+ slot_claims   | RELEASED:DECLINED     |     5
+ slot_claims   | RELEASED:DELIVERED    |    10
+ slot_claims   | RELEASED:EXPIRED      |   281
+ wake_events   | QUEUED:CANCELLED      |    43
+ wake_events   | QUEUED:DECLINED       |     5
+ wake_events   | QUEUED:DELIVERED      |    10
+ wake_events   | QUEUED:EXPIRED        |   281
+

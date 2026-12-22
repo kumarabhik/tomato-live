@@ -1,0 +1,12 @@
+M1 guarded accept ignores the DB deadline (UPDATE guard + CHECK): DETECTED by TestAcceptAfterDeadlineExpiresAndRedispatches: assignment_test.go:201: want 409 got 200: {"id":"8b19e4bd-a79b-41c8-a644-2c579db6bfa8","status":"READY","total":499.00,"payment_status":"PAID","assignment":{"assignment_id":"33d8db
+M2 delivery does not release the claim: DETECTED by TestPickupDeliveryReleaseAndStopPlan: assignment_test.go:390: claim released DELIVERED once: got 0 want 1
+M3 revoke READY guard removed (candidate query + locked check): DETECTED by TestOfflineRevokeNeverWithoutKnownStaleEvidence: revoke_test.go:122: revoked without known stale pre-pickup evidence: n=1 err=<nil>
+M4 rider assignment fence ignored: DETECTED by TestRiderAssignmentFence: order_test.go:153: stale fence accepted
+M5 UNKNOWN presence treated as known offline: DETECTED by TestOfflineRevokeNeverWithoutKnownStaleEvidence: revoke_test.go:122: revoked without known stale pre-pickup evidence: n=1 err=<nil>
+M6 pickup leaves the PICKUP stop active: DETECTED by TestPickupDeliveryReleaseAndStopPlan: assignment_test.go:371: plan after pickup B: [PICKUP:d24e6587 DROPOFF:d24e6587 PICKUP:0bf2846b DROPOFF:0bf2846b] contiguous=true
+M7 revoke keeps the revoked rider's stops: DETECTED by TestOfflineRevokeBeforePickup: revoke_test.go:68: stops ended REVOKED: got 0 want 2
+M8 late accept returns 409 but rolls back the expiry: DETECTED by TestAcceptAfterDeadlineExpiresAndRedispatches: assignment_test.go:202: offer expired by the accept: got 0 want 1
+M9 cancel after accept leaves the stops active: DETECTED by TestPickupDeliveryReleaseAndStopPlan: assignment_test.go:408: stops ended CANCELLED: got 0 want 2
+
+9/9 mutations detected; all mutated files restored (sha256 verified)
+mutation_exit=0

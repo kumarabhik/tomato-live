@@ -1,0 +1,27 @@
+?   	tomatolive/api	[no test files]
+?   	tomatolive/cmd/tomato	[no test files]
+?   	tomatolive/internal/application/apperr	[no test files]
+ok  	tomatolive/internal/application/auth	1.618s
+?   	tomatolive/internal/application/dispatch	[no test files]
+ok  	tomatolive/internal/application/eval	1.424s
+?   	tomatolive/internal/application/location	[no test files]
+ok  	tomatolive/internal/application/orders	0.989s
+ok  	tomatolive/internal/application/payments	1.465s
+ok  	tomatolive/internal/config	1.064s
+ok  	tomatolive/internal/domain/dispatch	0.845s
+ok  	tomatolive/internal/domain/eta	1.134s
+ok  	tomatolive/internal/domain/geo	1.084s
+ok  	tomatolive/internal/domain/money	1.256s
+ok  	tomatolive/internal/domain/order	0.863s
+?   	tomatolive/internal/domain/payment	[no test files]
+ok  	tomatolive/internal/domain/presence	1.202s
+ok  	tomatolive/internal/infrastructure/jobs	1.005s
+?   	tomatolive/internal/infrastructure/postgres	[no test files]
+?   	tomatolive/internal/infrastructure/redis	[no test files]
+?   	tomatolive/internal/jsonx	[no test files]
+?   	tomatolive/internal/testutil	[no test files]
+ok  	tomatolive/internal/transport/http	2.108s
+?   	tomatolive/internal/worker	[no test files]
+?   	tomatolive/migrations	[no test files]
+?   	tomatolive/tests/integration	[no test files]
+unit_exit=0
