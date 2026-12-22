@@ -1063,26 +1063,6 @@
           }
         }
       },
-      "NotReady": {
-        "description": "Contract route not implemented yet",
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/ErrorEnvelope"
-            },
-            "example": {
-              "error": {
-                "code": "FEATURE_NOT_READY",
-                "message": "This endpoint is part of the contract but is not implemented yet.",
-                "request_id": "uuid",
-                "details": {
-                  "roadmap_ticket": "P0-11"
-                }
-              }
-            }
-          }
-        }
-      },
       "TooManyStreams": {
         "description": "Too many open tracking streams (TOO_MANY_STREAMS)",
         "content": {
