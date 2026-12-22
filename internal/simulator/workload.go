@@ -1,0 +1,243 @@
+package simulator
+
+import (
+	"context"
+	"fmt"
+	"math/rand"
+	"sync"
+	"time"
+)
+
+type riderState struct {
+	actor    Actor
+	mu       sync.Mutex
+	lat, lng float64
+	offline  bool
+}
+
+// OrderSpec is the deterministic, backend-independent input to one order.
+// The HTTP runner consumes these specs; it never derives IDs from server state.
+type OrderSpec struct {
+	Index                          int
+	Key                            string
+	Total                          float64
+	Lat, Lng                       float64
+	CustomerIndex, RestaurantIndex int
+}
+
+func GenerateOrderSpecs(c Config) []OrderSpec {
+	out := make([]OrderSpec, c.Orders)
+	for i := range out {
+		out[i] = OrderSpec{Index: i, Key: fmt.Sprintf("sim-%d-order-%06d", c.Seed, i), Total: float64(499 + i%7),
+			Lat: 12.9761 + float64(i%c.GeoClusters)*.001, Lng: 77.6012 + float64(i%c.GeoClusters)*.001,
+			CustomerIndex: i % max(1, c.Customers), RestaurantIndex: i % max(1, c.Restaurants)}
+	}
+	return out
+}
+
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
+}
+
+type Runner struct {
+	Config  Config
+	Client  *Client
+	Metrics *Metrics
+	rng     *rand.Rand
+	rngMu   sync.Mutex
+	riders  []riderState
+	actors  ActorResponse
+	mu      sync.Mutex
+	orders  map[string]Order
+}
+
+func (r *Runner) random() float64 { r.rngMu.Lock(); defer r.rngMu.Unlock(); return r.rng.Float64() }
+
+func NewRunner(cfg Config, client *Client, metrics *Metrics) *Runner {
+	return &Runner{Config: cfg, Client: client, Metrics: metrics, rng: cfg.RNG(), orders: map[string]Order{}}
+}
+
+func (r *Runner) Run(ctx context.Context) error {
+	if err := r.Config.Validate(); err != nil {
+		return err
+	}
+	actors, err := r.Client.Actors(ctx, r.Config.Riders, r.Config.Restaurants, r.Config.Customers, r.Config.Capacity, 12.9716, 77.5946)
+	if err != nil {
+		return err
+	}
+	r.actors = actors
+	for i, a := range actors.Riders {
+		r.riders = append(r.riders, riderState{actor: a, lat: 12.9716 + float64(i%10)*.001, lng: 77.5946 + float64(i/10)*.001})
+	}
+	workCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	var wg sync.WaitGroup
+	for i := range r.riders {
+		wg.Add(1)
+		go func(i int) { defer wg.Done(); r.moveRider(workCtx, i) }(i)
+	}
+	for i := range actors.Riders {
+		wg.Add(1)
+		go func(i int) { defer wg.Done(); r.pollRider(workCtx, i) }(i)
+	}
+	r.generateOrders(workCtx, &wg)
+	if r.Config.NoDelivery {
+		cancel()
+	}
+	select {
+	case <-ctx.Done():
+		cancel()
+	case <-time.After(r.Config.DeliveryDuration + 2*time.Second):
+		cancel()
+	}
+	wg.Wait()
+	r.Metrics.Finish()
+	return nil
+}
+
+func (r *Runner) generateOrders(ctx context.Context, wg *sync.WaitGroup) {
+	if r.Config.Orders == 0 {
+		return
+	}
+	delay := r.Config.Duration / time.Duration(r.Config.Orders/r.Config.Burst+1)
+	if delay < time.Millisecond {
+		delay = time.Millisecond
+	}
+	for i, spec := range GenerateOrderSpecs(r.Config) {
+		select {
+		case <-ctx.Done():
+			return
+		default:
+		}
+		if i > 0 {
+			select {
+			case <-ctx.Done():
+				return
+			case <-time.After(delay):
+			}
+		}
+		customer := r.actors.Customers[spec.CustomerIndex]
+		restaurant := r.actors.Restaurants[spec.RestaurantIndex]
+		wg.Add(1)
+		go func(customer, restaurant Actor, key string, total, lat, lng float64) {
+			defer wg.Done()
+			r.createOrder(ctx, customer, restaurant, key, total, lat, lng)
+		}(customer, restaurant, spec.Key, spec.Total, spec.Lat, spec.Lng)
+	}
+}
+func (r *Runner) createOrder(ctx context.Context, customer, restaurant Actor, key string, total, lat, lng float64) {
+	order, err := r.Client.CreateOrder(ctx, customer.Token, key, restaurant.ID, total, lat, lng)
+	if err != nil {
+		return
+	}
+	r.mu.Lock()
+	r.orders[order.ID] = order
+	r.mu.Unlock()
+	r.Metrics.mu.Lock()
+	r.Metrics.OrdersCreated++
+	r.Metrics.mu.Unlock()
+	for retry := 0; retry <= r.Config.DuplicateRetries; retry++ {
+		if retry == 0 {
+			continue
+		}
+		_, _ = r.Client.CreateOrder(ctx, customer.Token, key, restaurant.ID, total, lat, lng)
+	}
+	if err = r.Client.Webhook(ctx, r.Config.WebhookSecret, order.ID, total); err != nil {
+		return
+	}
+	if err = r.Client.Status(ctx, order.ID, "ACCEPTED", restaurant.Token); err != nil {
+		return
+	}
+	r.Metrics.mu.Lock()
+	r.Metrics.OrdersAccepted++
+	r.Metrics.mu.Unlock()
+	if err = r.Client.Status(ctx, order.ID, "READY", restaurant.Token); err != nil {
+		return
+	}
+	r.Metrics.mu.Lock()
+	r.Metrics.ReadyOrders++
+	r.Metrics.mu.Unlock()
+}
+func (r *Runner) moveRider(ctx context.Context, i int) {
+	t := time.NewTicker(r.Config.LocationInterval)
+	defer t.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+			rs := &r.riders[i]
+			rs.mu.Lock()
+			if r.random() < r.Config.OfflineRate {
+				rs.offline = !rs.offline
+			}
+			offline, lat, lng := rs.offline, rs.lat, rs.lng
+			rs.lat += .0001
+			rs.lng += .0001
+			rs.mu.Unlock()
+			if !offline {
+				_ = r.Client.Location(ctx, rs.actor, lat, lng)
+			}
+		}
+	}
+}
+func (r *Runner) pollRider(ctx context.Context, i int) {
+	t := time.NewTicker(time.Second)
+	defer t.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+			offers, err := r.Client.Offers(ctx, r.riders[i].actor)
+			if err != nil {
+				continue
+			}
+			r.Metrics.mu.Lock()
+			r.Metrics.OffersObserved += int64(len(offers))
+			r.Metrics.mu.Unlock()
+			for _, offer := range offers {
+				p := r.random()
+				if p < r.Config.TimeoutRate {
+					r.Metrics.mu.Lock()
+					r.Metrics.ExpiredOffers++
+					r.Metrics.mu.Unlock()
+					continue
+				}
+				if p < r.Config.TimeoutRate+r.Config.DeclineRate {
+					continue
+				}
+				if p > r.Config.TimeoutRate+r.Config.DeclineRate+r.Config.AcceptRate {
+					continue
+				}
+				if err := r.Client.Accept(ctx, r.riders[i].actor, offer); err != nil {
+					continue
+				}
+				r.Metrics.mu.Lock()
+				r.Metrics.Assignments++
+				r.Metrics.mu.Unlock()
+				if r.Config.NoDelivery {
+					continue
+				}
+				if err = r.Client.Status(ctx, offer.OrderID, "PICKED_UP", r.riders[i].actor.Token); err != nil {
+					continue
+				}
+				timer := time.NewTimer(r.Config.DeliveryDuration)
+				select {
+				case <-ctx.Done():
+					timer.Stop()
+					return
+				case <-timer.C:
+				}
+				if err = r.Client.Status(ctx, offer.OrderID, "DELIVERED", r.riders[i].actor.Token); err == nil {
+					r.Metrics.mu.Lock()
+					r.Metrics.DeliveredOrders++
+					r.Metrics.mu.Unlock()
+				}
+			}
+		}
+	}
+}
