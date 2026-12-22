@@ -44,10 +44,20 @@ type Client struct {
 	// entries). Keys are coordinates rounded to 1e-4 degrees (~11 m).
 	CacheTTL  time.Duration
 	CacheSize int
+	// SnapRadiusMeters bounds how far OSRM may move each input point to the
+	// nearest road (OSRM "radiuses"; default 1000 m). Without it OSRM snaps
+	// any coordinate, even one outside the loaded extract, to its nearest
+	// road and returns a plausible-looking but invented route; with it such
+	// a request fails (NoSegment) and the caller falls back to the labelled
+	// heuristic.
+	SnapRadiusMeters float64
 
 	mu    sync.Mutex
 	cache map[string]cacheEntry
 }
+
+// DefaultSnapRadiusMeters is the default per-point snap radius.
+const DefaultSnapRadiusMeters = 1000
 
 type cacheEntry struct {
 	legs []int64
@@ -107,7 +117,8 @@ func (c *Client) fetch(ctx context.Context, points []geo.Point, hit *bool) ([]in
 		profile = "driving"
 	}
 	u := strings.TrimRight(c.BaseURL, "/") + "/route/v1/" + url.PathEscape(profile) + "/" +
-		url.PathEscape(coordinatePath(points)) + "?overview=false&steps=false"
+		url.PathEscape(coordinatePath(points)) + "?overview=false&steps=false&radiuses=" +
+		url.QueryEscape(radiuses(len(points), c.SnapRadiusMeters))
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
 	if err != nil {
 		return nil, err
@@ -150,6 +161,15 @@ func coordinatePath(points []geo.Point) string {
 		v[i] = strconv.FormatFloat(p.Lng, 'f', 6, 64) + "," + strconv.FormatFloat(p.Lat, 'f', 6, 64)
 	}
 	return strings.Join(v, ";")
+}
+
+// radiuses is "r;r;..." with one snap radius per point.
+func radiuses(n int, r float64) string {
+	if r <= 0 {
+		r = DefaultSnapRadiusMeters
+	}
+	v := strconv.FormatFloat(r, 'f', 0, 64)
+	return strings.TrimSuffix(strings.Repeat(v+";", n), ";")
 }
 
 func cacheKey(points []geo.Point) string {

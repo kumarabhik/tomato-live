@@ -22,6 +22,11 @@ func fake(t *testing.T, status int, body string, delay time.Duration, hits *atom
 		if !strings.HasPrefix(r.URL.Path, "/route/v1/driving/77.594600,12.971600;") {
 			t.Errorf("longitude must come first: %s", r.URL.Path)
 		}
+		// Every point carries a bounded snap radius so out-of-extract
+		// coordinates fail instead of snapping to an arbitrary road.
+		if got := r.URL.Query().Get("radiuses"); got != "1000;1000;1000" && got != "1000;1000" {
+			t.Errorf("radiuses = %q, want one 1000 m radius per point", got)
+		}
 		time.Sleep(delay)
 		w.WriteHeader(status)
 		_, _ = w.Write([]byte(body))

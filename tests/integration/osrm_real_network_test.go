@@ -62,7 +62,7 @@ func TestOSRMRealRoadNetworkMonaco(t *testing.T) {
 	// Out of coverage (Bengaluru) must be an error, not a guessed duration.
 	far := []geo.Point{{Lat: 12.9716, Lng: 77.5946}, {Lat: 12.9761, Lng: 77.6012}}
 	if l, err := (&osrm.Client{BaseURL: url, Timeout: 2 * time.Second}).Legs(ctx, far); err == nil {
-		t.Logf("note: out-of-coverage request snapped to the extract: %v", l)
+		t.Fatalf("out-of-coverage request snapped to the extract: %v", l)
 	}
 	if _, err := (&osrm.Client{BaseURL: url, Timeout: time.Nanosecond}).Legs(ctx, []geo.Point{port, palace}); err == nil {
 		t.Fatal("1ns timeout must fail")
