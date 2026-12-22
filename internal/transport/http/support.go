@@ -7,12 +7,15 @@ import (
 	"errors"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/google/uuid"
 
 	"tomatolive/internal/application/apperr"
 	"tomatolive/internal/application/orders"
+	"tomatolive/internal/application/support"
 	"tomatolive/internal/application/tracking"
+	"tomatolive/internal/observability"
 )
 
 // SupportRequest is the canonical support body (EVAL_COMPATIBILITY A19):
@@ -71,7 +74,18 @@ func (s *Server) supportAsk(w http.ResponseWriter, r *http.Request) {
 		}
 		req.OrderID = &id
 	}
+	started := time.Now()
 	ans, err := s.support.Ask(r.Context(), principalOf(r), req)
+	if a, ok := ans.(support.Answer); ok && err == nil {
+		fb := ""
+		if a.FallbackReason != nil {
+			fb = *a.FallbackReason
+		}
+		observability.SupportAnswer(a.Mode, string(a.Intent), time.Since(started), fb)
+		for _, c := range a.ToolCalls {
+			observability.SupportTool(c.Name, c.Caller, c.Outcome)
+		}
+	}
 	if err != nil {
 		if errors.Is(err, tracking.ErrUnavailable) {
 			err = apperr.New(apperr.KindUnavailable, "SUPPORT_DATA_UNAVAILABLE", "Order data is unavailable; retry.").WithCause(err)

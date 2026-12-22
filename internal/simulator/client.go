@@ -4,12 +4,51 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
+	"regexp"
 	"strings"
 	"time"
 )
+
+// uuidSegment collapses entity IDs so endpoint statistics are per route, not
+// per order/rider (bounded output, comparable across runs).
+var uuidSegment = regexp.MustCompile(`[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}`)
+
+// EndpointTemplate maps a request path to its route template.
+func EndpointTemplate(path string) string { return uuidSegment.ReplaceAllString(path, "{id}") }
+
+// FailureReason classifies a failed request without hiding it: every failure
+// is still counted in failed_operations; the reason says where it came from.
+func FailureReason(err error, status int) string {
+	switch {
+	case status != 0:
+		return fmt.Sprintf("http_%d", status)
+	case errors.Is(err, context.Canceled):
+		return "client_canceled"
+	case errors.Is(err, context.DeadlineExceeded):
+		return "client_timeout"
+	}
+	var ne net.Error
+	if errors.As(err, &ne) && ne.Timeout() {
+		return "client_timeout"
+	}
+	msg := strings.ToLower(err.Error())
+	switch {
+	case strings.Contains(msg, "refused"):
+		return "connection_refused"
+	case strings.Contains(msg, "reset") || strings.Contains(msg, "forcibly closed") || strings.Contains(msg, "broken pipe"):
+		return "connection_reset"
+	case strings.Contains(msg, "only one usage of each socket address") || strings.Contains(msg, "can't assign requested address") || strings.Contains(msg, "cannot assign requested address"):
+		return "client_port_exhaustion"
+	case strings.Contains(msg, "eof"):
+		return "connection_eof"
+	}
+	return "transport_other"
+}
 
 type Actor struct {
 	ID       string `json:"id"`
@@ -31,6 +70,15 @@ type Offer struct {
 	OrderID string `json:"order_id"`
 }
 
+// HTTPError is a non-2xx response; callers can distinguish expected business
+// outcomes (for example 409 OFFER_EXPIRED) from transport failures.
+type HTTPError struct {
+	Status int
+	Err    error
+}
+
+func (e *HTTPError) Error() string { return e.Err.Error() }
+
 type Client struct {
 	base    string
 	http    *http.Client
@@ -38,7 +86,12 @@ type Client struct {
 }
 
 func NewClient(base string, timeout time.Duration, metrics *Metrics) *Client {
-	return &Client{base: strings.TrimRight(base, "/"), http: &http.Client{Timeout: timeout}, metrics: metrics}
+	// A pooled transport: Go's default keeps only 2 idle connections per host,
+	// so hundreds of concurrent riders would open (and TIME_WAIT) a new TCP
+	// connection for most requests, which measures the client host, not the API.
+	tr := http.DefaultTransport.(*http.Transport).Clone()
+	tr.MaxIdleConns, tr.MaxIdleConnsPerHost = 1024, 1024
+	return &Client{base: strings.TrimRight(base, "/"), http: &http.Client{Timeout: timeout, Transport: tr}, metrics: metrics}
 }
 func (c *Client) do(ctx context.Context, method, path string, body []byte, token, idem, signature string, out any) error {
 	start := time.Now()
@@ -56,34 +109,40 @@ func (c *Client) do(ctx context.Context, method, path string, body []byte, token
 	if signature != "" {
 		req.Header.Set("X-Signature", signature)
 	}
+	endpoint := method + " " + EndpointTemplate(path)
+	if c.metrics != nil {
+		c.metrics.inflight.Add(1)
+		defer c.metrics.inflight.Add(-1)
+	}
 	resp, err := c.http.Do(req)
 	if err != nil {
 		if c.metrics != nil {
-			c.metrics.RecordOperationFailure()
+			c.metrics.RecordFailure(endpoint, FailureReason(err, 0), err)
 		}
 		return err
 	}
 	defer resp.Body.Close()
 	raw, readErr := io.ReadAll(resp.Body)
 	if c.metrics != nil {
-		c.metrics.Record(path, resp.StatusCode, time.Since(start))
+		c.metrics.Record(endpoint, resp.StatusCode, time.Since(start))
 	}
 	if readErr != nil {
 		if c.metrics != nil {
-			c.metrics.RecordOperationFailure()
+			c.metrics.RecordFailure(endpoint, "read_error", readErr)
 		}
 		return readErr
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		herr := fmt.Errorf("%s %s: HTTP %d: %s", method, path, resp.StatusCode, strings.TrimSpace(string(raw)))
 		if c.metrics != nil {
-			c.metrics.RecordOperationFailure()
+			c.metrics.RecordFailure(endpoint, FailureReason(herr, resp.StatusCode), herr)
 		}
-		return fmt.Errorf("%s %s: HTTP %d: %s", method, path, resp.StatusCode, strings.TrimSpace(string(raw)))
+		return &HTTPError{Status: resp.StatusCode, Err: herr}
 	}
 	if out != nil && len(raw) > 0 {
 		if err := json.Unmarshal(raw, out); err != nil {
 			if c.metrics != nil {
-				c.metrics.RecordOperationFailure()
+				c.metrics.RecordFailure(endpoint, "decode_error", err)
 			}
 			return err
 		}
@@ -120,6 +179,9 @@ func (c *Client) Offers(ctx context.Context, rider Actor) ([]Offer, error) {
 	}
 	err := c.do(ctx, http.MethodGet, "/api/riders/"+rider.ID+"/offers", nil, rider.Token, "", "", &out)
 	return out.Offers, err
+}
+func (c *Client) Decline(ctx context.Context, rider Actor, offer Offer) error {
+	return c.do(ctx, http.MethodPost, "/api/riders/"+rider.ID+"/offers/"+offer.OfferID+"/decline", []byte(`{}`), rider.Token, "", "", nil)
 }
 func (c *Client) Accept(ctx context.Context, rider Actor, offer Offer) error {
 	return c.do(ctx, http.MethodPost, "/api/riders/"+rider.ID+"/offers/"+offer.OfferID+"/accept", []byte(`{}`), rider.Token, "", "", nil)

@@ -17,9 +17,12 @@ const mod = "tomatolive/internal/"
 
 // forbidden maps a layer prefix to the internal prefixes it may not import.
 var forbidden = map[string][]string{
-	"domain/":      {"application/", "infrastructure/", "transport/", "worker", "config", "jsonx", "testutil"},
-	"application/": {"infrastructure/", "transport/", "worker", "config", "testutil"},
+	"domain/":      {"application/", "infrastructure/", "transport/", "worker", "config", "jsonx", "testutil", "observability"},
+	"application/": {"infrastructure/", "transport/", "worker", "config", "testutil", "observability"},
 	"transport/":   {"infrastructure/", "worker", "testutil"},
+	// observability is a leaf: it may be used by adapters, transport, worker
+	// and the composition root, and depends on no internal package.
+	"observability/": {"application/", "domain/", "infrastructure/", "transport/", "worker", "config", "simulator"},
 }
 
 // externalForbidden lists third-party/driver imports that must not appear in

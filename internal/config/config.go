@@ -20,7 +20,10 @@ const EvalWebhookSecret = "whsec_aiopen_r2_test"
 // Config holds validated runtime settings. Secret fields are never printed by
 // String().
 type Config struct {
-	HTTPAddr    string
+	HTTPAddr string
+	// MetricsAddr is the internal Prometheus listener ("off" disables it).
+	// It is never the public port and is not published by compose.
+	MetricsAddr string
 	DatabaseURL string
 	RedisURL    string
 	LogLevel    string
@@ -122,6 +125,7 @@ func LoadFrom(getenv func(string) string) (Config, error) {
 
 	c := Config{
 		HTTPAddr:    get("HTTP_ADDR", ":8080"),
+		MetricsAddr: get("METRICS_ADDR", ":9090"),
 		DatabaseURL: get("DATABASE_URL", ""),
 		RedisURL:    get("REDIS_URL", ""),
 		LogLevel:    strings.ToLower(get("LOG_LEVEL", "info")),
@@ -260,6 +264,9 @@ func LoadFrom(getenv func(string) string) (Config, error) {
 	if len(c.JWTSigningKey) > 0 && string(c.JWTSigningKey) == string(c.WebhookSecret) {
 		errs = append(errs, errors.New("JWT_SIGNING_KEY: must be independent of PAYMENT_WEBHOOK_SECRET"))
 	}
+	if c.MetricsAddr != "off" && c.MetricsAddr == c.HTTPAddr {
+		errs = append(errs, errors.New("METRICS_ADDR: must differ from HTTP_ADDR (metrics stay off the public port)"))
+	}
 	switch c.LogLevel {
 	case "debug", "info", "warn", "error":
 	default:
@@ -270,7 +277,7 @@ func LoadFrom(getenv func(string) string) (Config, error) {
 
 // String renders non-secret configuration for startup logs.
 func (c Config) String() string {
-	return fmt.Sprintf("addr=%s eval_mode=%t offer_ttl=%s rider_offline=%s revoke_grace=%s auto_cancel_unpaid=%t auto_cancel_unaccepted=%t cors_origins=%d jwt_issuer=%s jwt_audience=%s routing=%s support=%s secrets=redacted",
-		c.HTTPAddr, c.EvalMode, c.OfferTTL, c.RiderOffline, c.OfflineRevokeGrace,
+	return fmt.Sprintf("addr=%s metrics_addr=%s eval_mode=%t offer_ttl=%s rider_offline=%s revoke_grace=%s auto_cancel_unpaid=%t auto_cancel_unaccepted=%t cors_origins=%d jwt_issuer=%s jwt_audience=%s routing=%s support=%s secrets=redacted",
+		c.HTTPAddr, c.MetricsAddr, c.EvalMode, c.OfferTTL, c.RiderOffline, c.OfflineRevokeGrace,
 		c.AutoCancelUnpaid, c.AutoCancelUnaccepted, len(c.CORSAllowedOrigins), c.JWTIssuer, c.JWTAudience, c.RoutingProvider, c.SupportProvider)
 }

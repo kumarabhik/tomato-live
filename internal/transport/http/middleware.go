@@ -80,7 +80,7 @@ func withLogging(log *slog.Logger, next http.Handler) http.Handler {
 		attrs := []any{
 			"request_id", RequestID(r.Context()),
 			"method", r.Method,
-			"route", r.Pattern,
+			"route", routeOf(r),
 			"status", rec.status,
 			"bytes", rec.bytes,
 			"duration_ms", time.Since(start).Milliseconds(),

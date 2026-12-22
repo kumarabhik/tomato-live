@@ -72,6 +72,9 @@ type Job struct {
 	Attempts   int    // including the current attempt
 	MaxAttempt int
 	LeaseToken uuid.UUID
+	// DueLag is how long the job had been due when it was leased (DB clock;
+	// observability only).
+	DueLag time.Duration
 }
 
 // Queue leases and settles jobs.
@@ -98,7 +101,8 @@ func (q *Queue) Lease(ctx context.Context, types []string, limit int, lease time
 			    lease_until = clock_timestamp() + make_interval(secs => $3),
 			    attempts = j.attempts + 1, updated_at = clock_timestamp()
 			FROM due WHERE j.id = due.id
-			RETURNING j.id, j.dedup_key, j.type, j.order_id, j.receipt_id, j.offer_id, j.expected_generation, j.attempts, j.max_attempts, j.lease_token`,
+			RETURNING j.id, j.dedup_key, j.type, j.order_id, j.receipt_id, j.offer_id, j.expected_generation, j.attempts, j.max_attempts, j.lease_token,
+			          greatest(extract(epoch FROM clock_timestamp() - j.run_at), 0)::float8`,
 			types, limit, lease.Seconds())
 		if err != nil {
 			return err
@@ -106,9 +110,11 @@ func (q *Queue) Lease(ctx context.Context, types []string, limit int, lease time
 		defer rows.Close()
 		for rows.Next() {
 			var j Job
-			if err := rows.Scan(&j.ID, &j.DedupKey, &j.Type, &j.OrderID, &j.ReceiptID, &j.OfferID, &j.Generation, &j.Attempts, &j.MaxAttempt, &j.LeaseToken); err != nil {
+			var lag float64
+			if err := rows.Scan(&j.ID, &j.DedupKey, &j.Type, &j.OrderID, &j.ReceiptID, &j.OfferID, &j.Generation, &j.Attempts, &j.MaxAttempt, &j.LeaseToken, &lag); err != nil {
 				return err
 			}
+			j.DueLag = time.Duration(lag * float64(time.Second))
 			out = append(out, j)
 		}
 		return rows.Err()

@@ -138,6 +138,7 @@ func New(d Deps) (http.Handler, *Server) {
 	var h http.Handler = http.HandlerFunc(s.dispatch)
 	h = withLimits(d.MaxBodyBytes, d.RequestTimeout, h)
 	h = withLogging(d.Log, h)
+	h = withMetrics(h)
 	h = withRecover(d.Log, h)
 	h = withCORS(d.CORSOrigins, h)
 	h = withSecurityHeaders(h)
@@ -157,6 +158,7 @@ func (s *Server) handle(method, path string, implemented bool, h http.HandlerFun
 // envelope instead of the mux's plain-text bodies.
 func (s *Server) dispatch(w http.ResponseWriter, r *http.Request) {
 	h, pattern := s.mux.Handler(r)
+	setRoute(r.Context(), pattern)
 	if pattern != "" {
 		s.mux.ServeHTTP(w, r)
 		return

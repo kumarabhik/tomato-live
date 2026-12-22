@@ -534,7 +534,7 @@
             "$ref": "#/components/responses/Unavailable"
           }
         },
-        "description": "Authenticated customer (owner) or admin. Subscribes before reading the canonical snapshot. Frames: `order_status` (id = public order version; first frame is always the snapshot), `order_event` (replayed visible events after `Last-Event-ID`, id = version), `rider_location` and `eta_update` (no id; only for the CURRENT assignment, fenced against the rider's live plan), `tracking_stale` (location/ETA unknown or stale, with reason), `stream_end` (token expiry, lifetime or server shutdown). `: keepalive` comments every 15 s. The stream closes after a terminal status (DELIVERED/CANCELLED). Clients reconnect with `Last-Event-ID`; duplicate versions are never re-sent on one connection. Query-string tokens are rejected."
+        "description": "Authenticated customer (owner) or admin. Subscribes before reading the canonical snapshot. Frames: `order_status` (id = public order version; first frame is always the snapshot), `order_event` (replayed visible events after `Last-Event-ID`, id = version), `rider_location` and `eta_update` (no id; only for the CURRENT assignment, fenced against the rider's live plan), `tracking_stale` (location/ETA unknown or stale, with reason), `stream_end` (token expiry, lifetime, server shutdown, or `AUTHORIZATION_REVOKED` when the actor is disabled or its tokens are revoked; checked on every refresh, at most every 5 s). `: keepalive` comments every 15 s. The stream closes after a terminal status (DELIVERED/CANCELLED). Clients reconnect with `Last-Event-ID`; duplicate versions are never re-sent on one connection. Query-string tokens are rejected."
       }
     },
     "/api/riders/{id}/location": {

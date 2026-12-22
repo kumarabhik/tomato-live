@@ -11,6 +11,8 @@ import (
 	"github.com/redis/go-redis/v9"
 
 	"tomatolive/internal/application/eval"
+
+	"tomatolive/internal/observability"
 )
 
 // Key layout (design §6). Scope is a cohort ("c:<uuid>") or "default".
@@ -30,7 +32,9 @@ func New(url string) (*redis.Client, error) {
 	opt.DialTimeout = 3 * time.Second
 	opt.ReadTimeout = 2 * time.Second
 	opt.WriteTimeout = 2 * time.Second
-	return redis.NewClient(opt), nil
+	c := redis.NewClient(opt)
+	c.AddHook(observability.RedisHook{}) // command counts, failures, latency
+	return c, nil
 }
 
 // Open connects and pings Redis.

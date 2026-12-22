@@ -14,7 +14,7 @@ The machine-readable contract is `api/openapi.json`, served at `/openapi.json` a
 | GET | /api/riders/{id}/offers | yes, exact `{"offers":[{"offer_id","order_id"}]}` | same rider | **implemented**: pending, unexpired offers by DB clock | P1-09 |
 | POST | /api/riders/{id}/session | no (our addition) | same rider | **implemented**: rotates the durable session epoch, returns a session token | P1-07 |
 | GET | /api/orders/{id} | yes, id/status/total | owner/restaurant/assigned rider/admin; others 404 | **implemented** | P0-11 |
-| GET | /api/orders/{id}/track | yes (SSE is our choice) | customer/admin (owner; others 404, riders/restaurants 403) | **implemented**: SSE snapshot, `Last-Event-ID` replay of public versions, live location/ETA for the current assignment only, heartbeats, `stream_end` at token expiry/shutdown | P2-04 |
+| GET | /api/orders/{id}/track | yes (SSE is our choice) | customer/admin (owner; others 404, riders/restaurants 403) | **implemented**: SSE snapshot, `Last-Event-ID` replay of public versions, live location/ETA for the current assignment only, heartbeats, `stream_end` at token expiry/shutdown/authorization revocation | P2-04 |
 | POST | /api/payments/webhook | yes, exact body + X-Signature | HMAC (no JWT) | **implemented**: raw-body HMAC, freshness, durable dedup, receipts, mock refunds | P0-12 |
 | POST | /api/support/ask | yes | customer/admin (owner; admin must give `order_id`) | **implemented**: read-only tools, grounded deterministic answer, optional model provider with fallback; `tool_calls` + `as_of` in the answer | P2-06/07/08 |
 | POST | /api/eval/actors | yes, exact request/response | none; only registered when EVAL_MODE=true | **implemented** | P0-07 |

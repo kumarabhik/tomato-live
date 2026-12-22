@@ -14,7 +14,9 @@ import (
 
 	"tomatolive/internal/application/apperr"
 	"tomatolive/internal/application/auth"
+	"tomatolive/internal/application/orders"
 	"tomatolive/internal/application/tracking"
+	"tomatolive/internal/observability"
 )
 
 // TrackConfig bounds live-tracking streams (design §11). Zero values use the
@@ -105,6 +107,7 @@ func (s *Server) trackOrder(w http.ResponseWriter, r *http.Request) {
 	ap, _ := PrincipalFrom(r.Context())
 	p := principalOf(r)
 	if !s.streams.acquire(p.ID, cfg.MaxStreams, cfg.MaxStreamsPerActor) {
+		observability.SSERejected("too_many_streams")
 		writeError(w, r, s.log, errTooManyStreams)
 		return
 	}
@@ -116,8 +119,9 @@ func (s *Server) trackOrder(w http.ResponseWriter, r *http.Request) {
 		watch = s.bus.Watch(id) // subscribe BEFORE the canonical read (design §11)
 	}
 	defer watch.Close()
-	snap, err := s.tracking.Snapshot(ctx, p, id)
+	snap, err := s.snapshot(ctx, p, id)
 	if err != nil {
+		observability.SSERejected(errorCode(err))
 		if errors.Is(err, tracking.ErrUnavailable) {
 			err = apperr.New(apperr.KindUnavailable, "TRACKING_UNAVAILABLE", "Tracking data is unavailable; retry.").WithCause(err)
 		}
@@ -131,6 +135,8 @@ func (s *Server) trackOrder(w http.ResponseWriter, r *http.Request) {
 	h.Set("X-Accel-Buffering", "no")
 	h.Set("Connection", "keep-alive")
 	w.WriteHeader(http.StatusOK)
+	observability.SSEConnection(1)
+	defer observability.SSEConnection(-1)
 	st := &stream{w: w, rc: http.NewResponseController(w), timeout: cfg.WriteTimeout}
 
 	// Replay visible events newer than Last-Event-ID, never beyond the
@@ -176,7 +182,24 @@ func (s *Server) trackOrder(w http.ResponseWriter, r *http.Request) {
 
 	refresh := func() (done bool) {
 		pending, lastRefresh = false, time.Now()
-		cur, err := s.tracking.Snapshot(ctx, p, id)
+		if s.authSvc != nil {
+			// Revocation (actor disabled, role change, token-version bump)
+			// ends the stream at the next refresh, within cfg.Reconcile,
+			// instead of at token expiry (P2 gap, batch 7).
+			if err := s.authSvc.Revalidate(ctx, ap); err != nil {
+				if errors.Is(err, context.Canceled) {
+					return true
+				}
+				if errors.Is(err, auth.ErrInvalidToken) {
+					observability.SSERejected("authorization_revoked")
+					_ = st.send("", "stream_end", map[string]any{"order_id": id, "reason": "AUTHORIZATION_REVOKED"})
+					return true
+				}
+				_ = st.send("", "tracking_stale", map[string]any{"order_id": id, "reason": "DATA_UNAVAILABLE", "eta_seconds": nil})
+				return true
+			}
+		}
+		cur, err := s.snapshot(ctx, p, id)
 		if err != nil {
 			if errors.Is(err, context.Canceled) {
 				return true
@@ -189,6 +212,9 @@ func (s *Server) trackOrder(w http.ResponseWriter, r *http.Request) {
 		if cur.Order.Version > lastVersion {
 			if st.send(strconv.FormatInt(cur.Order.Version, 10), "order_status", cur.Order) != nil {
 				return true
+			}
+			if cur.Order.ChangedAt != nil {
+				observability.SSELag(time.Since(*cur.Order.ChangedAt))
 			}
 			lastVersion = cur.Order.Version
 		}
@@ -310,7 +336,11 @@ func (s *stream) send(id, event string, v any) error {
 	if _, err := fmt.Fprintf(s.w, "event: %s\ndata: %s\n\n", event, b); err != nil {
 		return err
 	}
-	return s.rc.Flush()
+	if err := s.rc.Flush(); err != nil {
+		return err
+	}
+	observability.SSEEvent(event)
+	return nil
 }
 
 func (s *stream) comment(text string) error {
@@ -326,3 +356,15 @@ type nopWatcher struct{}
 func (nopWatcher) C() <-chan struct{} { return nil }
 func (nopWatcher) Follow(*uuid.UUID)  {}
 func (nopWatcher) Close()             {}
+
+// snapshot builds one authorized snapshot and records its latency and the
+// ETA method used (observability only).
+func (s *Server) snapshot(ctx context.Context, p orders.Principal, id uuid.UUID) (tracking.Snapshot, error) {
+	start := time.Now()
+	snap, err := s.tracking.Snapshot(ctx, p, id)
+	observability.Snapshot(time.Since(start))
+	if err == nil {
+		observability.ETA(string(snap.ETA.Method), string(snap.State))
+	}
+	return snap, err
+}

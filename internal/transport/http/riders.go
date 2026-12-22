@@ -4,7 +4,9 @@ import (
 	"net/http"
 	"time"
 
+	"tomatolive/internal/application/dispatch"
 	"tomatolive/internal/application/location"
+	"tomatolive/internal/observability"
 )
 
 // riderLocation handles POST /api/riders/{id}/location (P1-05..P1-07). The
@@ -18,15 +20,18 @@ func (s *Server) riderLocation(w http.ResponseWriter, r *http.Request) {
 	}
 	ping, err := location.ParsePing(body)
 	if err != nil {
+		observability.GPSIngestion(errorCode(err))
 		writeError(w, r, s.log, err)
 		return
 	}
 	p, _ := PrincipalFrom(r.Context())
 	res, err := s.location.Ingest(r.Context(), p, ping)
 	if err != nil {
+		observability.GPSIngestion(errorCode(err))
 		writeError(w, r, s.log, err)
 		return
 	}
+	observability.GPSIngestion(res.Quality)
 	writeJSON(w, http.StatusOK, map[string]any{
 		"accepted":         true,
 		"rider_id":         p.ID,
@@ -88,8 +93,18 @@ func (s *Server) riderAcceptOffer(w http.ResponseWriter, r *http.Request) {
 	offerID, _ := pathUUID(r, "offerId")
 	res, err := s.dispatcher.Accept(r.Context(), p.ID, offerID)
 	if err != nil {
+		observability.OfferOutcome(errorCode(err))
 		writeError(w, r, s.log, err)
 		return
+	}
+	switch res.Outcome {
+	case dispatch.AcceptNew:
+		observability.OfferOutcome("accepted")
+		if res.Order.ReadyAt != nil {
+			observability.ReadyToAssignment(time.Since(*res.Order.ReadyAt))
+		}
+	case dispatch.AcceptReplayed, dispatch.AcceptDelivered:
+		observability.OfferOutcome("accept_replayed")
 	}
 	writeJSON(w, http.StatusOK, res.Order)
 }
@@ -107,8 +122,10 @@ func (s *Server) riderDeclineOffer(w http.ResponseWriter, r *http.Request) {
 	offerID, _ := pathUUID(r, "offerId")
 	state, err := s.dispatcher.Decline(r.Context(), p.ID, offerID)
 	if err != nil {
+		observability.OfferOutcome(errorCode(err))
 		writeError(w, r, s.log, err)
 		return
 	}
+	observability.OfferOutcome("decline_" + state)
 	writeJSON(w, http.StatusOK, map[string]any{"offer_id": offerID, "state": state})
 }

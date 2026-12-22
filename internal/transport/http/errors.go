@@ -80,9 +80,21 @@ func writeEnvelope(w http.ResponseWriter, r *http.Request, status int, code, msg
 	writeJSON(w, status, ErrorBody{Error: ErrorDetail{Code: code, Message: msg, RequestID: RequestID(r.Context()), Details: details}})
 }
 
+// StatusClientClosedRequest is the de-facto (nginx) status for a request the
+// client abandoned before the response.
+const StatusClientClosedRequest = 499
+
 // writeError maps any error to the envelope. Unclassified errors become a
 // generic 500 and are logged; their text never reaches the client.
 func writeError(w http.ResponseWriter, r *http.Request, log *slog.Logger, err error) {
+	if errors.Is(r.Context().Err(), context.Canceled) && errors.Is(err, context.Canceled) {
+		// The client went away mid-request: not a server fault, so it is not
+		// logged as an internal error (P3 scenario B evidence). The status is
+		// recorded as 499 for metrics; nobody reads the body.
+		log.InfoContext(r.Context(), "client closed request", "request_id", RequestID(r.Context()))
+		writeEnvelope(w, r, StatusClientClosedRequest, "CLIENT_CLOSED_REQUEST", "The client closed the request.", nil)
+		return
+	}
 	if e, ok := apperr.As(err); ok && e.Kind != apperr.KindInternal {
 		if e.Kind == apperr.KindUnavailable && e.Cause != nil {
 			log.WarnContext(r.Context(), "dependency error", "request_id", RequestID(r.Context()), "code", e.Code, "err", e.Cause)

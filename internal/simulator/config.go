@@ -31,6 +31,10 @@ type Config struct {
 	DuplicateRetries int           `json:"duplicate_retries"`
 	WebhookSecret    string        `json:"-"`
 	HTTPTimeout      time.Duration `json:"http_timeout"`
+	// DrainTimeout > 0 keeps the run going after order arrival until every
+	// created order is delivered (as observed by the simulator) or the timeout
+	// passes. 0 keeps the legacy fixed window (delivery duration + 2 s).
+	DrainTimeout time.Duration `json:"drain_timeout"`
 }
 
 func DefaultConfig() Config {
@@ -68,6 +72,9 @@ func (c Config) Validate() error {
 	if c.AcceptRate+c.DeclineRate+c.TimeoutRate > 1.0000001 {
 		return errors.New("accept, decline and timeout rates cannot exceed 1")
 	}
+	if c.DrainTimeout < 0 {
+		return errors.New("drain-timeout cannot be negative")
+	}
 	if c.DuplicateRetries < 0 {
 		return errors.New("duplicate-retries cannot be negative")
 	}
@@ -97,4 +104,5 @@ func AddFlags(fs *flag.FlagSet, c *Config) {
 	fs.IntVar(&c.DuplicateRetries, "duplicate-retries", c.DuplicateRetries, "additional concurrent create/payment retries")
 	fs.StringVar(&c.WebhookSecret, "webhook-secret", c.WebhookSecret, "payment signing secret")
 	fs.DurationVar(&c.HTTPTimeout, "http-timeout", c.HTTPTimeout, "per-request timeout")
+	fs.DurationVar(&c.DrainTimeout, "drain-timeout", c.DrainTimeout, "after arrival, wait up to this long for every created order to be delivered (0 = legacy fixed window)")
 }

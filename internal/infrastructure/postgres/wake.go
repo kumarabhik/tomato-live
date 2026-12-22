@@ -99,12 +99,30 @@ func (s *WakeStore) Schedule(ctx context.Context, ev wake.Event, jobIDs []uuid.U
 		}
 		// Prefer a job that is not yet due (a due job is already scheduled),
 		// then the oldest READY order. Never touch a RUNNING lease.
+		//
+		// The "not yet due" preference must be a WHERE predicate, not only an
+		// ORDER BY key: under READ COMMITTED a row whose locker committed
+		// after this statement's snapshot is locked anyway, and PostgreSQL's
+		// recheck (EvalPlanQual) re-evaluates WHERE but not ORDER BY. With
+		// the preference only in ORDER BY, two concurrent wakes could both
+		// "schedule" the same job and leave the second freed slot unserved
+		// (CODEX batch-06 race-suite flake of
+		// TestConcurrentWakesScheduleDistinctJobs). A due job is taken only
+		// when no not-yet-due candidate is lockable.
 		err := tx.QueryRow(ctx, `
 			SELECT j.id FROM dispatch_jobs j JOIN orders o ON o.id = j.order_id
-			WHERE j.id = ANY($1) AND j.state = 'QUEUED'
-			ORDER BY (j.run_at <= clock_timestamp()), o.ready_at, o.id
+			WHERE j.id = ANY($1) AND j.state = 'QUEUED' AND j.run_at > clock_timestamp()
+			ORDER BY o.ready_at, o.id
 			LIMIT 1
 			FOR UPDATE OF j SKIP LOCKED`, jobIDs).Scan(&res.JobID)
+		if errors.Is(err, pgx.ErrNoRows) {
+			err = tx.QueryRow(ctx, `
+				SELECT j.id FROM dispatch_jobs j JOIN orders o ON o.id = j.order_id
+				WHERE j.id = ANY($1) AND j.state = 'QUEUED'
+				ORDER BY o.ready_at, o.id
+				LIMIT 1
+				FOR UPDATE OF j SKIP LOCKED`, jobIDs).Scan(&res.JobID)
+		}
 		switch {
 		case err == nil:
 			if _, err := tx.Exec(ctx, `UPDATE dispatch_jobs SET run_at = least(run_at, clock_timestamp()), updated_at = clock_timestamp()

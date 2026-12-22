@@ -8,6 +8,8 @@ import (
 	"log/slog"
 	"sync"
 	"time"
+
+	"tomatolive/internal/observability"
 )
 
 // Handler executes one job. Returning nil acks it. A *PermanentError marks it
@@ -98,8 +100,12 @@ func (w *Worker) run(ctx context.Context, j Job) {
 	h := w.Handlers[j.Type]
 	// Bound each handler by the lease so it cannot outlive its ownership.
 	hctx, cancel := context.WithTimeout(ctx, w.Lease)
+	started := time.Now()
 	err := h(hctx, j)
+	took := time.Since(started)
 	cancel()
+	result := "done"
+	defer func() { observability.Job(j.Type, result, took, j.DueLag) }()
 	// Settle with a context that survives worker shutdown.
 	sctx, scancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 	defer scancel()
@@ -108,19 +114,23 @@ func (w *Worker) run(ctx context.Context, j Job) {
 	switch {
 	case err == nil:
 		if aerr := w.Queue.Ack(sctx, j); aerr != nil {
+			result = "settle_failed"
 			w.Log.Warn("job ack failed (lease lost or db error); job will be re-run idempotently", "job_id", j.ID, "type", j.Type, "err", aerr)
 			return
 		}
 		w.Log.Info("job done", "job_id", j.ID, "type", j.Type, "attempt", j.Attempts)
 	case errors.As(err, &def):
+		result = "deferred"
 		if derr := w.Queue.Defer(sctx, j, def.Delay, def.Reason); derr != nil {
 			w.Log.Warn("job defer settle failed", "job_id", j.ID, "err", derr)
 		}
 		w.Log.Debug("job deferred", "job_id", j.ID, "type", j.Type, "delay", def.Delay.String(), "reason", def.Reason)
 	case errors.As(err, &perm):
+		result = "dead"
 		_ = w.Queue.Retry(sctx, j, 0, err, true)
 		w.Log.Error("job dead (permanent failure)", "job_id", j.ID, "type", j.Type, "err", err)
 	default:
+		result = "retry"
 		delay := w.Backoff(j.Attempts)
 		if rerr := w.Queue.Retry(sctx, j, delay, err, false); rerr != nil {
 			w.Log.Warn("job retry settle failed", "job_id", j.ID, "err", rerr)

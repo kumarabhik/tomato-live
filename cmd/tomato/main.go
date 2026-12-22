@@ -41,6 +41,7 @@ import (
 	"tomatolive/internal/infrastructure/osrm"
 	"tomatolive/internal/infrastructure/postgres"
 	redisx "tomatolive/internal/infrastructure/redis"
+	"tomatolive/internal/observability"
 	httpapi "tomatolive/internal/transport/http"
 	"tomatolive/internal/worker"
 	"tomatolive/migrations"
@@ -190,7 +191,13 @@ func services(cfg config.Config, pool *pgxpool.Pool, rdb *redis.Client, tokens *
 	locSvc := &location.Service{Cache: loc, Sessions: &postgres.SessionStore{Pool: pool}, Tokens: tokens, TokenTTL: cfg.JWTTTL,
 		MaxAccuracyM: cfg.LocationMaxAccuracyM, Hints: wakeStore, Log: log}
 	dispSvc := &dispatch.Service{Store: &postgres.DispatchStore{Pool: pool}, Locator: loc,
-		RadiiKm: cfg.DispatchRadiiKm, OfferTTL: cfg.OfferTTL}
+		RadiiKm: cfg.DispatchRadiiKm, OfferTTL: cfg.OfferTTL,
+		Observe: func(outcome string, readyToOffer time.Duration) {
+			observability.DispatchAttempt(outcome)
+			if outcome == "reserved" {
+				observability.ReadyToOffer(readyToOffer)
+			}
+		}}
 	wakeSvc := &wake.Service{Store: wakeStore, Locator: loc, Log: log,
 		RadiusKm: cfg.DispatchRadiiKm[len(cfg.DispatchRadiiKm)-1]}
 	recSvc := &recovery.Service{Store: &postgres.RecoveryStore{Pool: pool}, Expirer: dispSvc, Log: log}
@@ -251,6 +258,16 @@ func runWorker() error {
 	}
 	defer rdb.Close()
 	a := services(cfg, pool, rdb, nil, log)
+	observability.Registry.MustRegister(&observability.PoolCollector{Pool: pool, Role: "worker"},
+		&observability.DBCollector{Pool: pool, Timeout: 2 * time.Second})
+	metricsDone := serveMetrics(ctx, cfg.MetricsAddr, log)
+	defer func() { <-metricsDone }()
+	delayDone := make(chan struct{})
+	go func() {
+		defer close(delayDone)
+		runDelayAggregation(ctx, a, pool, 30*time.Second, log)
+	}()
+	defer func() { <-delayDone }()
 	w := &jobs.Worker{Queue: &jobs.Queue{Pool: pool}, Handlers: worker.Handlers(a.orders, a.refunder, a.dispatch),
 		Concurrency: cfg.WorkerConcurrency, Poll: 200 * time.Millisecond, Lease: 30 * time.Second, Log: log}
 	sweepDone, revokeDone, wakeDone, recDone := make(chan struct{}), make(chan struct{}), make(chan struct{}), make(chan struct{})
@@ -324,6 +341,18 @@ func runAPI() error {
 		log.Warn("EVAL_MODE=true: evaluator actor hook is enabled; use only in an isolated environment")
 	}
 	a := services(cfg, pool, rdb, tokens, log)
+	observability.Registry.MustRegister(&observability.PoolCollector{Pool: pool, Role: "api"})
+	metricsDone := serveMetrics(ctx, cfg.MetricsAddr, log)
+	defer func() { <-metricsDone }()
+	shutdownTracing, err := observability.SetupTracing(ctx, "tomato-api")
+	if err != nil {
+		return fmt.Errorf("tracing: %w", err)
+	}
+	defer func() {
+		tctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		_ = shutdownTracing(tctx)
+	}()
 	hub := &redisx.Hub{Client: rdb}
 	hubDone := make(chan struct{})
 	go func() {
@@ -341,6 +370,10 @@ func runAPI() error {
 		MaxBodyBytes:   cfg.MaxBodyBytes,
 		RequestTimeout: cfg.RequestTimeout,
 	})
+	if observability.TracingEnabled() {
+		handler = observability.TraceHTTP(handler)
+		log.Info("tracing enabled (OTLP/HTTP)")
+	}
 	srv := &http.Server{
 		Addr:              cfg.HTTPAddr,
 		Handler:           handler,
@@ -379,4 +412,70 @@ type supportAdapter struct{ s *support.Service }
 
 func (a supportAdapter) Ask(ctx context.Context, p orders.Principal, r httpapi.SupportRequest) (any, error) {
 	return a.s.Ask(ctx, p, support.Request{OrderID: r.OrderID, Question: r.Question})
+}
+
+// serveMetrics runs the internal Prometheus listener until ctx ends. It is a
+// separate server from the public API so /metrics is never internet-facing;
+// "off" disables it. The returned channel closes after shutdown.
+func serveMetrics(ctx context.Context, addr string, log *slog.Logger) <-chan struct{} {
+	done := make(chan struct{})
+	if addr == "" || addr == "off" {
+		close(done)
+		return done
+	}
+	mux := http.NewServeMux()
+	mux.Handle("GET /metrics", observability.Handler())
+	srv := &http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 5 * time.Second, WriteTimeout: 30 * time.Second}
+	go func() {
+		defer close(done)
+		go func() {
+			<-ctx.Done()
+			sctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+			defer cancel()
+			_ = srv.Shutdown(sctx)
+		}()
+		log.Info("metrics listening", "addr", addr)
+		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			log.Warn("metrics listener failed", "err", err)
+		}
+	}()
+	return done
+}
+
+// runDelayAggregation periodically classifies active orders from recorded
+// delay evidence (the support classifier) and exports the counts as gauges.
+// Predictions are not recorded by these reads.
+func runDelayAggregation(ctx context.Context, a app, pool *pgxpool.Pool, every time.Duration, log *slog.Logger) {
+	trk := *a.tracking
+	trk.RecordPredictions = false
+	sup := *a.support
+	sup.Tracking = &trk
+	sup.Provider = nil
+	lister := &postgres.TrackingStore{Pool: pool}
+	t := time.NewTicker(every)
+	defer t.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+		}
+		actx, cancel := context.WithTimeout(ctx, every)
+		sum, err := sup.DelaySummary(actx, lister, 1000)
+		cancel()
+		if err != nil {
+			if ctx.Err() == nil {
+				log.Warn("delay aggregation failed", "err", err)
+			}
+			continue
+		}
+		counts := make([]observability.DelayCount, 0, len(sum.Counts))
+		for _, c := range sum.Counts {
+			counts = append(counts, observability.DelayCount{Reason: c.Reason, Assessment: c.Assessment, Orders: c.Orders})
+		}
+		observability.SetDelayAggregation(counts, sum.AsOf)
+		if sum.Truncated || sum.Failed > 0 {
+			log.Info("delay aggregation partial", "classified", sum.Orders, "failed", sum.Failed, "truncated", sum.Truncated)
+		}
+	}
 }

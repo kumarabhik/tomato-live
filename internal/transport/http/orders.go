@@ -7,6 +7,8 @@ import (
 	"tomatolive/internal/application/orders"
 	"tomatolive/internal/application/payments"
 	"tomatolive/internal/domain/order"
+
+	"tomatolive/internal/observability"
 )
 
 func principalOf(r *http.Request) orders.Principal {
@@ -86,8 +88,14 @@ func (s *Server) paymentWebhook(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := s.payments.Handle(r.Context(), RequestID(r.Context()), r.Header.Get("X-Signature"), body)
 	if err != nil {
+		observability.PaymentWebhook(errorCode(err))
 		writeError(w, r, s.log, err)
 		return
+	}
+	if res.Duplicate {
+		observability.PaymentWebhook("duplicate")
+	} else {
+		observability.PaymentWebhook(res.Outcome)
 	}
 	writeJSON(w, http.StatusOK, res)
 }

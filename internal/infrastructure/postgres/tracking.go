@@ -196,3 +196,26 @@ func (s *TrackingStore) Predict(ctx context.Context, p tracking.Prediction) erro
 		uuid.New(), p.OrderID, p.Status, p.Method, p.ETASeconds, p.ArrivalAt, p.PromisedAt, p.LocationAt, p.StopsBefore)
 	return err
 }
+
+// ActiveOrderIDs lists non-terminal orders, oldest first, for the operations
+// delay aggregate (bounded by limit).
+func (s *TrackingStore) ActiveOrderIDs(ctx context.Context, limit int) ([]uuid.UUID, error) {
+	rows, err := s.Pool.Query(ctx, `
+		SELECT id FROM orders
+		WHERE status NOT IN ('DELIVERED','CANCELLED')
+		ORDER BY created_at, id
+		LIMIT $1`, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []uuid.UUID
+	for rows.Next() {
+		var id uuid.UUID
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		out = append(out, id)
+	}
+	return out, rows.Err()
+}

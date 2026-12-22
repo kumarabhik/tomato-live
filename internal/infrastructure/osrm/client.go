@@ -28,6 +28,7 @@ import (
 	"time"
 
 	"tomatolive/internal/domain/geo"
+	"tomatolive/internal/observability"
 )
 
 // MaxWaypoints bounds one request (rider position plus plan stops).
@@ -65,8 +66,25 @@ type routeResponse struct {
 // Name labels estimates produced from this provider.
 func (c *Client) Name() string { return "osrm" }
 
-// Legs returns travel seconds for each consecutive pair of points.
+// Legs returns travel seconds for each consecutive pair of points and records
+// the provider outcome (ok, cache_hit, timeout, error).
 func (c *Client) Legs(ctx context.Context, points []geo.Point) ([]int64, error) {
+	var hit bool
+	legs, err := c.fetch(ctx, points, &hit)
+	switch {
+	case err == nil && hit:
+		observability.ETAProvider("osrm", "cache_hit")
+	case err == nil:
+		observability.ETAProvider("osrm", "ok")
+	case errors.Is(err, context.DeadlineExceeded):
+		observability.ETAProvider("osrm", "timeout")
+	default:
+		observability.ETAProvider("osrm", "error")
+	}
+	return legs, err
+}
+
+func (c *Client) fetch(ctx context.Context, points []geo.Point, hit *bool) ([]int64, error) {
 	if len(points) < 2 {
 		return nil, errors.New("osrm: need at least two points")
 	}
@@ -75,6 +93,7 @@ func (c *Client) Legs(ctx context.Context, points []geo.Point) ([]int64, error) 
 	}
 	key := cacheKey(points)
 	if legs, ok := c.cached(key); ok {
+		*hit = true
 		return legs, nil
 	}
 	timeout := c.Timeout
