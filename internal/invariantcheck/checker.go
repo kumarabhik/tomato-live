@@ -55,6 +55,8 @@ func Run(ctx context.Context, pool *pgxpool.Pool, database string) (Report, erro
 		"payment_events": "SELECT count(*) FROM payment_events", "payment_receipts": "SELECT count(*) FROM payment_receipts",
 		"refunds": "SELECT count(*) FROM refunds", "dispatch_jobs": "SELECT count(*) FROM dispatch_jobs",
 		"riders": "SELECT count(*) FROM riders", "rider_slots": "SELECT count(*) FROM rider_slots",
+		"offers": "SELECT count(*) FROM offers", "slot_claims": "SELECT count(*) FROM slot_claims",
+		"wake_events": "SELECT count(*) FROM wake_events", "route_stops": "SELECT count(*) FROM route_stops",
 	} {
 		var n int64
 		if err := tx.QueryRow(ctx, sql).Scan(&n); err != nil {
@@ -89,6 +91,31 @@ func Run(ctx context.Context, pool *pgxpool.Pool, database string) (Report, erro
 		{"I13", "dispatch jobs are not DEAD", `SELECT count(*) FROM dispatch_jobs WHERE state='DEAD'`, `SELECT count(*) FROM dispatch_jobs`},
 		{"I13", "running jobs have leases and done jobs completion", `SELECT count(*) FROM dispatch_jobs WHERE (state='RUNNING') <> (lease_token IS NOT NULL AND lease_until IS NOT NULL) OR (state='DONE') <> (completed_at IS NOT NULL)`, `SELECT count(*) FROM dispatch_jobs`},
 		{"I04", "rider owns exactly numbered capacity slots", `SELECT count(*) FROM (SELECT r.actor_id FROM riders r LEFT JOIN rider_slots s ON s.rider_id=r.actor_id GROUP BY r.actor_id,r.capacity HAVING count(s.slot_no) <> r.capacity OR coalesce(max(s.slot_no),0) <> r.capacity OR coalesce(min(s.slot_no),0) <> 1) x`, `SELECT count(*) FROM riders`},
+		{"I03", "at most one live claim per order", `SELECT count(*) FROM (SELECT order_id FROM slot_claims WHERE state IN ('RESERVED','ASSIGNED') GROUP BY order_id HAVING count(*) > 1) x`, `SELECT count(*) FROM slot_claims`},
+		{"I03", "at most one pending offer per order", `SELECT count(*) FROM (SELECT order_id FROM offers WHERE state='PENDING' GROUP BY order_id HAVING count(*) > 1) x`, `SELECT count(*) FROM offers`},
+		{"I04", "at most one live claim per physical slot", `SELECT count(*) FROM (SELECT rider_id,slot_no FROM slot_claims WHERE state IN ('RESERVED','ASSIGNED') GROUP BY rider_id,slot_no HAVING count(*) > 1) x`, `SELECT count(*) FROM slot_claims`},
+		{"I04", "live claims stay within rider capacity", `SELECT count(*) FROM slot_claims c JOIN riders r ON r.actor_id=c.rider_id WHERE c.state IN ('RESERVED','ASSIGNED') AND c.slot_no > r.capacity`, `SELECT count(*) FROM slot_claims`},
+		{"I05", "pending offers have one matching reserved claim", `SELECT count(*) FROM offers o WHERE o.state='PENDING' AND (SELECT count(*) FROM slot_claims c WHERE c.offer_id=o.id AND c.order_id=o.order_id AND c.rider_id=o.rider_id AND c.slot_no=o.slot_no AND c.state='RESERVED') <> 1`, `SELECT count(*) FROM offers`},
+		{"I05", "reserved claims point to pending offers", `SELECT count(*) FROM slot_claims c JOIN offers o ON o.id=c.offer_id WHERE c.state='RESERVED' AND o.state <> 'PENDING'`, `SELECT count(*) FROM slot_claims`},
+		{"I06", "assigned claims have accepted offers and legal order state", `SELECT count(*) FROM slot_claims c JOIN offers o ON o.id=c.offer_id JOIN orders d ON d.id=c.order_id WHERE c.state='ASSIGNED' AND (o.state <> 'ACCEPTED' OR d.status NOT IN ('READY','PICKED_UP'))`, `SELECT count(*) FROM slot_claims`},
+		{"I06", "accepted offers have matching assignment history", `SELECT count(*) FROM offers o JOIN slot_claims c ON c.offer_id=o.id WHERE o.state='ACCEPTED' AND (c.assigned_at IS DISTINCT FROM o.accepted_at OR c.release_reason IN ('EXPIRED','DECLINED'))`, `SELECT count(*) FROM offers`},
+		{"I06", "picked-up orders have one live assigned claim", `SELECT count(*) FROM orders d WHERE d.status='PICKED_UP' AND (SELECT count(*) FROM slot_claims c WHERE c.order_id=d.id AND c.state='ASSIGNED') <> 1`, `SELECT count(*) FROM orders`},
+		{"I07", "accepted offers are strictly before expiry", `SELECT count(*) FROM offers WHERE accepted_at IS NOT NULL AND accepted_at >= expires_at`, `SELECT count(*) FROM offers`},
+		{"I08", "terminal orders have no live claim", `SELECT count(*) FROM slot_claims c JOIN orders d ON d.id=c.order_id WHERE c.state IN ('RESERVED','ASSIGNED') AND d.status IN ('DELIVERED','CANCELLED')`, `SELECT count(*) FROM slot_claims`},
+		{"I08", "pending offers require READY and PAID orders", `SELECT count(*) FROM offers o JOIN orders d ON d.id=o.order_id WHERE o.state='PENDING' AND (d.status <> 'READY' OR d.payment_status <> 'PAID')`, `SELECT count(*) FROM offers`},
+		{"I08", "released claims have release after reservation", `SELECT count(*) FROM slot_claims WHERE state='RELEASED' AND released_at < reserved_at`, `SELECT count(*) FROM slot_claims`},
+		{"I08", "delivered orders have a delivered release", `SELECT count(*) FROM orders d WHERE d.status='DELIVERED' AND (SELECT count(*) FROM slot_claims c WHERE c.order_id=d.id AND c.release_reason='DELIVERED') <> 1`, `SELECT count(*) FROM orders`},
+		{"I08", "delivered release belongs to delivered order", `SELECT count(*) FROM slot_claims c JOIN orders d ON d.id=c.order_id WHERE c.release_reason='DELIVERED' AND d.status <> 'DELIVERED'`, `SELECT count(*) FROM slot_claims`},
+		{"I08", "terminal orders have no active route stops", `SELECT count(*) FROM route_stops s JOIN orders d ON d.id=s.order_id WHERE s.active AND d.status IN ('DELIVERED','CANCELLED')`, `SELECT count(*) FROM route_stops`},
+		{"I10", "pending offers have an expiry job", `SELECT count(*) FROM offers o WHERE o.state='PENDING' AND NOT EXISTS (SELECT 1 FROM dispatch_jobs j WHERE j.type='EXPIRE_OFFER' AND j.offer_id=o.id AND j.dedup_key='expire:'||o.id::text)`, `SELECT count(*) FROM offers`},
+		{"I10", "released claims have a durable wake event", `SELECT count(*) FROM slot_claims c WHERE c.state='RELEASED' AND NOT EXISTS (SELECT 1 FROM wake_events w WHERE w.claim_id=c.id)`, `SELECT count(*) FROM slot_claims`},
+		{"I13", "offer/job generation is not ahead of order", `SELECT count(*) FROM (SELECT o.id FROM offers o JOIN orders d ON d.id=o.order_id WHERE o.generation > d.dispatch_generation UNION ALL SELECT j.order_id FROM dispatch_jobs j JOIN orders d ON d.id=j.order_id WHERE j.type='DISPATCH_ORDER' AND j.expected_generation > d.dispatch_generation) x`, `SELECT count(*) FROM offers`},
+		{"I15", "offline revoke never occurs at or after pickup", `SELECT count(*) FROM slot_claims c JOIN orders d ON d.id=c.order_id WHERE c.release_reason='OFFLINE_REVOKED' AND d.status IN ('PICKED_UP','DELIVERED')`, `SELECT count(*) FROM slot_claims`},
+		{"I15", "revoked rider is not offered same order again", `SELECT count(*) FROM offers o WHERE EXISTS (SELECT 1 FROM slot_claims c WHERE c.order_id=o.order_id AND c.rider_id=o.rider_id AND c.release_reason='OFFLINE_REVOKED' AND c.released_at < o.created_at)`, `SELECT count(*) FROM offers`},
+		{"I17", "active route stops have unique order/type", `SELECT count(*) FROM (SELECT order_id,type FROM route_stops WHERE active GROUP BY order_id,type HAVING count(*) > 1) x`, `SELECT count(*) FROM route_stops`},
+		{"I17", "active stops match live claim identity", `SELECT count(*) FROM route_stops s LEFT JOIN slot_claims c ON c.id=s.claim_id WHERE s.active AND (c.id IS NULL OR c.state <> 'ASSIGNED' OR c.order_id <> s.order_id OR c.rider_id <> s.rider_id)`, `SELECT count(*) FROM route_stops`},
+		{"I17", "READY assigned orders have pickup and dropoff stops", `SELECT count(*) FROM slot_claims c JOIN orders d ON d.id=c.order_id WHERE c.state='ASSIGNED' AND d.status='READY' AND ((SELECT count(*) FROM route_stops s WHERE s.claim_id=c.id AND s.active AND s.type='PICKUP') <> 1 OR (SELECT count(*) FROM route_stops s WHERE s.claim_id=c.id AND s.active AND s.type='DROPOFF') <> 1)`, `SELECT count(*) FROM slot_claims`},
+		{"I17", "PICKED_UP assigned orders have only dropoff stop", `SELECT count(*) FROM slot_claims c JOIN orders d ON d.id=c.order_id WHERE c.state='ASSIGNED' AND d.status='PICKED_UP' AND ((SELECT count(*) FROM route_stops s WHERE s.claim_id=c.id AND s.active AND s.type='PICKUP') <> 0 OR (SELECT count(*) FROM route_stops s WHERE s.claim_id=c.id AND s.active AND s.type='DROPOFF') <> 1)`, `SELECT count(*) FROM slot_claims`},
 	}
 	for _, c := range checks {
 		var violations, examined int64
@@ -104,8 +131,13 @@ func Run(ctx context.Context, pool *pgxpool.Pool, database string) (Report, erro
 		}
 		report.Results = append(report.Results, Result{Name: c.name, Invariant: c.invariant, Status: status, Violations: violations, RowsExamined: examined})
 	}
-	for _, inv := range []string{"I03", "I05", "I06", "I07", "I08", "I12", "I14", "I15", "I16", "I17"} {
-		report.Results = append(report.Results, Result{Invariant: inv, Status: Pending, Details: "required offers/claims, route, location, SSE or support tables are not present in the inspected schema"})
+	pending := map[string]string{
+		"I12": "location freshness and SSE visibility are Redis/stream-backed and are not queryable by this SQL checker",
+		"I14": "support tools and evidence are not represented in the inspected relational schema",
+		"I16": "full session-epoch behavior requires Redis and API checks; only the rider session_epoch column is queryable here",
+	}
+	for _, inv := range []string{"I12", "I14", "I16"} {
+		report.Results = append(report.Results, Result{Invariant: inv, Status: Pending, Details: pending[inv]})
 		report.PendingInvariants = append(report.PendingInvariants, inv)
 	}
 	sort.Slice(report.Results, func(i, j int) bool {
