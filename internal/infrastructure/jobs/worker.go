@@ -1,6 +1,8 @@
 package jobs
 
 import (
+	"tomatolive/internal/application/jobresult"
+
 	"context"
 	"errors"
 	"log/slog"
@@ -13,20 +15,12 @@ import (
 // idempotent: a job can run more than once (crash before ack, lease expiry).
 type Handler func(ctx context.Context, j Job) error
 
-// PermanentError marks a job that can never succeed (poison/malformed).
-type PermanentError struct{ Err error }
-
-func (e *PermanentError) Error() string { return "permanent: " + e.Err.Error() }
-func (e *PermanentError) Unwrap() error { return e.Err }
-
-// DeferError asks the worker to run the job again after Delay without
-// counting a failure (normal backlog, early timer).
-type DeferError struct {
-	Delay  time.Duration
-	Reason string
-}
-
-func (e *DeferError) Error() string { return "deferred: " + e.Reason }
+// PermanentError and DeferError are owned by the application layer
+// (application/jobresult) so use cases need not import this adapter.
+type (
+	PermanentError = jobresult.PermanentError
+	DeferError     = jobresult.DeferError
+)
 
 // Worker leases and runs jobs with bounded concurrency.
 type Worker struct {
