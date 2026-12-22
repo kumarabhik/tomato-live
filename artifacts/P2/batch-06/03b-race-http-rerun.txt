@@ -1,0 +1,24 @@
+=== RUN   TestOpenAPIMatchesRouteTable
+    openapi_test.go:97: documented operations: 17
+--- PASS: TestOpenAPIMatchesRouteTable (0.02s)
+=== RUN   TestOpenAPIRefsResolveAndErrorsUseEnvelope
+--- PASS: TestOpenAPIRefsResolveAndErrorsUseEnvelope (0.03s)
+=== RUN   TestErrorEnvelopeAndAuthPolicy
+--- PASS: TestErrorEnvelopeAndAuthPolicy (5.16s)
+=== RUN   TestEvalHookDisabledIsPlain404
+--- PASS: TestEvalHookDisabledIsPlain404 (0.00s)
+=== RUN   TestEvalHookExactShape
+--- PASS: TestEvalHookExactShape (0.01s)
+=== RUN   TestEvalHookSeedFailureReportsNothing
+--- PASS: TestEvalHookSeedFailureReportsNothing (0.00s)
+=== RUN   TestHealth
+--- PASS: TestHealth (0.00s)
+=== RUN   TestDocsAndSpecServed
+--- PASS: TestDocsAndSpecServed (0.00s)
+=== RUN   TestCORSAllowlist
+--- PASS: TestCORSAllowlist (0.00s)
+=== RUN   TestTrackSlowConsumerIsClosedByWriteDeadline
+--- PASS: TestTrackSlowConsumerIsClosedByWriteDeadline (0.47s)
+PASS
+ok  	tomatolive/internal/transport/http	13.113s
+exit=0

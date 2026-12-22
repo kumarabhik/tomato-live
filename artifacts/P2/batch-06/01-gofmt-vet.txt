@@ -1,0 +1,15 @@
+== gofmt -l cmd internal tests scripts (tracked + new files; empty = clean)
+== gofmt -l spikes/ (report only; Codex to fix)
+spikes\h3\aggregation.go
+spikes\h3\aggregation_test.go
+spikes\h3\main.go
+spikes\observability\main.go
+spikes\observability\metrics.go
+spikes\rate\adapter.go
+spikes\rate\adapter_test.go
+spikes\rate\main.go
+== go vet
+vet exit=0
+== go mod verify
+all modules verified
+verify exit=0

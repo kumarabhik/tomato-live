@@ -1,7 +1,7 @@
 # Tomato Live — Implementation Roadmap
 
 **Baseline:** docs/design_doc_v1.1.md (frozen).  
-**Status:** P0 batches 1–2 finished; P0 is implemented and verified **locally**. Batch 3 verified P1-01, P1-02 and P1-04 … P1-10 locally; Batch 4 verified P1-11 … P1-15 locally; Batch 5 verified P1-03 (reconciler), P1-16, P1-17 and P1-18 locally; P1-19 is verified locally but its public deploy smoke is BLOCKED, so gate G-P1 is **not** passed. Public repository, public deployment and GitHub CI are **BLOCKED** pending authorization (see Progress record). No public URL or benchmark exists.  
+**Status:** P0 batches 1–2 finished; P0 is implemented and verified **locally**. Batch 3 verified P1-01, P1-02 and P1-04 … P1-10 locally; Batch 4 verified P1-11 … P1-15 locally; Batch 5 verified P1-03 (reconciler), P1-16, P1-17 and P1-18 locally; P1-19 is verified locally but its public deploy smoke is BLOCKED, so gate G-P1 is **not** passed. Batch 6 verified P2-01 … P2-08 locally and the local part of P2-09; P2-09's public smoke is BLOCKED, so gate G-P2 is **not** passed. Public repository, public deployment and GitHub CI are **BLOCKED** pending authorization (see Progress record). No public URL or benchmark exists.  
 **Objective:** Deliver M1–M7, G1–G2 on a live public evaluator-compatible endpoint first; bonuses only after the baseline is demonstrably correct.  
 **Authority:** Read AGENTS.md, SYSTEM.md, design, DECISIONS.md and EVAL_COMPATIBILITY.md before work.
 
@@ -19,25 +19,28 @@
 
 | Field | Value |
 |---|---|
-| Current phase | P1 (P1-01 … P1-18 verified locally; P1-19 local gate verified, public deploy smoke BLOCKED; P0 public parts still blocked) |
-| Last completed batch | **Batch 5: checkpoint + P1-16 to P1-19 + P1-03 reconciler**, local branch `p1-batch-05` (code `5ef227d`, `e19a6b8`); integration branch `integration/p1` merges it with `codex/batch-02` @ `0af01c9` and the Kiro evidence. Evidence: `artifacts/P1/batch-05/README.md`. |
+| Current phase | P2 (P2-01 … P2-08 verified locally; P2-09 local M1–M7 verified, public smoke BLOCKED). P1-19 and the P0 public parts are still blocked |
+| Last completed batch | **Batch 6: P2-01 to P2-09**, local branch `p2-batch-06` (code `38032e1`, `0ac627b`), merged into `integration/p1` with `codex/batch-05` @ `bfdec60`. Evidence: `artifacts/P2/batch-06/README.md`; combined regression in `artifacts/P2/batch-06/combined/`. Codex handoff: `artifacts/P2/batch-06/CODEX_HANDOFF.md`. |
+| Batch 5 | **Batch 5: checkpoint + P1-16 to P1-19 + P1-03 reconciler**, local branch `p1-batch-05` (code `5ef227d`, `e19a6b8`); integration branch `integration/p1` merges it with `codex/batch-02` @ `0af01c9` and the Kiro evidence. Evidence: `artifacts/P1/batch-05/README.md`. |
 | Batch 4 | **P1-11 to P1-15**, local branch `p1-batch-04` (based on `p1-batch-03` @ `f5f2ba1`). Evidence: `artifacts/P1/batch-04/README.md`. Reuse decisions: `docs/OSS_INTEGRATION_MATRIX.md`. |
 | Batch 3 | P1-01 to P1-10, code commit `c054f32` on `p1-batch-03`. Evidence: `artifacts/P1/batch-03/README.md`. |
 | Previous batch | Batch 2: P0-11 to P0-17 (status **BLOCKED**: P0-15/P0-16 need an authorized hosting target and P0-17's "CI green" needs the GitHub repo; every executed check passed) |
-| Code commit verified by the gate | `dcdb668` on local branch `p0-batch-02` (based on `p0-batch-01`; no remote exists) |
-| Verified | P0-01, P0-03 … P0-14; P1-01, P1-02, P1-04, P1-05, P1-06, P1-07, P1-08, P1-09, P1-10 (batch 3); P1-11, P1-12, P1-13, P1-14, P1-15 (batch 4); P1-03, P1-16, P1-17, P1-18 (batch 5) |
+| Code commit verified by the gate | Batch 6: `38032e1` + `0ac627b` on local branch `p2-batch-06` (no remote exists); combined regression on `integration/p1` (see `artifacts/P2/batch-06/combined/`). Batch 2 gate was `dcdb668` |
+| Verified | P0-01, P0-03 … P0-14; P1-01, P1-02, P1-04, P1-05, P1-06, P1-07, P1-08, P1-09, P1-10 (batch 3); P1-11, P1-12, P1-13, P1-14, P1-15 (batch 4); P1-03, P1-16, P1-17, P1-18 (batch 5); P2-01 … P2-08 and the local part of P2-09 (batch 6) |
 | In progress | — |
-| Blocked | **P0-02** public GitHub repo (needs brief unlock + explicit authorization; no license chosen). **P0-15** public deployment (no hosting authorized; production compose + Caddy TLS verified locally only). **P0-16** public smoke (needs P0-15; the same script passed 52/52 locally over verified TLS). **P0-17** docs done locally, but "CI green" cannot be claimed: the workflow has never run on GitHub (CI-equivalent steps ran locally). **P1-19** deployed P1 smoke (needs P0-15; passed 97/97 locally). |
+| Blocked | **P0-02** public GitHub repo (needs brief unlock + explicit authorization; no license chosen). **P0-15** public deployment (no hosting authorized; production compose + Caddy TLS verified locally only). **P0-16** public smoke (needs P0-15; the same script passed 52/52 locally over verified TLS). **P0-17** docs done locally, but "CI green" cannot be claimed: the workflow has never run on GitHub (CI-equivalent steps ran locally). **P1-19** deployed P1 smoke (needs P0-15; passed 97/97 locally). **P2-09** public M1–M7 smoke (needs P0-15; passed 122/0 locally). |
 | Remaining in P0 | Only the externally blocked parts of P0-02, P0-15, P0-16, P0-17. |
-| Remaining in P1 | Only the public part of P1-19 (deploy + public smoke), then gate G-P1. An independent Codex run of batch 5 is requested (`artifacts/P1/batch-05/CODEX_HANDOFF.md`). |
-| Evidence | `artifacts/P1/batch-05/` (batch 5); `artifacts/P1/batch-04/` (batch 4); `artifacts/P1/batch-03/` (batch 3); `artifacts/P0/batch-02/` (README.md indexes every file); batch 1 in `artifacts/P0/batch-01/` |
-| Latest results (batch 5) | gofmt/vet clean; unit ok; race (container) 166 tests + 32 subtests pass, 0 data races; concurrency ×5 under race 220/220 (44 tests), 0 races; mutation negative control 11/11; invariant-SQL negative controls 9/9, 11/11, 4/4; migrations fresh `[1..6]`, upgrades from batch 1–4 schemas and real compose DB `[6]`; compose smoke 97/97; P0 38/0 and P1 43/0 invariants on API traffic (every wake final); Redocly 0 errors / 5 warnings |
+| Remaining in P1 | Only the public part of P1-19 (deploy + public smoke), then gate G-P1. Codex independently verified batch 5 (`codex/batch-05`, `docs/CODEX_STATUS.md`). |
+| Remaining in P2 | The public part of P2-09, then gate G-P2. Independent Codex verification of batch 6 (CODEX-49/50/51) is requested. Ops delay aggregation (P2-08) is deferred to P3-07. The optional HTML tracker was not built. |
+| Evidence | `artifacts/P2/batch-06/` (batch 6); `artifacts/P1/batch-05/` (batch 5); `artifacts/P1/batch-04/` (batch 4); `artifacts/P1/batch-03/` (batch 3); `artifacts/P0/batch-02/` (README.md indexes every file); batch 1 in `artifacts/P0/batch-01/` |
+| Latest results (batch 6) | gofmt/vet clean; `go mod verify` ok; unit 27 packages ok; host integration (with real OSRM v6.0.0) ok; concurrency ×5 under race 270/270 (54 tests), 0 races; mutation negative control 12/12 (after fixing 2 test gaps); migrations fresh `[1..7]`, upgrades from the batch 1–5 schemas and real compose DB `[7]`; compose smoke 122/0 including P2 M1–M7; P0/P1 invariant SQL 0 violations and the Codex checker 0 supported violations on API traffic; Redocly 0 errors / 5 warnings; full race in `combined/` |
+| Batch 5 results | gofmt/vet clean; unit ok; race (container) 166 tests + 32 subtests pass, 0 data races; concurrency ×5 under race 220/220 (44 tests), 0 races; mutation negative control 11/11; invariant-SQL negative controls 9/9, 11/11, 4/4; migrations fresh `[1..6]`, upgrades from batch 1–4 schemas and real compose DB `[6]`; compose smoke 97/97; P0 38/0 and P1 43/0 invariants on API traffic (every wake final); Redocly 0 errors / 5 warnings |
 | Batch 4 results | gofmt/vet clean; unit ok; race (container) 147 tests + 21 subtests pass, 0 data races; concurrency ×5 under race 155/155 (31 tests), 0 races; mutation negative control 9/9; invariant-SQL negative controls 9/9 and 11/11; migrations fresh `[1..5]`, upgrades from batch 1/2/3 schemas and real compose DB `[5]`; compose smoke 97/97 (real 30 s expiry, accept, pickup, delivery, decline); P0 38/0 and P1 38/0 invariants on API traffic with accepts/deliveries/declines; Redocly 0 errors / 5 warnings |
 | Batch 3 results | gofmt/vet clean; unit ok; host integration ok; race (container) 129 tests + 21 subtests pass, 0 data races; P0+P1 concurrency ×5 under race 115/115, 0 races; mutation negative control 9/9 detected; invariant-SQL negative control 9/9; migrations fresh `[1 2 3 4]`, upgrades `[3 4]`/`[4]` and real compose DB `[4]`; compose smoke 74/74 (offer expired at 31 s); P0 invariants 38/0 and P1 invariants 24/0 on API-driven traffic (188 offers); Redocly 0 errors / 5 warnings |
 | Batch 2 results | gofmt clean; vet clean; unit 45/45; unit+integration 91/91 (+13 subtests); race (linux/amd64 container) 91/91, 0 data races; concurrency/refund suites ×5 under race 75/75, 0 data races; migrations fresh `[1 2 3]` and existing-DB upgrade `[3]` then `[]`; Redocly 0 errors / 5 warnings; local compose smoke 52/52; prod-shaped TLS rehearsal smoke 52/52; invariant SQL 38 checks / 0 violations on 307 API-created orders, 365 payment events, 161 refunds (negative control detects 8/8 planted violations); batch-1 regression 50/50 tests still pass |
 | Carried forward to P1 (from batch 2; resolved in batch 3 where noted) | READY dispatch wired in P1-04 (resolved); cancellation releases live claims and ends stops; delivery releases the exact claim (resolved in batch 4, P1-13); `dispatch_jobs` (0003) is the shared queue P1 extends (offer_id FK added with offers in P1-01). Worker has no health endpoint yet (process liveness only). The original challenge brief is not in the workspace (recorded in docs/EVAL_COMPATIBILITY.md §5; requested from the user). |
 | Local dev facts | Docker Desktop must be running. The Windows host cgo toolchain fails `go test -race`, so run race suites in `golang:1.26.3-bookworm` on network `tomato_default` (command in `artifacts/P0/batch-02/README.md`). Windows curl is schannel: TLS rehearsal uses a curlrc with `cacert` + `ssl-no-revoke`. |
-| Next recommended batch | Batch 6 (P2): P2 tickets per the proposal in the batch 5 report — only after user approval. |
+| Next recommended batch | Batch 7 (P3 baseline: simulator/QA/operational evidence), only after user approval. P4/P5 must not start before G-P3. |
 
 ## Evidence and gate protocol
 
@@ -142,15 +145,15 @@ flowchart LR
 **Goal:** M5/M7 with secure tracking and useful explanation.  
 **Requirements:** I11/I14/I17.
 
-- [ ] P2-01 Confirm baseline plan for every assignment, ordered pickup/dropoff and route_version; legal out-of-order progress rebuilds plan atomically. Test second-order ETA includes preceding stops, cancellation removes stops.
-- [ ] P2-02 Deterministic ETA by stage, Haversine/road factor/config speed/dwell, stable promise/prep_due, honest stale/null and confidence; unit tests on route lengths, stage, stationarity, stop change. Separate prediction snapshots from actual outcomes.
-- [ ] P2-03 Outbox relay at-least-once, per-order event_seq/public_version, public events only replay; Redis pub/sub fanout, canonical snapshot, gap reconciliation, relay retry.
-- [ ] P2-04 SSE authorization, bearer fetch streaming, snapshot/reconnect Last-Event-ID, keepalive, buffered subscribe-before-snapshot, real-time location coalescing and ETA; claim revalidation and old-assignment privacy fence.
-- [ ] P2-05 SSE tests: status replay, pub/sub loss, old rider location, unauthorized stream, token expiry, terminal, slow subscriber, Redis flush; measure bounded memory/latency.
-- [ ] P2-06 Implement typed get_order/get_assignment/get_tracking/get_timeline/classify_delay tools, server-scoped principal/order, missing ID/ambiguity resolution, no mutations.
-- [ ] P2-07 Support intent and factual templates; optional configured LLM tool orchestration with timeout + validation fallback; actual tool_calls/evidence and as_of in response; false premises corrected, missing data unknown.
-- [ ] P2-08 Delay taxonomy with observed evidence, stage threshold vs stable promise; ops aggregation; tests for fake accident/injection/cross-order, no unsupported status, no traffic hallucination. Test no model dependency path.
-- [ ] P2-09 Public full M1–M7 smoke and README curl/SSE examples. Optional minimal HTML/CSS/JS tracker only after API solid.
+- [x] P2-01 **VERIFIED locally (batch 6)**: route plan per assignment (pickup before dropoff, multi-order, completed history, route_version fence; cancellation/reassignment remove stops; capacity kept at pickup). Evidence artifacts/P2/batch-06 (TestRoutePlanETAWithTwoOrdersAndCancellation, TestSecondOrderIncludesPrecedingStops, mutation B6-M11). — Confirm baseline plan for every assignment, ordered pickup/dropoff and route_version; legal out-of-order progress rebuilds plan atomically. Test second-order ETA includes preceding stops, cancellation removes stops.
+- [x] P2-02 **VERIFIED locally (batch 6)**: deterministic stop-aware ETA, stable promise, explicit UNKNOWN/STALE, predictions in `eta_predictions`; optional self-hosted OSRM Router (timeout, TTL cache, heuristic fallback, no call inside a transaction) verified against OSRM v6.0.0 on a synthetic grid only. — Deterministic ETA by stage, Haversine/road factor/config speed/dwell, stable promise/prep_due, honest stale/null and confidence; unit tests on route lengths, stage, stationarity, stop change. Separate prediction snapshots from actual outcomes.
+- [x] P2-03 **VERIFIED locally (batch 6)**: atomic business write + outbox row, leased at-least-once relay, crash after publish before ack re-publishes, idempotent SSE consumer, Redis Pub/Sub notification only (TestOutboxRelayAtLeastOnceCrashAndRetry, TestOutboxConcurrentRelaysNeverDoubleLease, mutations B6-M3/B6-M12). — Outbox relay at-least-once, per-order event_seq/public_version, public events only replay; Redis pub/sub fanout, canonical snapshot, gap reconciliation, relay retry.
+- [x] P2-04 **VERIFIED locally (batch 6)**: `GET /api/orders/:id/track` with JWT + ownership, snapshot, Last-Event-ID replay, heartbeats, reconcile, token-bounded lifetime, shutdown stream_end, stream caps, write deadlines, assignment privacy fence. — SSE authorization, bearer fetch streaming, snapshot/reconnect Last-Event-ID, keepalive, buffered subscribe-before-snapshot, real-time location coalescing and ETA; claim revalidation and old-assignment privacy fence.
+- [x] P2-05 **VERIFIED locally (batch 6)**: TestTrack* integration suite (lifecycle, replay + duplicate publication, auth + multiple subscribers, revoked/superseded rider privacy, Redis outage, bounds + token expiry, shutdown) and slow-consumer unit test; reuses Codex `internal/verification/sse.go`. Resource bounds asserted (stream caps, zero streams after close); no load measurement claimed. — SSE tests: status replay, pub/sub loss, old rider location, unauthorized stream, token expiry, terminal, slow subscriber, Redis flush; measure bounded memory/latency.
+- [x] P2-06 **VERIFIED locally (batch 6)**: read-only tools executed server-side with the authenticated principal and resolved order (cross-order 404 before any tool or model call). — Implement typed get_order/get_assignment/get_tracking/get_timeline/classify_delay tools, server-scoped principal/order, missing ID/ambiguity resolution, no mutations.
+- [x] P2-07 **VERIFIED locally (batch 6)**: deterministic grounded templates (mode labelled), optional Anthropic provider (official `anthropic-sdk-go/v2` v2.26.0, strict tools, timeout, validation, fallback); tool_calls and as_of returned. No live model call was made (no API key): provider verified against a local fake Messages API only. — Support intent and factual templates; optional configured LLM tool orchestration with timeout + validation fallback; actual tool_calls/evidence and as_of in response; false premises corrected, missing data unknown.
+- [x] P2-08 **VERIFIED locally (batch 6)**: `internal/domain/delay` classes from recorded evidence only; tests for injection, cross-order, false premises (accident/traffic/weather), missing evidence, provider failure (mutations B6-M8/M9/M10). Ops aggregation not built (deferred to P3-07). — Delay taxonomy with observed evidence, stage threshold vs stable promise; ops aggregation; tests for fake accident/injection/cross-order, no unsupported status, no traffic hallucination. Test no model dependency path.
+- [ ] P2-09 **Local part VERIFIED (batch 6), public part BLOCKED**: local compose smoke 122/0 including the M1–M7 tracked-order section (SSE snapshot → live locations → DELIVERED, grounded support); README curl/SSE examples added. Public smoke needs P0-15. No HTML tracker built. — Public full M1–M7 smoke and README curl/SSE examples. Optional minimal HTML/CSS/JS tracker only after API solid.
 
 **Gate G-P2:** public M1–M7 demonstrated from actor hook through delivery, live position/status/ETA, reconnect and grounded support. Real tests verify no status version regressions, wrong-rider GPS or invented status.
 
@@ -189,20 +192,42 @@ flowchart LR
 
 **Gate G-P5:** only verified bonus claims; known unsupported scenarios disclosed.
 
+## Codex work reconciliation (CODEX-11 … CODEX-42, reviewed in batch 6)
+
+Sources: `artifacts/codex/batch-02/README.md`, `artifacts/codex/batch-03/README.md`, `artifacts/codex/batch-04/README.md`, and Codex's `docs/CODEX_STATUS.md` (from `codex/batch-05` @ `bfdec60`, merged into `integration/p1` in batch 6). Categories: **IMPL-LOCAL** implemented and locally verified by Codex; **INDEP** independent verification of Claude's backend; **INTEGRATED** used by the application or its test suite; **ISOLATED** standalone OSS spike, not application code; **PENDING**; **EXT-BLOCKED** externally blocked.
+
+| Item | Work | Category | Notes |
+|---|---|---|---|
+| CODEX-11 | Repository/ownership audit | INDEP | |
+| CODEX-12, 13 | Read-only invariant checker `cmd/invariantcheck` with population counts; pending is never proof | IMPL-LOCAL + INTEGRATED | Run in the Claude gate in batch 6 ( 0 supported violations; I12/I14/I16 pending as non-relational) |
+| CODEX-14 | Seeded 2,000-sequence reference-model property test | IMPL-LOCAL + INTEGRATED | `tests/property`, runs in the unit suite. A model, not backend proof |
+| CODEX-15 | Env-gated black-box race entry points | IMPL-LOCAL + INTEGRATED | `tests/blackbox` |
+| CODEX-16, 21, 33, 37 | Simulator (`tests/simulator`, metrics); Scenario C accounting fix | IMPL-LOCAL | Scenario numbers are Codex's evidence. They are not P3 completion: P3-01…P3-04 stay unchecked until Claude's gate reproduces them |
+| CODEX-17 | k6 profiles (GPS, burst, SSE) | IMPL-LOCAL | Targets only; Codex batch-03 k6 numbers are Codex measurements on its stack. P3-06 not claimed |
+| CODEX-18 | Bounded SSE parser `internal/verification/sse.go` | INTEGRATED | Reused by the batch 6 SSE integration tests |
+| CODEX-19 | Fault injection / recovery | INDEP (partial) | Disposable-stack fault tests in Codex batch 3; P3-05 not claimed |
+| CODEX-20 | Security test review | INDEP (P0) / PENDING (SSE, support) | SSE/support security now testable: see CODEX-50/51 |
+| CODEX-22, 34, 35, 36 | Independent verification of batches 4 and 5 (`integration/p1` @ `3dfc672`) | INDEP | Full race, negative control 11/11, invariants, drain-liveness test (`TestDrainLivenessWithWorkArrivingDuringDrain`, now in the suite) |
+| CODEX-23 … 32 | — | not labeled | No Codex artifact names these IDs. Codex batch-03 content (backend verification, simulator A/B/C, k6, fault recovery) is covered by the rows above by topic only |
+| CODEX-38 … 41 | OSRM, H3, rate-limit, observability spikes (`spikes/*`) | ISOLATED | Not imported by the application. Batch 6 integrated routing with its own `internal/infrastructure/osrm` client (verified against self-hosted OSRM v6.0.0 on a synthetic grid). H3/rate/observability remain P4/P3 candidates; P4/P5 are **not** started |
+| CODEX-42 | — | not labeled | No Codex artifact names this ID |
+| CODEX-49 … 51 (beyond range, for context) | OSRM provider review, SSE and support verification | PENDING | Waiting for Codex to verify the batch 6 commit: `artifacts/P2/batch-06/CODEX_HANDOFF.md` |
+| Public repo, deployment, CI | — | EXT-BLOCKED | Needs user authorization (P0-02, P0-15, P0-16, P0-17, P1-19 public part) |
+
 ## Submission evidence matrix (fill as implemented)
 
 | Requirement | Phase | Evidence artifact | Status |
 |---|---|---|---|
-| M1 exact API/auth/docs | P0–P2 | artifacts/P0/batch-01, batch-02, P1/batch-04 (accept implemented; track/support still 501) | IN PROGRESS |
+| M1 exact API/auth/docs | P0–P2 | artifacts/P0/batch-01, batch-02, P1/batch-04, P2/batch-06 (every route implemented; OpenAPI 0.4.0-p2) | IN PROGRESS |
 | M2 FSM/idempotency | P0/P1 | artifacts/P0/batch-02 (P0 transitions, paid gate, idempotent create incl. 100-way race); artifacts/P1/batch-04 (accept/pickup/delivery, replays, fence) | IN PROGRESS |
 | M3 location & age | P1 | artifacts/P1/batch-03 (ingest, freshness split, sessions, sweeper, Redis flush/down) | IN PROGRESS (public check pending) |
 | M4 concurrency/expiry | P1/P3 | artifacts/P1/batch-03 (reservation races, 30 s expiry + redispatch); artifacts/P1/batch-04 (100 accepts one offer, accept vs expiry boundary, old vs new offer, cancel/pickup/revoke races) | IN PROGRESS |
-| M5 tracking ETA | P2 | pending | NOT STARTED |
+| M5 tracking ETA | P2 | artifacts/P2/batch-06 (SSE lifecycle/replay/privacy/outage tests, stop-aware ETA, local smoke M1–M7) | IN PROGRESS (local verified; public check pending) |
 | M6 webhook | P0 | artifacts/P0/batch-02 (HMAC/freshness/dedup/receipts/refunds verified locally; public check pending P0-15) | IN PROGRESS |
-| M7 grounded support | P2 | pending | NOT STARTED |
+| M7 grounded support | P2 | artifacts/P2/batch-06 (tools, delay taxonomy, false premise/injection/cross-order tests, local smoke) | IN PROGRESS (local verified; no live model call; public check pending) |
 | G1 race integration | P1/P3 | artifacts/P1/batch-03, batch-04, batch-05 (race ×5, invariants, mutation control, wake/refill/reconcile) | IN PROGRESS |
 | G2 moving simulator | P3 | pending | NOT STARTED |
 | Bonus flags | P4/P5 | pending | NOT STARTED |
 | Live public validation | P0–P3 | pending | NOT STARTED |
 
-**Next action:** Batch 5 (checkpoint, P1-16 … P1-19, P1-03 reconciler) is finished locally and waiting for user approval. Do not start P2 until approved. Still awaiting authorization for the public repo (P0-02), a hosting target (P0-15/P0-16) and GitHub CI (P0-17), plus the original challenge brief. Do not mark P0 or P1 fully verified until the public deployment and CI have actually run.
+**Next action:** Batch 6 (P2-01 … P2-09) is finished locally and waiting for user approval. Do not start P3 until approved; do not start P4/P5 before G-P3. Still awaiting authorization for the public repo (P0-02), a hosting target (P0-15/P0-16) and GitHub CI (P0-17), plus the original challenge brief. Do not mark P0 or P1 fully verified until the public deployment and CI have actually run.
