@@ -1,0 +1,5 @@
+# Force LF everywhere: migration checksums are computed over file bytes, so a
+# CRLF checkout would make an applied migration look modified.
+* text=auto eol=lf
+*.sql text eol=lf
+*.go text eol=lf

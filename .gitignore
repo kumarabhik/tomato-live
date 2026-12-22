@@ -1,0 +1,17 @@
+# Secrets
+.env
+*.env
+!*.env.example
+deploy/.env
+
+# Build output
+/bin/
+/tomato
+*.exe
+coverage.out
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

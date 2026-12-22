@@ -1,0 +1,7 @@
+.git
+.github
+artifacts
+deploy/.env
+*.env
+bin
+coverage.out

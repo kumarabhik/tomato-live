@@ -1,0 +1,116 @@
+# Tomato Live — Evaluator Compatibility Contract and Assumptions
+
+**Baseline:** design_doc_v1.1.md, frozen.  
+**Source:** supplied problem statement only. No complete hidden evaluator schema, fixture or deployment instructions beyond the brief were available. Distinguish fixed requirements from our compatibility assumptions. Resolve actual mismatches using official fixtures or evaluator responses and a narrow documented adapter + regression test.
+
+## 1. Fixed external contract (do not rename)
+
+- POST /api/orders with Idempotency-Key.
+- POST /api/orders/:id/status.
+- POST /api/riders/:id/location.
+- POST /api/riders/:id/offers/:offerId/accept.
+- GET /api/riders/:id/offers returns exact {"offers":[{"offer_id":"uuid","order_id":"uuid"}]} when pending, {"offers":[]} when none.
+- GET /api/orders/:id returns JSON with id, status, total.
+- GET /api/orders/:id/track SSE (our choice authorized by brief); /docs OpenAPI.
+- POST /api/support/ask.
+- POST /api/eval/actors exact request/response, env-gated.
+- POST /api/payments/webhook exact signed body/header. Eval deployment secret whsec_aiopen_r2_test.
+- Roles customer/restaurant/rider/admin JWT, legal order state transitions, 60s offline, 30s offer, async dispatch driven by durable queue, nearest eligible free rider, zero double assignment / capacity violation. Public GitHub repo created after brief unlock. No real payment transactions.
+
+Exact actor hook:
+```json
+{"riders":100,"restaurants":10,"customers":200,"near":{"lat":12.9716,"lng":77.5946},"rider_capacity":2}
+```
+```json
+{
+  "riders":[{"id":"uuid","token":"jwt","capacity":2}],
+  "restaurants":[{"id":"uuid","token":"jwt"}],
+  "customers":[{"id":"uuid","token":"jwt"}]
+}
+```
+Exact payment:
+```json
+{"id":"evt_123","type":"payment.succeeded","data":{"order_id":"uuid","amount":499.00}}
+```
+Header X-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256(secret, "<t>.<raw body>")>. HMAC over bytes exactly as transmitted; no reserialization. Signed timestamp max 300s past/30s future proposed. Forged/stale 401; fresh duplicate 200 no side effect (idempotent acknowledgment, replay rejected at effects level). Processed same ID/different content 409. Invalid amount rejection does not consume successful ID. Distinct successful mock event IDs treated as distinct receipts because no charge ID supplied.
+
+## 2. Assumptions and compatibility policy
+
+| # | Unspecified area | Frozen implementation assumption | Test / risk |
+|---|---|---|---|
+| A01 | JWT transport | Authorization: Bearer <token>; no extra header required on protected routes | Hook token works each role |
+| A02 | Actor hook auth | Public only isolated EVAL_MODE=true, disabled 404 normal; no admin tokens | Exact shape/status, shared IP |
+| A03 | Actor grouping | cohort_id internal per invocation, restaurant's cohort dispatch; fallback only no rider rows, genuinely pinging online across eval | Two ghost cohorts and separate provisioning |
+| A04 | Actor positions | restaurant exactly near, rider deterministic 300–1500m offset, customer seeded dropoff | nearest fixture, no random restaurant bias |
+| A05 | Geographic range | valid Redis GEO lat ±85.05112878, lng ±180, no eval city geofence | Delhi London negative longitude |
+| A06 | Initial presence | seed online with server timestamp ages normally; real_ping separate; 60s logical offline | no ping beyond 60s excluded |
+| A07 | Order fields | restaurant_id or restaurantId; total optional if derivable priced items; pickup optional hint; dropoff canonical object, aliases only documented | no evaluator body provided |
+| A08 | Items / total | eval valid supplied total authoritative (could include tax/fee), log discrepancy; missing derive exact known prices, no invention | item + fee/missing total tests |
+| A09 | Money units | same exact decimal unit across create total/webhook amount; numeric 499==499.00; up to 2 decimals; no heuristic rupee/paise conversion | compare amount and serialization |
+| A10 | Pickup/dropoff | pickup authoritative restaurant; dropoff from valid request or seeded customer fallback; no arbitrary real-user location guessed | ETA input |
+| A11 | Status body | {"status":"ACCEPTED"} canonical; eval optional new_status/newStatus aliases, normalize allowed casing, contradictory invalid | all transitions and ownership |
+| A12 | Pickup/delivery fence | strict normal clients assignment_id/offer_id, eval status-only accepted for current rider; revoked rider not reoffered same order | stale pickup after revoke |
+| A13 | Location body | only lat/lng necessary; optional speed/heading/sequence; legacy arrival order ignores sequence, strict epoch session optional | restart/flush |
+| A14 | Accept body | empty allowed, URL exact offer ID; 200 active/delivered replay; ended 409; >=deadline 409 | deadline race |
+| A15 | Webhook freshness/replay | tolerance above, fresh duplicate 2xx no effect; stale/forged 401 | if evaluator explicitly wants in-window 4xx clarify rather than break idempotency |
+| A16 | Payment identity/refund | separate receipt per distinct valid event ID, one applied/order, extra/late refunds mocked; no real charge ID | net payment test |
+| A17 | Cancellation/timeout | before pickup only; unpaid 15m and paid unaccepted 10m normal policies off eval by default; offline revoke known stale 600s grace | no premature test cancellation |
+| A18 | Tracking payload | SSE bearer, snapshot, order_status public version, rider_location, eta_update, stale; no specified type fields beyond realtime behavior | stream smoke with curl -N |
+| A19 | Support body | order_id optional, question string, unique/latest active or clarify ambiguity, answer + factual status/ETA/reasons/as_of/evidence/tool_calls | false premises and ownership |
+| A20 | Offer polling & rate | exact offers list, only unexpired pending RESERVED, same rider; actor budgets accommodate 1s polls and 5s pings, shared IP generous | 100/300 simulator |
+| A21 | Cancellation/idempotent HTTP | create same canonical key returns stored 201 body, status repeated returns 200 if authorized, same key diff payload 409 | evaluator may check ID not code; document |
+| A22 | Capacity/load | 100*2=200 simultaneously occupied slots, 300 orders need releases/backlog | with and without delivery runs |
+| A23 | Promise/ETA | configurable heuristic, stable promised_at, stop-aware second order, nullable unknown | no external routing dependency |
+| A24 | Bonus flags | baseline nearest / no bonuses forced in eval; expose working bonus separately; no C# etc dependency | rerun flags-off M suite |
+| A25 | Deployment | repo after unlock, public TLS endpoint and docs, credentials separate, isolated eval DB/Redis; verify actual URL | P0 smoke |
+| A26 | Admin login | provision controlled admin via login/setup, no admin from hook; credentials not published in repo | walkthrough role |
+
+### 2.1 Normalization details
+
+Canonical create:
+```json
+{"restaurant_id":"uuid","total":499.00,"dropoff":{"lat":12.9761,"lng":77.6012},"items":[{"name":"Meal","quantity":1,"price":449.00}]}
+```
+Suggested eval aliases restaurantId, delivery_location/deliveryLocation for dropoff object (only if equivalent supported lat/lng; add more only when fixture needs); pickup optional object. Contradictory values reject 400. Unknown benign fields can be ignored in eval, but body length and recognized fields bounded; not carte blanche to accept malformed coordinates/missing identity or unsafe user IDs. Positive integer quantities, valid exact prices when present; compute missing total from quantity*known price + known/explicit validated fees only, never default unknown price. If total present in eval, validate positive bounded exact amount; items price difference logged as possible fees, not 422. Normal mode trusted catalogue/fees. If no amount/prices/customer dropoff available, consistent semantic error. Canonical payload hash includes normalized restaurant, authoritative pickup/dropoff, total, relevant items/contract version; equivalent alias/integer/decimal representations same semantics. Store response; do not rehash a changed server default on replay (resolve immutable seeded context or original normalized request appropriately).
+
+Status canonical:
+```json
+{"status":"READY"}
+```
+Location canonical:
+```json
+{"lat":12.9718,"lng":77.5949}
+```
+Support canonical:
+```json
+{"order_id":"uuid","question":"Where is my order?"}
+```
+All IDs UUID strings, error one format. Restaurant ownership via token, customer ID never from untrusted body. No evaluator-required assignment token for status-only legacy; use current assignment and revoked rider exclusion. In strict normal mode fence.
+
+## 3. Evaluator deployment checklist
+
+- [ ] Actual public URL and /docs respond; repo creation date after unlock verified, no private creds.
+- [ ] EVAL_MODE=true in isolated test environment, exact known PAYMENT_WEBHOOK_SECRET, independent secure JWT signing key.
+- [ ] OFFER_TTL_SECONDS=30, RIDER_OFFLINE_SECONDS=60, OFFLINE_REVOKE_GRACE_SECONDS=600; default eval auto-cancel off.
+- [ ] Redis noeviction, persistent PG volume and migrated schema; no exposed DB/Redis.
+- [ ] Actor payload/response and offers JSON literal contract tested, no hidden fields required.
+- [ ] 100 actors/300 orders in 120 seconds without shared-IP rate limit; capacity test with delivery releases and saturation.
+- [ ] Webhook valid, fresh duplicate, stale, forged, amount mismatch/corrected; signed exact raw body.
+- [ ] Order create idempotency header, state transition role/paid gate, read order id/status/total.
+- [ ] SSE curl -N authorized, status and genuine location updates + ETA, reconnect.
+- [ ] Support real read-only tools with evidence and delay reasons.
+- [ ] Bonus flags off preserve baseline, only enable demonstrated bonuses deliberately.
+
+## 4. Minimal smoke sequence (use actual IDs and tokens)
+
+1. POST actor hook with 2 riders, 1 restaurant, 1 customer, near, capacity=2. Verify exact arrays.
+2. Rider location pings using returned token/ID; choose distances to test nearest.
+3. Customer create order with Idempotency-Key; repeat same normalized body, same order ID.
+4. Restaurant ACCEPTED before payment -> conflict. Sign webhook with raw JSON timestamp, send header; resend same fresh event -> no new payment.
+5. Restaurant ACCEPTED then READY. Response commits job, worker independently dispatches. Poll correct rider offers, accept exact offer. GET order READY with assignment.
+6. SSE authorized customer receives snapshot and subsequent actual GPS/status. Rider PICKED_UP then DELIVERED. Repeated terminal update idempotent, slot released.
+7. Create next order; expire offer using real deployed 30s, old accept 409, next candidate. Do not shorten deployed timers for smoke.
+8. Support ask with order ID and no ID, false premise, result includes actual tools and evidence.
+9. Run independent SQL checker and record results, not just successful HTTP.
+
+Any mismatch: capture sanitized request/response, expected brief behavior, classify fixed vs assumption, reproduce in integration, minimally adjust adapter/config, document DECISIONS entry and test. Never remove validation/invariants merely to turn 4xx into 2xx.

@@ -1,0 +1,20 @@
+# Local compose smoke (2026-12-22T04:22:52Z) base=http://127.0.0.1:8080 (EVAL_MODE=true, isolated local env); tokens are never recorded
+GET /health/live -> 200 application/json; charset=utf-8
+GET /health/ready -> 200 application/json; charset=utf-8
+GET /openapi.json -> 200 application/json; charset=utf-8
+GET /docs -> 200 text/html; charset=utf-8
+GET /nope -> 404 application/json; charset=utf-8
+GET /health/ready body: {"checks":{"postgres":"ok","redis":"ok"},"status":"ready"}
+POST /api/eval/actors (100/10/200, no auth header) -> 201
+  top-level keys: ['customers', 'restaurants', 'riders']
+  riders: count=100 item_keys=['capacity', 'id', 'token'] distinct_ids=100
+  restaurants: count=10 item_keys=['id', 'token'] distinct_ids=10
+  customers: count=200 item_keys=['id', 'token'] distinct_ids=200
+  rider capacity values: [2]
+rider A GET own offers -> 501 (expect 501 FEATURE_NOT_READY)
+rider A GET rider B offers -> 403 (expect 403)
+customer POST /api/orders -> 501 (expect 501)
+restaurant POST /api/orders -> 403 (expect 403)
+no token POST /api/orders -> 401 (expect 401)
+error envelope sample: {"error":{"code":"UNAUTHENTICATED","message":"A valid bearer token is required.","request_id":"<uuid>","details":{}}}
+webhook (unimplemented) -> 501 (expect 501)

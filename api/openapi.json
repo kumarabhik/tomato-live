@@ -1,0 +1,1404 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Tomato Live API",
+    "version": "0.1.0-p0",
+    "description": "Order dispatch and live tracking backend. Routes marked x-implementation-status=not-implemented are part of the fixed contract but currently answer 501 FEATURE_NOT_READY after authentication; they never report fabricated success. Request bodies other than the evaluator-specified actor hook, offers list and payment webhook are proposed shapes (see docs/EVAL_COMPATIBILITY.md). All errors use the single ErrorEnvelope."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "tags": [
+    {
+      "name": "health",
+      "description": "Liveness, readiness and API documentation."
+    },
+    {
+      "name": "auth",
+      "description": "Login for operator-provisioned actors."
+    },
+    {
+      "name": "eval",
+      "description": "EVAL_MODE-only evaluator actor provisioning."
+    },
+    {
+      "name": "orders",
+      "description": "Order lifecycle and tracking."
+    },
+    {
+      "name": "riders",
+      "description": "Rider location, offers and acceptance."
+    },
+    {
+      "name": "payments",
+      "description": "Signed mock payment webhook (HMAC, no JWT)."
+    },
+    {
+      "name": "support",
+      "description": "Tool-grounded customer support."
+    }
+  ],
+  "paths": {
+    "/health/live": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "operationId": "healthLive",
+        "summary": "Liveness (process only)",
+        "x-implementation-status": "implemented",
+        "responses": {
+          "200": {
+            "description": "Process is alive",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Live"
+                },
+                "example": {
+                  "status": "ok"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "operationId": "healthReady",
+        "summary": "Readiness: PostgreSQL required, Redis reported",
+        "x-implementation-status": "implemented",
+        "responses": {
+          "200": {
+            "description": "Ready (status ready or degraded when Redis is unavailable)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ready"
+                },
+                "example": {
+                  "status": "ready",
+                  "checks": {
+                    "postgres": "ok",
+                    "redis": "ok"
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PostgreSQL unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ready"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/docs": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "operationId": "docs",
+        "summary": "Interactive API documentation (HTML)",
+        "x-implementation-status": "implemented",
+        "responses": {
+          "200": {
+            "description": "HTML page",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "operationId": "openapi",
+        "summary": "This OpenAPI document",
+        "x-implementation-status": "implemented",
+        "responses": {
+          "200": {
+            "description": "OpenAPI 3.1 JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "login",
+        "summary": "Log in a provisioned actor (e.g. operator-provisioned admin)",
+        "description": "No public account creation or role elevation. Eval actors receive tokens from the actor hook instead.",
+        "x-implementation-status": "implemented",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              },
+              "example": {
+                "username": "ops-admin",
+                "password": "<redacted>"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Token issued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/eval/actors": {
+      "post": {
+        "tags": [
+          "eval"
+        ],
+        "operationId": "evalActors",
+        "summary": "Provision evaluator actors (EVAL_MODE=true only)",
+        "description": "Exact evaluator hook. Registered only when EVAL_MODE=true; otherwise 404 NOT_FOUND like any unknown path. No authentication header is required and no admin token is ever minted. Restaurants are placed exactly at near; riders are seeded deterministically 300-1500 m from near with seed (not real-ping) presence; customers get a deterministic default dropoff. Counts are optional (absent = 0); rider_capacity is required when riders > 0.",
+        "x-implementation-status": "implemented",
+        "x-eval-only": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvalActorsRequest"
+              },
+              "example": {
+                "riders": 100,
+                "restaurants": 10,
+                "customers": 200,
+                "near": {
+                  "lat": 12.9716,
+                  "lng": 77.5946
+                },
+                "rider_capacity": 2
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Actors created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvalActorsResponse"
+                },
+                "example": {
+                  "riders": [
+                    {
+                      "id": "uuid",
+                      "token": "jwt",
+                      "capacity": 2
+                    }
+                  ],
+                  "restaurants": [
+                    {
+                      "id": "uuid",
+                      "token": "jwt"
+                    }
+                  ],
+                  "customers": [
+                    {
+                      "id": "uuid",
+                      "token": "jwt"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/orders": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "operationId": "createOrder",
+        "summary": "Create an order (customer)",
+        "description": "Requires Idempotency-Key. Proposed body; aliases restaurantId, delivery_location, deliveryLocation are accepted and must agree. In eval mode a valid supplied total is authoritative.",
+        "x-implementation-status": "not-implemented",
+        "x-roadmap-ticket": "P0-11",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrderRequest"
+              },
+              "example": {
+                "restaurant_id": "uuid",
+                "total": 499.0,
+                "dropoff": {
+                  "lat": 12.9761,
+                  "lng": 77.6012
+                },
+                "items": [
+                  {
+                    "name": "Meal",
+                    "quantity": 1,
+                    "price": 449.0
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Order created (or original response replayed for the same key and semantic body)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Order"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotReady"
+          }
+        }
+      }
+    },
+    "/api/orders/{id}": {
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "operationId": "getOrder",
+        "summary": "Get an order (owner, restaurant, assigned rider, admin)",
+        "x-implementation-status": "not-implemented",
+        "x-roadmap-ticket": "P0-11",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrderId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Order"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotReady"
+          }
+        }
+      }
+    },
+    "/api/orders/{id}/status": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "operationId": "changeOrderStatus",
+        "summary": "Legal state transition",
+        "description": "Canonical body {\"status\":\"ACCEPTED\"}. PLACED->ACCEPTED requires an applied payment.",
+        "x-implementation-status": "not-implemented",
+        "x-roadmap-ticket": "P0-11",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrderId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusRequest"
+              },
+              "example": {
+                "status": "READY"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Order"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotReady"
+          }
+        }
+      }
+    },
+    "/api/orders/{id}/track": {
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "operationId": "trackOrder",
+        "summary": "Live tracking (Server-Sent Events)",
+        "x-implementation-status": "not-implemented",
+        "x-roadmap-ticket": "P2-04",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrderId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "text/event-stream with order_status, rider_location, eta_update, tracking_stale events",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotReady"
+          }
+        }
+      }
+    },
+    "/api/riders/{id}/location": {
+      "post": {
+        "tags": [
+          "riders"
+        ],
+        "operationId": "riderLocation",
+        "summary": "Rider location ping (same rider)",
+        "x-implementation-status": "not-implemented",
+        "x-roadmap-ticket": "P1-05",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RiderId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocationRequest"
+              },
+              "example": {
+                "lat": 12.9718,
+                "lng": 77.5949
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Accepted"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotReady"
+          }
+        }
+      }
+    },
+    "/api/riders/{id}/offers": {
+      "get": {
+        "tags": [
+          "riders"
+        ],
+        "operationId": "riderOffers",
+        "summary": "Pending unexpired offers for this rider (exact shape)",
+        "x-implementation-status": "not-implemented",
+        "x-roadmap-ticket": "P1-09",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RiderId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Offers (empty array when none)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OffersResponse"
+                },
+                "example": {
+                  "offers": [
+                    {
+                      "offer_id": "uuid",
+                      "order_id": "uuid"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotReady"
+          }
+        }
+      }
+    },
+    "/api/riders/{id}/offers/{offerId}/accept": {
+      "post": {
+        "tags": [
+          "riders"
+        ],
+        "operationId": "acceptOffer",
+        "summary": "Accept an offer before its 30 s deadline (body optional)",
+        "x-implementation-status": "not-implemented",
+        "x-roadmap-ticket": "P1-11",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RiderId"
+          },
+          {
+            "$ref": "#/components/parameters/OfferId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Assignment active (also idempotent replay)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Order"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotReady"
+          }
+        }
+      }
+    },
+    "/api/payments/webhook": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "operationId": "paymentWebhook",
+        "summary": "Signed mock payment webhook (no JWT)",
+        "description": "X-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256(secret, \"<t>.<raw body>\")> over the exact raw bytes.",
+        "x-implementation-status": "not-implemented",
+        "x-roadmap-ticket": "P0-12",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentWebhook"
+              },
+              "example": {
+                "id": "evt_123",
+                "type": "payment.succeeded",
+                "data": {
+                  "order_id": "uuid",
+                  "amount": 499.0
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Processed, or fresh duplicate acknowledged with no effect"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotReady"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/support/ask": {
+      "post": {
+        "tags": [
+          "support"
+        ],
+        "operationId": "supportAsk",
+        "summary": "Tool-grounded support answer",
+        "x-implementation-status": "not-implemented",
+        "x-roadmap-ticket": "P2-07",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportRequest"
+              },
+              "example": {
+                "order_id": "uuid",
+                "question": "Where is my order?"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Answer with evidence"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotReady"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT (HS256, fixed issuer/audience)"
+      }
+    },
+    "parameters": {
+      "OrderId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "RiderId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "OfferId": {
+        "name": "offerId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        }
+      },
+      "XSignature": {
+        "name": "X-Signature",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "example": "t=1766400000,v1=5f2b..."
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Malformed or missing input, contradictory aliases",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Missing/invalid token or webhook signature",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            },
+            "example": {
+              "error": {
+                "code": "UNAUTHENTICATED",
+                "message": "A valid bearer token is required.",
+                "request_id": "uuid",
+                "details": {}
+              }
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Role or ownership forbids the action",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Unknown or inaccessible resource",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "Illegal transition, idempotency conflict, expired offer, assignment ended",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      },
+      "Unprocessable": {
+        "description": "Semantically invalid amount or location",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      },
+      "TooLarge": {
+        "description": "Body exceeds size limit",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "Dependency unavailable; retry",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      },
+      "NotReady": {
+        "description": "Contract route not implemented yet",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            },
+            "example": {
+              "error": {
+                "code": "FEATURE_NOT_READY",
+                "message": "This endpoint is part of the contract but is not implemented yet.",
+                "request_id": "uuid",
+                "details": {
+                  "roadmap_ticket": "P0-11"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "ErrorEnvelope": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "request_id",
+              "details"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string",
+                "examples": [
+                  "OFFER_EXPIRED"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "details": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "Live": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "const": "ok"
+          }
+        }
+      },
+      "Ready": {
+        "type": "object",
+        "required": [
+          "status",
+          "checks"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "ready",
+              "degraded",
+              "not_ready"
+            ]
+          },
+          "checks": {
+            "type": "object",
+            "properties": {
+              "postgres": {
+                "enum": [
+                  "ok",
+                  "unavailable"
+                ]
+              },
+              "redis": {
+                "enum": [
+                  "ok",
+                  "unavailable"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string",
+            "format": "password"
+          }
+        }
+      },
+      "LoginResponse": {
+        "type": "object",
+        "required": [
+          "token",
+          "token_type",
+          "expires_at",
+          "actor_id",
+          "role"
+        ],
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "token_type": {
+            "const": "Bearer"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actor_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "role": {
+            "enum": [
+              "customer",
+              "restaurant",
+              "rider",
+              "admin"
+            ]
+          }
+        }
+      },
+      "Point": {
+        "type": "object",
+        "required": [
+          "lat",
+          "lng"
+        ],
+        "properties": {
+          "lat": {
+            "type": "number",
+            "minimum": -85.05112878,
+            "maximum": 85.05112878
+          },
+          "lng": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        }
+      },
+      "EvalActorsRequest": {
+        "type": "object",
+        "required": [
+          "near"
+        ],
+        "properties": {
+          "riders": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2000
+          },
+          "restaurants": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+          },
+          "customers": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "near": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "rider_capacity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          }
+        }
+      },
+      "EvalActorsResponse": {
+        "type": "object",
+        "required": [
+          "riders",
+          "restaurants",
+          "customers"
+        ],
+        "properties": {
+          "riders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "token",
+                "capacity"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "token": {
+                  "type": "string"
+                },
+                "capacity": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "restaurants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActorToken"
+            }
+          },
+          "customers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActorToken"
+            }
+          }
+        }
+      },
+      "ActorToken": {
+        "type": "object",
+        "required": [
+          "id",
+          "token"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "token": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateOrderRequest": {
+        "type": "object",
+        "description": "restaurant_id (alias restaurantId) required. total: exact decimal, at most 2 fractional digits, same unit as the webhook amount. dropoff (aliases delivery_location, deliveryLocation); in eval mode falls back to the customer's seeded location. pickup is a non-authoritative hint.",
+        "properties": {
+          "restaurant_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "restaurantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "total": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 10000000
+          },
+          "dropoff": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "delivery_location": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "deliveryLocation": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "pickup": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            }
+          }
+        }
+      },
+      "Item": {
+        "type": "object",
+        "required": [
+          "name",
+          "quantity"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "price": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      },
+      "Order": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "total"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "enum": [
+              "PLACED",
+              "ACCEPTED",
+              "READY",
+              "PICKED_UP",
+              "DELIVERED",
+              "CANCELLED"
+            ]
+          },
+          "total": {
+            "type": "number"
+          },
+          "payment_status": {
+            "enum": [
+              "PENDING",
+              "PAID",
+              "REFUND_PENDING",
+              "REFUNDED"
+            ]
+          },
+          "assignment": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "integer"
+          }
+        }
+      },
+      "StatusRequest": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "ACCEPTED",
+              "READY",
+              "PICKED_UP",
+              "DELIVERED",
+              "CANCELLED"
+            ]
+          }
+        }
+      },
+      "LocationRequest": {
+        "type": "object",
+        "required": [
+          "lat",
+          "lng"
+        ],
+        "properties": {
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          },
+          "sequence": {
+            "type": "integer"
+          },
+          "speed_mps": {
+            "type": "number"
+          },
+          "heading": {
+            "type": "number"
+          }
+        }
+      },
+      "OffersResponse": {
+        "type": "object",
+        "required": [
+          "offers"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "offers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "offer_id",
+                "order_id"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "offer_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "order_id": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      },
+      "PaymentWebhook": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "const": "payment.succeeded"
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "order_id",
+              "amount"
+            ],
+            "properties": {
+              "order_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "amount": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      },
+      "SupportRequest": {
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "question": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

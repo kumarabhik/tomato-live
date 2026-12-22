@@ -1,0 +1,26 @@
+== P0 invariant checks (each violations column must be 0) ==
+                         check                         | violations 
+-------------------------------------------------------+------------
+ I04 riders whose slots are not exactly 1..capacity    |          0
+ identity: role rows referencing wrong-role actors     |          0
+ identity: READY-cohort actors missing their role row  |          0
+ eval: cohort actor counts differ from recorded counts |          0
+ eval: restaurant pickup not exactly at cohort near    |          0
+ auth: admins inside an eval cohort                    |          0
+ I01 duplicate (customer, idempotency key)             |          0
+ I02 orders past PLACED without PAID                   |          0
+ I02 orders ACCEPTED+ without an applied receipt       |          0
+ I09 orders with more than one applied receipt         |          0
+ I09 receipts whose event belongs to another order     |          0
+ I09 refunds per receipt > 1 or amount <> receipt      |          0
+ I09 applied receipt amount <> order total             |          0
+ I11 duplicate public_version per order                |          0
+ I11 orders.event_seq <> max(order_events.event_seq)   |          0
+ I11 orders.version <> max(public_version)             |          0
+
+== Population (context for the zero counts above) ==
+ ready_cohorts | non_ready_cohorts | actors | riders | slots | orders | receipts 
+---------------+-------------------+--------+--------+-------+--------+----------
+             3 |                 0 |    931 |    300 |   600 |      0 |        0
+
+psql exit=0

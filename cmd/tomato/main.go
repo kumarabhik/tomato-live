@@ -1,0 +1,217 @@
+// Command tomato is the single binary for every runtime role (design §2):
+//
+//	tomato api              HTTP API
+//	tomato migrate          apply versioned SQL migrations and exit
+//	tomato provision-admin  create/reset an admin (password from ADMIN_PASSWORD)
+//	tomato healthcheck      probe the local API liveness endpoint (container use)
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"net"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"tomatolive/api"
+	"tomatolive/internal/application/auth"
+	"tomatolive/internal/application/eval"
+	"tomatolive/internal/config"
+	"tomatolive/internal/infrastructure/postgres"
+	redisx "tomatolive/internal/infrastructure/redis"
+	httpapi "tomatolive/internal/transport/http"
+	"tomatolive/migrations"
+)
+
+func main() {
+	if len(os.Args) < 2 {
+		fmt.Fprintln(os.Stderr, "usage: tomato <api|migrate|provision-admin|healthcheck>")
+		os.Exit(2)
+	}
+	var err error
+	switch os.Args[1] {
+	case "api":
+		err = runAPI()
+	case "migrate":
+		err = runMigrate()
+	case "provision-admin":
+		err = runProvisionAdmin(os.Args[2:])
+	case "healthcheck":
+		err = runHealthcheck()
+	default:
+		err = fmt.Errorf("unknown command %q", os.Args[1])
+	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "error:", err)
+		os.Exit(1)
+	}
+}
+
+func newLogger(level string) *slog.Logger {
+	var l slog.Level
+	_ = l.UnmarshalText([]byte(level))
+	return slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: l}))
+}
+
+func runMigrate() error {
+	url := os.Getenv("DATABASE_URL")
+	if url == "" {
+		return errors.New("DATABASE_URL: required")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer cancel()
+	pool, err := postgres.Open(ctx, url)
+	if err != nil {
+		return err
+	}
+	defer pool.Close()
+	applied, err := postgres.Migrate(ctx, pool, migrations.FS)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("migrations applied: %v\n", applied)
+	return nil
+}
+
+func runProvisionAdmin(args []string) error {
+	username := ""
+	for i := 0; i < len(args); i++ {
+		if args[i] == "--username" && i+1 < len(args) {
+			username = args[i+1]
+			i++
+		}
+	}
+	password := os.Getenv("ADMIN_PASSWORD")
+	if username == "" || password == "" {
+		return errors.New("usage: ADMIN_PASSWORD=... tomato provision-admin --username <name> (password is read from the environment, never argv)")
+	}
+	url := os.Getenv("DATABASE_URL")
+	if url == "" {
+		return errors.New("DATABASE_URL: required")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	pool, err := postgres.Open(ctx, url)
+	if err != nil {
+		return err
+	}
+	defer pool.Close()
+	svc := &auth.Service{Store: &postgres.ActorStore{Pool: pool}}
+	id, err := svc.ProvisionAdmin(ctx, username, password)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("admin provisioned: id=%s username=%s\n", id, username)
+	return nil
+}
+
+func runHealthcheck() error {
+	addr := os.Getenv("HTTP_ADDR")
+	if addr == "" {
+		addr = ":8080"
+	}
+	_, port, err := net.SplitHostPort(addr)
+	if err != nil {
+		return err
+	}
+	c := http.Client{Timeout: 3 * time.Second}
+	resp, err := c.Get("http://127.0.0.1:" + port + "/health/live")
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("liveness status %d", resp.StatusCode)
+	}
+	return nil
+}
+
+func runAPI() error {
+	cfg, err := config.Load()
+	if err != nil {
+		return fmt.Errorf("invalid configuration:\n%w", err)
+	}
+	log := newLogger(cfg.LogLevel)
+	log.Info("starting api", "config", cfg.String())
+
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	pool, err := postgres.Open(ctx, cfg.DatabaseURL)
+	if err != nil {
+		return err
+	}
+	defer pool.Close()
+	pending, err := postgres.PendingMigrations(ctx, pool, migrations.FS)
+	if err != nil {
+		return err
+	}
+	if len(pending) > 0 {
+		return fmt.Errorf("database schema is behind this binary (pending migrations %v); run `tomato migrate`", pending)
+	}
+	rdb, err := redisx.New(cfg.RedisURL)
+	if err != nil {
+		return err
+	}
+	defer rdb.Close()
+	if err := rdb.Ping(ctx).Err(); err != nil {
+		// Not fatal: readiness reports Redis as unavailable and DB-backed
+		// paths keep working (design §14).
+		log.Warn("redis unavailable at startup", "err", err)
+	}
+
+	tokens, err := auth.NewTokens(cfg.JWTSigningKey, cfg.JWTIssuer, cfg.JWTAudience)
+	if err != nil {
+		return err
+	}
+	authSvc := &auth.Service{Tokens: tokens, Store: &postgres.ActorStore{Pool: pool}, TTL: cfg.JWTTTL}
+	var evalSvc *eval.Service
+	if cfg.EvalMode {
+		evalSvc = &eval.Service{Store: &postgres.EvalStore{Pool: pool}, Presence: &redisx.Presence{Client: rdb},
+			Tokens: tokens, TokenTTL: cfg.EvalTokenTTL, Log: log}
+		log.Warn("EVAL_MODE=true: evaluator actor hook is enabled; use only in an isolated environment")
+	}
+	handler, _ := httpapi.New(httpapi.Deps{
+		Log: log, Auth: authSvc, Eval: evalSvc, EvalMode: cfg.EvalMode,
+		Postgres:       httpapi.PingFunc(pool.Ping),
+		Redis:          httpapi.PingFunc(func(ctx context.Context) error { return rdb.Ping(ctx).Err() }),
+		OpenAPI:        api.OpenAPI,
+		MaxBodyBytes:   cfg.MaxBodyBytes,
+		RequestTimeout: cfg.RequestTimeout,
+	})
+	srv := &http.Server{
+		Addr:              cfg.HTTPAddr,
+		Handler:           handler,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       30 * time.Second,
+		IdleTimeout:       120 * time.Second,
+		MaxHeaderBytes:    32 << 10,
+		ErrorLog:          slog.NewLogLogger(log.Handler(), slog.LevelWarn),
+	}
+	errc := make(chan error, 1)
+	go func() {
+		log.Info("listening", "addr", cfg.HTTPAddr)
+		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			errc <- err
+		}
+		close(errc)
+	}()
+	select {
+	case err := <-errc:
+		return err
+	case <-ctx.Done():
+	}
+	log.Info("shutdown signal received; draining", "timeout", cfg.ShutdownTimeout.String())
+	sctx, cancel := context.WithTimeout(context.Background(), cfg.ShutdownTimeout)
+	defer cancel()
+	if err := srv.Shutdown(sctx); err != nil {
+		return fmt.Errorf("graceful shutdown: %w", err)
+	}
+	log.Info("shutdown complete")
+	return nil
+}

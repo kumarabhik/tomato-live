@@ -1,0 +1,135 @@
+//go:build integration
+
+package postgres_test
+
+import (
+	"context"
+	"strings"
+	"sync"
+	"testing"
+	"testing/fstest"
+
+	"tomatolive/internal/infrastructure/postgres"
+	"tomatolive/internal/testutil"
+	"tomatolive/migrations"
+)
+
+func TestMigrateFreshIdempotentAndComplete(t *testing.T) {
+	pool, _ := testutil.EmptyDB(t, mustAdmin(t))
+	ctx := context.Background()
+	applied, err := postgres.Migrate(ctx, pool, migrations.FS)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ms, _ := postgres.LoadMigrations(migrations.FS)
+	if len(applied) != len(ms) || applied[0] != 1 {
+		t.Fatalf("fresh apply: got %v want %d migrations", applied, len(ms))
+	}
+	again, err := postgres.Migrate(ctx, pool, migrations.FS)
+	if err != nil || len(again) != 0 {
+		t.Fatalf("second run must be a no-op: %v %v", again, err)
+	}
+	pending, err := postgres.PendingMigrations(ctx, pool, migrations.FS)
+	if err != nil || len(pending) != 0 {
+		t.Fatalf("pending after migrate: %v %v", pending, err)
+	}
+	for _, table := range []string{"actors", "eval_cohorts", "restaurants", "customers", "riders", "rider_slots",
+		"orders", "order_idempotency", "order_events", "outbox_events", "payment_events", "payment_receipts", "refunds", "payment_rejections"} {
+		if testutil.Count(t, pool, `SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename=$1`, table) != 1 {
+			t.Fatalf("table %s missing", table)
+		}
+	}
+	for _, idx := range []string{"uq_applied_receipt", "uq_public_order_event"} {
+		var def string
+		if err := pool.QueryRow(ctx, `SELECT indexdef FROM pg_indexes WHERE indexname=$1`, idx).Scan(&def); err != nil {
+			t.Fatalf("index %s missing: %v", idx, err)
+		}
+		if !strings.Contains(def, "UNIQUE") || !strings.Contains(def, "WHERE") {
+			t.Fatalf("index %s must be a partial unique index: %s", idx, def)
+		}
+	}
+}
+
+func TestPendingBeforeMigrate(t *testing.T) {
+	pool, _ := testutil.EmptyDB(t, mustAdmin(t))
+	pending, err := postgres.PendingMigrations(context.Background(), pool, migrations.FS)
+	if err != nil || len(pending) == 0 || pending[0] != 1 {
+		t.Fatalf("empty db should report all pending: %v %v", pending, err)
+	}
+}
+
+// Concurrent migrators (e.g. several containers starting) serialise on the
+// advisory lock: every version is applied exactly once and nobody errors.
+func TestMigrateConcurrentAdvisoryLock(t *testing.T) {
+	pool, _ := testutil.EmptyDB(t, mustAdmin(t))
+	const n = 6
+	var wg sync.WaitGroup
+	start := make(chan struct{})
+	results := make([][]int, n)
+	errs := make([]error, n)
+	for i := 0; i < n; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			<-start
+			results[i], errs[i] = postgres.Migrate(context.Background(), pool, migrations.FS)
+		}(i)
+	}
+	close(start)
+	wg.Wait()
+	total := 0
+	for i := range results {
+		if errs[i] != nil {
+			t.Fatalf("migrator %d: %v", i, errs[i])
+		}
+		total += len(results[i])
+	}
+	ms, _ := postgres.LoadMigrations(migrations.FS)
+	if total != len(ms) {
+		t.Fatalf("versions applied across migrators = %d, want %d", total, len(ms))
+	}
+	if c := testutil.Count(t, pool, `SELECT count(*) FROM schema_migrations`); c != len(ms) {
+		t.Fatalf("schema_migrations rows %d", c)
+	}
+}
+
+func TestMigrateDetectsEditedMigration(t *testing.T) {
+	pool, _ := testutil.EmptyDB(t, mustAdmin(t))
+	ctx := context.Background()
+	v1 := fstest.MapFS{"0001_a.sql": {Data: []byte("CREATE TABLE a(x int);")}}
+	if _, err := postgres.Migrate(ctx, pool, v1); err != nil {
+		t.Fatal(err)
+	}
+	edited := fstest.MapFS{"0001_a.sql": {Data: []byte("CREATE TABLE a(x bigint);")}}
+	if _, err := postgres.Migrate(ctx, pool, edited); err == nil || !strings.Contains(err.Error(), "checksum") {
+		t.Fatalf("expected checksum error, got %v", err)
+	}
+	// A failing migration rolls back entirely and is not recorded.
+	bad := fstest.MapFS{"0001_a.sql": v1["0001_a.sql"], "0002_b.sql": {Data: []byte("CREATE TABLE b(y int); SELECT 1/0;")}}
+	if _, err := postgres.Migrate(ctx, pool, bad); err == nil {
+		t.Fatal("expected failure")
+	}
+	if testutil.Count(t, pool, `SELECT count(*) FROM pg_tables WHERE tablename='b'`) != 0 ||
+		testutil.Count(t, pool, `SELECT count(*) FROM schema_migrations WHERE version=2`) != 0 {
+		t.Fatal("failed migration must leave no partial state")
+	}
+	// Older binary against newer schema refuses to run.
+	if _, err := pool.Exec(ctx, `INSERT INTO schema_migrations(version,name,checksum) VALUES (9,'future','x')`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := postgres.Migrate(ctx, pool, v1); err == nil || !strings.Contains(err.Error(), "unknown") {
+		t.Fatalf("expected unknown-version error, got %v", err)
+	}
+}
+
+func TestLoadMigrationsRejectsGaps(t *testing.T) {
+	if _, err := postgres.LoadMigrations(fstest.MapFS{"0001_a.sql": {}, "0003_c.sql": {}}); err == nil {
+		t.Fatal("gap must be rejected")
+	}
+	if _, err := postgres.LoadMigrations(fstest.MapFS{"0001_a.sql": {}, "0001_b.sql": {}}); err == nil {
+		t.Fatal("duplicate must be rejected")
+	}
+	if _, err := postgres.LoadMigrations(fstest.MapFS{"x_a.sql": {}}); err == nil {
+		t.Fatal("bad name must be rejected")
+	}
+}

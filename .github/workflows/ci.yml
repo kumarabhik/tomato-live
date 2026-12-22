@@ -1,0 +1,48 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17.2-alpine@sha256:7e5df973a74872482e320dcbdeb055e178d6f42de0558b083892c50cda833c96
+        env:
+          POSTGRES_USER: tomato
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: tomato
+        ports: ["55432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U tomato" --health-interval 2s --health-timeout 3s --health-retries 30
+      redis:
+        image: redis:7.4.2-alpine@sha256:02419de7eddf55aa5bcf49efb74e88fa8d931b4d77c07eff8a6b2144472b6952
+        ports: ["56379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      TEST_DATABASE_URL: postgres://tomato:ci-only-password@127.0.0.1:55432/postgres?sslmode=disable
+      TEST_REDIS_URL: redis://127.0.0.1:56379/1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Redis noeviction (service containers cannot take a command)
+        run: docker exec ${{ job.services.redis.id }} redis-cli CONFIG SET maxmemory-policy noeviction
+      - name: gofmt
+        run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
+      - name: vet
+        run: go vet ./... && go vet -tags integration ./...
+      - name: unit tests
+        run: go test -count=1 ./...
+      - name: integration tests (real PostgreSQL + Redis)
+        run: go test -tags integration -count=1 ./...
+      - name: race detector
+        run: go test -race -tags integration -count=1 ./...
+      - name: docker image
+        run: docker build -t tomato:ci .

@@ -1,0 +1,26 @@
+# Operational checks (2026-12-22T04:23:07Z)
+## Redis outage -> readiness degraded, API stays up
+ready with redis stopped: {"checks":{"postgres":"ok","redis":"unavailable"},"status":"degraded"}
+ [200]
+live with redis stopped:  {"status":"ok"}
+ [200]
+ready after redis restart: {"checks":{"postgres":"ok","redis":"ok"},"status":"ready"}
+ [200]
+## Config validation (container refuses to start)
+error: invalid configuration:
+JWT_SIGNING_KEY: required, at least 32 bytes
+PAYMENT_WEBHOOK_SECRET: required, at least 16 bytes
+exit=1
+error: invalid configuration:
+PAYMENT_WEBHOOK_SECRET: the evaluator test secret is only allowed with EVAL_MODE=true
+exit=1
+## Admin provisioning via operator CLI (password from env, not argv) + HTTP login
+admin provisioned: id=<uuid> username=ops-admin
+login ok:    200
+login wrong: 401
+## Graceful shutdown (SIGTERM)
+api exit code: 0
+  starting api | {}
+  listening | {'addr': ':8080'}
+  shutdown signal received; draining | {'timeout': '20s'}
+  shutdown complete | {}

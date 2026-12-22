@@ -1,0 +1,159 @@
+// Package config loads and validates process configuration from the
+// environment. Validation happens once at startup; a process with invalid
+// configuration refuses to start.
+package config
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"strconv"
+	"strings"
+	"time"
+)
+
+// EvalWebhookSecret is the evaluator's documented test secret. It is only
+// permitted when EVAL_MODE=true.
+const EvalWebhookSecret = "whsec_aiopen_r2_test"
+
+// Config holds validated runtime settings. Secret fields are never printed by
+// String().
+type Config struct {
+	HTTPAddr    string
+	DatabaseURL string
+	RedisURL    string
+	LogLevel    string
+
+	JWTSigningKey   []byte
+	JWTIssuer       string
+	JWTAudience     string
+	JWTTTL          time.Duration
+	EvalTokenTTL    time.Duration
+	WebhookSecret   []byte
+	WebhookMaxAge   time.Duration
+	WebhookFutureSk time.Duration
+
+	EvalMode bool
+
+	OfferTTL             time.Duration
+	RiderOffline         time.Duration
+	OfflineRevokeGrace   time.Duration
+	AutoCancelUnpaid     bool
+	AutoCancelUnaccepted bool
+
+	PrepEstimate      time.Duration
+	DispatchAllowance time.Duration
+	PickupDwell       time.Duration
+	PromiseBuffer     time.Duration
+	RoadFactor        float64
+	CitySpeedMPS      float64
+
+	MaxBodyBytes    int64
+	RequestTimeout  time.Duration
+	ShutdownTimeout time.Duration
+}
+
+// Load reads configuration from the process environment.
+func Load() (Config, error) { return LoadFrom(os.Getenv) }
+
+// LoadFrom reads configuration using getenv, which makes validation testable.
+func LoadFrom(getenv func(string) string) (Config, error) {
+	var errs []error
+	get := func(k, def string) string {
+		if v := strings.TrimSpace(getenv(k)); v != "" {
+			return v
+		}
+		return def
+	}
+	boolVar := func(k string, def bool) bool {
+		v := get(k, strconv.FormatBool(def))
+		b, err := strconv.ParseBool(v)
+		if err != nil {
+			errs = append(errs, fmt.Errorf("%s: invalid boolean", k))
+		}
+		return b
+	}
+	secs := func(k string, def int, min int) time.Duration {
+		v := get(k, strconv.Itoa(def))
+		n, err := strconv.Atoi(v)
+		if err != nil || n < min {
+			errs = append(errs, fmt.Errorf("%s: must be an integer >= %d", k, min))
+		}
+		return time.Duration(n) * time.Second
+	}
+	floatVar := func(k string, def float64) float64 {
+		v := get(k, strconv.FormatFloat(def, 'f', -1, 64))
+		f, err := strconv.ParseFloat(v, 64)
+		if err != nil || f <= 0 {
+			errs = append(errs, fmt.Errorf("%s: must be a positive number", k))
+		}
+		return f
+	}
+
+	c := Config{
+		HTTPAddr:    get("HTTP_ADDR", ":8080"),
+		DatabaseURL: get("DATABASE_URL", ""),
+		RedisURL:    get("REDIS_URL", ""),
+		LogLevel:    strings.ToLower(get("LOG_LEVEL", "info")),
+		JWTIssuer:   get("JWT_ISSUER", "tomato-live"),
+		JWTAudience: get("JWT_AUDIENCE", "tomato-live-api"),
+	}
+	c.JWTSigningKey = []byte(getenv("JWT_SIGNING_KEY"))
+	c.WebhookSecret = []byte(getenv("PAYMENT_WEBHOOK_SECRET"))
+	c.EvalMode = boolVar("EVAL_MODE", false)
+	c.JWTTTL = secs("JWT_TTL_SECONDS", 3600, 60)
+	c.EvalTokenTTL = secs("EVAL_TOKEN_TTL_SECONDS", 86400, 60)
+	c.WebhookMaxAge = secs("WEBHOOK_MAX_AGE_SECONDS", 300, 1)
+	c.WebhookFutureSk = secs("WEBHOOK_FUTURE_SKEW_SECONDS", 30, 0)
+	c.OfferTTL = secs("OFFER_TTL_SECONDS", 30, 1)
+	c.RiderOffline = secs("RIDER_OFFLINE_SECONDS", 60, 1)
+	c.OfflineRevokeGrace = secs("OFFLINE_REVOKE_GRACE_SECONDS", 600, 1)
+	// Auto-cancel policies default off in eval and on in normal mode.
+	c.AutoCancelUnpaid = boolVar("AUTO_CANCEL_UNPAID", !c.EvalMode)
+	c.AutoCancelUnaccepted = boolVar("AUTO_CANCEL_UNACCEPTED", !c.EvalMode)
+	c.PrepEstimate = secs("PREP_ESTIMATE_SECONDS", 900, 1)
+	c.DispatchAllowance = secs("DISPATCH_ALLOWANCE_SECONDS", 120, 0)
+	c.PickupDwell = secs("PICKUP_DWELL_SECONDS", 60, 0)
+	c.PromiseBuffer = secs("PROMISE_BUFFER_SECONDS", 300, 0)
+	c.RoadFactor = floatVar("ROAD_FACTOR", 1.3)
+	c.CitySpeedMPS = floatVar("CITY_SPEED_MPS", 5)
+	c.RequestTimeout = secs("REQUEST_TIMEOUT_SECONDS", 15, 1)
+	c.ShutdownTimeout = secs("SHUTDOWN_TIMEOUT_SECONDS", 20, 1)
+	maxBody, err := strconv.ParseInt(get("MAX_BODY_BYTES", "1048576"), 10, 64)
+	if err != nil || maxBody < 1024 {
+		errs = append(errs, errors.New("MAX_BODY_BYTES: must be an integer >= 1024"))
+	}
+	c.MaxBodyBytes = maxBody
+
+	if c.DatabaseURL == "" {
+		errs = append(errs, errors.New("DATABASE_URL: required"))
+	}
+	if c.RedisURL == "" {
+		errs = append(errs, errors.New("REDIS_URL: required"))
+	}
+	if len(c.JWTSigningKey) < 32 {
+		errs = append(errs, errors.New("JWT_SIGNING_KEY: required, at least 32 bytes"))
+	}
+	if len(c.WebhookSecret) < 16 {
+		errs = append(errs, errors.New("PAYMENT_WEBHOOK_SECRET: required, at least 16 bytes"))
+	}
+	if string(c.WebhookSecret) == EvalWebhookSecret && !c.EvalMode {
+		errs = append(errs, errors.New("PAYMENT_WEBHOOK_SECRET: the evaluator test secret is only allowed with EVAL_MODE=true"))
+	}
+	if len(c.JWTSigningKey) > 0 && string(c.JWTSigningKey) == string(c.WebhookSecret) {
+		errs = append(errs, errors.New("JWT_SIGNING_KEY: must be independent of PAYMENT_WEBHOOK_SECRET"))
+	}
+	switch c.LogLevel {
+	case "debug", "info", "warn", "error":
+	default:
+		errs = append(errs, errors.New("LOG_LEVEL: one of debug, info, warn, error"))
+	}
+	return c, errors.Join(errs...)
+}
+
+// String renders non-secret configuration for startup logs.
+func (c Config) String() string {
+	return fmt.Sprintf("addr=%s eval_mode=%t offer_ttl=%s rider_offline=%s revoke_grace=%s auto_cancel_unpaid=%t auto_cancel_unaccepted=%t jwt_issuer=%s jwt_audience=%s secrets=redacted",
+		c.HTTPAddr, c.EvalMode, c.OfferTTL, c.RiderOffline, c.OfflineRevokeGrace,
+		c.AutoCancelUnpaid, c.AutoCancelUnaccepted, c.JWTIssuer, c.JWTAudience)
+}

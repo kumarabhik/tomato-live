@@ -1,0 +1,18 @@
+(node:1) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+No configurations were provided -- using built in recommended configuration by default.
+
+validating /openapi.json...
+openapi.json:
+  3:3    warning  info-license            Info object should contain `license` field.
+  52:9   warning  operation-4xx-response  Operation must have at least one `4XX` response.
+  78:9   warning  operation-4xx-response  Operation must have at least one `4XX` response.
+  118:9  warning  operation-4xx-response  Operation must have at least one `4XX` response.
+  141:9  warning  operation-4xx-response  Operation must have at least one `4XX` response.
+
+/openapi.json: validated in 199ms
+
+Woohoo! Your API description is valid. 🎉
+You have 5 warnings.
+
+exit=0
