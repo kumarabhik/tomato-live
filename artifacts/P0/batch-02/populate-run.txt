@@ -1,0 +1,22 @@
+# scripts/populate_p0.py http://127.0.0.1:8080 300 20261222 (local compose stack, EVAL_MODE=true)
+# Output exactly as printed by the run (aggregate counts only). All data was created through the public API.
+{
+ "base": "http://127.0.0.1:8080",
+ "seed": 20261222,
+ "orders_requested": 300,
+ "counts": {
+  "create_201": 345,
+  "create_409": 15,
+  "dup_ack": 98,
+  "outcome_APPLIED": 259,
+  "outcome_EXTRA_PAYMENT": 82,
+  "outcome_LATE_PAYMENT_CANCELLED": 16,
+  "race_same_key_distinct_ids": 1,
+  "status_ACCEPTED_200": 120,
+  "status_ACCEPTED_409": 10,
+  "status_CANCELLED_200": 98,
+  "webhook_200": 455,
+  "webhook_422": 24
+ }
+}
+# create_201 = 300 scenario creates + 30 same-key race (1 order, 29 replays) + 15 mixed-payload winners (1 order, 14 replays); create_409 = 15 mixed-payload losers.

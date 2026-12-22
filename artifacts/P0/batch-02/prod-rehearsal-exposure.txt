@@ -1,0 +1,26 @@
+# prod rehearsal exposure checks 2026-12-22T05:08:14Z
+## published ports (only caddy may publish)
+api | running healthy | 8080/tcp
+caddy | running  | 0.0.0.0:8081->80/tcp, [::]:8081->80/tcp, 0.0.0.0:8443->443/tcp, [::]:8443->443/tcp
+postgres | running healthy | 5432/tcp
+redis | running healthy | 6379/tcp
+worker | running  | 8080/tcp
+## networks
+backend internal=true
+## response headers via TLS
+HTTP/1.1 200 OK
+Referrer-Policy: no-referrer
+Strict-Transport-Security: max-age=31536000
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+x-request-id: <uuid>
+## host cannot reach postgres/redis of the prod stack (no published ports)
+port 5432: closed on host
+port 6379: closed on host
+## migrate log
+migrate-1  | migrations applied: [1 2 3]
+## worker processed jobs (structured log lines, ids only)
+3
+worker-1  | {"time":"2026-12-22T05:06:56.264507687Z","level":"INFO","msg":"starting worker","config":"<redacted>","concurrency":8}
+worker-1  | {"time":"2026-12-22T05:08:28.535549473Z","level":"INFO","msg":"worker stopped"}
+worker SIGTERM exit code: 0 (docker inspect)

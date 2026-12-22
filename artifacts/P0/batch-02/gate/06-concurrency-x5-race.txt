@@ -1,0 +1,273 @@
+=== RUN   TestCancellationRules
+=== RUN   TestCancellationRules/unpaid_cancel_by_owner,_repeat_is_a_no-op
+=== RUN   TestCancellationRules/restaurant_and_admin_may_cancel;_others_may_not
+=== RUN   TestCancellationRules/cancel_after_pickup_and_after_delivery_is_rejected
+=== RUN   TestCancellationRules/paid_cancel_refunds_the_applied_receipt_exactly_once
+=== RUN   TestCancellationRules/late_payment_does_not_resurrect_a_cancelled_order
+--- PASS: TestCancellationRules (0.60s)
+    --- PASS: TestCancellationRules/unpaid_cancel_by_owner,_repeat_is_a_no-op (0.06s)
+    --- PASS: TestCancellationRules/restaurant_and_admin_may_cancel;_others_may_not (0.06s)
+    --- PASS: TestCancellationRules/cancel_after_pickup_and_after_delivery_is_rejected (0.05s)
+    --- PASS: TestCancellationRules/paid_cancel_refunds_the_applied_receipt_exactly_once (0.07s)
+    --- PASS: TestCancellationRules/late_payment_does_not_resurrect_a_cancelled_order (0.06s)
+=== RUN   TestConcurrentSameKeyCreates
+    concurrency_test.go:92: same-key creates: requests=100 all_201=100 distinct_orders=1 orders=1 idempotency=1 events=1 outbox=1
+--- PASS: TestConcurrentSameKeyCreates (0.55s)
+=== RUN   TestConcurrentSameKeyDifferentPayloads
+    concurrency_test.go:129: mixed payloads: winner_201=30 loser_409=30 orders=1
+--- PASS: TestConcurrentSameKeyDifferentPayloads (0.41s)
+=== RUN   TestConcurrentEquivalentPayloads
+--- PASS: TestConcurrentEquivalentPayloads (0.39s)
+=== RUN   TestConcurrentDistinctCreates
+--- PASS: TestConcurrentDistinctCreates (0.60s)
+=== RUN   TestConcurrentDuplicateWebhooks
+    concurrency_test.go:210: duplicate webhooks: requests=50 fresh=1 duplicate=49 events=1 receipts=1
+--- PASS: TestConcurrentDuplicateWebhooks (0.61s)
+=== RUN   TestConcurrentDistinctPaymentEvents
+    concurrency_test.go:243: distinct events: requests=20 applied=1 extra=19 refunds_completed=19 net=499.00
+--- PASS: TestConcurrentDistinctPaymentEvents (0.84s)
+=== RUN   TestConcurrentPaymentVersusCancel
+    concurrency_test.go:288: payment vs cancel: rounds=25 pay_first=24 cancel_first=1 net_nonzero=0
+--- PASS: TestConcurrentPaymentVersusCancel (1.34s)
+=== RUN   TestConcurrentAcceptVersusPayment
+    concurrency_test.go:327: accept vs payment: rounds=25 accepted=24 payment_required=1 unpaid_accepted=0
+--- PASS: TestConcurrentAcceptVersusPayment (0.98s)
+=== RUN   TestConcurrentCancelsRefundOnce
+--- PASS: TestConcurrentCancelsRefundOnce (0.49s)
+=== RUN   TestDeterministicPaymentRaceOrderings
+=== RUN   TestDeterministicPaymentRaceOrderings/accept_then_payment:_accept_rejected,_payment_applies
+=== RUN   TestDeterministicPaymentRaceOrderings/payment_then_accept:_both_succeed
+=== RUN   TestDeterministicPaymentRaceOrderings/cancel_then_payment:_late_payment_refunded,_no_resurrection
+=== RUN   TestDeterministicPaymentRaceOrderings/payment_then_cancel:_applied_receipt_refunded
+--- PASS: TestDeterministicPaymentRaceOrderings (0.93s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/accept_then_payment:_accept_rejected,_payment_applies (0.15s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/payment_then_accept:_both_succeed (0.12s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/cancel_then_payment:_late_payment_refunded,_no_resurrection (0.07s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/payment_then_cancel:_applied_receipt_refunded (0.08s)
+=== RUN   TestDistinctPaymentsAndRefunds
+--- PASS: TestDistinctPaymentsAndRefunds (0.49s)
+=== RUN   TestRefundRetriesAfterProviderFailure
+--- PASS: TestRefundRetriesAfterProviderFailure (0.39s)
+=== RUN   TestRefundRecoversFromWorkerInterruption
+--- PASS: TestRefundRecoversFromWorkerInterruption (0.40s)
+=== RUN   TestRefundDuplicateJobsAreIdempotent
+--- PASS: TestRefundDuplicateJobsAreIdempotent (0.47s)
+=== RUN   TestCancellationRules
+=== RUN   TestCancellationRules/unpaid_cancel_by_owner,_repeat_is_a_no-op
+=== RUN   TestCancellationRules/restaurant_and_admin_may_cancel;_others_may_not
+=== RUN   TestCancellationRules/cancel_after_pickup_and_after_delivery_is_rejected
+=== RUN   TestCancellationRules/paid_cancel_refunds_the_applied_receipt_exactly_once
+=== RUN   TestCancellationRules/late_payment_does_not_resurrect_a_cancelled_order
+--- PASS: TestCancellationRules (0.60s)
+    --- PASS: TestCancellationRules/unpaid_cancel_by_owner,_repeat_is_a_no-op (0.05s)
+    --- PASS: TestCancellationRules/restaurant_and_admin_may_cancel;_others_may_not (0.06s)
+    --- PASS: TestCancellationRules/cancel_after_pickup_and_after_delivery_is_rejected (0.07s)
+    --- PASS: TestCancellationRules/paid_cancel_refunds_the_applied_receipt_exactly_once (0.08s)
+    --- PASS: TestCancellationRules/late_payment_does_not_resurrect_a_cancelled_order (0.05s)
+=== RUN   TestConcurrentSameKeyCreates
+    concurrency_test.go:92: same-key creates: requests=100 all_201=100 distinct_orders=1 orders=1 idempotency=1 events=1 outbox=1
+--- PASS: TestConcurrentSameKeyCreates (0.47s)
+=== RUN   TestConcurrentSameKeyDifferentPayloads
+    concurrency_test.go:129: mixed payloads: winner_201=30 loser_409=30 orders=1
+--- PASS: TestConcurrentSameKeyDifferentPayloads (0.49s)
+=== RUN   TestConcurrentEquivalentPayloads
+--- PASS: TestConcurrentEquivalentPayloads (0.40s)
+=== RUN   TestConcurrentDistinctCreates
+--- PASS: TestConcurrentDistinctCreates (0.63s)
+=== RUN   TestConcurrentDuplicateWebhooks
+    concurrency_test.go:210: duplicate webhooks: requests=50 fresh=1 duplicate=49 events=1 receipts=1
+--- PASS: TestConcurrentDuplicateWebhooks (0.49s)
+=== RUN   TestConcurrentDistinctPaymentEvents
+    concurrency_test.go:243: distinct events: requests=20 applied=1 extra=19 refunds_completed=19 net=499.00
+--- PASS: TestConcurrentDistinctPaymentEvents (0.75s)
+=== RUN   TestConcurrentPaymentVersusCancel
+    concurrency_test.go:288: payment vs cancel: rounds=25 pay_first=24 cancel_first=1 net_nonzero=0
+--- PASS: TestConcurrentPaymentVersusCancel (1.26s)
+=== RUN   TestConcurrentAcceptVersusPayment
+    concurrency_test.go:327: accept vs payment: rounds=25 accepted=25 payment_required=0 unpaid_accepted=0
+--- PASS: TestConcurrentAcceptVersusPayment (0.97s)
+=== RUN   TestConcurrentCancelsRefundOnce
+--- PASS: TestConcurrentCancelsRefundOnce (0.49s)
+=== RUN   TestDeterministicPaymentRaceOrderings
+=== RUN   TestDeterministicPaymentRaceOrderings/accept_then_payment:_accept_rejected,_payment_applies
+=== RUN   TestDeterministicPaymentRaceOrderings/payment_then_accept:_both_succeed
+=== RUN   TestDeterministicPaymentRaceOrderings/cancel_then_payment:_late_payment_refunded,_no_resurrection
+=== RUN   TestDeterministicPaymentRaceOrderings/payment_then_cancel:_applied_receipt_refunded
+--- PASS: TestDeterministicPaymentRaceOrderings (0.65s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/accept_then_payment:_accept_rejected,_payment_applies (0.13s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/payment_then_accept:_both_succeed (0.08s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/cancel_then_payment:_late_payment_refunded,_no_resurrection (0.06s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/payment_then_cancel:_applied_receipt_refunded (0.04s)
+=== RUN   TestDistinctPaymentsAndRefunds
+--- PASS: TestDistinctPaymentsAndRefunds (0.66s)
+=== RUN   TestRefundRetriesAfterProviderFailure
+--- PASS: TestRefundRetriesAfterProviderFailure (0.54s)
+=== RUN   TestRefundRecoversFromWorkerInterruption
+--- PASS: TestRefundRecoversFromWorkerInterruption (0.45s)
+=== RUN   TestRefundDuplicateJobsAreIdempotent
+--- PASS: TestRefundDuplicateJobsAreIdempotent (0.47s)
+=== RUN   TestCancellationRules
+=== RUN   TestCancellationRules/unpaid_cancel_by_owner,_repeat_is_a_no-op
+=== RUN   TestCancellationRules/restaurant_and_admin_may_cancel;_others_may_not
+=== RUN   TestCancellationRules/cancel_after_pickup_and_after_delivery_is_rejected
+=== RUN   TestCancellationRules/paid_cancel_refunds_the_applied_receipt_exactly_once
+=== RUN   TestCancellationRules/late_payment_does_not_resurrect_a_cancelled_order
+--- PASS: TestCancellationRules (0.59s)
+    --- PASS: TestCancellationRules/unpaid_cancel_by_owner,_repeat_is_a_no-op (0.05s)
+    --- PASS: TestCancellationRules/restaurant_and_admin_may_cancel;_others_may_not (0.06s)
+    --- PASS: TestCancellationRules/cancel_after_pickup_and_after_delivery_is_rejected (0.05s)
+    --- PASS: TestCancellationRules/paid_cancel_refunds_the_applied_receipt_exactly_once (0.07s)
+    --- PASS: TestCancellationRules/late_payment_does_not_resurrect_a_cancelled_order (0.05s)
+=== RUN   TestConcurrentSameKeyCreates
+    concurrency_test.go:92: same-key creates: requests=100 all_201=100 distinct_orders=1 orders=1 idempotency=1 events=1 outbox=1
+--- PASS: TestConcurrentSameKeyCreates (0.55s)
+=== RUN   TestConcurrentSameKeyDifferentPayloads
+    concurrency_test.go:129: mixed payloads: winner_201=30 loser_409=30 orders=1
+--- PASS: TestConcurrentSameKeyDifferentPayloads (0.44s)
+=== RUN   TestConcurrentEquivalentPayloads
+--- PASS: TestConcurrentEquivalentPayloads (0.41s)
+=== RUN   TestConcurrentDistinctCreates
+--- PASS: TestConcurrentDistinctCreates (0.83s)
+=== RUN   TestConcurrentDuplicateWebhooks
+    concurrency_test.go:210: duplicate webhooks: requests=50 fresh=1 duplicate=49 events=1 receipts=1
+--- PASS: TestConcurrentDuplicateWebhooks (0.49s)
+=== RUN   TestConcurrentDistinctPaymentEvents
+    concurrency_test.go:243: distinct events: requests=20 applied=1 extra=19 refunds_completed=19 net=499.00
+--- PASS: TestConcurrentDistinctPaymentEvents (0.76s)
+=== RUN   TestConcurrentPaymentVersusCancel
+    concurrency_test.go:288: payment vs cancel: rounds=25 pay_first=25 cancel_first=0 net_nonzero=0
+--- PASS: TestConcurrentPaymentVersusCancel (1.25s)
+=== RUN   TestConcurrentAcceptVersusPayment
+    concurrency_test.go:327: accept vs payment: rounds=25 accepted=24 payment_required=1 unpaid_accepted=0
+--- PASS: TestConcurrentAcceptVersusPayment (1.16s)
+=== RUN   TestConcurrentCancelsRefundOnce
+--- PASS: TestConcurrentCancelsRefundOnce (0.61s)
+=== RUN   TestDeterministicPaymentRaceOrderings
+=== RUN   TestDeterministicPaymentRaceOrderings/accept_then_payment:_accept_rejected,_payment_applies
+=== RUN   TestDeterministicPaymentRaceOrderings/payment_then_accept:_both_succeed
+=== RUN   TestDeterministicPaymentRaceOrderings/cancel_then_payment:_late_payment_refunded,_no_resurrection
+=== RUN   TestDeterministicPaymentRaceOrderings/payment_then_cancel:_applied_receipt_refunded
+--- PASS: TestDeterministicPaymentRaceOrderings (0.70s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/accept_then_payment:_accept_rejected,_payment_applies (0.13s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/payment_then_accept:_both_succeed (0.06s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/cancel_then_payment:_late_payment_refunded,_no_resurrection (0.05s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/payment_then_cancel:_applied_receipt_refunded (0.06s)
+=== RUN   TestDistinctPaymentsAndRefunds
+--- PASS: TestDistinctPaymentsAndRefunds (0.79s)
+=== RUN   TestRefundRetriesAfterProviderFailure
+--- PASS: TestRefundRetriesAfterProviderFailure (0.53s)
+=== RUN   TestRefundRecoversFromWorkerInterruption
+--- PASS: TestRefundRecoversFromWorkerInterruption (0.43s)
+=== RUN   TestRefundDuplicateJobsAreIdempotent
+--- PASS: TestRefundDuplicateJobsAreIdempotent (0.61s)
+=== RUN   TestCancellationRules
+=== RUN   TestCancellationRules/unpaid_cancel_by_owner,_repeat_is_a_no-op
+=== RUN   TestCancellationRules/restaurant_and_admin_may_cancel;_others_may_not
+=== RUN   TestCancellationRules/cancel_after_pickup_and_after_delivery_is_rejected
+=== RUN   TestCancellationRules/paid_cancel_refunds_the_applied_receipt_exactly_once
+=== RUN   TestCancellationRules/late_payment_does_not_resurrect_a_cancelled_order
+--- PASS: TestCancellationRules (0.76s)
+    --- PASS: TestCancellationRules/unpaid_cancel_by_owner,_repeat_is_a_no-op (0.07s)
+    --- PASS: TestCancellationRules/restaurant_and_admin_may_cancel;_others_may_not (0.08s)
+    --- PASS: TestCancellationRules/cancel_after_pickup_and_after_delivery_is_rejected (0.07s)
+    --- PASS: TestCancellationRules/paid_cancel_refunds_the_applied_receipt_exactly_once (0.12s)
+    --- PASS: TestCancellationRules/late_payment_does_not_resurrect_a_cancelled_order (0.08s)
+=== RUN   TestConcurrentSameKeyCreates
+    concurrency_test.go:92: same-key creates: requests=100 all_201=100 distinct_orders=1 orders=1 idempotency=1 events=1 outbox=1
+--- PASS: TestConcurrentSameKeyCreates (0.53s)
+=== RUN   TestConcurrentSameKeyDifferentPayloads
+    concurrency_test.go:129: mixed payloads: winner_201=30 loser_409=30 orders=1
+--- PASS: TestConcurrentSameKeyDifferentPayloads (0.48s)
+=== RUN   TestConcurrentEquivalentPayloads
+--- PASS: TestConcurrentEquivalentPayloads (0.50s)
+=== RUN   TestConcurrentDistinctCreates
+--- PASS: TestConcurrentDistinctCreates (0.82s)
+=== RUN   TestConcurrentDuplicateWebhooks
+    concurrency_test.go:210: duplicate webhooks: requests=50 fresh=1 duplicate=49 events=1 receipts=1
+--- PASS: TestConcurrentDuplicateWebhooks (0.62s)
+=== RUN   TestConcurrentDistinctPaymentEvents
+    concurrency_test.go:243: distinct events: requests=20 applied=1 extra=19 refunds_completed=19 net=499.00
+--- PASS: TestConcurrentDistinctPaymentEvents (0.88s)
+=== RUN   TestConcurrentPaymentVersusCancel
+    concurrency_test.go:288: payment vs cancel: rounds=25 pay_first=24 cancel_first=1 net_nonzero=0
+--- PASS: TestConcurrentPaymentVersusCancel (1.52s)
+=== RUN   TestConcurrentAcceptVersusPayment
+    concurrency_test.go:327: accept vs payment: rounds=25 accepted=24 payment_required=1 unpaid_accepted=0
+--- PASS: TestConcurrentAcceptVersusPayment (1.14s)
+=== RUN   TestConcurrentCancelsRefundOnce
+--- PASS: TestConcurrentCancelsRefundOnce (0.61s)
+=== RUN   TestDeterministicPaymentRaceOrderings
+=== RUN   TestDeterministicPaymentRaceOrderings/accept_then_payment:_accept_rejected,_payment_applies
+=== RUN   TestDeterministicPaymentRaceOrderings/payment_then_accept:_both_succeed
+=== RUN   TestDeterministicPaymentRaceOrderings/cancel_then_payment:_late_payment_refunded,_no_resurrection
+=== RUN   TestDeterministicPaymentRaceOrderings/payment_then_cancel:_applied_receipt_refunded
+--- PASS: TestDeterministicPaymentRaceOrderings (0.98s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/accept_then_payment:_accept_rejected,_payment_applies (0.19s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/payment_then_accept:_both_succeed (0.13s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/cancel_then_payment:_late_payment_refunded,_no_resurrection (0.08s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/payment_then_cancel:_applied_receipt_refunded (0.08s)
+=== RUN   TestDistinctPaymentsAndRefunds
+--- PASS: TestDistinctPaymentsAndRefunds (0.56s)
+=== RUN   TestRefundRetriesAfterProviderFailure
+--- PASS: TestRefundRetriesAfterProviderFailure (0.47s)
+=== RUN   TestRefundRecoversFromWorkerInterruption
+--- PASS: TestRefundRecoversFromWorkerInterruption (0.42s)
+=== RUN   TestRefundDuplicateJobsAreIdempotent
+--- PASS: TestRefundDuplicateJobsAreIdempotent (0.54s)
+=== RUN   TestCancellationRules
+=== RUN   TestCancellationRules/unpaid_cancel_by_owner,_repeat_is_a_no-op
+=== RUN   TestCancellationRules/restaurant_and_admin_may_cancel;_others_may_not
+=== RUN   TestCancellationRules/cancel_after_pickup_and_after_delivery_is_rejected
+=== RUN   TestCancellationRules/paid_cancel_refunds_the_applied_receipt_exactly_once
+=== RUN   TestCancellationRules/late_payment_does_not_resurrect_a_cancelled_order
+--- PASS: TestCancellationRules (0.67s)
+    --- PASS: TestCancellationRules/unpaid_cancel_by_owner,_repeat_is_a_no-op (0.06s)
+    --- PASS: TestCancellationRules/restaurant_and_admin_may_cancel;_others_may_not (0.07s)
+    --- PASS: TestCancellationRules/cancel_after_pickup_and_after_delivery_is_rejected (0.05s)
+    --- PASS: TestCancellationRules/paid_cancel_refunds_the_applied_receipt_exactly_once (0.09s)
+    --- PASS: TestCancellationRules/late_payment_does_not_resurrect_a_cancelled_order (0.06s)
+=== RUN   TestConcurrentSameKeyCreates
+    concurrency_test.go:92: same-key creates: requests=100 all_201=100 distinct_orders=1 orders=1 idempotency=1 events=1 outbox=1
+--- PASS: TestConcurrentSameKeyCreates (0.56s)
+=== RUN   TestConcurrentSameKeyDifferentPayloads
+    concurrency_test.go:129: mixed payloads: winner_201=30 loser_409=30 orders=1
+--- PASS: TestConcurrentSameKeyDifferentPayloads (0.47s)
+=== RUN   TestConcurrentEquivalentPayloads
+--- PASS: TestConcurrentEquivalentPayloads (0.55s)
+=== RUN   TestConcurrentDistinctCreates
+--- PASS: TestConcurrentDistinctCreates (0.72s)
+=== RUN   TestConcurrentDuplicateWebhooks
+    concurrency_test.go:210: duplicate webhooks: requests=50 fresh=1 duplicate=49 events=1 receipts=1
+--- PASS: TestConcurrentDuplicateWebhooks (0.64s)
+=== RUN   TestConcurrentDistinctPaymentEvents
+    concurrency_test.go:243: distinct events: requests=20 applied=1 extra=19 refunds_completed=19 net=499.00
+--- PASS: TestConcurrentDistinctPaymentEvents (0.88s)
+=== RUN   TestConcurrentPaymentVersusCancel
+    concurrency_test.go:288: payment vs cancel: rounds=25 pay_first=24 cancel_first=1 net_nonzero=0
+--- PASS: TestConcurrentPaymentVersusCancel (1.55s)
+=== RUN   TestConcurrentAcceptVersusPayment
+    concurrency_test.go:327: accept vs payment: rounds=25 accepted=25 payment_required=0 unpaid_accepted=0
+--- PASS: TestConcurrentAcceptVersusPayment (1.18s)
+=== RUN   TestConcurrentCancelsRefundOnce
+--- PASS: TestConcurrentCancelsRefundOnce (0.77s)
+=== RUN   TestDeterministicPaymentRaceOrderings
+=== RUN   TestDeterministicPaymentRaceOrderings/accept_then_payment:_accept_rejected,_payment_applies
+=== RUN   TestDeterministicPaymentRaceOrderings/payment_then_accept:_both_succeed
+=== RUN   TestDeterministicPaymentRaceOrderings/cancel_then_payment:_late_payment_refunded,_no_resurrection
+=== RUN   TestDeterministicPaymentRaceOrderings/payment_then_cancel:_applied_receipt_refunded
+--- PASS: TestDeterministicPaymentRaceOrderings (0.74s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/accept_then_payment:_accept_rejected,_payment_applies (0.13s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/payment_then_accept:_both_succeed (0.06s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/cancel_then_payment:_late_payment_refunded,_no_resurrection (0.06s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/payment_then_cancel:_applied_receipt_refunded (0.05s)
+=== RUN   TestDistinctPaymentsAndRefunds
+--- PASS: TestDistinctPaymentsAndRefunds (0.56s)
+=== RUN   TestRefundRetriesAfterProviderFailure
+--- PASS: TestRefundRetriesAfterProviderFailure (0.50s)
+=== RUN   TestRefundRecoversFromWorkerInterruption
+--- PASS: TestRefundRecoversFromWorkerInterruption (0.46s)
+=== RUN   TestRefundDuplicateJobsAreIdempotent
+--- PASS: TestRefundDuplicateJobsAreIdempotent (0.53s)
+PASS
+ok  	tomatolive/tests/integration	54.463s
+exit=0

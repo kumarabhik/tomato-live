@@ -1,0 +1,48 @@
+# Batch 1 regression: every top-level test that passed in artifacts/P0/batch-01/gate/03-integration.txt must pass at dcdb668
+batch1_tests=50 still_passing=50 missing_or_failing=0
+## missing or failing (must be empty):
+## batch-1 tests modified in batch 2 (assertion strengthened, not weakened):
+TestErrorEnvelopeAndAuthPolicy: POST /api/orders and webhook now assert real validation (400 IDEMPOTENCY_KEY_REQUIRED, 401 INVALID_SIGNATURE) instead of 501, because those routes are implemented.
+TestEvalTokensRoleAndOwnership: the hook customer token now creates a real order (201) and the seeded dropoff fallback is asserted, instead of expecting 501.
+TestMigrateFreshIdempotentAndComplete: table list extended with dispatch_jobs and mock_payment_provider_refunds.
+## new in batch 2: 40 top-level tests
+TestAutoCancelDisabledInEval
+TestAutoCancelTimers
+TestCORSAllowlist
+TestCancellationMatrix
+TestCancellationRules
+TestConcurrentAcceptVersusPayment
+TestConcurrentCancelsRefundOnce
+TestConcurrentDistinctCreates
+TestConcurrentDistinctPaymentEvents
+TestConcurrentDuplicateWebhooks
+TestConcurrentEquivalentPayloads
+TestConcurrentPaymentVersusCancel
+TestConcurrentSameKeyCreates
+TestConcurrentSameKeyDifferentPayloads
+TestCreateIdempotency
+TestCreateOrderPersistsCanonicalOrder
+TestCreateRollsBackOnFailure
+TestCreateValidation
+TestDeterministicPaymentRaceOrderings
+TestDispatchJobConstraints
+TestDistinctPaymentsAndRefunds
+TestEvalStatusAliases
+TestExponentialBackoff
+TestGetOrderAuthorization
+TestLegalTransitions
+TestMapRuleError
+TestMigrateUpgradeFromBatch1Schema
+TestParseEventAndHash
+TestParseStatus
+TestParseTarget
+TestPolicyDurationsAndCORS
+TestRefundDuplicateJobsAreIdempotent
+TestRefundRecoversFromWorkerInterruption
+TestRefundRetriesAfterProviderFailure
+TestRejections
+TestStatusTransitionsAndPaidGate
+TestValidIdempotencyKey
+TestVerifySignature
+TestWebhookDedupConflictAndAmountCorrection
+TestWebhookSignatureAndFreshness

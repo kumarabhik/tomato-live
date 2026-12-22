@@ -1,7 +1,7 @@
 # Tomato Live — Implementation Roadmap
 
 **Baseline:** docs/design_doc_v1.1.md (frozen).  
-**Status:** P0 batch 1 finished (see Progress record). No public repository, deployment or benchmark exists yet.  
+**Status:** P0 batches 1–2 finished; P0 is implemented and verified **locally**. Public repository, public deployment and GitHub CI are **BLOCKED** pending authorization (see Progress record). No public URL or benchmark exists.  
 **Objective:** Deliver M1–M7, G1–G2 on a live public evaluator-compatible endpoint first; bonuses only after the baseline is demonstrably correct.  
 **Authority:** Read AGENTS.md, SYSTEM.md, design, DECISIONS.md and EVAL_COMPATIBILITY.md before work.
 
@@ -19,17 +19,17 @@
 
 | Field | Value |
 |---|---|
-| Current phase | P0 |
-| Last completed batch | Batch 1: P0-01 to P0-10 (status **BLOCKED**, only because P0-02 needs public-repo authorization; every executed check passed) |
-| Code commit verified by the gate | `0b9be8d` on local branch `p0-batch-01` (no remote exists) |
-| Verified | P0-01, P0-03, P0-04, P0-05, P0-06, P0-07, P0-08, P0-09, P0-10 |
-| Blocked | P0-02: the public GitHub repo can be created only after brief unlock and explicit user authorization. Local repo, CI file, Makefile, image and README are done; the CI workflow has never run on GitHub; no license chosen yet. |
-| Remaining in P0 | P0-11, P0-12, P0-13, P0-14, P0-15, P0-16, P0-17 (plus P0-02 public-repo part) |
-| Evidence | `artifacts/P0/batch-01/` (README.md indexes every file) |
-| Latest results | gofmt clean; vet clean; unit 33/33 pass; unit+integration 51/51 pass; race (linux/amd64 container) 51/51 pass with 0 data races; integration packages repeated ×5 pass; Redocly OpenAPI lint 0 errors / 5 warnings; local compose smoke 15/15; independent invariant SQL 0 violations (negative control detects planted violations) |
-| Carried forward | The P0-10 promise/prep values are computed and have columns; they are persisted by the transactional create in P0-11, which must assert stored `prep_estimate_seconds`/`promised_at`. P0-12 mock refunds need a durable job table, not yet created (planned under P1-01/P1-03); P0-12 must add it in a new migration or sequence after it. CORS allowlist not implemented yet (design §15). |
-| Local dev facts | Docker Desktop must be running. The Windows host cgo toolchain fails `go test -race` (cgo.exe exit 2), so run the race suite in `golang:1.26.3-bookworm` on network `tomato_default` (command in `artifacts/P0/batch-01/README.md`). `make` is not installed on the host; Makefile targets were verified in that container. |
-| Next recommended batch | Batch 2: P0-11 to P0-17 (7 tickets, rest of P0) |
+| Current phase | P0 (implementation complete; public parts blocked) |
+| Last completed batch | Batch 2: P0-11 to P0-17 (status **BLOCKED**: P0-15/P0-16 need an authorized hosting target and P0-17's "CI green" needs the GitHub repo; every executed check passed) |
+| Code commit verified by the gate | `dcdb668` on local branch `p0-batch-02` (based on `p0-batch-01`; no remote exists) |
+| Verified | P0-01, P0-03 … P0-14 (P0-11, P0-12, P0-13, P0-14 in batch 2) |
+| Blocked | **P0-02** public GitHub repo (needs brief unlock + explicit authorization; no license chosen). **P0-15** public deployment (no hosting authorized; production compose + Caddy TLS verified locally only). **P0-16** public smoke (needs P0-15; the same script passed 52/52 locally over verified TLS). **P0-17** docs done locally, but "CI green" cannot be claimed: the workflow has never run on GitHub (CI-equivalent steps ran locally). |
+| Remaining in P0 | Only the externally blocked parts of P0-02, P0-15, P0-16, P0-17. |
+| Evidence | `artifacts/P0/batch-02/` (README.md indexes every file); batch 1 in `artifacts/P0/batch-01/` |
+| Latest results | gofmt clean; vet clean; unit 45/45; unit+integration 91/91 (+13 subtests); race (linux/amd64 container) 91/91, 0 data races; concurrency/refund suites ×5 under race 75/75, 0 data races; migrations fresh `[1 2 3]` and existing-DB upgrade `[3]` then `[]`; Redocly 0 errors / 5 warnings; local compose smoke 52/52; prod-shaped TLS rehearsal smoke 52/52; invariant SQL 38 checks / 0 violations on 307 API-created orders, 365 payment events, 161 refunds (negative control detects 8/8 planted violations); batch-1 regression 50/50 tests still pass |
+| Carried forward to P1 | READY answers `501 DISPATCH_NOT_READY` until P1-07 wires dispatch; `dispatch_jobs` (0003) is the shared queue P1 extends (offer_id FK added with offers in P1-01). Worker has no health endpoint yet (process liveness only). Cancellation does not yet release claims/stops (no claims exist before P1). The original challenge brief is not in the workspace (recorded in docs/EVAL_COMPATIBILITY.md §5; requested from the user). |
+| Local dev facts | Docker Desktop must be running. The Windows host cgo toolchain fails `go test -race`, so run race suites in `golang:1.26.3-bookworm` on network `tomato_default` (command in `artifacts/P0/batch-02/README.md`). Windows curl is schannel: TLS rehearsal uses a curlrc with `cacert` + `ssl-no-revoke`. |
+| Next recommended batch | Batch 3: P1-01 onward (P1 dispatch) — only after user approval. |
 
 ## Evidence and gate protocol
 
@@ -75,15 +75,22 @@ flowchart LR
   - Evidence: migrations/0002_orders_payments.sql; direct conflicting-insert tests in internal/infrastructure/postgres/constraints_integration_test.go (idempotency PK + deferred FK, event_seq/public_version, applied receipt, refund per receipt with amount FK, paid gate, refund-only-cancelled, no cancel after pickup); migrations fresh/idempotent/concurrent/checksum-drift tests. Note: NUMERIC(18,2) rounds excess precision on input, so the 2-decimal rule is enforced in the money domain type (unit tested).
 - [x] **VERIFIED** P0-10 Normalization adapter: aliases, total/items, seeded location fallback, canonical hash. Strict semantic validation; eval trusted supplied total; no guessed currency conversion. Store prep estimate/promise.
   - Evidence: internal/application/orders/normalize_test.go (aliases, contradiction 400, exact money, seeded dropoff fallback in eval only, eval-authoritative total with discrepancy flag, normal-mode sum check, canonical hash invariance and sensitivity, no geofence); promise formula in internal/domain/eta (design 1 km example = 260 s). Persisting prep/promise happens in transactional create and is asserted in **P0-11**. Fixed during testing: encoding/json accepts quoted strings into json.Number; replaced it with strict `jsonx.Number`.
-- [ ] P0-11 Transactional create (must persist and assert `prep_estimate_seconds`/`promised_at` carried from P0-10), GET, allowed state machine foundation, illegal transition/ownership tests. READY behavior must only enqueue when P1 installed; if not available yet return clear feature-not-ready error rather than fake assignment. P0 paid ACCEPTED path works.
-- [ ] P0-12 Raw HMAC timestamp verification, event ID outcome, corrected invalid amount, first applied receipt, extra/cancelled receipts, mock refund durable processing. Verify no accepting unpaid.
-- [ ] P0-13 Cancel before pickup, receipt refund; timeouts configurable and off eval. Include payment race and duplicate tests: same valid webhook, stale, forged, raw body mutation, wrong amount correction, three distinct successes, cancellation late payment.
-- [ ] P0-14 100 concurrent create retries; same key diff request, normalized aliases/amounts; independent order/payment SQL checks.
+- [x] **VERIFIED** P0-11 Transactional create (must persist and assert `prep_estimate_seconds`/`promised_at` carried from P0-10), GET, allowed state machine foundation, illegal transition/ownership tests. READY behavior must only enqueue when P1 installed; if not available yet return clear feature-not-ready error rather than fake assignment. P0 paid ACCEPTED path works.
+  - Evidence: tests/integration/orders_test.go (`TestCreateOrderPersistsCanonicalOrder` asserts stored prep 900 s and promised_at = created_at + 900+120+60+travel+300 exactly; `TestCreateIdempotency` byte-identical replay, equivalent normalized body, 409 conflicts, customer-scoped keys, promised_at stable across retries; `TestCreateValidation` exact money incl. 3×0.10 = 0.30, 3 decimals 422, quoted 400; `TestCreateRollsBackOnFailure` injected trigger failure leaves 0 rows in all 5 tables then the same key succeeds; `TestGetOrderAuthorization` no existence leak; `TestStatusTransitionsAndPaidGate` paid gate, role matrix, no-op retry, READY 501 without change, versions 1..4 contiguous, outbox per event). Fixed during testing: prep_due_at now uses a single clock read. Gate: artifacts/P0/batch-02/gate/04, 05.
+- [x] **VERIFIED** P0-12 Raw HMAC timestamp verification, event ID outcome, corrected invalid amount, first applied receipt, extra/cancelled receipts, mock refund durable processing. Verify no accepting unpaid.
+  - Evidence: migrations/0003_jobs.sql (single durable queue `dispatch_jobs` + idempotent `mock_payment_provider_refunds` ledger; constraints proven in `TestDispatchJobConstraints`); tests/integration/payments_test.go (forged, modified body, whitespace change, stale ±window, malformed headers, JWT-not-a-substitute → 401 with no rows; fresh duplicate 200 no effect; same id different content 409; wrong amount 422 audited without consuming the id then corrected once; 3 distinct → 1 applied + 2 refunds, net 499.00, then cancel → net 0.00; provider failure ×2 then success with FAILED_RETRY recorded and 1 ledger row; crash after provider call + lease expiry → completed once, stale lease cannot ack; 5 duplicate jobs + 10 concurrent processors → 1 refund, 1 ledger row, 1 event). Unit: signature boundaries, parser, hash. Gate: gate/04, 05, 06.
+- [x] **VERIFIED** P0-13 Cancel before pickup, receipt refund; timeouts configurable and off eval. Include payment race and duplicate tests: same valid webhook, stale, forged, raw body mutation, wrong amount correction, three distinct successes, cancellation late payment.
+  - Evidence: tests/integration/cancel_test.go (owner/restaurant/admin cancel; others 404; repeat cancel no effects; cancel after pickup/delivery 409; paid cancel refunds once → REFUNDED, net 0; late payment → LATE_PAYMENT_CANCELLED, order stays CANCELLED, refund completed; guarded auto-cancel timers; no timer jobs in eval mode); config defaults 900/600 s and off in eval (`TestPolicyDurationsAndCORS`, `TestDefaults`). Race tests: see P0-14.
+- [x] **VERIFIED** P0-14 100 concurrent create retries; same key diff request, normalized aliases/amounts; independent order/payment SQL checks.
+  - Evidence: tests/integration/concurrency_test.go, barrier-released goroutines against the real HTTP stack + PostgreSQL: 100 same-key creates → 100×201, 1 order, 1 idempotency row, 1 event, 1 outbox, byte-identical bodies; 30/30 mixed payloads → 30×201 + 30×409, 1 order; 45 equivalent spellings → 1 order; 100 distinct keys → 100 orders; 50 duplicate webhooks → 1 fresh + 49 duplicates, 1 event, 1 receipt; 20 distinct events → 1 applied, 19 refunds completed, net 499.00; payment vs cancel ×25 and accept vs payment ×25 (both interleavings observed across ×5 repeats; 0 unpaid accepted, 0 nonzero net); 30 concurrent cancels → 1 transition, 1 refund. `TestDeterministicPaymentRaceOrderings` forces all four serializations by queueing on the row lock (pg_stat_activity barrier). Independent SQL: tests/sql/p0_invariants.sql, 38 checks, 0 violations on API-produced data (gate/10-invariants.txt), negative control 8/8 (invariants-negative-control.txt).
 
 ### P0.4 — Deployment
-- [ ] P0-15 Deploy public skeleton with TLS, docs, auth, actor hook, create/get/accept-paid, webhook, readiness. Env exact test secret and eval mode in isolated challenge server; no public DB/Redis.
-- [ ] P0-16 Public smoke script verifies docs, exact hook, roles, duplicate order, forged/stale/fresh/duplicate payment. Record real URL + SHA + sanitized response codes; verify public from external client.
-- [ ] P0-17 Document run commands, migrations, demo admin provisioning, EVAL_COMPATIBILITY; CI green.
+- [ ] **BLOCKED** P0-15 Deploy public skeleton with TLS, docs, auth, actor hook, create/get/accept-paid, webhook, readiness. Env exact test secret and eval mode in isolated challenge server; no public DB/Redis.
+  - BLOCKED: no hosting target authorized and no paid hosting provisioned. Done locally: deploy/compose.prod.yaml (Caddy TLS, internal backend network, no DB/Redis ports, pinned digests, hardened containers), deploy/Caddyfile, deploy/prod.env.example, docs/DEPLOYMENT.md with exact infrastructure requirements; local rehearsal with `tls internal` passed (artifacts/P0/batch-02/prod-rehearsal-*.txt). Not verified: public reachability, ACME certificate, DNS.
+- [ ] **BLOCKED** P0-16 Public smoke script verifies docs, exact hook, roles, duplicate order, forged/stale/fresh/duplicate payment. Record real URL + SHA + sanitized response codes; verify public from external client.
+  - BLOCKED on P0-15. scripts/smoke.sh (52 checks incl. openssl-signed webhook, refund completion by the worker, late payment) passed 52/52 against the local compose stack and against the TLS rehearsal. No public URL has been checked.
+- [ ] **BLOCKED** P0-17 Document run commands, migrations, demo admin provisioning, EVAL_COMPATIBILITY; CI green.
+  - BLOCKED (CI part only): README (orders/payments curl, config, make targets), docs/DEPLOYMENT.md, docs/ROUTE_MAP.md and docs/EVAL_COMPATIBILITY.md §5 updated; .github/workflows/ci.yml extended (concurrency ×5, Redocly, compose/script checks). Every CI step ran locally (gate/01–08), but the workflow has never run on GitHub because no repository exists, so "CI green" is not claimed.
 
 **Gate G-P0:** live verified (or BLOCKED with exact hosting issue, not complete); local tests real deps; API/docs shape exact; idempotency/paid gate/receipt invariants zero violations. Output test evidence P0, route coverage table, deployment URL and caveats. No dispatcher in HTTP request.
 
@@ -178,16 +185,16 @@ flowchart LR
 
 | Requirement | Phase | Evidence artifact | Status |
 |---|---|---|---|
-| M1 exact API/auth/docs | P0–P2 | artifacts/P0/batch-01 (auth, docs, hook; other routes 501) | IN PROGRESS |
-| M2 FSM/idempotency | P0/P1 | artifacts/P0/batch-01 (schema + normalization/hash only) | IN PROGRESS |
+| M1 exact API/auth/docs | P0–P2 | artifacts/P0/batch-01, batch-02 (auth, docs, hook, orders, webhook; P1/P2 routes 501) | IN PROGRESS |
+| M2 FSM/idempotency | P0/P1 | artifacts/P0/batch-02 (P0 transitions, paid gate, idempotent create incl. 100-way race; READY/pickup/delivery need P1) | IN PROGRESS |
 | M3 location & age | P1 | pending | NOT STARTED |
 | M4 concurrency/expiry | P1/P3 | pending | NOT STARTED |
 | M5 tracking ETA | P2 | pending | NOT STARTED |
-| M6 webhook | P0 | artifacts/P0/batch-01 (ledger schema only) | IN PROGRESS |
+| M6 webhook | P0 | artifacts/P0/batch-02 (HMAC/freshness/dedup/receipts/refunds verified locally; public check pending P0-15) | IN PROGRESS |
 | M7 grounded support | P2 | pending | NOT STARTED |
 | G1 race integration | P1/P3 | pending | NOT STARTED |
 | G2 moving simulator | P3 | pending | NOT STARTED |
 | Bonus flags | P4/P5 | pending | NOT STARTED |
 | Live public validation | P0–P3 | pending | NOT STARTED |
 
-**Next action:** Batch 2 (P0-11 to P0-17) awaits user approval; P0-02 public repo awaits authorization. Do not launch all phases at once. After each gate run evidence review; record deviations in docs/DECISIONS.md.
+**Next action:** Batch 2 is finished and P0 is verified locally. Waiting for user approval before any P1 work. Separately awaiting authorization for the public repo (P0-02), a hosting target (P0-15/P0-16) and therefore GitHub CI (P0-17), plus the original challenge brief. Do not mark P0 fully verified until the public deployment and CI have actually run.

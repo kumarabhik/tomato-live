@@ -1,0 +1,124 @@
+?   	tomatolive/api	[no test files]
+?   	tomatolive/cmd/tomato	[no test files]
+?   	tomatolive/internal/application/apperr	[no test files]
+=== RUN   TestIssueVerifyRoundTrip
+--- PASS: TestIssueVerifyRoundTrip (0.00s)
+=== RUN   TestVerifyRejects
+--- PASS: TestVerifyRejects (0.00s)
+=== RUN   TestAuthenticatePolicy
+--- PASS: TestAuthenticatePolicy (0.00s)
+PASS
+ok  	tomatolive/internal/application/auth	2.323s
+=== RUN   TestParseExactShape
+--- PASS: TestParseExactShape (0.00s)
+=== RUN   TestParseRejects
+--- PASS: TestParseRejects (0.00s)
+=== RUN   TestSeededPositionsDeterministicAndBounded
+--- PASS: TestSeededPositionsDeterministicAndBounded (0.00s)
+PASS
+ok  	tomatolive/internal/application/eval	1.948s
+=== RUN   TestCanonicalBody
+--- PASS: TestCanonicalBody (0.00s)
+=== RUN   TestEquivalentSpellingsHashEqual
+--- PASS: TestEquivalentSpellingsHashEqual (0.00s)
+=== RUN   TestDifferentSemanticsHashDiffer
+--- PASS: TestDifferentSemanticsHashDiffer (0.00s)
+=== RUN   TestSeededDropoffFallback
+--- PASS: TestSeededDropoffFallback (0.00s)
+=== RUN   TestTotalRules
+--- PASS: TestTotalRules (0.00s)
+=== RUN   TestStructuralValidation
+--- PASS: TestStructuralValidation (0.00s)
+=== RUN   TestGlobalCoordinatesNoGeofence
+--- PASS: TestGlobalCoordinatesNoGeofence (0.00s)
+=== RUN   TestValidIdempotencyKey
+--- PASS: TestValidIdempotencyKey (0.00s)
+=== RUN   TestParseStatus
+--- PASS: TestParseStatus (0.00s)
+=== RUN   TestMapRuleError
+--- PASS: TestMapRuleError (0.00s)
+PASS
+ok  	tomatolive/internal/application/orders	1.790s
+=== RUN   TestVerifySignature
+--- PASS: TestVerifySignature (0.00s)
+=== RUN   TestParseEventAndHash
+--- PASS: TestParseEventAndHash (0.00s)
+PASS
+ok  	tomatolive/internal/application/payments	1.816s
+=== RUN   TestDefaults
+--- PASS: TestDefaults (0.00s)
+=== RUN   TestPolicyDurationsAndCORS
+--- PASS: TestPolicyDurationsAndCORS (0.00s)
+=== RUN   TestValidationErrors
+--- PASS: TestValidationErrors (0.00s)
+=== RUN   TestStringRedactsSecrets
+--- PASS: TestStringRedactsSecrets (0.00s)
+PASS
+ok  	tomatolive/internal/config	0.995s
+=== RUN   TestTravelSecondsDesignExample
+--- PASS: TestTravelSecondsDesignExample (0.00s)
+=== RUN   TestPromiseComposition
+--- PASS: TestPromiseComposition (0.00s)
+PASS
+ok  	tomatolive/internal/domain/eta	0.943s
+=== RUN   TestValidate
+--- PASS: TestValidate (0.00s)
+=== RUN   TestHaversineAndDestination
+--- PASS: TestHaversineAndDestination (0.00s)
+=== RUN   TestDestinationWrapsAndReflects
+--- PASS: TestDestinationWrapsAndReflects (0.00s)
+PASS
+ok  	tomatolive/internal/domain/geo	1.045s
+=== RUN   TestParseEquivalentRepresentations
+--- PASS: TestParseEquivalentRepresentations (0.00s)
+=== RUN   TestParseRejects
+--- PASS: TestParseRejects (0.00s)
+=== RUN   TestBoundaryAndArithmetic
+--- PASS: TestBoundaryAndArithmetic (0.00s)
+=== RUN   TestJSONRoundTrip
+--- PASS: TestJSONRoundTrip (0.00s)
+PASS
+ok  	tomatolive/internal/domain/money	1.298s
+=== RUN   TestLegalTransitions
+--- PASS: TestLegalTransitions (0.00s)
+=== RUN   TestCancellationMatrix
+--- PASS: TestCancellationMatrix (0.00s)
+=== RUN   TestRejections
+--- PASS: TestRejections (0.00s)
+=== RUN   TestParseTarget
+--- PASS: TestParseTarget (0.00s)
+PASS
+ok  	tomatolive/internal/domain/order	1.252s
+?   	tomatolive/internal/domain/payment	[no test files]
+=== RUN   TestExponentialBackoff
+--- PASS: TestExponentialBackoff (0.00s)
+PASS
+ok  	tomatolive/internal/infrastructure/jobs	1.107s
+?   	tomatolive/internal/infrastructure/postgres	[no test files]
+?   	tomatolive/internal/infrastructure/redis	[no test files]
+?   	tomatolive/internal/jsonx	[no test files]
+?   	tomatolive/internal/testutil	[no test files]
+=== RUN   TestOpenAPIMatchesRouteTable
+    openapi_test.go:97: documented operations: 15
+--- PASS: TestOpenAPIMatchesRouteTable (0.00s)
+=== RUN   TestOpenAPIRefsResolveAndErrorsUseEnvelope
+--- PASS: TestOpenAPIRefsResolveAndErrorsUseEnvelope (0.00s)
+=== RUN   TestErrorEnvelopeAndAuthPolicy
+--- PASS: TestErrorEnvelopeAndAuthPolicy (0.22s)
+=== RUN   TestEvalHookDisabledIsPlain404
+--- PASS: TestEvalHookDisabledIsPlain404 (0.00s)
+=== RUN   TestEvalHookExactShape
+--- PASS: TestEvalHookExactShape (0.00s)
+=== RUN   TestEvalHookSeedFailureReportsNothing
+--- PASS: TestEvalHookSeedFailureReportsNothing (0.00s)
+=== RUN   TestHealth
+--- PASS: TestHealth (0.00s)
+=== RUN   TestDocsAndSpecServed
+--- PASS: TestDocsAndSpecServed (0.00s)
+=== RUN   TestCORSAllowlist
+--- PASS: TestCORSAllowlist (0.00s)
+PASS
+ok  	tomatolive/internal/transport/http	2.535s
+?   	tomatolive/internal/worker	[no test files]
+?   	tomatolive/migrations	[no test files]
+?   	tomatolive/tests/integration	[no test files]

@@ -1,0 +1,60 @@
+image sha256:5743be88d363950ed2f03a75b9b6ede963a86386939a41113500187bb01aa139 created 2026-12-22T05:02:47.988943589Z
+git dcdb668cfbe9b2ddd3dbdccc6825871261a50116
+api running healthy
+postgres running healthy
+redis running healthy
+worker running 
+# smoke base=http://127.0.0.1:8080 at 2026-12-22T05:16:28Z
+PASS GET /health/live -> 200
+PASS GET /health/ready -> 200
+PASS GET /docs -> 200
+PASS GET /openapi.json -> 200
+PASS unknown path envelope -> 404
+PASS envelope keys -> ['code', 'details', 'message', 'request_id']
+PASS POST /api/eval/actors 100/10/200 -> 201
+PASS actor hook exact shape and counts 100/10/200
+PASS rider A -> rider B offers (ownership) -> 403
+PASS rider A own offers (P1, honest 501) -> 501
+PASS restaurant cannot create orders -> 403
+PASS no token -> 401
+PASS forged token -> 401
+PASS create order -> 201
+PASS order shape id/status/total -> PLACED 499.00 PENDING 1
+PASS missing Idempotency-Key -> 400
+PASS identical retry replays -> 201
+PASS replay is byte-identical -> same
+PASS equivalent normalized retry -> 201
+PASS equivalent retry -> same order id -> 55c0a77b-be16-40d7-af3b-605c318d6121
+PASS same key, different body -> 409
+PASS GET own order -> 200
+PASS GET other customer's order (no leak) -> 404
+PASS GET as owning restaurant -> 200
+PASS GET as other restaurant -> 404
+PASS accept before payment -> 409
+PASS accept before payment code -> PAYMENT_REQUIRED
+PASS forged signature -> 401
+PASS stale signature (400s old) -> 401
+PASS body modified after signing -> 401
+PASS valid signed payment -> 200
+PASS payment outcome -> APPLIED False
+PASS fresh duplicate -> 200
+PASS duplicate has no effect -> APPLIED True
+PASS same event id, different content -> 409
+PASS order is PAID, version 2 -> PAID 2
+PASS distinct extra payment -> 200
+PASS extra payment outcome -> EXTRA_PAYMENT
+PASS create second order -> 201
+PASS wrong amount rejected -> 422
+PASS corrected event, same id -> 200
+PASS corrected event applied -> APPLIED
+PASS restaurant ACCEPTED after payment -> 200
+PASS READY (dispatcher is P1) -> 501
+PASS READY code -> DISPATCH_NOT_READY
+PASS customer cancels paid order -> 200
+PASS cancel -> refund pending -> CANCELLED REFUND_PENDING
+PASS repeat cancel is a no-op -> 200
+PASS worker completes the mock refund -> REFUNDED
+PASS late payment on cancelled order -> 200
+PASS late payment does not resurrect -> LATE_PAYMENT_CANCELLED
+PASS order still CANCELLED -> CANCELLED
+# smoke done: passed=52 failed=0

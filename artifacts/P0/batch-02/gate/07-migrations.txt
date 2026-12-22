@@ -1,0 +1,18 @@
+# Migrations (commit dcdb668)
+## Tests (real PostgreSQL, from 04-unit-plus-integration.txt)
+--- PASS: TestDispatchJobConstraints (0.49s)
+--- PASS: TestMigrateFreshIdempotentAndComplete (0.43s)
+--- PASS: TestPendingBeforeMigrate (0.35s)
+--- PASS: TestMigrateConcurrentAdvisoryLock (0.55s)
+--- PASS: TestMigrateDetectsEditedMigration (0.62s)
+--- PASS: TestLoadMigrationsRejectsGaps (0.00s)
+--- PASS: TestMigrateUpgradeFromBatch1Schema (0.57s)
+## Existing DB: local compose database created in batch 1 (schema 1,2 + data), upgraded by 'tomato migrate' when the batch-2 stack started
+migrate-1  | migrations applied: [3]
+## Re-run on the upgraded DB (must be a no-op)
+migrations applied: []
+## schema_migrations
+1|2026-12-22
+2|2026-12-22
+3|2026-12-22
+## Fresh DB: production rehearsal volume (see ../prod-rehearsal-exposure.txt): migrations applied: [1 2 3]
