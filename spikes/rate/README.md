@@ -9,3 +9,8 @@ cd spikes/rate
 go mod download
 go run .
 ```
+
+`adapter.go` uses Redis `redis_rate` GCRA as the distributed path and a bounded
+`x/time/rate` local fallback on Redis errors. Caller namespaces keep actor,
+evaluator-IP, GPS, and normal API budgets isolated. Denials expose
+`RetryAfter`; no application route is wired to this spike.

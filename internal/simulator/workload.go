@@ -75,6 +75,7 @@ func (r *Runner) Run(ctx context.Context) error {
 	workCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	var wg sync.WaitGroup
+	var orderWG sync.WaitGroup
 	for i := range r.riders {
 		wg.Add(1)
 		go func(i int) { defer wg.Done(); r.moveRider(workCtx, i) }(i)
@@ -83,7 +84,13 @@ func (r *Runner) Run(ctx context.Context) error {
 		wg.Add(1)
 		go func(i int) { defer wg.Done(); r.pollRider(workCtx, i) }(i)
 	}
-	r.generateOrders(workCtx, &wg)
+	r.Metrics.SetRequestedOrders(r.Config.Orders)
+	r.generateOrders(workCtx, &wg, &orderWG)
+	// Do not cancel in-flight order creation when a no-delivery workload has
+	// finished issuing requests. The workload must account for every requested
+	// operation before stopping background polling.
+	orderWG.Wait()
+	r.Metrics.FinishOrderArrival()
 	if r.Config.NoDelivery {
 		cancel()
 	}
@@ -98,7 +105,7 @@ func (r *Runner) Run(ctx context.Context) error {
 	return nil
 }
 
-func (r *Runner) generateOrders(ctx context.Context, wg *sync.WaitGroup) {
+func (r *Runner) generateOrders(ctx context.Context, wg, orderWG *sync.WaitGroup) {
 	if r.Config.Orders == 0 {
 		return
 	}
@@ -122,8 +129,10 @@ func (r *Runner) generateOrders(ctx context.Context, wg *sync.WaitGroup) {
 		customer := r.actors.Customers[spec.CustomerIndex]
 		restaurant := r.actors.Restaurants[spec.RestaurantIndex]
 		wg.Add(1)
+		orderWG.Add(1)
 		go func(customer, restaurant Actor, key string, total, lat, lng float64) {
 			defer wg.Done()
+			defer orderWG.Done()
 			r.createOrder(ctx, customer, restaurant, key, total, lat, lng)
 		}(customer, restaurant, spec.Key, spec.Total, spec.Lat, spec.Lng)
 	}
@@ -136,9 +145,7 @@ func (r *Runner) createOrder(ctx context.Context, customer, restaurant Actor, ke
 	r.mu.Lock()
 	r.orders[order.ID] = order
 	r.mu.Unlock()
-	r.Metrics.mu.Lock()
-	r.Metrics.OrdersCreated++
-	r.Metrics.mu.Unlock()
+	r.Metrics.RecordCreated(order.ID, time.Now().UTC())
 	for retry := 0; retry <= r.Config.DuplicateRetries; retry++ {
 		if retry == 0 {
 			continue
@@ -148,18 +155,15 @@ func (r *Runner) createOrder(ctx context.Context, customer, restaurant Actor, ke
 	if err = r.Client.Webhook(ctx, r.Config.WebhookSecret, order.ID, total); err != nil {
 		return
 	}
+	r.Metrics.RecordPaid(order.ID, time.Now().UTC())
 	if err = r.Client.Status(ctx, order.ID, "ACCEPTED", restaurant.Token); err != nil {
 		return
 	}
-	r.Metrics.mu.Lock()
-	r.Metrics.OrdersAccepted++
-	r.Metrics.mu.Unlock()
+	r.Metrics.RecordAccepted(order.ID, time.Now().UTC())
 	if err = r.Client.Status(ctx, order.ID, "READY", restaurant.Token); err != nil {
 		return
 	}
-	r.Metrics.mu.Lock()
-	r.Metrics.ReadyOrders++
-	r.Metrics.mu.Unlock()
+	r.Metrics.RecordReady(order.ID, time.Now().UTC())
 }
 func (r *Runner) moveRider(ctx context.Context, i int) {
 	t := time.NewTicker(r.Config.LocationInterval)
@@ -196,10 +200,9 @@ func (r *Runner) pollRider(ctx context.Context, i int) {
 			if err != nil {
 				continue
 			}
-			r.Metrics.mu.Lock()
-			r.Metrics.OffersObserved += int64(len(offers))
-			r.Metrics.mu.Unlock()
 			for _, offer := range offers {
+				r.Metrics.RecordOffered(offer.OrderID, time.Now().UTC())
+				r.Metrics.RecordOfferObserved(offer.OrderID, time.Now().UTC())
 				p := r.random()
 				if p < r.Config.TimeoutRate {
 					r.Metrics.mu.Lock()
@@ -216,15 +219,14 @@ func (r *Runner) pollRider(ctx context.Context, i int) {
 				if err := r.Client.Accept(ctx, r.riders[i].actor, offer); err != nil {
 					continue
 				}
-				r.Metrics.mu.Lock()
-				r.Metrics.Assignments++
-				r.Metrics.mu.Unlock()
+				r.Metrics.RecordAssigned(offer.OrderID, time.Now().UTC())
 				if r.Config.NoDelivery {
 					continue
 				}
 				if err = r.Client.Status(ctx, offer.OrderID, "PICKED_UP", r.riders[i].actor.Token); err != nil {
 					continue
 				}
+				r.Metrics.RecordPickedUp(offer.OrderID, time.Now().UTC())
 				timer := time.NewTimer(r.Config.DeliveryDuration)
 				select {
 				case <-ctx.Done():
@@ -233,9 +235,7 @@ func (r *Runner) pollRider(ctx context.Context, i int) {
 				case <-timer.C:
 				}
 				if err = r.Client.Status(ctx, offer.OrderID, "DELIVERED", r.riders[i].actor.Token); err == nil {
-					r.Metrics.mu.Lock()
-					r.Metrics.DeliveredOrders++
-					r.Metrics.mu.Unlock()
+					r.Metrics.RecordDelivered(offer.OrderID, time.Now().UTC())
 				}
 			}
 		}
