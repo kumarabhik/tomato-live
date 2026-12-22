@@ -1,0 +1,20 @@
+{
+  "base": "http://127.0.0.1:8080",
+  "seed": 20261222,
+  "orders": 60,
+  "riders": 10,
+  "capacity_total": 20,
+  "stats": {
+    "accepted_200": 60,
+    "cancel_200": 12,
+    "max_offers_one_rider_after_70s": 2,
+    "max_offers_one_rider_after_ready": 2,
+    "offers_visible_after_70s": 20,
+    "offers_visible_after_ready": 20,
+    "orders_ready": 60,
+    "ping_200": 190,
+    "poll_200": 20,
+    "ready_200": 60
+  }
+}
+exit=0

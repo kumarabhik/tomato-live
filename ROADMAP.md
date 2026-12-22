@@ -1,7 +1,7 @@
 # Tomato Live — Implementation Roadmap
 
 **Baseline:** docs/design_doc_v1.1.md (frozen).  
-**Status:** P0 batches 1–2 finished; P0 is implemented and verified **locally**. Public repository, public deployment and GitHub CI are **BLOCKED** pending authorization (see Progress record). No public URL or benchmark exists.  
+**Status:** P0 batches 1–2 finished; P0 is implemented and verified **locally**. Batch 3 verified P1-01, P1-02 and P1-04 … P1-10 locally; P1-03 is IN PROGRESS (reconciler outstanding). Public repository, public deployment and GitHub CI are **BLOCKED** pending authorization (see Progress record). No public URL or benchmark exists.  
 **Objective:** Deliver M1–M7, G1–G2 on a live public evaluator-compatible endpoint first; bonuses only after the baseline is demonstrably correct.  
 **Authority:** Read AGENTS.md, SYSTEM.md, design, DECISIONS.md and EVAL_COMPATIBILITY.md before work.
 
@@ -19,17 +19,21 @@
 
 | Field | Value |
 |---|---|
-| Current phase | P0 (implementation complete; public parts blocked) |
-| Last completed batch | Batch 2: P0-11 to P0-17 (status **BLOCKED**: P0-15/P0-16 need an authorized hosting target and P0-17's "CI green" needs the GitHub repo; every executed check passed) |
+| Current phase | P1 (P1-01 … P1-10 done except the P1-03 reconciler; P0 public parts still blocked) |
+| Last completed batch | **Batch 3: P1-01 to P1-10**, code commit `c054f32` on local branch `p1-batch-03` (based on `p0-batch-02` @ `51fec26`). Evidence: `artifacts/P1/batch-03/README.md`. |
+| Previous batch | Batch 2: P0-11 to P0-17 (status **BLOCKED**: P0-15/P0-16 need an authorized hosting target and P0-17's "CI green" needs the GitHub repo; every executed check passed) |
 | Code commit verified by the gate | `dcdb668` on local branch `p0-batch-02` (based on `p0-batch-01`; no remote exists) |
-| Verified | P0-01, P0-03 … P0-14 (P0-11, P0-12, P0-13, P0-14 in batch 2) |
+| Verified | P0-01, P0-03 … P0-14; P1-01, P1-02, P1-04, P1-05, P1-06, P1-07, P1-08, P1-09, P1-10 (batch 3) |
+| In progress | P1-03: queue leasing, token ack/retry, due jobs, 200 ms poll fallback, bounded concurrency, expiry and refund jobs verified; the **reconciler** is not implemented (delivered with P1-18). |
 | Blocked | **P0-02** public GitHub repo (needs brief unlock + explicit authorization; no license chosen). **P0-15** public deployment (no hosting authorized; production compose + Caddy TLS verified locally only). **P0-16** public smoke (needs P0-15; the same script passed 52/52 locally over verified TLS). **P0-17** docs done locally, but "CI green" cannot be claimed: the workflow has never run on GitHub (CI-equivalent steps ran locally). |
 | Remaining in P0 | Only the externally blocked parts of P0-02, P0-15, P0-16, P0-17. |
-| Evidence | `artifacts/P0/batch-02/` (README.md indexes every file); batch 1 in `artifacts/P0/batch-01/` |
-| Latest results | gofmt clean; vet clean; unit 45/45; unit+integration 91/91 (+13 subtests); race (linux/amd64 container) 91/91, 0 data races; concurrency/refund suites ×5 under race 75/75, 0 data races; migrations fresh `[1 2 3]` and existing-DB upgrade `[3]` then `[]`; Redocly 0 errors / 5 warnings; local compose smoke 52/52; prod-shaped TLS rehearsal smoke 52/52; invariant SQL 38 checks / 0 violations on 307 API-created orders, 365 payment events, 161 refunds (negative control detects 8/8 planted violations); batch-1 regression 50/50 tests still pass |
-| Carried forward to P1 | READY answers `501 DISPATCH_NOT_READY` until P1-07 wires dispatch; `dispatch_jobs` (0003) is the shared queue P1 extends (offer_id FK added with offers in P1-01). Worker has no health endpoint yet (process liveness only). Cancellation does not yet release claims/stops (no claims exist before P1). The original challenge brief is not in the workspace (recorded in docs/EVAL_COMPATIBILITY.md §5; requested from the user). |
+| Remaining in P1 | P1-03 reconciler, P1-11 … P1-19. Accept still answers 501 (P1-11). Wake rows are written but not consumed (P1-16). |
+| Evidence | `artifacts/P1/batch-03/` (batch 3); `artifacts/P0/batch-02/` (README.md indexes every file); batch 1 in `artifacts/P0/batch-01/` |
+| Latest results (batch 3) | gofmt/vet clean; unit ok; host integration ok; race (container) 129 tests + 21 subtests pass, 0 data races; P0+P1 concurrency ×5 under race 115/115, 0 races; mutation negative control 9/9 detected; invariant-SQL negative control 9/9; migrations fresh `[1 2 3 4]`, upgrades `[3 4]`/`[4]` and real compose DB `[4]`; compose smoke 74/74 (offer expired at 31 s); P0 invariants 38/0 and P1 invariants 24/0 on API-driven traffic (188 offers); Redocly 0 errors / 5 warnings |
+| Batch 2 results | gofmt clean; vet clean; unit 45/45; unit+integration 91/91 (+13 subtests); race (linux/amd64 container) 91/91, 0 data races; concurrency/refund suites ×5 under race 75/75, 0 data races; migrations fresh `[1 2 3]` and existing-DB upgrade `[3]` then `[]`; Redocly 0 errors / 5 warnings; local compose smoke 52/52; prod-shaped TLS rehearsal smoke 52/52; invariant SQL 38 checks / 0 violations on 307 API-created orders, 365 payment events, 161 refunds (negative control detects 8/8 planted violations); batch-1 regression 50/50 tests still pass |
+| Carried forward to P1 (from batch 2; resolved in batch 3 where noted) | READY dispatch wired in P1-04 (resolved); cancellation now releases live claims (resolved for cancel; pickup/delivery in P1-13); `dispatch_jobs` (0003) is the shared queue P1 extends (offer_id FK added with offers in P1-01). Worker has no health endpoint yet (process liveness only). Cancellation does not yet release claims/stops (no claims exist before P1). The original challenge brief is not in the workspace (recorded in docs/EVAL_COMPATIBILITY.md §5; requested from the user). |
 | Local dev facts | Docker Desktop must be running. The Windows host cgo toolchain fails `go test -race`, so run race suites in `golang:1.26.3-bookworm` on network `tomato_default` (command in `artifacts/P0/batch-02/README.md`). Windows curl is schannel: TLS rehearsal uses a curlrc with `cacert` + `ssl-no-revoke`. |
-| Next recommended batch | Batch 3: P1-01 onward (P1 dispatch) — only after user approval. |
+| Next recommended batch | Batch 4: P1-11 … P1-15 (accept, decline/expiry regression, release on pickup/delivery, race barriers, offline revoke) — only after user approval. |
 
 ## Evidence and gate protocol
 
@@ -101,20 +105,20 @@ flowchart LR
 **Write race tests alongside mechanisms, not after feature completion.**
 
 ### P1.1 — Schema and worker skeleton
-- [ ] P1-01 Add offers, claims, job leases, wake events, route stops and indexes/check/FKs; complete physical slots migration. Partial unique constraints demonstrated with direct conflicting inserts.
-- [ ] P1-02 SQL transaction helpers and fixed lock order; no network under business locks. Use-case interfaces; generation and exact claim IDs.
-- [ ] P1-03 Durable queue leasing SKIP LOCKED, token conditional ack/retry, due jobs, poll fallback, bounded concurrency; expiry/refund jobs and reconciler.
-- [ ] P1-04 READY writes dispatch generation + job + event atomically; HTTP returns after commit. Worker crash before/after create job tests.
+- [x] P1-01 **VERIFIED (batch 3, `artifacts/P1/batch-03`)** Add offers, claims, job leases, wake events, route stops and indexes/check/FKs; complete physical slots migration. Partial unique constraints demonstrated with direct conflicting inserts.
+- [x] P1-02 **VERIFIED (batch 3, `artifacts/P1/batch-03`)** SQL transaction helpers and fixed lock order; no network under business locks. Use-case interfaces; generation and exact claim IDs.
+- [ ] P1-03 **IN PROGRESS (batch 3):** everything except the reconciler is verified; reconciler moves with P1-18. Durable queue leasing SKIP LOCKED, token conditional ack/retry, due jobs, poll fallback, bounded concurrency; expiry/refund jobs and reconciler.
+- [x] P1-04 **VERIFIED (batch 3, `artifacts/P1/batch-03`)** READY writes dispatch generation + job + event atomically; HTTP returns after commit. Worker crash before/after create job tests.
 
 ### P1.2 — Location and sessions
-- [ ] P1-05 Redis GEO/presence/latest location Lua atomic update, strict coordinates and server ingestion time; no per-ping SQL; bounded memory/noeviction.
-- [ ] P1-06 Logical ONLINE/OFFLINE/UNKNOWN, 60s cutoff, compare-and-remove sweeper; retain known sample >600s; cache flush unknown tests.
-- [ ] P1-07 Server session epoch durable SQL, authenticated rotate, monotone Redis activation/cache hydrate, strict sequence; legacy arrival-order path. Previous token after flush and rotate/hydration interleaving tests; no cache bootstrap from JWT.
-- [ ] P1-08 GEO radius sorted search, batch availability query, candidate revalidation, cohort isolation and genuine-ping fallback for zero-rider cohort. Test nearest, full nearest farther free, ghost cohorts, global coords.
-- [ ] P1-09 Poll GET exact offers response and actor ownership; index query inspect, read benchmark baseline.
+- [x] P1-05 **VERIFIED (batch 3, `artifacts/P1/batch-03`)** Redis GEO/presence/latest location Lua atomic update, strict coordinates and server ingestion time; no per-ping SQL; bounded memory/noeviction.
+- [x] P1-06 **VERIFIED (batch 3, `artifacts/P1/batch-03`)** Logical ONLINE/OFFLINE/UNKNOWN, 60s cutoff, compare-and-remove sweeper; retain known sample >600s; cache flush unknown tests.
+- [x] P1-07 **VERIFIED (batch 3, `artifacts/P1/batch-03`)** Server session epoch durable SQL, authenticated rotate, monotone Redis activation/cache hydrate, strict sequence; legacy arrival-order path. Previous token after flush and rotate/hydration interleaving tests; no cache bootstrap from JWT.
+- [x] P1-08 **VERIFIED (batch 3, `artifacts/P1/batch-03`)** GEO radius sorted search, batch availability query, candidate revalidation, cohort isolation and genuine-ping fallback for zero-rider cohort. Test nearest, full nearest farther free, ghost cohorts, global coords.
+- [x] P1-09 **VERIFIED (batch 3, `artifacts/P1/batch-03`)** Poll GET exact offers response and actor ownership; index query inspect, read benchmark baseline.
 
 ### P1.3 — Offers and races
-- [ ] P1-10 Reserve under order->rider->slot lock, unique live claims, pending offer + expiry job + audit event atomically; no-candidate retry same generation, untried priority and short reuse.
+- [x] P1-10 **VERIFIED (batch 3, `artifacts/P1/batch-03`)** Reserve under order->rider->slot lock, unique live claims, pending offer + expiry job + audit event atomically; no-candidate retry same generation, untried priority and short reuse.
 - [ ] P1-11 Accept exact offer, DB clock after locks, < deadline, same reservation becomes assignment, baseline plan stops; idempotent active/delivered replay; ended -> 409.
 - [ ] P1-12 Expiry, decline, new generation, no old offer resurrection, durable event_seq/public_version split; three successive offers regression.
 - [ ] P1-13 Pickup/delivery/cancellation release exact claim, stop plan mutations, assignment fence, revoke reason history; terminal replay safe, no stop leakage.
@@ -187,14 +191,14 @@ flowchart LR
 |---|---|---|---|
 | M1 exact API/auth/docs | P0–P2 | artifacts/P0/batch-01, batch-02 (auth, docs, hook, orders, webhook; P1/P2 routes 501) | IN PROGRESS |
 | M2 FSM/idempotency | P0/P1 | artifacts/P0/batch-02 (P0 transitions, paid gate, idempotent create incl. 100-way race; READY/pickup/delivery need P1) | IN PROGRESS |
-| M3 location & age | P1 | pending | NOT STARTED |
-| M4 concurrency/expiry | P1/P3 | pending | NOT STARTED |
+| M3 location & age | P1 | artifacts/P1/batch-03 (ingest, freshness split, sessions, sweeper, Redis flush/down) | IN PROGRESS (public check pending) |
+| M4 concurrency/expiry | P1/P3 | artifacts/P1/batch-03 (reservation races, 30 s expiry + redispatch; accept pending P1-11) | IN PROGRESS |
 | M5 tracking ETA | P2 | pending | NOT STARTED |
 | M6 webhook | P0 | artifacts/P0/batch-02 (HMAC/freshness/dedup/receipts/refunds verified locally; public check pending P0-15) | IN PROGRESS |
 | M7 grounded support | P2 | pending | NOT STARTED |
-| G1 race integration | P1/P3 | pending | NOT STARTED |
+| G1 race integration | P1/P3 | artifacts/P1/batch-03 (race ×5, invariants, mutation control) | IN PROGRESS |
 | G2 moving simulator | P3 | pending | NOT STARTED |
 | Bonus flags | P4/P5 | pending | NOT STARTED |
 | Live public validation | P0–P3 | pending | NOT STARTED |
 
-**Next action:** Batch 2 is finished and P0 is verified locally. Waiting for user approval before any P1 work. Separately awaiting authorization for the public repo (P0-02), a hosting target (P0-15/P0-16) and therefore GitHub CI (P0-17), plus the original challenge brief. Do not mark P0 fully verified until the public deployment and CI have actually run.
+**Next action:** Batch 3 (P1-01 … P1-10) is finished locally and waiting for user approval. Do not start P1-11 until approved. Still awaiting authorization for the public repo (P0-02), a hosting target (P0-15/P0-16) and GitHub CI (P0-17), plus the original challenge brief. Do not mark P0 or P1 fully verified until the public deployment and CI have actually run.

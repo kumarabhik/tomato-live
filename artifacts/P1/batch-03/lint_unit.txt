@@ -1,0 +1,34 @@
+## gofmt -l .
+exit=0
+## go vet ./...
+exit=0
+## go vet -tags integration ./...
+exit=0
+## go test ./... (unit)
+?   	tomatolive/api	[no test files]
+?   	tomatolive/cmd/tomato	[no test files]
+?   	tomatolive/internal/application/apperr	[no test files]
+ok  	tomatolive/internal/application/auth	1.669s
+?   	tomatolive/internal/application/dispatch	[no test files]
+ok  	tomatolive/internal/application/eval	1.493s
+?   	tomatolive/internal/application/location	[no test files]
+ok  	tomatolive/internal/application/orders	1.090s
+ok  	tomatolive/internal/application/payments	0.909s
+ok  	tomatolive/internal/config	1.054s
+ok  	tomatolive/internal/domain/dispatch	0.985s
+ok  	tomatolive/internal/domain/eta	0.841s
+ok  	tomatolive/internal/domain/geo	0.909s
+ok  	tomatolive/internal/domain/money	0.985s
+ok  	tomatolive/internal/domain/order	0.848s
+?   	tomatolive/internal/domain/payment	[no test files]
+ok  	tomatolive/internal/domain/presence	0.990s
+ok  	tomatolive/internal/infrastructure/jobs	0.997s
+?   	tomatolive/internal/infrastructure/postgres	[no test files]
+?   	tomatolive/internal/infrastructure/redis	[no test files]
+?   	tomatolive/internal/jsonx	[no test files]
+?   	tomatolive/internal/testutil	[no test files]
+ok  	tomatolive/internal/transport/http	1.567s
+?   	tomatolive/internal/worker	[no test files]
+?   	tomatolive/migrations	[no test files]
+?   	tomatolive/tests/integration	[no test files]
+exit=0

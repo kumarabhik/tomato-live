@@ -1,0 +1,303 @@
+=== RUN   TestCohortIsolationGhostRiders
+--- PASS: TestCohortIsolationGhostRiders (0.60s)
+=== RUN   TestConcurrentSameKeyCreates
+    concurrency_test.go:92: same-key creates: requests=100 all_201=100 distinct_orders=1 orders=1 idempotency=1 events=1 outbox=1
+--- PASS: TestConcurrentSameKeyCreates (0.59s)
+=== RUN   TestConcurrentSameKeyDifferentPayloads
+    concurrency_test.go:129: mixed payloads: winner_201=30 loser_409=30 orders=1
+--- PASS: TestConcurrentSameKeyDifferentPayloads (0.55s)
+=== RUN   TestConcurrentEquivalentPayloads
+--- PASS: TestConcurrentEquivalentPayloads (0.43s)
+=== RUN   TestConcurrentDistinctCreates
+--- PASS: TestConcurrentDistinctCreates (0.64s)
+=== RUN   TestConcurrentDuplicateWebhooks
+    concurrency_test.go:210: duplicate webhooks: requests=50 fresh=1 duplicate=49 events=1 receipts=1
+--- PASS: TestConcurrentDuplicateWebhooks (0.51s)
+=== RUN   TestConcurrentDistinctPaymentEvents
+    concurrency_test.go:243: distinct events: requests=20 applied=1 extra=19 refunds_completed=19 net=499.00
+--- PASS: TestConcurrentDistinctPaymentEvents (0.80s)
+=== RUN   TestConcurrentPaymentVersusCancel
+    concurrency_test.go:288: payment vs cancel: rounds=25 pay_first=24 cancel_first=1 net_nonzero=0
+--- PASS: TestConcurrentPaymentVersusCancel (1.40s)
+=== RUN   TestConcurrentAcceptVersusPayment
+    concurrency_test.go:327: accept vs payment: rounds=25 accepted=24 payment_required=1 unpaid_accepted=0
+--- PASS: TestConcurrentAcceptVersusPayment (1.04s)
+=== RUN   TestConcurrentCancelsRefundOnce
+--- PASS: TestConcurrentCancelsRefundOnce (0.54s)
+=== RUN   TestDeterministicPaymentRaceOrderings
+=== RUN   TestDeterministicPaymentRaceOrderings/accept_then_payment:_accept_rejected,_payment_applies
+=== RUN   TestDeterministicPaymentRaceOrderings/payment_then_accept:_both_succeed
+=== RUN   TestDeterministicPaymentRaceOrderings/cancel_then_payment:_late_payment_refunded,_no_resurrection
+=== RUN   TestDeterministicPaymentRaceOrderings/payment_then_cancel:_applied_receipt_refunded
+--- PASS: TestDeterministicPaymentRaceOrderings (0.93s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/accept_then_payment:_accept_rejected,_payment_applies (0.16s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/payment_then_accept:_both_succeed (0.07s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/cancel_then_payment:_late_payment_refunded,_no_resurrection (0.08s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/payment_then_cancel:_applied_receipt_refunded (0.05s)
+=== RUN   TestConcurrentDispatchJobsSameOrder
+--- PASS: TestConcurrentDispatchJobsSameOrder (0.64s)
+=== RUN   TestOrdersCompeteForRiderCapacity
+--- PASS: TestOrdersCompeteForRiderCapacity (2.41s)
+=== RUN   TestConcurrentReservationsLastFreeSlot
+--- PASS: TestConcurrentReservationsLastFreeSlot (1.30s)
+=== RUN   TestReservationLockWaitFallsThroughToNextRider
+--- PASS: TestReservationLockWaitFallsThroughToNextRider (1.24s)
+=== RUN   TestWorkerCrashBeforeReservationCommit
+--- PASS: TestWorkerCrashBeforeReservationCommit (0.50s)
+=== RUN   TestWorkerCrashAfterReservationCommitBeforeAck
+--- PASS: TestWorkerCrashAfterReservationCommitBeforeAck (0.49s)
+=== RUN   TestOfferExpiryRedispatchesUntriedThenReuses
+--- PASS: TestOfferExpiryRedispatchesUntriedThenReuses (3.59s)
+=== RUN   TestEvalCohortIsolationAndGlobalCoordinates
+--- PASS: TestEvalCohortIsolationAndGlobalCoordinates (0.48s)
+=== RUN   TestRotateHydrateInterleaving
+--- PASS: TestRotateHydrateInterleaving (3.38s)
+=== RUN   TestRefundRetriesAfterProviderFailure
+--- PASS: TestRefundRetriesAfterProviderFailure (0.46s)
+=== RUN   TestRefundRecoversFromWorkerInterruption
+--- PASS: TestRefundRecoversFromWorkerInterruption (0.42s)
+=== RUN   TestRefundDuplicateJobsAreIdempotent
+--- PASS: TestRefundDuplicateJobsAreIdempotent (0.46s)
+=== RUN   TestCohortIsolationGhostRiders
+--- PASS: TestCohortIsolationGhostRiders (0.46s)
+=== RUN   TestConcurrentSameKeyCreates
+    concurrency_test.go:92: same-key creates: requests=100 all_201=100 distinct_orders=1 orders=1 idempotency=1 events=1 outbox=1
+--- PASS: TestConcurrentSameKeyCreates (0.54s)
+=== RUN   TestConcurrentSameKeyDifferentPayloads
+    concurrency_test.go:129: mixed payloads: winner_201=30 loser_409=30 orders=1
+--- PASS: TestConcurrentSameKeyDifferentPayloads (0.45s)
+=== RUN   TestConcurrentEquivalentPayloads
+--- PASS: TestConcurrentEquivalentPayloads (0.47s)
+=== RUN   TestConcurrentDistinctCreates
+--- PASS: TestConcurrentDistinctCreates (0.63s)
+=== RUN   TestConcurrentDuplicateWebhooks
+    concurrency_test.go:210: duplicate webhooks: requests=50 fresh=1 duplicate=49 events=1 receipts=1
+--- PASS: TestConcurrentDuplicateWebhooks (0.56s)
+=== RUN   TestConcurrentDistinctPaymentEvents
+    concurrency_test.go:243: distinct events: requests=20 applied=1 extra=19 refunds_completed=19 net=499.00
+--- PASS: TestConcurrentDistinctPaymentEvents (0.91s)
+=== RUN   TestConcurrentPaymentVersusCancel
+    concurrency_test.go:288: payment vs cancel: rounds=25 pay_first=24 cancel_first=1 net_nonzero=0
+--- PASS: TestConcurrentPaymentVersusCancel (1.46s)
+=== RUN   TestConcurrentAcceptVersusPayment
+    concurrency_test.go:327: accept vs payment: rounds=25 accepted=25 payment_required=0 unpaid_accepted=0
+--- PASS: TestConcurrentAcceptVersusPayment (1.11s)
+=== RUN   TestConcurrentCancelsRefundOnce
+--- PASS: TestConcurrentCancelsRefundOnce (0.49s)
+=== RUN   TestDeterministicPaymentRaceOrderings
+=== RUN   TestDeterministicPaymentRaceOrderings/accept_then_payment:_accept_rejected,_payment_applies
+=== RUN   TestDeterministicPaymentRaceOrderings/payment_then_accept:_both_succeed
+=== RUN   TestDeterministicPaymentRaceOrderings/cancel_then_payment:_late_payment_refunded,_no_resurrection
+=== RUN   TestDeterministicPaymentRaceOrderings/payment_then_cancel:_applied_receipt_refunded
+--- PASS: TestDeterministicPaymentRaceOrderings (0.63s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/accept_then_payment:_accept_rejected,_payment_applies (0.10s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/payment_then_accept:_both_succeed (0.06s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/cancel_then_payment:_late_payment_refunded,_no_resurrection (0.05s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/payment_then_cancel:_applied_receipt_refunded (0.05s)
+=== RUN   TestConcurrentDispatchJobsSameOrder
+--- PASS: TestConcurrentDispatchJobsSameOrder (0.65s)
+=== RUN   TestOrdersCompeteForRiderCapacity
+--- PASS: TestOrdersCompeteForRiderCapacity (2.15s)
+=== RUN   TestConcurrentReservationsLastFreeSlot
+--- PASS: TestConcurrentReservationsLastFreeSlot (0.78s)
+=== RUN   TestReservationLockWaitFallsThroughToNextRider
+--- PASS: TestReservationLockWaitFallsThroughToNextRider (1.04s)
+=== RUN   TestWorkerCrashBeforeReservationCommit
+--- PASS: TestWorkerCrashBeforeReservationCommit (0.50s)
+=== RUN   TestWorkerCrashAfterReservationCommitBeforeAck
+--- PASS: TestWorkerCrashAfterReservationCommitBeforeAck (0.47s)
+=== RUN   TestOfferExpiryRedispatchesUntriedThenReuses
+--- PASS: TestOfferExpiryRedispatchesUntriedThenReuses (3.57s)
+=== RUN   TestEvalCohortIsolationAndGlobalCoordinates
+--- PASS: TestEvalCohortIsolationAndGlobalCoordinates (0.65s)
+=== RUN   TestRotateHydrateInterleaving
+--- PASS: TestRotateHydrateInterleaving (3.67s)
+=== RUN   TestRefundRetriesAfterProviderFailure
+--- PASS: TestRefundRetriesAfterProviderFailure (0.51s)
+=== RUN   TestRefundRecoversFromWorkerInterruption
+--- PASS: TestRefundRecoversFromWorkerInterruption (0.43s)
+=== RUN   TestRefundDuplicateJobsAreIdempotent
+--- PASS: TestRefundDuplicateJobsAreIdempotent (0.52s)
+=== RUN   TestCohortIsolationGhostRiders
+--- PASS: TestCohortIsolationGhostRiders (0.48s)
+=== RUN   TestConcurrentSameKeyCreates
+    concurrency_test.go:92: same-key creates: requests=100 all_201=100 distinct_orders=1 orders=1 idempotency=1 events=1 outbox=1
+--- PASS: TestConcurrentSameKeyCreates (0.51s)
+=== RUN   TestConcurrentSameKeyDifferentPayloads
+    concurrency_test.go:129: mixed payloads: winner_201=30 loser_409=30 orders=1
+--- PASS: TestConcurrentSameKeyDifferentPayloads (0.70s)
+=== RUN   TestConcurrentEquivalentPayloads
+--- PASS: TestConcurrentEquivalentPayloads (0.47s)
+=== RUN   TestConcurrentDistinctCreates
+--- PASS: TestConcurrentDistinctCreates (0.65s)
+=== RUN   TestConcurrentDuplicateWebhooks
+    concurrency_test.go:210: duplicate webhooks: requests=50 fresh=1 duplicate=49 events=1 receipts=1
+--- PASS: TestConcurrentDuplicateWebhooks (0.56s)
+=== RUN   TestConcurrentDistinctPaymentEvents
+    concurrency_test.go:243: distinct events: requests=20 applied=1 extra=19 refunds_completed=19 net=499.00
+--- PASS: TestConcurrentDistinctPaymentEvents (0.78s)
+=== RUN   TestConcurrentPaymentVersusCancel
+    concurrency_test.go:288: payment vs cancel: rounds=25 pay_first=25 cancel_first=0 net_nonzero=0
+--- PASS: TestConcurrentPaymentVersusCancel (1.29s)
+=== RUN   TestConcurrentAcceptVersusPayment
+    concurrency_test.go:327: accept vs payment: rounds=25 accepted=24 payment_required=1 unpaid_accepted=0
+--- PASS: TestConcurrentAcceptVersusPayment (1.05s)
+=== RUN   TestConcurrentCancelsRefundOnce
+--- PASS: TestConcurrentCancelsRefundOnce (0.63s)
+=== RUN   TestDeterministicPaymentRaceOrderings
+=== RUN   TestDeterministicPaymentRaceOrderings/accept_then_payment:_accept_rejected,_payment_applies
+=== RUN   TestDeterministicPaymentRaceOrderings/payment_then_accept:_both_succeed
+=== RUN   TestDeterministicPaymentRaceOrderings/cancel_then_payment:_late_payment_refunded,_no_resurrection
+=== RUN   TestDeterministicPaymentRaceOrderings/payment_then_cancel:_applied_receipt_refunded
+--- PASS: TestDeterministicPaymentRaceOrderings (0.63s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/accept_then_payment:_accept_rejected,_payment_applies (0.12s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/payment_then_accept:_both_succeed (0.06s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/cancel_then_payment:_late_payment_refunded,_no_resurrection (0.05s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/payment_then_cancel:_applied_receipt_refunded (0.05s)
+=== RUN   TestConcurrentDispatchJobsSameOrder
+--- PASS: TestConcurrentDispatchJobsSameOrder (0.61s)
+=== RUN   TestOrdersCompeteForRiderCapacity
+--- PASS: TestOrdersCompeteForRiderCapacity (2.04s)
+=== RUN   TestConcurrentReservationsLastFreeSlot
+--- PASS: TestConcurrentReservationsLastFreeSlot (0.84s)
+=== RUN   TestReservationLockWaitFallsThroughToNextRider
+--- PASS: TestReservationLockWaitFallsThroughToNextRider (1.20s)
+=== RUN   TestWorkerCrashBeforeReservationCommit
+--- PASS: TestWorkerCrashBeforeReservationCommit (0.50s)
+=== RUN   TestWorkerCrashAfterReservationCommitBeforeAck
+--- PASS: TestWorkerCrashAfterReservationCommitBeforeAck (0.48s)
+=== RUN   TestOfferExpiryRedispatchesUntriedThenReuses
+--- PASS: TestOfferExpiryRedispatchesUntriedThenReuses (3.58s)
+=== RUN   TestEvalCohortIsolationAndGlobalCoordinates
+--- PASS: TestEvalCohortIsolationAndGlobalCoordinates (0.46s)
+=== RUN   TestRotateHydrateInterleaving
+--- PASS: TestRotateHydrateInterleaving (3.14s)
+=== RUN   TestRefundRetriesAfterProviderFailure
+--- PASS: TestRefundRetriesAfterProviderFailure (0.41s)
+=== RUN   TestRefundRecoversFromWorkerInterruption
+--- PASS: TestRefundRecoversFromWorkerInterruption (0.59s)
+=== RUN   TestRefundDuplicateJobsAreIdempotent
+--- PASS: TestRefundDuplicateJobsAreIdempotent (0.53s)
+=== RUN   TestCohortIsolationGhostRiders
+--- PASS: TestCohortIsolationGhostRiders (0.48s)
+=== RUN   TestConcurrentSameKeyCreates
+    concurrency_test.go:92: same-key creates: requests=100 all_201=100 distinct_orders=1 orders=1 idempotency=1 events=1 outbox=1
+--- PASS: TestConcurrentSameKeyCreates (0.49s)
+=== RUN   TestConcurrentSameKeyDifferentPayloads
+    concurrency_test.go:129: mixed payloads: winner_201=30 loser_409=30 orders=1
+--- PASS: TestConcurrentSameKeyDifferentPayloads (0.55s)
+=== RUN   TestConcurrentEquivalentPayloads
+--- PASS: TestConcurrentEquivalentPayloads (0.47s)
+=== RUN   TestConcurrentDistinctCreates
+--- PASS: TestConcurrentDistinctCreates (0.69s)
+=== RUN   TestConcurrentDuplicateWebhooks
+    concurrency_test.go:210: duplicate webhooks: requests=50 fresh=1 duplicate=49 events=1 receipts=1
+--- PASS: TestConcurrentDuplicateWebhooks (0.58s)
+=== RUN   TestConcurrentDistinctPaymentEvents
+    concurrency_test.go:243: distinct events: requests=20 applied=1 extra=19 refunds_completed=19 net=499.00
+--- PASS: TestConcurrentDistinctPaymentEvents (0.92s)
+=== RUN   TestConcurrentPaymentVersusCancel
+    concurrency_test.go:288: payment vs cancel: rounds=25 pay_first=24 cancel_first=1 net_nonzero=0
+--- PASS: TestConcurrentPaymentVersusCancel (1.39s)
+=== RUN   TestConcurrentAcceptVersusPayment
+    concurrency_test.go:327: accept vs payment: rounds=25 accepted=25 payment_required=0 unpaid_accepted=0
+--- PASS: TestConcurrentAcceptVersusPayment (1.04s)
+=== RUN   TestConcurrentCancelsRefundOnce
+--- PASS: TestConcurrentCancelsRefundOnce (0.51s)
+=== RUN   TestDeterministicPaymentRaceOrderings
+=== RUN   TestDeterministicPaymentRaceOrderings/accept_then_payment:_accept_rejected,_payment_applies
+=== RUN   TestDeterministicPaymentRaceOrderings/payment_then_accept:_both_succeed
+=== RUN   TestDeterministicPaymentRaceOrderings/cancel_then_payment:_late_payment_refunded,_no_resurrection
+=== RUN   TestDeterministicPaymentRaceOrderings/payment_then_cancel:_applied_receipt_refunded
+--- PASS: TestDeterministicPaymentRaceOrderings (0.69s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/accept_then_payment:_accept_rejected,_payment_applies (0.12s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/payment_then_accept:_both_succeed (0.05s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/cancel_then_payment:_late_payment_refunded,_no_resurrection (0.06s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/payment_then_cancel:_applied_receipt_refunded (0.06s)
+=== RUN   TestConcurrentDispatchJobsSameOrder
+--- PASS: TestConcurrentDispatchJobsSameOrder (0.62s)
+=== RUN   TestOrdersCompeteForRiderCapacity
+--- PASS: TestOrdersCompeteForRiderCapacity (2.52s)
+=== RUN   TestConcurrentReservationsLastFreeSlot
+--- PASS: TestConcurrentReservationsLastFreeSlot (0.88s)
+=== RUN   TestReservationLockWaitFallsThroughToNextRider
+--- PASS: TestReservationLockWaitFallsThroughToNextRider (1.02s)
+=== RUN   TestWorkerCrashBeforeReservationCommit
+--- PASS: TestWorkerCrashBeforeReservationCommit (0.55s)
+=== RUN   TestWorkerCrashAfterReservationCommitBeforeAck
+--- PASS: TestWorkerCrashAfterReservationCommitBeforeAck (0.47s)
+=== RUN   TestOfferExpiryRedispatchesUntriedThenReuses
+--- PASS: TestOfferExpiryRedispatchesUntriedThenReuses (3.56s)
+=== RUN   TestEvalCohortIsolationAndGlobalCoordinates
+--- PASS: TestEvalCohortIsolationAndGlobalCoordinates (0.41s)
+=== RUN   TestRotateHydrateInterleaving
+--- PASS: TestRotateHydrateInterleaving (3.48s)
+=== RUN   TestRefundRetriesAfterProviderFailure
+--- PASS: TestRefundRetriesAfterProviderFailure (0.41s)
+=== RUN   TestRefundRecoversFromWorkerInterruption
+--- PASS: TestRefundRecoversFromWorkerInterruption (0.45s)
+=== RUN   TestRefundDuplicateJobsAreIdempotent
+--- PASS: TestRefundDuplicateJobsAreIdempotent (0.48s)
+=== RUN   TestCohortIsolationGhostRiders
+--- PASS: TestCohortIsolationGhostRiders (0.48s)
+=== RUN   TestConcurrentSameKeyCreates
+    concurrency_test.go:92: same-key creates: requests=100 all_201=100 distinct_orders=1 orders=1 idempotency=1 events=1 outbox=1
+--- PASS: TestConcurrentSameKeyCreates (0.52s)
+=== RUN   TestConcurrentSameKeyDifferentPayloads
+    concurrency_test.go:129: mixed payloads: winner_201=30 loser_409=30 orders=1
+--- PASS: TestConcurrentSameKeyDifferentPayloads (0.47s)
+=== RUN   TestConcurrentEquivalentPayloads
+--- PASS: TestConcurrentEquivalentPayloads (0.48s)
+=== RUN   TestConcurrentDistinctCreates
+--- PASS: TestConcurrentDistinctCreates (0.61s)
+=== RUN   TestConcurrentDuplicateWebhooks
+    concurrency_test.go:210: duplicate webhooks: requests=50 fresh=1 duplicate=49 events=1 receipts=1
+--- PASS: TestConcurrentDuplicateWebhooks (0.56s)
+=== RUN   TestConcurrentDistinctPaymentEvents
+    concurrency_test.go:243: distinct events: requests=20 applied=1 extra=19 refunds_completed=19 net=499.00
+--- PASS: TestConcurrentDistinctPaymentEvents (0.80s)
+=== RUN   TestConcurrentPaymentVersusCancel
+    concurrency_test.go:288: payment vs cancel: rounds=25 pay_first=25 cancel_first=0 net_nonzero=0
+--- PASS: TestConcurrentPaymentVersusCancel (1.33s)
+=== RUN   TestConcurrentAcceptVersusPayment
+    concurrency_test.go:327: accept vs payment: rounds=25 accepted=25 payment_required=0 unpaid_accepted=0
+--- PASS: TestConcurrentAcceptVersusPayment (1.23s)
+=== RUN   TestConcurrentCancelsRefundOnce
+--- PASS: TestConcurrentCancelsRefundOnce (0.81s)
+=== RUN   TestDeterministicPaymentRaceOrderings
+=== RUN   TestDeterministicPaymentRaceOrderings/accept_then_payment:_accept_rejected,_payment_applies
+=== RUN   TestDeterministicPaymentRaceOrderings/payment_then_accept:_both_succeed
+=== RUN   TestDeterministicPaymentRaceOrderings/cancel_then_payment:_late_payment_refunded,_no_resurrection
+=== RUN   TestDeterministicPaymentRaceOrderings/payment_then_cancel:_applied_receipt_refunded
+--- PASS: TestDeterministicPaymentRaceOrderings (0.72s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/accept_then_payment:_accept_rejected,_payment_applies (0.11s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/payment_then_accept:_both_succeed (0.06s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/cancel_then_payment:_late_payment_refunded,_no_resurrection (0.06s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/payment_then_cancel:_applied_receipt_refunded (0.06s)
+=== RUN   TestConcurrentDispatchJobsSameOrder
+--- PASS: TestConcurrentDispatchJobsSameOrder (0.81s)
+=== RUN   TestOrdersCompeteForRiderCapacity
+--- PASS: TestOrdersCompeteForRiderCapacity (2.63s)
+=== RUN   TestConcurrentReservationsLastFreeSlot
+--- PASS: TestConcurrentReservationsLastFreeSlot (0.96s)
+=== RUN   TestReservationLockWaitFallsThroughToNextRider
+--- PASS: TestReservationLockWaitFallsThroughToNextRider (1.08s)
+=== RUN   TestWorkerCrashBeforeReservationCommit
+--- PASS: TestWorkerCrashBeforeReservationCommit (0.59s)
+=== RUN   TestWorkerCrashAfterReservationCommitBeforeAck
+--- PASS: TestWorkerCrashAfterReservationCommitBeforeAck (0.53s)
+=== RUN   TestOfferExpiryRedispatchesUntriedThenReuses
+--- PASS: TestOfferExpiryRedispatchesUntriedThenReuses (3.68s)
+=== RUN   TestEvalCohortIsolationAndGlobalCoordinates
+--- PASS: TestEvalCohortIsolationAndGlobalCoordinates (0.54s)
+=== RUN   TestRotateHydrateInterleaving
+--- PASS: TestRotateHydrateInterleaving (4.89s)
+=== RUN   TestRefundRetriesAfterProviderFailure
+--- PASS: TestRefundRetriesAfterProviderFailure (0.54s)
+=== RUN   TestRefundRecoversFromWorkerInterruption
+--- PASS: TestRefundRecoversFromWorkerInterruption (0.49s)
+=== RUN   TestRefundDuplicateJobsAreIdempotent
+--- PASS: TestRefundDuplicateJobsAreIdempotent (0.59s)
+PASS
+ok  	tomatolive/tests/integration	120.326s
+exit=0

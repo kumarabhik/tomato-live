@@ -1,0 +1,78 @@
+# smoke base=http://127.0.0.1:8080 at 2026-12-22T13:52:39Z
+PASS GET /health/live -> 200
+PASS GET /health/ready -> 200
+PASS GET /docs -> 200
+PASS GET /openapi.json -> 200
+PASS unknown path envelope -> 404
+PASS envelope keys -> ['code', 'details', 'message', 'request_id']
+PASS POST /api/eval/actors 100/10/200 -> 201
+PASS actor hook exact shape and counts 100/10/200
+PASS rider A -> rider B offers (ownership) -> 403
+PASS rider A own offers -> 200
+PASS offers exact empty shape -> {"offers":[]}
+PASS restaurant cannot create orders -> 403
+PASS no token -> 401
+PASS forged token -> 401
+PASS create order -> 201
+PASS order shape id/status/total -> PLACED 499.00 PENDING 1
+PASS missing Idempotency-Key -> 400
+PASS identical retry replays -> 201
+PASS replay is byte-identical -> same
+PASS equivalent normalized retry -> 201
+PASS equivalent retry -> same order id -> d6c050d6-f570-4d76-8ed8-fce70caf7565
+PASS same key, different body -> 409
+PASS GET own order -> 200
+PASS GET other customer's order (no leak) -> 404
+PASS GET as owning restaurant -> 200
+PASS GET as other restaurant -> 404
+PASS accept before payment -> 409
+PASS accept before payment code -> PAYMENT_REQUIRED
+PASS forged signature -> 401
+PASS stale signature (400s old) -> 401
+PASS body modified after signing -> 401
+PASS valid signed payment -> 200
+PASS payment outcome -> APPLIED False
+PASS fresh duplicate -> 200
+PASS duplicate has no effect -> APPLIED True
+PASS same event id, different content -> 409
+PASS order is PAID, version 2 -> PAID 2
+PASS distinct extra payment -> 200
+PASS extra payment outcome -> EXTRA_PAYMENT
+PASS create second order -> 201
+PASS wrong amount rejected -> 422
+PASS corrected event, same id -> 200
+PASS corrected event applied -> APPLIED
+PASS restaurant ACCEPTED after payment -> 200
+PASS customer cancels paid order -> 200
+PASS cancel -> refund pending -> CANCELLED REFUND_PENDING
+PASS repeat cancel is a no-op -> 200
+PASS worker completes the mock refund -> REFUNDED
+PASS late payment on cancelled order -> 200
+PASS late payment does not resurrect -> LATE_PAYMENT_CANCELLED
+PASS order still CANCELLED -> CANCELLED
+PASS POST /api/eval/actors dispatch cohort -> 201
+PASS rider location ping (legacy lat/lng) -> 200
+PASS ping response -> True good
+PASS second rider ping -> 200
+PASS invalid coordinates -> 400
+PASS quoted coordinates rejected -> 400
+PASS ping as another rider -> 403
+PASS dispatch order created -> 201
+PASS dispatch order paid -> 200
+PASS dispatch order ACCEPTED -> 200
+PASS READY returns after commit -> 200
+PASS READY response: no assignment yet -> READY None
+PASS nearest rider receives the offer asynchronously -> 1
+PASS offer element exact keys -> ['offer_id', 'order_id']
+PASS offer is for the READY order -> f3848cf0-3c1e-413c-b5b8-aab8ed4594e8
+PASS farther rider has no offer -> {"offers":[]}
+PASS accept is the next ticket (honest 501) -> 501
+PASS offer expires at the deployed 30 s deadline (observed 31s after first seen) -> yes
+PASS after expiry the next eligible rider is offered -> 1
+PASS next offer is the same order -> f3848cf0-3c1e-413c-b5b8-aab8ed4594e8
+PASS next offer is a new offer id -> yes
+PASS cancel order holding a pending offer -> 200
+PASS cancel released the offer -> {"offers":[]}
+# dispatch timing: READY->offer visible 0s, offer visible->expired 31s
+# smoke done: passed=74 failed=0
+exit=0

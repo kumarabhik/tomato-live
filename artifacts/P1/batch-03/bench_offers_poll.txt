@@ -1,0 +1,8 @@
+goos: windows
+goarch: amd64
+pkg: tomatolive/tests/integration
+cpu: AMD Ryzen 7 4800H with Radeon Graphics         
+BenchmarkOffersPoll/serial-16         	    1227	   3548963 ns/op	   19307 B/op	     274 allocs/op
+BenchmarkOffersPoll/parallel-16       	    7705	    517905 ns/op	   24145 B/op	     299 allocs/op
+PASS
+ok  	tomatolive/tests/integration	17.014s

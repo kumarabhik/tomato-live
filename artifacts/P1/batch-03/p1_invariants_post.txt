@@ -1,0 +1,44 @@
+== P1 dispatch invariant checks (each violations column must be 0) ==
+                                         check                                         | violations 
+---------------------------------------------------------------------------------------+------------
+ I03 orders with more than one live claim                                              |          0
+ I03 orders with more than one PENDING offer                                           |          0
+ I04 physical slots with more than one live claim                                      |          0
+ I04 riders with more live claims than capacity                                        |          0
+ I04 live claims on a slot number above rider capacity                                 |          0
+ I05 PENDING offers without exactly one matching RESERVED claim                        |          0
+ I05 RESERVED claims whose offer is not PENDING                                        |          0
+ I06 ASSIGNED claims without an ACCEPTED offer or outside READY/PICKED_UP              |          0
+ I07 offers accepted at or after their deadline                                        |          0
+ I08 terminal orders holding a live claim                                              |          0
+ I08 PENDING offers on orders that are not READY+PAID                                  |          0
+ I08 released claims with release before reservation                                   |          0
+ I10 PENDING offers without their EXPIRE_OFFER job due by the deadline                 |          0
+ I10 READY orders without a dispatch job for their current generation                  |          0
+ I10 released claims without a durable wake event                                      |          0
+ I13 offers or jobs ahead of their order generation                                    |          0
+ I13 READY/later orders that never got a dispatch generation                           |          0
+ D08 offers to a rider outside the restaurant cohort (non-fallback)                    |          0
+ D04 offer lifetime is not the 30 s contract                                           |          0
+ history: offers that left PENDING without an end/accept time (constraint cross-check) |          0
+ history: claims RELEASED without a reason (constraint cross-check)                    |          0
+ D06 offer audit events that bumped the public version                                 |          0
+ wake: RUNNING without lease (constraint cross-check)                                  |          0
+ stops: duplicate active stop per order and type                                       |          0
+
+== P1 population (context, not violations) ==
+     what      |         state         | count 
+---------------+-----------------------+-------
+ dispatch_jobs | DISPATCH_ORDER:DONE   |   188
+ dispatch_jobs | DISPATCH_ORDER:QUEUED |    76
+ dispatch_jobs | EXPIRE_OFFER:DONE     |   168
+ dispatch_jobs | EXPIRE_OFFER:QUEUED   |    20
+ offers        | CANCELLED             |    26
+ offers        | EXPIRED               |   142
+ offers        | PENDING               |    20
+ slot_claims   | RELEASED:CANCELLED    |    26
+ slot_claims   | RELEASED:EXPIRED      |   142
+ slot_claims   | RESERVED              |    20
+ wake_events   | QUEUED                |   168
+
+p1 exit=0

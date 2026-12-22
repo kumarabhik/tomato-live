@@ -1,0 +1,61 @@
+== P0 invariant checks (each violations column must be 0) ==
+                                     check                                      | violations 
+--------------------------------------------------------------------------------+------------
+ I04 riders whose slots are not exactly 1..capacity                             |          0
+ identity: role rows referencing wrong-role actors                              |          0
+ identity: READY-cohort actors missing their role row                           |          0
+ eval: cohort actor counts differ from recorded counts                          |          0
+ eval: restaurant pickup not exactly at cohort near                             |          0
+ auth: admins inside an eval cohort                                             |          0
+ I01 duplicate (customer, idempotency key)                                      |          0
+ I02 orders past PLACED without PAID                                            |          0
+ I02 orders ACCEPTED+ without an applied receipt                                |          0
+ I09 orders with more than one applied receipt                                  |          0
+ I09 receipts whose event belongs to another order                              |          0
+ I09 refunds per receipt > 1 or amount <> receipt                               |          0
+ I09 applied receipt amount <> order total                                      |          0
+ I11 duplicate public_version per order                                         |          0
+ I11 orders.event_seq <> max(order_events.event_seq)                            |          0
+ I11 orders.version <> max(public_version)                                      |          0
+ I11 event_seq gaps (must be 1..event_seq contiguous)                           |          0
+ I11 public_version gaps (must be 1..version contiguous)                        |          0
+ I11 public_version not increasing with event_seq                               |          0
+ I10 events without their outbox row                                            |          0
+ I01 orders without exactly one idempotency row                                 |          0
+ I01 idempotency rows with an empty stored response                             |          0
+ I01 idempotency customer <> order customer                                     |          0
+ I09 processed events without exactly one receipt                               |          0
+ I09 outcome APPLIED <> receipt applied flag                                    |          0
+ I09 non-applied receipt without a refund                                       |          0
+ I09 applied receipt refunded but order not cancelled                           |          0
+ I09 payment_status inconsistent with applied receipt/refund                    |          0
+ I09 refund idempotency key <> refund:<receipt>                                 |          0
+ I10 refund without its durable REFUND job                                      |          0
+ I09 completed refund without exactly one mock provider movement                |          0
+ I09 mock provider movement without a refund record                             |          0
+ I09 settled net paid wrong (net must be total if live-paid, else 0)            |          0
+ I18 processed payment events whose amount <> order total                       |          0
+ jobs: RUNNING without lease / DONE without completion (constraint cross-check) |          0
+ jobs: DEAD jobs (must be investigated)                                         |          0
+ lifecycle: cancelled after pickup                                              |          0
+ lifecycle: prep_due_at <> accepted_at + prep estimate                          |          0
+
+== Population (context for the zero counts above) ==
+ ready_cohorts | non_ready_cohorts | actors | riders | slots | orders | order_events | public_events | outbox | idempotency_rows 
+---------------+-------------------+--------+--------+-------+--------+--------------+---------------+--------+------------------
+            15 |                 0 |   3240 |   1044 |  2084 |    433 |         1945 |          1403 |   1945 |              433
+
+ payment_events | receipts | applied_receipts | refunds | refunds_completed | provider_refunds | rejections | jobs | jobs_done 
+----------------+----------+------------------+---------+-------------------+------------------+------------+------+-----------
+            495 |      495 |              389 |     193 |               193 |              193 |         28 |  645 |       549
+
+  status   | payment_status | count 
+-----------+----------------+-------
+ ACCEPTED  | PAID           |    81
+ CANCELLED | PENDING        |    41
+ CANCELLED | REFUNDED       |    87
+ PLACED    | PAID           |   125
+ PLACED    | PENDING        |     3
+ READY     | PAID           |    96
+
+p0 exit=0

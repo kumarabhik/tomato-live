@@ -1,0 +1,12 @@
+M1 cohort isolation removed (scope + rank + reservation): DETECTED by TestCohortIsolationGhostRiders: cohort_dispatch_test.go:64: cohort isolation violated: [{ID:e1466d4c-d843-45f4-934e-ce8844211246 OrderID:9375007f-8907-4567-801f-8d7e6a257d4e RiderID:b7a2060d-b
+M2 free-slot filter and uq_live_slot_claim removed: DETECTED by TestConcurrentReservationsLastFreeSlot: dispatch_concurrency_test.go:129: winner took slot 1
+M3 sequence fence removed from ingest script: DETECTED by TestStrictSessionOutOfOrderSequence: location_test.go:62: want 409 got 200: {"accepted":true,"position_quality":"good","rider_id":"280cdb81-f78d-4dc3-a1a7-73cc863eebeb","server_time":"2026-12-22T13
+M4 expiry ignores the DB deadline: DETECTED by TestOfferExpiryRedispatchesUntriedThenReuses: dispatch_test.go:196: early expiry must defer, got <nil>
+M5 non-monotone epoch activation: DETECTED by TestNoCacheBootstrapFromJWT: location_test.go:117: activation must be monotone, got 1
+M6 READY without its dispatch job: DETECTED by TestReadyAtomicWithDispatchJob: dispatch_test.go:326: job committed with READY: got 0 want 1
+M7 stale trustworthy GPS treated as dispatchable: DETECTED by TestNearestUnavailableNextEligibleChosen: dispatch_test.go:123: want offer to the farther free rider, got [{ID:c9d5b2d3-9866-4b7e-8587-e930969cdadf OrderID:6ae59b62-e653-4284-8a41-d407850dbdb1 RiderID:a
+M8 old session epoch accepted: DETECTED by TestOldSessionRejectedAfterRotation: location_test.go:92: want 401 got 200: {"accepted":true,"position_quality":"good","rider_id":"9ba2ba6e-8c4f-45dc-b6eb-071af266eae2","server_time":"2026-12-22T13
+M9 cancel does not release the claim: DETECTED by TestCancelReleasesPendingOffer: dispatch_test.go:273: offer CANCELLED: got 0 want 1
+
+9/9 mutations detected
+exit=0
