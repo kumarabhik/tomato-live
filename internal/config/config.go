@@ -61,9 +61,22 @@ type Config struct {
 	PrepEstimate      time.Duration
 	DispatchAllowance time.Duration
 	PickupDwell       time.Duration
-	PromiseBuffer     time.Duration
-	RoadFactor        float64
-	CitySpeedMPS      float64
+	DropoffDwell      time.Duration
+	// Live tracking / ETA (P2-02). RoutingProvider "none" keeps the
+	// deterministic heuristic only; "osrm" adds a SELF-HOSTED OSRM engine.
+	RoutingProvider string
+	OSRMURL         string
+	OSRMTimeout     time.Duration
+	ETAPredictions  bool
+	// Support (P2-07). SupportProvider "none" = deterministic grounded
+	// answers only; "anthropic" adds model tool orchestration.
+	SupportProvider string
+	AnthropicAPIKey []byte // secret: never logged
+	SupportModel    string
+	SupportTimeout  time.Duration
+	PromiseBuffer   time.Duration
+	RoadFactor      float64
+	CitySpeedMPS    float64
 
 	MaxBodyBytes    int64
 	RequestTimeout  time.Duration
@@ -179,10 +192,49 @@ func LoadFrom(getenv func(string) string) (Config, error) {
 	c.PrepEstimate = secs("PREP_ESTIMATE_SECONDS", 900, 1)
 	c.DispatchAllowance = secs("DISPATCH_ALLOWANCE_SECONDS", 120, 0)
 	c.PickupDwell = secs("PICKUP_DWELL_SECONDS", 60, 0)
+	c.DropoffDwell = secs("DROPOFF_DWELL_SECONDS", 60, 0)
 	c.PromiseBuffer = secs("PROMISE_BUFFER_SECONDS", 300, 0)
 	c.RoadFactor = floatVar("ROAD_FACTOR", 1.3)
 	c.CitySpeedMPS = floatVar("CITY_SPEED_MPS", 5)
 	c.RequestTimeout = secs("REQUEST_TIMEOUT_SECONDS", 15, 1)
+	c.RoutingProvider = strings.ToLower(get("ROUTING_PROVIDER", "none"))
+	c.OSRMURL = strings.TrimSpace(get("OSRM_URL", ""))
+	switch c.RoutingProvider {
+	case "none":
+	case "osrm":
+		u, err := url.Parse(c.OSRMURL)
+		switch {
+		case err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "":
+			errs = append(errs, errors.New("OSRM_URL: required http(s) URL of a self-hosted OSRM engine when ROUTING_PROVIDER=osrm"))
+		case strings.Contains(strings.ToLower(u.Host), "project-osrm.org"):
+			errs = append(errs, errors.New("OSRM_URL: the public OSRM demo server is not allowed; self-host the engine"))
+		}
+	default:
+		errs = append(errs, errors.New("ROUTING_PROVIDER: none or osrm"))
+	}
+	if ms, err := strconv.Atoi(get("OSRM_TIMEOUT_MS", "300")); err != nil || ms < 50 || ms > 5000 {
+		errs = append(errs, errors.New("OSRM_TIMEOUT_MS: integer 50..5000"))
+	} else {
+		c.OSRMTimeout = time.Duration(ms) * time.Millisecond
+	}
+	c.ETAPredictions = get("ETA_PREDICTIONS", "true") != "false"
+	c.SupportProvider = strings.ToLower(get("SUPPORT_PROVIDER", "none"))
+	c.AnthropicAPIKey = []byte(get("ANTHROPIC_API_KEY", ""))
+	c.SupportModel = get("SUPPORT_MODEL", "claude-opus-5-5")
+	switch c.SupportProvider {
+	case "none":
+	case "anthropic":
+		if len(c.AnthropicAPIKey) == 0 {
+			errs = append(errs, errors.New("ANTHROPIC_API_KEY: required when SUPPORT_PROVIDER=anthropic"))
+		}
+	default:
+		errs = append(errs, errors.New("SUPPORT_PROVIDER: none or anthropic"))
+	}
+	if ms, err := strconv.Atoi(get("SUPPORT_TIMEOUT_MS", "8000")); err != nil || ms < 500 || ms > 30000 {
+		errs = append(errs, errors.New("SUPPORT_TIMEOUT_MS: integer 500..30000"))
+	} else {
+		c.SupportTimeout = time.Duration(ms) * time.Millisecond
+	}
 	c.ShutdownTimeout = secs("SHUTDOWN_TIMEOUT_SECONDS", 20, 1)
 	maxBody, err := strconv.ParseInt(get("MAX_BODY_BYTES", "1048576"), 10, 64)
 	if err != nil || maxBody < 1024 {
@@ -218,7 +270,7 @@ func LoadFrom(getenv func(string) string) (Config, error) {
 
 // String renders non-secret configuration for startup logs.
 func (c Config) String() string {
-	return fmt.Sprintf("addr=%s eval_mode=%t offer_ttl=%s rider_offline=%s revoke_grace=%s auto_cancel_unpaid=%t auto_cancel_unaccepted=%t cors_origins=%d jwt_issuer=%s jwt_audience=%s secrets=redacted",
+	return fmt.Sprintf("addr=%s eval_mode=%t offer_ttl=%s rider_offline=%s revoke_grace=%s auto_cancel_unpaid=%t auto_cancel_unaccepted=%t cors_origins=%d jwt_issuer=%s jwt_audience=%s routing=%s support=%s secrets=redacted",
 		c.HTTPAddr, c.EvalMode, c.OfferTTL, c.RiderOffline, c.OfflineRevokeGrace,
-		c.AutoCancelUnpaid, c.AutoCancelUnaccepted, len(c.CORSAllowedOrigins), c.JWTIssuer, c.JWTAudience)
+		c.AutoCancelUnpaid, c.AutoCancelUnaccepted, len(c.CORSAllowedOrigins), c.JWTIssuer, c.JWTAudience, c.RoutingProvider, c.SupportProvider)
 }

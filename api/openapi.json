@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Tomato Live API",
-    "version": "0.3.0-p1",
-    "description": "Order dispatch and live tracking backend. Routes marked x-implementation-status=not-implemented (tracking, support) are part of the fixed contract but currently answer 501 FEATURE_NOT_READY after authentication; they never report fabricated success. Request bodies other than the evaluator-specified actor hook, offers list and payment webhook are proposed shapes (see docs/EVAL_COMPATIBILITY.md). All errors use the single ErrorEnvelope."
+    "version": "0.4.0-p2",
+    "description": "Order dispatch and live tracking backend. Every route in this document is implemented (x-implementation-status=implemented). Request bodies other than the evaluator-specified actor hook, offers list and payment webhook are proposed shapes (see docs/EVAL_COMPATIBILITY.md). All errors use the single ErrorEnvelope."
   },
   "servers": [
     {
@@ -481,7 +481,7 @@
         ],
         "operationId": "trackOrder",
         "summary": "Live tracking (Server-Sent Events)",
-        "x-implementation-status": "not-implemented",
+        "x-implementation-status": "implemented",
         "x-roadmap-ticket": "P2-04",
         "security": [
           {
@@ -491,29 +491,50 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/OrderId"
+          },
+          {
+            "name": "Last-Event-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            },
+            "description": "Last public version received; visible events after it are replayed before the snapshot."
           }
         ],
         "responses": {
           "200": {
-            "description": "text/event-stream with order_status, rider_location, eta_update, tracking_stale events",
+            "description": "text/event-stream",
             "content": {
               "text/event-stream": {
                 "schema": {
                   "type": "string"
-                }
+                },
+                "example": "id: 5\nevent: order_status\ndata: {\"order_id\":\"…\",\"status\":\"READY\",\"version\":5,\"payment_status\":\"PAID\",\"assignment\":{\"assignment_id\":\"…\",\"assigned_rider_id\":\"…\",\"active\":true},\"promised_at\":\"…\",\"server_time\":\"…\"}\n\nevent: rider_location\ndata: {\"order_id\":\"…\",\"assignment_id\":\"…\",\"lat\":12.97,\"lng\":77.59,\"observed_at\":\"…\",\"stale\":false,\"eta_seconds\":339,\"eta_method\":\"heuristic\"}\n\nevent: eta_update\ndata: {\"eta_seconds\":339,\"eta_range_seconds\":[271,509],\"estimated_delivery_at\":\"…\",\"eta_method\":\"heuristic\",\"confidence\":\"medium\",\"stops_before\":0,\"at_risk\":false}\n\n"
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
-          "501": {
-            "$ref": "#/components/responses/NotReady"
+          "429": {
+            "$ref": "#/components/responses/TooManyStreams"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
           }
-        }
+        },
+        "description": "Authenticated customer (owner) or admin. Subscribes before reading the canonical snapshot. Frames: `order_status` (id = public order version; first frame is always the snapshot), `order_event` (replayed visible events after `Last-Event-ID`, id = version), `rider_location` and `eta_update` (no id; only for the CURRENT assignment, fenced against the rider's live plan), `tracking_stale` (location/ETA unknown or stale, with reason), `stream_end` (token expiry, lifetime or server shutdown). `: keepalive` comments every 15 s. The stream closes after a terminal status (DELIVERED/CANCELLED). Clients reconnect with `Last-Event-ID`; duplicate versions are never re-sent on one connection. Query-string tokens are rejected."
       }
     },
     "/api/riders/{id}/location": {
@@ -796,7 +817,7 @@
         ],
         "operationId": "supportAsk",
         "summary": "Tool-grounded support answer",
-        "x-implementation-status": "not-implemented",
+        "x-implementation-status": "implemented",
         "x-roadmap-ticket": "P2-07",
         "security": [
           {
@@ -819,7 +840,14 @@
         },
         "responses": {
           "200": {
-            "description": "Answer with evidence"
+            "description": "Grounded answer with evidence",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportAnswer"
+                }
+              }
+            }
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
@@ -830,10 +858,17 @@
           "403": {
             "$ref": "#/components/responses/Forbidden"
           },
-          "501": {
-            "$ref": "#/components/responses/NotReady"
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
           }
-        }
+        },
+        "description": "Customer (own orders) or admin (order_id required). order_id optional for customers: the sole active order is used; several active orders return a clarification with redacted choices. Answers are composed by deterministic templates from read-only tool results (get_order, get_assignment, get_tracking, get_timeline, classify_delay); an optional model provider may only choose intent/tools. `mode` is `provider`, `deterministic_fallback` (with `fallback_reason`) or `deterministic`. `orderId` is accepted as an alias; contradictory aliases are 400."
       }
     },
     "/api/riders/{id}/session": {
@@ -1028,22 +1063,12 @@
           }
         }
       },
-      "NotReady": {
-        "description": "Contract route not implemented yet",
+      "TooManyStreams": {
+        "description": "Too many open tracking streams (TOO_MANY_STREAMS)",
         "content": {
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/ErrorEnvelope"
-            },
-            "example": {
-              "error": {
-                "code": "FEATURE_NOT_READY",
-                "message": "This endpoint is part of the contract but is not implemented yet.",
-                "request_id": "uuid",
-                "details": {
-                  "roadmap_ticket": "P0-11"
-                }
-              }
             }
           }
         }
@@ -1653,8 +1678,15 @@
             "type": "string",
             "format": "uuid"
           },
+          "orderId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Alias of order_id"
+          },
           "question": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
           }
         }
       },
@@ -1797,6 +1829,225 @@
             "enum": [
               "DECLINED",
               "EXPIRED"
+            ]
+          }
+        }
+      },
+      "SupportAnswer": {
+        "type": "object",
+        "required": [
+          "resolution",
+          "intent",
+          "answer",
+          "as_of",
+          "mode",
+          "tool_calls",
+          "evidence",
+          "delay_reasons"
+        ],
+        "properties": {
+          "order_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "resolution": {
+            "type": "string",
+            "enum": [
+              "GIVEN",
+              "SOLE_ACTIVE",
+              "NONE_ACTIVE",
+              "AMBIGUOUS"
+            ]
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "intent": {
+            "type": "string",
+            "enum": [
+              "WHERE_IS_ORDER",
+              "WHY_LATE",
+              "RIDER_ASSIGNED",
+              "ETA",
+              "ORDER_STATUS",
+              "ACTION_REQUEST",
+              "UNSUPPORTED"
+            ]
+          },
+          "eta": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "delay": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "assessment": {
+                "type": "string",
+                "enum": [
+                  "ON_TRACK",
+                  "AT_RISK",
+                  "LATE",
+                  "DELIVERED",
+                  "CANCELLED"
+                ]
+              },
+              "reasons": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "delay_reasons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "PAYMENT_PENDING",
+                "RESTAURANT_PREP_DELAY",
+                "NO_ELIGIBLE_RIDER",
+                "OFFER_TIMEOUT",
+                "RIDER_TO_PICKUP_DELAY",
+                "RIDER_OFFLINE",
+                "LOCATION_UNKNOWN",
+                "DELIVERY_TRAVEL_DELAY",
+                "BATCHED_STOP_DELAY",
+                "INSUFFICIENT_DATA"
+              ]
+            }
+          },
+          "unverifiable_claims": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "answer": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fact": {
+                  "type": "string"
+                },
+                "value": {},
+                "source": {
+                  "type": "string"
+                },
+                "observed_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          "tool_calls": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "caller": {
+                  "type": "string",
+                  "enum": [
+                    "model",
+                    "server"
+                  ]
+                },
+                "outcome": {
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "duration_ms": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "order_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "provider",
+              "deterministic_fallback",
+              "deterministic"
+            ]
+          },
+          "provider": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fallback_reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "TIMEOUT",
+              "MALFORMED_OUTPUT",
+              "REFUSED",
+              "UNSUPPORTED_TOOL",
+              "PROVIDER_UNAVAILABLE",
+              null
             ]
           }
         }

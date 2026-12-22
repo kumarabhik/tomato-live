@@ -82,6 +82,9 @@ if ARGV[9] == '1' then
   redis.call('GEOADD', KEYS[1], ARGV[2], ARGV[3], ARGV[1])
   redis.call('GEOADD', KEYS[5], ARGV[2], ARGV[3], ARGV[1])
   redis.call('HSET', KEYS[3], 'lat', ARGV[3], 'lng', ARGV[2], 'good_ms', ms, 'observed_ms', ms)
+  -- Batch 6: best-effort notification for live trackers (lossy Pub/Sub;
+  -- the gateway re-reads the sample and re-verifies the assignment).
+  redis.call('PUBLISH', 'tl:r:' .. ARGV[1], ms)
 end
 redis.call('EXPIRE', KEYS[3], tonumber(ARGV[8]))
 return {1, ms, reconnected}
@@ -135,12 +138,13 @@ return e
 // still at or before the cutoff (compare-and-remove: a concurrent fresh ping
 // is never deleted). Presence and the latest sample are retained.
 // KEYS: 1 presence 2 geo(scope) 3 geo(global) ; ARGV: 1 member 2 cutoff_ms
+// Reply: 1 only when the member was actually removed from at least one GEO
+// index (an already-absent member counts 0, so geo_removed is truthful).
 var sweepScript = redis.NewScript(`
 local sc = redis.call('ZSCORE', KEYS[1], ARGV[1])
 if sc and tonumber(sc) <= tonumber(ARGV[2]) then
-  redis.call('ZREM', KEYS[2], ARGV[1])
-  redis.call('ZREM', KEYS[3], ARGV[1])
-  return 1
+  local n = redis.call('ZREM', KEYS[2], ARGV[1]) + redis.call('ZREM', KEYS[3], ARGV[1])
+  if n > 0 then return 1 end
 end
 return 0
 `)
@@ -292,17 +296,38 @@ func (l *Location) Sweep(ctx context.Context, batch int) (SweepResult, error) {
 			continue
 		}
 		res.Scopes++
-		members, err := l.Client.ZRangeByScore(ctx, key, &redis.ZRangeBy{Min: "-inf",
-			Max: strconv.FormatInt(cutoff, 10), Count: int64(batch)}).Result()
-		if err != nil {
-			return res, err
-		}
-		for _, m := range members {
-			n, err := sweepScript.Run(ctx, l.Client, []string{key, GeoKey(scope), GeoKey(location.GlobalScope)}, m, cutoff).Int()
+		// Walk the scope's GEO index (only riders still indexed), not the
+		// presence set: presence keeps known-offline evidence for 24 h, and
+		// ranging it would re-visit the same retained members every pass.
+		var cur uint64
+		for {
+			members, next, err := l.Client.ZScan(ctx, GeoKey(scope), cur, "*", int64(batch)).Result()
 			if err != nil {
 				return res, err
 			}
-			res.GeoRemoved += n
+			names := make([]string, 0, len(members)/2)
+			for i := 0; i < len(members); i += 2 { // ZSCAN returns member, score pairs
+				names = append(names, members[i])
+			}
+			if len(names) > 0 {
+				scores, err := l.Client.ZMScore(ctx, key, names...).Result()
+				if err != nil {
+					return res, err
+				}
+				for i, m := range names {
+					if scores[i] == 0 || int64(scores[i]) > cutoff {
+						continue // no presence entry (score 0) or still fresh
+					}
+					n, err := sweepScript.Run(ctx, l.Client, []string{key, GeoKey(scope), GeoKey(location.GlobalScope)}, m, cutoff).Int()
+					if err != nil {
+						return res, err
+					}
+					res.GeoRemoved += n
+				}
+			}
+			if cur = next; cur == 0 {
+				break
+			}
 		}
 		n, err := l.Client.ZRemRangeByScore(ctx, key, "-inf", "("+strconv.FormatInt(retain, 10)).Result()
 		if err != nil {

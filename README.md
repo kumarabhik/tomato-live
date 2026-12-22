@@ -2,7 +2,7 @@
 
 Order dispatch and live-tracking backend: a Go modular monolith with PostgreSQL as the transactional authority and Redis for GEO/presence.
 
-> **Status: P0 verified locally; P1-01..P1-10 (dispatch reservation, location ingestion, session epochs, offers) verified locally in Batch 3; P1-11..P1-15 (accept, decline, pickup/delivery release with route stops, race barriers, offline revoke before pickup) verified locally in Batch 4; Batch 5 added the durable capacity wake consumer, reconnect hints and the reconciler (P1-16..P1-18, P1-03) — see ROADMAP for verification status. Public deployment, public repository and GitHub CI are pending authorization.** Implemented: health, `/docs` and `/openapi.json`, JWT auth, the EVAL_MODE actor hook, orders (idempotent create, GET, legal transitions with the paid gate, cancellation with refunds), the signed payment webhook with receipts and durable mock refunds, the job worker, `READY` with asynchronous dispatch, rider location pings, rider session rotation, the exact offers list, accepting and declining offers, pickup and delivery by the assigned rider, and automatic revocation of a known-offline rider before pickup. Tracking (P2) and support (P2) still answer `501 FEATURE_NOT_READY` after authentication. See [ROADMAP.md](ROADMAP.md), [docs/ROUTE_MAP.md](docs/ROUTE_MAP.md) and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). There is no public URL.
+> **Status: P0 and P1 verified locally (Batches 1–5); Batch 6 implemented P2 locally — stop-aware ETA over the rider's route plan, the transactional outbox relay, live SSE tracking and grounded support (P2-01..P2-09; see ROADMAP for verification status). Public deployment, public repository and GitHub CI are pending authorization; there is no public URL.** Implemented: health, `/docs` and `/openapi.json`, JWT auth, the EVAL_MODE actor hook, orders (idempotent create, GET, legal transitions with the paid gate, cancellation with refunds), the signed payment webhook with receipts and durable mock refunds, the job worker, `READY` with asynchronous dispatch, rider location pings, rider session rotation, the exact offers list, accepting and declining offers, pickup and delivery by the assigned rider, automatic revocation of a known-offline rider before pickup, `GET /api/orders/{id}/track` (Server-Sent Events) and `POST /api/support/ask`. See [ROADMAP.md](ROADMAP.md), [docs/ROUTE_MAP.md](docs/ROUTE_MAP.md) and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Requirements
 
@@ -90,6 +90,38 @@ curl -s -X POST localhost:8080/api/orders/$ORDER_ID/status -H "Authorization: Be
 - **Strict sessions.** Once a rider has rotated a session, pings with an older session token are `401 SESSION_SUPERSEDED`. Pings with a pre-session token are `401 SESSION_REQUIRED`, If the server loses a session's sequence state (Redis flush or eviction), session-aware pings get `401 SESSION_RECOVERY_REQUIRED` until the rider rotates the session again; an old sequence never becomes valid again. A non-increasing `seq` is `409 STALE_LOCATION_SAMPLE`. If Redis is unavailable the ping is `503 LOCATION_UNAVAILABLE`.
 - **Writes per ping.** Pings write only to Redis; no ping writes to PostgreSQL.
 
+### Live tracking and support (P2)
+
+```sh
+# live tracking as the order's customer (Server-Sent Events; bearer header only, never a query token)
+curl -N localhost:8080/api/orders/$ORDER_ID/track -H "Authorization: Bearer $CUSTOMER"
+# id: 5
+# event: order_status
+# data: {"order_id":"…","status":"READY","version":5,"payment_status":"PAID","assignment":{"assignment_id":"…","assigned_rider_id":"…","active":true},"promised_at":"…","server_time":"…"}
+#
+# event: rider_location
+# data: {"order_id":"…","assignment_id":"…","lat":12.96,"lng":77.63,"observed_at":"…","stale":false,"eta_seconds":339,"eta_method":"heuristic"}
+#
+# event: eta_update
+# data: {"eta_seconds":339,"eta_range_seconds":[271,509],"estimated_delivery_at":"…","eta_method":"heuristic","confidence":"medium","stops_before":0,…}
+#
+# : keepalive
+# reconnect after a drop: replays visible events after the last id, then a fresh snapshot
+curl -N localhost:8080/api/orders/$ORDER_ID/track -H "Authorization: Bearer $CUSTOMER" -H 'Last-Event-ID: 5'
+
+# grounded support (order_id optional for a customer with one active order)
+curl -s -X POST localhost:8080/api/support/ask -H "Authorization: Bearer $CUSTOMER" \
+  -d '{"order_id":"'$ORDER_ID'","question":"Why is my order late?"}'
+# -> {"order_id":"…","resolution":"GIVEN","status":"READY","intent":"WHY_LATE","delay_reasons":["NO_ELIGIBLE_RIDER"],
+#     "answer":"Your food is READY; we are waiting for an eligible rider to accept it (as of …). Your order is not past its promised delivery time. Our latest dispatch attempt found no eligible rider nearby; we keep retrying automatically. I don't have a reliable arrival estimate until a rider accepts the order.",
+#     "evidence":[…],"tool_calls":[{"name":"get_order","caller":"server","outcome":"ok",…},…],"mode":"deterministic",…}
+```
+
+- **Stream frames.** The first frame is always the canonical `order_status`; its `id` is the public order version. `rider_location`, `eta_update` and `tracking_stale` have no id and are sent only when they change. A `: keepalive` comment arrives every 15 s. The stream ends after `DELIVERED`/`CANCELLED`, on token expiry or on server shutdown (`stream_end`). Limits: 20 streams per actor, 2000 per process (`429 TOO_MANY_STREAMS`).
+- **Privacy.** A rider position is shown only for the order's *current* assignment, re-checked against the rider's live route plan on every update. A revoked or replaced rider's position is never sent.
+- **ETA.** Deterministic: distance × road factor at the configured speed through every remaining stop of the rider's plan, plus pickup and dropoff service times. With no reliable recent position (older than 60 s, offline, or Redis unavailable) the ETA is `null` with a reason; it is never guessed. `promised_at` never changes. An optional self-hosted OSRM engine can supply road-aware legs (`ROUTING_PROVIDER=osrm`), with the heuristic as the fallback.
+- **Support.** The server resolves and authorizes the order first; the read-only tools cannot select another order. Answers are built from tool results by fixed templates. They state what is known as of a timestamp, reject false premises ("I have no information about any accident and cannot confirm one."), and never invent traffic, weather or accidents. `mode` says whether an optional model provider (`SUPPORT_PROVIDER=anthropic`) chose the intent, or the deterministic path answered (`deterministic`, or `deterministic_fallback` with `fallback_reason`).
+
 ### Admin (operator-provisioned, never via HTTP)
 
 ```sh
@@ -116,7 +148,7 @@ curl -s -X POST localhost:8080/api/auth/login -d '{"username":"ops-admin","passw
 
 ## Configuration
 
-All configuration is validated at startup, and invalid values stop the process. The main variables are `DATABASE_URL`, `REDIS_URL`, `JWT_SIGNING_KEY` (≥32 bytes, independent of the webhook secret), `PAYMENT_WEBHOOK_SECRET`, `EVAL_MODE` (default `false`), `OFFER_TTL_SECONDS` and `RIDER_OFFLINE_SECONDS` (contract-fixed: any value other than 30 and 60 is rejected), `DISPATCH_RADII_KM=2,5,10` (strictly ascending), `OFFLINE_REVOKE_GRACE_SECONDS=600`, `AUTO_CANCEL_UNPAID`/`AUTO_CANCEL_UNACCEPTED` (default on in normal mode, off in eval) with `AUTO_CANCEL_UNPAID_SECONDS=900`/`AUTO_CANCEL_UNACCEPTED_SECONDS=600`, `CORS_ALLOWED_ORIGINS` (exact origins, comma-separated; wildcards rejected; empty disables CORS), `WORKER_CONCURRENCY=8`, and `WEBHOOK_MAX_AGE_SECONDS=300`/`WEBHOOK_FUTURE_SKEW_SECONDS=30`. See `internal/config/config.go`.
+All configuration is validated at startup, and invalid values stop the process. The main variables are `DATABASE_URL`, `REDIS_URL`, `JWT_SIGNING_KEY` (≥32 bytes, independent of the webhook secret), `PAYMENT_WEBHOOK_SECRET`, `EVAL_MODE` (default `false`), `OFFER_TTL_SECONDS` and `RIDER_OFFLINE_SECONDS` (contract-fixed: any value other than 30 and 60 is rejected), `DISPATCH_RADII_KM=2,5,10` (strictly ascending), `OFFLINE_REVOKE_GRACE_SECONDS=600`, `AUTO_CANCEL_UNPAID`/`AUTO_CANCEL_UNACCEPTED` (default on in normal mode, off in eval) with `AUTO_CANCEL_UNPAID_SECONDS=900`/`AUTO_CANCEL_UNACCEPTED_SECONDS=600`, `CORS_ALLOWED_ORIGINS` (exact origins, comma-separated; wildcards rejected; empty disables CORS), `WORKER_CONCURRENCY=8`, `WEBHOOK_MAX_AGE_SECONDS=300`/`WEBHOOK_FUTURE_SKEW_SECONDS=30`, `DROPOFF_DWELL_SECONDS=60`, `ETA_PREDICTIONS=true`, `ROUTING_PROVIDER=none|osrm` with `OSRM_URL` (self-hosted only; public demo hosts are rejected) and `OSRM_TIMEOUT_MS=300`, and `SUPPORT_PROVIDER=none|anthropic` with `ANTHROPIC_API_KEY` (secret), `SUPPORT_MODEL=claude-opus-5-5` and `SUPPORT_TIMEOUT_MS=8000`. See `internal/config/config.go`.
 
 `/docs` loads a pinned Swagger UI from unpkg with Subresource Integrity. If the CDN is unreachable, the page falls back to a plain same-origin listing of `/openapi.json`.
 
@@ -130,12 +162,14 @@ Tomato Live implements the challenge API, the order state machine, transactional
 | [redis/go-redis](https://github.com/redis/go-redis) | v9.7.0 | imported module: Redis client (GEO, Lua) | BSD-2-Clause |
 | [golang-jwt/jwt](https://github.com/golang-jwt/jwt) | v5.2.1 | imported module: JWT HS256 | MIT |
 | [google/uuid](https://github.com/google/uuid) | v1.6.0 | imported module: UUIDs | BSD-3-Clause |
-| [golang.org/x/crypto](https://cs.opensource.google/go/x/crypto) | v0.31.0 | imported module: bcrypt | BSD-3-Clause |
+| [golang.org/x/crypto](https://cs.opensource.google/go/x/crypto) | v0.40.0 | imported module: bcrypt | BSD-3-Clause |
+| [anthropics/anthropic-sdk-go](https://github.com/anthropics/anthropic-sdk-go) | v2.26.0 | imported module: optional support provider (Messages API tool use) | Apache-2.0 |
+| [OSRM](https://github.com/Project-OSRM/osrm-backend) engine | v6.0.0 image, digest-pinned | optional self-hosted routing service over HTTP (not linked); verified on a synthetic grid only | BSD-2-Clause |
 | PostgreSQL 17.2, Redis 7.4.2 | digest-pinned images | unchanged services | PostgreSQL License; RSALv2/SSPLv1 |
 
 No upstream source code has been copied or adapted into this repository. Indirect modules, upstream copyright lines and full license texts are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [LICENSES/third-party/](LICENSES/third-party/).
 
-Architectural references (not integrated source): [Traccar](https://github.com/traccar/traccar), for separating heartbeat freshness from position freshness (ADR D29); [Fleetbase Fleet-Ops](https://github.com/fleetbase/fleetops) (AGPL-3.0, no code used), for recording per-reason skip counts on each dispatch decision. OSRM, VROOM, H3, redis_rate, OpenTelemetry and Prometheus are planned for P2–P5 and are not integrated yet; per-component decisions, pins and inspected source files are in [docs/OSS_INTEGRATION_MATRIX.md](docs/OSS_INTEGRATION_MATRIX.md).
+Architectural references (not integrated source): [Traccar](https://github.com/traccar/traccar), for separating heartbeat freshness from position freshness (ADR D29); [Fleetbase Fleet-Ops](https://github.com/fleetbase/fleetops) (AGPL-3.0, no code used), for recording per-reason skip counts on each dispatch decision. The OSRM client follows Codex's `spikes/osrm` proof of concept, and SSE tests use Codex's independent parser (`internal/verification/sse.go`). VROOM, H3, redis_rate, OpenTelemetry instrumentation and Prometheus are planned for P3–P5 and are not integrated yet; per-component decisions, pins and inspected source files are in [docs/OSS_INTEGRATION_MATRIX.md](docs/OSS_INTEGRATION_MATRIX.md).
 
 ## Errors
 

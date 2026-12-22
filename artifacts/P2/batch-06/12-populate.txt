@@ -1,0 +1,28 @@
+{
+  "base": "http://127.0.0.1:8080",
+  "seed": 20261222,
+  "orders": 60,
+  "riders": 10,
+  "capacity_total": 20,
+  "stats": {
+    "accept_200": 14,
+    "accept_replay_200": 14,
+    "accepted_200": 60,
+    "cancel_200": 12,
+    "cancel_assigned_200": 3,
+    "decline_200": 3,
+    "delivered_200": 8,
+    "delivered_replay_200": 8,
+    "max_offers_one_rider_after_70s": 2,
+    "max_offers_one_rider_after_ready": 2,
+    "offer_ignored": 3,
+    "offers_visible_after_70s": 20,
+    "offers_visible_after_ready": 20,
+    "orders_ready": 60,
+    "picked_up_200": 11,
+    "ping_200": 200,
+    "poll_200": 20,
+    "ready_200": 60
+  }
+}
+populate exit=0

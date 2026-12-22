@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"sync"
 	"time"
 
 	"tomatolive/internal/application/apperr"
@@ -15,6 +16,7 @@ import (
 	"tomatolive/internal/application/location"
 	"tomatolive/internal/application/orders"
 	"tomatolive/internal/application/payments"
+	"tomatolive/internal/application/tracking"
 )
 
 // Pinger is a dependency health probe.
@@ -44,6 +46,12 @@ type Deps struct {
 	OpenAPI        []byte
 	MaxBodyBytes   int64
 	RequestTimeout time.Duration
+	// Live tracking (P2-04); Tracking nil keeps the route at 501.
+	Tracking *tracking.Service
+	Bus      tracking.Bus // optional best-effort change signals
+	Track    TrackConfig
+	// Support (P2-07); nil keeps the route at 501.
+	Support SupportAsker
 }
 
 // Server holds handler state.
@@ -58,6 +66,13 @@ type Server struct {
 	dispatcher *dispatch.Service
 	evalMode   bool
 	pg         Pinger
+	tracking   *tracking.Service
+	bus        tracking.Bus
+	trackCfg   TrackConfig
+	streams    streamLimiter
+	closing    chan struct{} // closed by CloseStreams (graceful shutdown)
+	closeOnce  sync.Once
+	support    SupportAsker
 	redis      Pinger
 	openapi    []byte
 	mux        *http.ServeMux
@@ -82,7 +97,8 @@ var (
 func New(d Deps) (http.Handler, *Server) {
 	s := &Server{log: d.Log, auth: d.Auth, authSvc: d.Auth, eval: d.Eval, evalMode: d.EvalMode,
 		orders: d.Orders, payments: d.Payments, location: d.Location, dispatcher: d.Dispatch,
-		pg: d.Postgres, redis: d.Redis, openapi: d.OpenAPI, mux: http.NewServeMux()}
+		pg: d.Postgres, redis: d.Redis, openapi: d.OpenAPI, mux: http.NewServeMux(),
+		tracking: d.Tracking, bus: d.Bus, trackCfg: d.Track.withDefaults(), support: d.Support, closing: make(chan struct{})}
 
 	s.handle("GET", "/health/live", true, s.live)
 	s.handle("GET", "/health/ready", true, s.ready)
@@ -102,14 +118,22 @@ func New(d Deps) (http.Handler, *Server) {
 	s.handle("POST", "/api/orders", true, s.requireAuth(customerOnly, s.createOrder))
 	s.handle("GET", "/api/orders/{id}", true, s.requireAuth(everyRole, s.withPathUUID("id", s.getOrder)))
 	s.handle("POST", "/api/orders/{id}/status", true, s.requireAuth(everyRole, s.withPathUUID("id", s.postOrderStatus)))
-	s.handle("GET", "/api/orders/{id}/track", false, s.requireAuth(customerAdmin, s.withPathUUID("id", s.notReady("P2-04"))))
+	if d.Tracking != nil {
+		s.handle("GET", "/api/orders/{id}/track", true, s.requireAuth(customerAdmin, s.withPathUUID("id", s.trackOrder)))
+	} else {
+		s.handle("GET", "/api/orders/{id}/track", false, s.requireAuth(customerAdmin, s.withPathUUID("id", s.notReady("P2-04"))))
+	}
 	s.handle("POST", "/api/riders/{id}/location", true, s.requireAuth(riderOnly, s.riderScoped(s.riderLocation)))
 	s.handle("GET", "/api/riders/{id}/offers", true, s.requireAuth(riderOnly, s.riderScoped(s.riderOffers)))
 	s.handle("POST", "/api/riders/{id}/session", true, s.requireAuth(riderOnly, s.riderScoped(s.riderSession)))
 	s.handle("POST", "/api/riders/{id}/offers/{offerId}/accept", true, s.requireAuth(riderOnly, s.riderScoped(s.withPathUUID("offerId", s.riderAcceptOffer))))
 	s.handle("POST", "/api/riders/{id}/offers/{offerId}/decline", true, s.requireAuth(riderOnly, s.riderScoped(s.withPathUUID("offerId", s.riderDeclineOffer))))
 	s.handle("POST", "/api/payments/webhook", true, s.paymentWebhook) // signature-authenticated, no JWT
-	s.handle("POST", "/api/support/ask", false, s.requireAuth(customerAdmin, s.notReady("P2-07")))
+	if d.Support != nil {
+		s.handle("POST", "/api/support/ask", true, s.requireAuth(customerAdmin, s.supportAsk))
+	} else {
+		s.handle("POST", "/api/support/ask", false, s.requireAuth(customerAdmin, s.notReady("P2-07")))
+	}
 
 	var h http.Handler = http.HandlerFunc(s.dispatch)
 	h = withLimits(d.MaxBodyBytes, d.RequestTimeout, h)

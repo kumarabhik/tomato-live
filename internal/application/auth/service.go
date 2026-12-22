@@ -22,6 +22,10 @@ type Principal struct {
 	SessionEpoch *int64
 	// TokenVersion is the verified token version (needed to re-issue).
 	TokenVersion int
+	// ExpiresAt is the verified token expiry (zero if the token had none);
+	// long-lived streams end when it stops authenticating (ExpiresAt +
+	// ClockLeeway, design §11).
+	ExpiresAt time.Time
 }
 
 // ActorRecord is the authority for whether a token is still acceptable.
@@ -76,7 +80,11 @@ func (s *Service) Authenticate(ctx context.Context, bearer string) (Principal, e
 	if !a.Enabled || a.Role != c.Role || a.TokenVersion != c.TokenVersion {
 		return Principal{}, ErrInvalidToken
 	}
-	return Principal{ID: id, Role: a.Role, CohortID: a.CohortID, SessionEpoch: c.SessionEpoch, TokenVersion: c.TokenVersion}, nil
+	var exp time.Time
+	if c.ExpiresAt != nil {
+		exp = c.ExpiresAt.Time
+	}
+	return Principal{ID: id, Role: a.Role, CohortID: a.CohortID, SessionEpoch: c.SessionEpoch, TokenVersion: c.TokenVersion, ExpiresAt: exp}, nil
 }
 
 // LoginResult is returned by Login.

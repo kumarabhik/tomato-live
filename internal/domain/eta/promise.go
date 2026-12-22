@@ -14,6 +14,7 @@ type Params struct {
 	PrepEstimate      time.Duration
 	DispatchAllowance time.Duration
 	PickupDwell       time.Duration
+	DropoffDwell      time.Duration // service time at another customer's dropoff (live ETA)
 	PromiseBuffer     time.Duration
 	RoadFactor        float64
 	SpeedMPS          float64
