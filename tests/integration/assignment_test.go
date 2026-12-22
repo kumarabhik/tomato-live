@@ -40,7 +40,9 @@ func (s *stack) offerFor(t *testing.T, w world, r actor, p geo.Point) (orderID, 
 	t.Helper()
 	s.mustPing(t, r, p)
 	id := s.readyOrder(t, w)
-	s.drainJobs(t)
+	// Only the work due now: with a short test TTL an unbounded drain can run
+	// the new offer's own expiry job when a round is slow (Batch 5, D32).
+	s.drainDueOnce(t)
 	offs := offersOf(t, s, id)
 	if len(offs) != 1 || offs[0].RiderID != r.ID || offs[0].State != "PENDING" {
 		t.Fatalf("offer for %s: %+v", r.ID, offs)

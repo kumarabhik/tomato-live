@@ -45,7 +45,8 @@ func TestWebhookSignatureAndFreshness(t *testing.T) {
 	expect(t, hook(payments.Sign(webhookSecret, now, body), append(append([]byte{}, body...), ' ')), 401, "INVALID_SIGNATURE")
 	// stale / future beyond the window
 	expect(t, hook(payments.Sign(webhookSecret, now-301, body), body), 401, "STALE_SIGNATURE")
-	expect(t, hook(payments.Sign(webhookSecret, now+31, body), body), 401, "STALE_SIGNATURE")
+	// fresh clock read: a slow host must not shrink the +31 s skew to +30 s
+	expect(t, hook(payments.Sign(webhookSecret, time.Now().Unix()+31, body), body), 401, "STALE_SIGNATURE")
 	// malformed headers
 	for _, h := range []string{"", "t=1", "v1=abc", "t=abc,v1=" + strings.Repeat("0", 64), "t=1,v1=XYZ",
 		strings.Replace(payments.Sign(webhookSecret, now, body), "v1=", "v1=0", 1)} {
@@ -56,7 +57,7 @@ func TestWebhookSignatureAndFreshness(t *testing.T) {
 	eq(t, "unauthenticated requests are not audited as rejections", count(t, s, `SELECT count(*) FROM payment_rejections`), 0)
 
 	// inside the window (299s old) succeeds
-	r := hook(payments.Sign(webhookSecret, now-299, body), body)
+	r := hook(payments.Sign(webhookSecret, time.Now().Unix()-299, body), body)
 	expect(t, r, 200, "")
 	if ack := decodeWebhook(t, r); ack.Outcome != "APPLIED" || ack.Duplicate {
 		t.Fatalf("ack: %+v", ack)

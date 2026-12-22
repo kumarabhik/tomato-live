@@ -167,8 +167,8 @@ func TestMigrateUpgradeFromBatch1Schema(t *testing.T) {
 		}
 	}
 	applied, err := postgres.Migrate(ctx, pool, migrations.FS)
-	if err != nil || len(applied) != 3 || applied[0] != 3 || applied[1] != 4 || applied[2] != 5 {
-		t.Fatalf("upgrade must apply exactly [3 4 5]: %v %v", applied, err)
+	if err != nil || len(applied) != 4 || applied[0] != 3 || applied[1] != 4 || applied[2] != 5 || applied[3] != 6 {
+		t.Fatalf("upgrade must apply exactly [3 4 5 6]: %v %v", applied, err)
 	}
 	if testutil.Count(t, pool, `SELECT count(*) FROM orders WHERE id=$1 AND total=499.00`, order) != 1 {
 		t.Fatal("existing order lost or changed by the upgrade")
@@ -179,7 +179,7 @@ func TestMigrateUpgradeFromBatch1Schema(t *testing.T) {
 }
 
 // Batch 3 adds 0004 (dispatch schema) to a Batch 2 database that already holds
-// orders and queued P0 jobs: exactly [4 5] applies, existing rows and jobs are
+// orders and queued P0 jobs: exactly [4 5 6] applies, existing rows and jobs are
 // preserved, and the new constraints accept them.
 func TestMigrateUpgradeFromBatch2Schema(t *testing.T) {
 	pool, _ := testutil.EmptyDB(t, mustAdmin(t))
@@ -210,8 +210,8 @@ func TestMigrateUpgradeFromBatch2Schema(t *testing.T) {
 		}
 	}
 	applied, err := postgres.Migrate(ctx, pool, migrations.FS)
-	if err != nil || len(applied) != 2 || applied[0] != 4 || applied[1] != 5 {
-		t.Fatalf("upgrade must apply exactly [4 5]: %v %v", applied, err)
+	if err != nil || len(applied) != 3 || applied[0] != 4 || applied[1] != 5 || applied[2] != 6 {
+		t.Fatalf("upgrade must apply exactly [4 5 6]: %v %v", applied, err)
 	}
 	if testutil.Count(t, pool, `SELECT count(*) FROM orders WHERE id=$1 AND total=499.00 AND dispatch_generation=0`, order) != 1 {
 		t.Fatal("existing order lost or changed by the upgrade")
@@ -234,7 +234,7 @@ func TestMigrateUpgradeFromBatch2Schema(t *testing.T) {
 
 // Batch 4 adds 0005 (stop end reasons, revoke-scan index) to a Batch 3
 // database holding live dispatch state: a pending offer with its RESERVED
-// claim and an inactive stop row. Exactly [5] applies, live rows keep their
+// claim and an inactive stop row. Exactly [5 6] applies, live rows keep their
 // meaning, the inactive stop is backfilled as COMPLETED and the new
 // active-iff-no-reason constraint holds; a re-run is a no-op.
 func TestMigrateUpgradeFromBatch3Schema(t *testing.T) {
@@ -271,8 +271,8 @@ func TestMigrateUpgradeFromBatch3Schema(t *testing.T) {
 		}
 	}
 	applied, err := postgres.Migrate(ctx, pool, migrations.FS)
-	if err != nil || len(applied) != 1 || applied[0] != 5 {
-		t.Fatalf("upgrade must apply exactly [5]: %v %v", applied, err)
+	if err != nil || len(applied) != 2 || applied[0] != 5 || applied[1] != 6 {
+		t.Fatalf("upgrade must apply exactly [5 6]: %v %v", applied, err)
 	}
 	if testutil.Count(t, pool, `SELECT count(*) FROM offers WHERE id=$1 AND state='PENDING'`, offer) != 1 ||
 		testutil.Count(t, pool, `SELECT count(*) FROM slot_claims WHERE id=$1 AND state='RESERVED'`, claim) != 1 {
@@ -284,6 +284,58 @@ func TestMigrateUpgradeFromBatch3Schema(t *testing.T) {
 	if _, err := pool.Exec(ctx, `INSERT INTO route_stops(id, rider_id, order_id, claim_id, type, position, lat, lng, active, completed_at)
 		VALUES (gen_random_uuid(), $1, $2, $3, 'DROPOFF', 1, 1, 1, false, now())`, rider, order, claim); err == nil {
 		t.Fatal("an inactive stop without end_reason must violate stops_end_reason_iff_inactive")
+	}
+	if again, err := postgres.Migrate(ctx, pool, migrations.FS); err != nil || len(again) != 0 {
+		t.Fatalf("re-run must be a no-op: %v %v", again, err)
+	}
+}
+
+// TestMigrateUpgradeFromBatch4Schema upgrades a database at 0005 that holds
+// unconsumed wake events (written by releases before the consumer existed).
+// Exactly [6] applies, the queued wake keeps its meaning (QUEUED, new columns
+// NULL) so the new consumer will process it, the new constraints hold, and a
+// re-run is a no-op.
+func TestMigrateUpgradeFromBatch4Schema(t *testing.T) {
+	pool, _ := testutil.EmptyDB(t, mustAdmin(t))
+	ctx := context.Background()
+	old := fstest.MapFS{}
+	for _, name := range []string{"0001_identity.sql", "0002_orders_payments.sql", "0003_jobs.sql", "0004_dispatch.sql", "0005_assignment.sql"} {
+		b, err := fs.ReadFile(migrations.FS, name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		old[name] = &fstest.MapFile{Data: b}
+	}
+	if applied, err := postgres.Migrate(ctx, pool, old); err != nil || len(applied) != 5 {
+		t.Fatalf("batch-4 schema: %v %v", applied, err)
+	}
+	rider := uuid.New()
+	for _, q := range []string{
+		`INSERT INTO actors(id, role) VALUES ('` + rider.String() + `','rider')`,
+		`BEGIN; INSERT INTO riders(actor_id, capacity) VALUES ('` + rider.String() + `',1); INSERT INTO rider_slots VALUES ('` + rider.String() + `',1); COMMIT`,
+		`INSERT INTO wake_events(id, source_key, rider_id, scope, release_reason) VALUES (gen_random_uuid(),'release:old','` + rider.String() + `','default','DELIVERED')`,
+	} {
+		if _, err := pool.Exec(ctx, q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	applied, err := postgres.Migrate(ctx, pool, migrations.FS)
+	if err != nil || len(applied) != 1 || applied[0] != 6 {
+		t.Fatalf("upgrade must apply exactly [6]: %v %v", applied, err)
+	}
+	if testutil.Count(t, pool, `SELECT count(*) FROM wake_events WHERE source_key='release:old' AND state='QUEUED'
+		AND outcome_reason IS NULL AND scheduled_job_id IS NULL AND last_error IS NULL`) != 1 {
+		t.Fatal("pre-0006 queued wake must stay QUEUED with NULL new columns")
+	}
+	if _, err := pool.Exec(ctx, `UPDATE wake_events SET state='CONSUMED', outcome_at=now() WHERE source_key='release:old'`); err == nil {
+		t.Fatal("CONSUMED without scheduled_job_id must violate wake_consumed_has_job")
+	}
+	ins := `INSERT INTO wake_events(id, source_key, rider_id, scope, release_reason) VALUES (gen_random_uuid(), $1, $2, 'default', 'RECONNECT')`
+	if _, err := pool.Exec(ctx, ins, "reconnect:a", rider); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx, ins, "reconnect:b", rider); err == nil {
+		t.Fatal("a second unfinished RECONNECT wake for one rider must violate uq_wake_reconnect_unfinished")
 	}
 	if again, err := postgres.Migrate(ctx, pool, migrations.FS); err != nil || len(again) != 0 {
 		t.Fatalf("re-run must be a no-op: %v %v", again, err)

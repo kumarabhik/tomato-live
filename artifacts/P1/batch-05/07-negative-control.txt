@@ -1,0 +1,13 @@
+B5-M1 pickup releases the rider's slot: DETECTED by TestPickupKeepsCapacityUntilDelivery: capacity_test.go:33: both picked-up assignments still hold a slot: got 0 want 2
+B5-M2 session recovery flag ignored after a Redis flush: DETECTED by TestRedisFlushAndRecovery: location_test.go:215: want 401 got 200: {"accepted":true,"position_quality":"good","rider_id":"9900b5c7-46f6-40ea-8447-6a94b0b7d223","server_time":"2026-12-22T16:10:49.109Z","sessi
+B5-M3 sequence kept only in loc (not with the epoch): DETECTED by TestSessionSequenceStateNotResurrected: location_test.go:376: want 409 got 200: {"accepted":true,"position_quality":"good","rider_id":"603a1db5-170f-4fe7-88c6-3ef326cdd760","server_time":"2026-12-22T16:10:56.924Z","sessi
+B5-M4 wake ignores unfinished (RUNNING/locked) candidates: DETECTED by TestWakeRetriesWhileCandidateRunningOrLocked: wake_test.go:154: RUNNING candidate must keep the wake pending: NO_ELIGIBLE_WORK CANDIDATES_FINISHED
+B5-M5 wake ignores the dispatch radius: DETECTED by TestWakeSchedulesOldestEligibleWithinRadius: wake_test.go:111: wake: CONSUMED SCHEDULED 10d8f500-4a01-4e8f-b1d8-81816c9efe9b (want CONSUMED -> mid job db5c2624-2d35-45a5-ac28-b86a91e0c2a9, far job 10d8f500-4a01-4e8f-b1d8-8181
+B5-M6 UNKNOWN presence ends the wake like known offline: DETECTED by TestWakeDecisionTable: wake_test.go:99: outcome = "finish:OBSOLETE:RIDER_NOT_DISPATCHABLE_UNKNOWN", want "retry:RIDER_UNKNOWN"
+B5-M7 reconciler dispatch repair disabled: DETECTED by TestReconcilerRestoresMissingAndDeadDispatchJobs: recovery_test.go:37: missing job: {DispatchJobsRequeued:0 ExpiryJobsRequeued:0 OverdueOffersExpired:0 WakesRestored:0 RefundJobsRequeued:0 Before:{JobsOverdue:0 OldestJobLagS:0 Job
+B5-M8 reconciler per-generation cap removed: DETECTED by TestReconcilerRestoresMissingAndDeadDispatchJobs: recovery_test.go:73: reconciler jobs capped per generation: got 7 want 3
+B5-M9 reconciler never expires overdue offers: DETECTED by TestReconcilerRepairsMissingAndOverdueExpiry: recovery_test.go:119: overdue offer must be expired by the reconciler, got 0
+B5-M10 reconnect hint never emitted: DETECTED by TestReconnectEmitsCoalescedWakeHint: wake_test.go:331: first ping is a reconnect: got 0 want 1
+B5-M11 application imports infrastructure again: DETECTED by TestLayerDependencies: arch_test.go:54: application/dispatch/service.go imports tomatolive/internal/infrastructure/jobs (layer application/ must not depend on infrastructure/)
+
+11/11 mutations detected; all mutated files restored (sha256 verified)

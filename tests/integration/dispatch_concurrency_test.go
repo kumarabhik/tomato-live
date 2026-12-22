@@ -88,11 +88,12 @@ func TestOrdersCompeteForRiderCapacity(t *testing.T) {
 	if reserved != 2 || deferred != 98 {
 		t.Fatalf("reserved=%d deferred=%d", reserved, deferred)
 	}
-	// Worker path over the same backlog changes nothing (rider full).
+	// Worker path over the same backlog changes nothing (rider full). Every
+	// one of the 98 jobs is run by the worker at least once.
 	if _, err := s.pool.Exec(context.Background(), `UPDATE dispatch_jobs SET run_at=clock_timestamp() WHERE state='QUEUED' AND type='DISPATCH_ORDER'`); err != nil {
 		t.Fatal(err)
 	}
-	s.drainJobs(t)
+	s.drainDueOnce(t)
 	eq(t, "still exactly 2 live claims", count(t, s, `SELECT count(*) FROM slot_claims WHERE state IN ('RESERVED','ASSIGNED')`), 2)
 	eq(t, "no DEAD dispatch jobs", count(t, s, `SELECT count(*) FROM dispatch_jobs WHERE state='DEAD'`), 0)
 	eq(t, "98 orders still waiting with a queued job", count(t, s, `SELECT count(*) FROM dispatch_jobs WHERE type='DISPATCH_ORDER' AND state='QUEUED'`), 98)

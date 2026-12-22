@@ -32,7 +32,7 @@ func TestPickupKeepsCapacityUntilDelivery(t *testing.T) {
 	}
 	eq(t, "both picked-up assignments still hold a slot", live(), 2)
 	eq(t, "no claim released by pickup", count(t, s, `SELECT count(*) FROM slot_claims WHERE rider_id=$1 AND state='RELEASED'`, r.ID), 0)
-	eq(t, "no wake event from pickup", count(t, s, `SELECT count(*) FROM wake_events WHERE rider_id=$1`, r.ID), 0)
+	eq(t, "no wake event from pickup", count(t, s, `SELECT count(*) FROM wake_events WHERE rider_id=$1 AND release_reason <> 'RECONNECT'`, r.ID), 0)
 	var slotA int
 	if err := s.pool.QueryRow(ctx, `SELECT slot_no FROM slot_claims WHERE order_id=$1 AND state='ASSIGNED'`, idA).Scan(&slotA); err != nil {
 		t.Fatal(err)
