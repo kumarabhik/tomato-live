@@ -121,46 +121,56 @@ func TestNoCacheBootstrapFromJWT(t *testing.T) {
 // P1-07: rotation racing cold hydrations. Afterwards the cache equals the
 // durable epoch and only the newest token is accepted.
 func TestRotateHydrateInterleaving(t *testing.T) {
+	// One subtest per round so each round's stack (and its pool) is closed
+	// before the next round starts; five live 20-connection pools plus the
+	// shared dev stack exceeded PostgreSQL max_connections (batch 7 gate).
 	for round := 0; round < 5; round++ {
-		s := newStack(t, stackOpts{})
-		r := s.addRider(t, 1)
-		s1, _ := s.rotate(t, r)
-		s.rdb.Del(context.Background(), redisx.SessKey(r.ID)) // cold cache
-		codes := make([]int, 20)
-		var s2 actor
-		var e2 int64
-		barrier(21, func(i int) {
-			if i == 20 {
-				st, b, err := s.raw("POST", "/api/riders/"+r.ID.String()+"/session", r.Token, nil, nil)
-				if err == nil && st == 200 {
-					var out struct {
-						Token string `json:"token"`
-						Epoch int64  `json:"session_epoch"`
+		round := round
+		t.Run(fmt.Sprintf("round%d", round), func(t *testing.T) {
+			s := newStack(t, stackOpts{})
+			r := s.addRider(t, 1)
+			s1, _ := s.rotate(t, r)
+			s.rdb.Del(context.Background(), redisx.SessKey(r.ID)) // cold cache
+			codes := make([]int, 20)
+			var s2 actor
+			var e2 int64
+			var rotStatus int
+			var rotBody []byte
+			var rotErr error
+			barrier(21, func(i int) {
+				if i == 20 {
+					st, b, err := s.raw("POST", "/api/riders/"+r.ID.String()+"/session", r.Token, nil, nil)
+					rotStatus, rotBody, rotErr = st, b, err
+					if err == nil && st == 200 {
+						var out struct {
+							Token string `json:"token"`
+							Epoch int64  `json:"session_epoch"`
+						}
+						_ = json.Unmarshal(b, &out)
+						s2, e2 = actor{ID: r.ID, Token: out.Token}, out.Epoch
 					}
-					_ = json.Unmarshal(b, &out)
-					s2, e2 = actor{ID: r.ID, Token: out.Token}, out.Epoch
+					return
 				}
-				return
+				st, _, _ := s.raw("POST", "/api/riders/"+r.ID.String()+"/location", s1.Token,
+					[]byte(fmt.Sprintf(`{"lat":%v,"lng":%v,"seq":%d}`, restLat, restLng+0.001, i+1)), nil)
+				codes[i] = st
+			})
+			if e2 != 2 || s2.Token == "" {
+				t.Fatalf("round %d: rotation failed (epoch %d): status %d err %v body %s", round, e2, rotStatus, rotErr, rotBody)
 			}
-			st, _, _ := s.raw("POST", "/api/riders/"+r.ID.String()+"/location", s1.Token,
-				[]byte(fmt.Sprintf(`{"lat":%v,"lng":%v,"seq":%d}`, restLat, restLng+0.001, i+1)), nil)
-			codes[i] = st
+			for i, c := range codes {
+				if c != 200 && c != 401 && c != 409 && c != 503 {
+					t.Fatalf("round %d ping %d: unexpected %d", round, i, c)
+				}
+			}
+			cached, _ := strconv.Atoi(s.rdb.HGet(context.Background(), redisx.SessKey(r.ID), "epoch").Val())
+			eq(t, "cache epoch == durable epoch", cached, count(t, s, `SELECT session_epoch::int FROM riders WHERE actor_id=$1`, r.ID))
+			if s.rdb.HExists(context.Background(), redisx.SessKey(r.ID), "pending").Val() {
+				t.Fatal("activation marker left behind")
+			}
+			expect(t, seqPing(s, t, s1, east(10), 1000), 401, "SESSION_SUPERSEDED")
+			expect(t, seqPing(s, t, s2, east(10), 1), 200, "")
 		})
-		if e2 != 2 || s2.Token == "" {
-			t.Fatalf("round %d: rotation failed (epoch %d)", round, e2)
-		}
-		for i, c := range codes {
-			if c != 200 && c != 401 && c != 409 && c != 503 {
-				t.Fatalf("round %d ping %d: unexpected %d", round, i, c)
-			}
-		}
-		cached, _ := strconv.Atoi(s.rdb.HGet(context.Background(), redisx.SessKey(r.ID), "epoch").Val())
-		eq(t, "cache epoch == durable epoch", cached, count(t, s, `SELECT session_epoch::int FROM riders WHERE actor_id=$1`, r.ID))
-		if s.rdb.HExists(context.Background(), redisx.SessKey(r.ID), "pending").Val() {
-			t.Fatal("activation marker left behind")
-		}
-		expect(t, seqPing(s, t, s1, east(10), 1000), 401, "SESSION_SUPERSEDED")
-		expect(t, seqPing(s, t, s2, east(10), 1), 200, "")
 	}
 }
 

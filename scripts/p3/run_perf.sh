@@ -12,8 +12,8 @@
 #        PERF_DURATION (60s per step), PERF_SSE_STREAMS (1000), PERF_SSE_HOLD (60s)
 set -euo pipefail
 out="$1"; mkdir -p "$out"
-proj="tomato-p3-perf"
-compose() { EVAL_MODE=true API_PORT=18185 PG_PORT=55485 REDIS_PORT=56485 docker compose -p "$proj" -f deploy/compose.yaml --env-file deploy/.env "$@"; }
+proj="${PERF_PROJECT:-tomato-p3-perf}"
+compose() { EVAL_MODE=true API_PORT=${PERF_API_PORT:-18185} PG_PORT=${PERF_PG_PORT:-55485} REDIS_PORT=${PERF_REDIS_PORT:-56485} docker compose -p "$proj" -f deploy/compose.yaml --env-file deploy/.env "$@"; }
 secret="$(grep '^PAYMENT_WEBHOOK_SECRET=' deploy/.env | cut -d= -f2- | tr -d '\r')"
 dur="${PERF_DURATION:-60s}"
 repo="$(pwd -W 2>/dev/null || pwd)"; outabs="$(cd "$out" && (pwd -W 2>/dev/null || pwd))"
@@ -30,13 +30,31 @@ compose up -d --wait >"$out/stack-up.txt" 2>&1
 sampler=$!
 trap 'kill $sampler 2>/dev/null || true' EXIT
 
+# Safety guards (the shared Docker Desktop VM hung once under a 5000/s probe):
+# every step first checks the engine answers, and a phase stops escalating at
+# the first step that misses its rate or fails requests (its ceiling).
+engine_ok() { timeout 20 docker info >/dev/null 2>&1; }
+ceiling=""
+step_ok() { # summary json -> exit 0 when no dropped iterations and no failed checks
+  python - "$1" <<'PY'
+import json,sys
+try: m=json.load(open(sys.argv[1]))["metrics"]
+except Exception: sys.exit(1)
+d=m.get("dropped_iterations",{}).get("values",{}).get("count",0)
+f=m.get("checks",{}).get("values",{}).get("fails",0)
+sys.exit(0 if d==0 and f==0 else 1)
+PY
+}
 k6phase() { # name rate [extra env...]; one k6 run per (phase, rate)
   local name=$1 rate=$2; shift 2
+  if [ "$ceiling" = "$name" ]; then echo "$(date -u +%T) skip $name rate=$rate (ceiling reached at a lower rate)" >>"$out/phases.txt"; return; fi
+  if ! engine_ok; then echo "$(date -u +%T) ABORT: docker engine not answering before $name $rate" >>"$out/phases.txt"; exit 3; fi
   echo "$(date -u +%T) phase $name rate=$rate/s duration=$dur" >>"$out/phases.txt"
   MSYS_NO_PATHCONV=1 docker run --rm --network "${proj}_default" -v "$repo/tests/load/k6:/scripts:ro" -v "$outabs:/out" \
     grafana/k6:0.55.0 run --quiet -e BASE_URL=http://api:8080 -e WEBHOOK_SECRET="$secret" -e PHASE="$name" -e RATE="$rate" \
     -e DURATION="$dur" -e SUMMARY_OUT="/out/k6-$name-$rate.json" "$@" /scripts/p3-perf.js >"$out/k6-$name-$rate.log" 2>&1 || echo "k6 $name $rate exit=$?" >>"$out/phases.txt"
   echo "$(date -u +%T) phase $name rate=$rate done" >>"$out/phases.txt"
+  if ! step_ok "$out/k6-$name-$rate.json"; then ceiling=$name; echo "$(date -u +%T) $name rate=$rate missed its rate or failed checks: ceiling" >>"$out/phases.txt"; fi
   sleep 5
 }
 # Stepped open-loop rates: each step is a separate measurement; a step that
@@ -47,6 +65,7 @@ for r in ${PERF_OFFERS_RATES-100 250 500 1000}; do k6phase offers "$r" -e RIDERS
 for r in ${PERF_READ_RATES-200}; do k6phase track_snapshot "$r"; done
 for r in ${PERF_SUPPORT_RATES-10 25}; do k6phase support "$r"; done
 
+engine_ok || { echo "$(date -u +%T) ABORT: docker engine not answering before sse" >>"$out/phases.txt"; exit 3; }
 echo "$(date -u +%T) phase sse streams=${PERF_SSE_STREAMS:-1000} hold=${PERF_SSE_HOLD:-60s}" >>"$out/phases.txt"
 MSYS_NO_PATHCONV=1 docker run --rm --network "${proj}_default" -v "$repo:/src:ro" -v "$outabs:/out" -v tomato-gomod:/go/pkg/mod \
   -w /src -e GOFLAGS=-buildvcs=false -e GOCACHE=/tmp/gocache golang:1.26.3-bookworm \

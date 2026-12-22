@@ -29,7 +29,7 @@ export const options = {
   scenarios: {
     [PHASE]: {
       executor: 'constant-arrival-rate', rate: RATE, timeUnit: '1s', duration: DURATION,
-      preAllocatedVUs: Math.max(20, RATE * 2), maxVUs: Math.max(200, RATE * 10),
+      preAllocatedVUs: Math.max(20, RATE * 2), maxVUs: Math.min(1500, Math.max(200, RATE * 4)), // capped to protect the shared VM; drops are reported
     },
   },
   summaryTrendStats: ['min', 'med', 'avg', 'p(90)', 'p(95)', 'p(99)', 'max'],
@@ -111,5 +111,8 @@ export default function (data) {
 
 export function handleSummary(data) {
   const out = __ENV.SUMMARY_OUT || '/out/k6-summary.json';
-  return { [out]: JSON.stringify(data, null, 2), stdout: '' };
+  // setup_data holds the seeded actors' JWTs: never write it to evidence.
+  const safe = Object.assign({}, data);
+  delete safe.setup_data;
+  return { [out]: JSON.stringify(safe, null, 2), stdout: '' };
 }
