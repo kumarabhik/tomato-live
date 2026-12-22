@@ -164,3 +164,65 @@ Compatibility/security effect: new 401 SESSION_RECOVERY_REQUIRED only for sessio
 Migration / rollback plan: no SQL migration. Redis: sess hashes written before this change lack 'seq'; the script then falls back to loc's seq for the same epoch, so no replay window opens at deploy. loc 'seq' is still written for that fallback and for observability.
 Affected docs/roadmap tickets: P1-05..P1-07 (re-verified), README, ROUTE_MAP, EVAL_COMPATIBILITY §8, OpenAPI.
 ```
+
+### D32: Batch 5 durable wake consumer, reconnect hint, reconciler (P1-16 … P1-18, P1-03)
+
+```text
+ADR / date / author: D32 / 2026-12-22 / Batch 5 coding agent (reviewed by repo owner at batch approval)
+Status: ACCEPTED (pending owner approval of Batch 5)
+Affected design section and invariant IDs: §8.1 wake, §7.2 jobs, §13 recovery; I03, I04, I10, I12, I13
+Trigger: ROADMAP P1-16 … P1-18 and the outstanding P1-03 reconciler; two time-dependent harness failures found while running the full suite
+```
+
+1. **Wake consumer (`internal/application/wake`, `internal/infrastructure/postgres/wake.go`).** The design follows §8.1 with no deviation.
+   - Due wake events are leased with `SKIP LOCKED`. Expired `RUNNING` leases are taken over; the old lease's writes then fail with `ErrLeaseLost`.
+   - Rider state and Redis presence are read **outside** any transaction.
+   - The candidates are the unfinished current-generation `DISPATCH_ORDER` jobs that match all of these:
+     - the order is READY+PAID with no live claim;
+     - the order is in the rider's cohort;
+     - the pickup is inside the outermost radius (bbox, then haversine in SQL);
+     - the rider was never revoked from the order.
+     They are taken oldest `ready_at` first.
+   - The queue transaction locks only queue rows. It locks one QUEUED candidate with `FOR UPDATE OF j SKIP LOCKED`, sets `run_at = least(run_at, now)` and marks the event `CONSUMED`, all atomically.
+   - If no candidate can be locked, the same transaction counts candidates still `QUEUED`/`RUNNING`. If there are any, the wake is retried with capped backoff (100 ms doubling to 2 s); otherwise it is `NO_ELIGIBLE_WORK`.
+   - There is no shared counter. A wake never reserves capacity or names a rider. The dispatch job still picks the nearest eligible rider under locks, so I03/I04 stay enforced in one place.
+   - Rider full or ineligible, or known offline or stale fix, gives `OBSOLETE`.
+   - Redis `UNKNOWN` is retried and never treated as offline. Past the cap it becomes `OBSOLETE`, and polling still covers that rider.
+   - Errors retry, and become `DEAD` after 25 attempts. The reconciler reports DEAD wakes.
+   - *Liveness:* the existing ≤ 2 s jittered no-candidate retry of dispatch jobs remains the backstop, so a lost or obsolete wake cannot strand an order.
+   - *Observed:* `TestConcurrentDeliveriesRefillFromWaitingBacklog` (20 simultaneous deliveries, 100 waiting orders). The wake fast path alone refilled 18–20 of 20 slots across runs. The missing ones were wakes whose job had been taken for another rider's slot first, ending `OBSOLETE:RIDER_FULL`. Every wake reached a final state, and polling filled all 20.
+2. **Reconnect hint.** The ingest Lua already reads the previous heartbeat. When it was missing or ≥ 60 s old (UNKNOWN or known offline → fresh), the location service inserts one `RECONNECT` wake, and only if the rider has a free slot. The unique partial index `uq_wake_reconnect_unfinished` coalesces repeats (`ON CONFLICT DO NOTHING`). This is the only PostgreSQL write on the ping path, and it happens only on that transition, never per ping. A failure is logged and never fails the ping; polling covers it.
+3. **Reconciler (`internal/application/recovery`, worker every 10 s).**
+   - Overdue `PENDING` offers (deadline + 5 s grace, DB clock) are expired through the real `dispatch.Service.Expire`, so release, wake, generation and redispatch happen exactly as in the job path.
+   - Guarded `INSERT … SELECT` repairs, each with a deterministic dedup key so concurrent reconcilers create one row:
+     - a missing `EXPIRE_OFFER` job, due at `expires_at`;
+     - a missing current-generation `DISPATCH_ORDER` job, capped at 3 reconciler jobs per order generation so a poison order cannot loop;
+     - a missing release wake (last 24 h);
+     - a missing refund job.
+   - Health counts are logged: overdue/dead/expired-lease jobs and wakes, and READY orders without work.
+   - DEAD jobs past the cap stay visible as `READY without work`; they are never silently retried forever.
+4. **Migration 0006 (additive).** It adds:
+   - `wake_events.outcome_reason`, `scheduled_job_id` (FK) and `last_error`;
+   - CHECK `wake_consumed_has_job`;
+   - the reconnect coalescing index;
+   - two reconciler lookup indexes.
+   Rows written before it keep NULLs. Every pre-0006 wake is still `QUEUED` and is consumed normally (`TestMigrateUpgradeFromBatch4Schema`). An extra pending-offer expiry index was tried and dropped, because the planner then stopped using the index that `TestOffersPollUsesPendingIndex` requires. The test was kept unchanged.
+5. **New invariant checks W01–W05** in `tests/sql/p1_invariants.sql`:
+   - W01: a release wake matches its claim's rider, reason and RELEASED state;
+   - W02: RECONNECT ⇔ no claim;
+   - W03: CONSUMED ⇒ a DISPATCH_ORDER job;
+   - W04: one unfinished RECONNECT per rider (cross-check);
+   - W05: every final wake has a reason.
+   Negative control: `TestP1WakeInvariantSQLDetectsInjectedViolations`.
+6. **Harness fixes (tests only, no assertion weakened).** `drainJobs` loops until a round leases nothing. On a loaded Windows host, a round can outlast short backoffs or a 400 ms test TTL, so jobs that become due *during* the drain keep it running. The repros:
+   - `TestOrdersCompeteForRiderCapacity` failed 1 of 5 on the untouched 742d11c tree ("jobs did not drain in 50 rounds").
+   - `TestAcceptVersusExpiryAtDeadline` failed once in a full-suite run: the new offer's own expiry job ran inside `offerFor`, and the order cycled through 8 generations.
+   - `TestConcurrentDeliveriesRefillFromWaitingBacklog` hit the same bound while 100 jobs re-deferred.
+   The new `drainDueOnce` attempts exactly the jobs due when it starts, bounded at 1000 rounds. It is now used by `offerFor` and those backlog drains. Separately, `TestWebhookSignatureAndFreshness` signed its `+31 s` future and `−299 s` edge cases with a `now` captured before several requests; on a slow host the skew could shrink to `+30 s`. They now read the clock at the call. The exact 30 s/300 s boundaries stay pinned with an injected clock in `internal/application/payments/payments_test.go`.
+
+```text
+Compatibility/security effect: none on the public contract (no route, field or status change). One new worker loop pair (wake 200 ms poll, reconciler 10 s).
+Migration / rollback plan: 0006 is additive; rollback = stop the waker/reconciler loops (wakes then accumulate harmlessly as QUEUED; polling keeps dispatch live). No data migration.
+Alternatives rejected: wake reserving a rider directly (would duplicate I03/I04 logic outside the dispatch transaction); a shared per-scope wake counter (forbidden by AGENTS §3.2); per-ping PostgreSQL presence writes for reconnect (forbidden; transition-only hint instead).
+Affected docs/roadmap tickets: P1-03, P1-16 … P1-19, SYSTEM wake row, README.
+```

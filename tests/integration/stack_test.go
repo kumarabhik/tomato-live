@@ -25,6 +25,8 @@ import (
 	"tomatolive/internal/application/location"
 	"tomatolive/internal/application/orders"
 	"tomatolive/internal/application/payments"
+	"tomatolive/internal/application/recovery"
+	"tomatolive/internal/application/wake"
 	"tomatolive/internal/domain/eta"
 	"tomatolive/internal/infrastructure/jobs"
 	"tomatolive/internal/infrastructure/postgres"
@@ -60,6 +62,9 @@ type stack struct {
 	location *location.Service
 	loc      *redisx.Location
 	dstore   *postgres.DispatchStore
+	wake     *wake.Service
+	wstore   *postgres.WakeStore
+	recovery *recovery.Service
 }
 
 type stackOpts struct {
@@ -110,9 +115,13 @@ func newStack(t testing.TB, o stackOpts) *stack {
 	refunder := &payments.Refunder{Store: payStore, Provider: prov}
 	queue := &jobs.Queue{Pool: pool}
 	loc := &redisx.Location{Client: rdb}
-	locSvc := &location.Service{Cache: loc, Sessions: &postgres.SessionStore{Pool: pool}, Tokens: tokens, TokenTTL: time.Hour}
+	wstore := &postgres.WakeStore{Pool: pool}
+	locSvc := &location.Service{Cache: loc, Sessions: &postgres.SessionStore{Pool: pool}, Tokens: tokens, TokenTTL: time.Hour,
+		Hints: wstore, Log: log}
 	dstore := &postgres.DispatchStore{Pool: pool}
 	dispSvc := &dispatch.Service{Store: dstore, Locator: loc, OfferTTL: o.offerTTL}
+	wakeSvc := &wake.Service{Store: wstore, Locator: loc, Log: log}
+	recSvc := &recovery.Service{Store: &postgres.RecoveryStore{Pool: pool}, Expirer: dispSvc, Log: log}
 	wk := &jobs.Worker{Queue: queue, Handlers: worker.Handlers(orderSvc, refunder, dispSvc), Concurrency: 4, Lease: 30 * time.Second, Log: log,
 		Backoff: func(int) time.Duration { return 0 }}
 	h, _ := httpapi.New(httpapi.Deps{
@@ -128,7 +137,52 @@ func newStack(t testing.TB, o stackOpts) *stack {
 	t.Cleanup(srv.Close)
 	return &stack{srv: srv, pool: pool, rdb: rdb, tokens: tokens, auth: authSvc,
 		orders: orderSvc, payments: paySvc, refunder: refunder, queue: queue, worker: wk,
-		dispatch: dispSvc, location: locSvc, loc: loc, dstore: dstore}
+		dispatch: dispSvc, location: locSvc, loc: loc, dstore: dstore, wake: wakeSvc, wstore: wstore, recovery: recSvc}
+}
+
+// drainDueOnce runs the worker until every job that was due when it started
+// has been attempted at least once (deferred jobs get a later run_at and no
+// longer count). Unlike drainJobs it terminates deterministically on a
+// backlog that keeps re-deferring (0.5–2 s no-candidate retries), whatever
+// the machine speed.
+func (s *stack) drainDueOnce(t *testing.T) {
+	t.Helper()
+	ctx := context.Background()
+	var t0 time.Time
+	if err := s.pool.QueryRow(ctx, `SELECT clock_timestamp()`).Scan(&t0); err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 1000; i++ {
+		var left int
+		if err := s.pool.QueryRow(ctx, `SELECT count(*) FROM dispatch_jobs WHERE state IN ('QUEUED','RUNNING') AND run_at <= $1`, t0).Scan(&left); err != nil {
+			t.Fatal(err)
+		}
+		if left == 0 {
+			return
+		}
+		if _, err := s.worker.RunOnce(ctx); err != nil {
+			t.Fatalf("worker: %v", err)
+		}
+	}
+	t.Fatal("due jobs were not all attempted in 1000 rounds")
+}
+
+// drainWakes runs the wake consumer until no due wake event remains (bounded).
+func (s *stack) drainWakes(t testing.TB) int {
+	t.Helper()
+	total := 0
+	for i := 0; i < 50; i++ {
+		n, err := s.wake.RunOnce(context.Background())
+		if err != nil {
+			t.Fatalf("wake: %v", err)
+		}
+		if n == 0 {
+			return total
+		}
+		total += n
+	}
+	t.Fatal("wake consumer did not settle")
+	return total
 }
 
 // drainJobs runs the worker until no due job remains (bounded).

@@ -136,7 +136,24 @@ SELECT 'I15 assignments revoked at or after pickup', count(*) FROM slot_claims c
 UNION ALL
 SELECT 'I15 revoked rider offered the same order again', count(*) FROM offers o
   WHERE EXISTS (SELECT 1 FROM slot_claims c WHERE c.order_id = o.order_id AND c.rider_id = o.rider_id
-                AND c.release_reason = 'OFFLINE_REVOKED' AND c.released_at <= o.created_at);
+                AND c.release_reason = 'OFFLINE_REVOKED' AND c.released_at <= o.created_at)
+UNION ALL
+SELECT 'W01 release wakes that disagree with their claim (rider, reason, released)', count(*) FROM wake_events w
+  JOIN slot_claims c ON c.id = w.claim_id
+  WHERE w.rider_id <> c.rider_id OR c.state <> 'RELEASED' OR w.release_reason <> c.release_reason
+UNION ALL
+SELECT 'W02 RECONNECT wakes with a claim, or release wakes without one', count(*) FROM wake_events
+  WHERE (release_reason = 'RECONNECT') <> (claim_id IS NULL)
+UNION ALL
+SELECT 'W03 CONSUMED wakes whose scheduled job is not a DISPATCH_ORDER job', count(*) FROM wake_events w
+  WHERE w.state = 'CONSUMED' AND NOT EXISTS (SELECT 1 FROM dispatch_jobs j WHERE j.id = w.scheduled_job_id AND j.type = 'DISPATCH_ORDER')
+UNION ALL
+SELECT 'W04 riders with more than one unfinished RECONNECT wake (index cross-check)', count(*) FROM (
+  SELECT rider_id FROM wake_events WHERE release_reason = 'RECONNECT' AND state IN ('QUEUED','RUNNING')
+  GROUP BY rider_id HAVING count(*) > 1) x
+UNION ALL
+SELECT 'W05 finished wakes without an outcome reason', count(*) FROM wake_events
+  WHERE state IN ('CONSUMED','NO_ELIGIBLE_WORK','OBSOLETE','DEAD') AND outcome_reason IS NULL;
 
 \echo '== P1 population (context, not violations) =='
 SELECT 'offers' AS what, state, count(*) FROM offers GROUP BY state

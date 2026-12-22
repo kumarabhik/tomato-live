@@ -29,6 +29,8 @@ import (
 	"tomatolive/internal/application/location"
 	"tomatolive/internal/application/orders"
 	"tomatolive/internal/application/payments"
+	"tomatolive/internal/application/recovery"
+	"tomatolive/internal/application/wake"
 	"tomatolive/internal/config"
 	"tomatolive/internal/domain/eta"
 	"tomatolive/internal/infrastructure/jobs"
@@ -152,6 +154,8 @@ type app struct {
 	location *location.Service
 	dispatch *dispatch.Service
 	locCache *redisx.Location
+	wake     *wake.Service
+	recovery *recovery.Service
 }
 
 // services builds the use cases from validated config.
@@ -173,11 +177,16 @@ func services(cfg config.Config, pool *pgxpool.Pool, rdb *redis.Client, tokens *
 		Secret: cfg.WebhookSecret, MaxAge: cfg.WebhookMaxAge, FutureSkew: cfg.WebhookFutureSk, AutoCancelUnacceptedAfter: unaccepted}}
 	refunder := &payments.Refunder{Store: store, Provider: &postgres.MockProvider{Pool: pool}}
 	loc := &redisx.Location{Client: rdb}
+	wakeStore := &postgres.WakeStore{Pool: pool}
 	locSvc := &location.Service{Cache: loc, Sessions: &postgres.SessionStore{Pool: pool}, Tokens: tokens, TokenTTL: cfg.JWTTTL,
-		MaxAccuracyM: cfg.LocationMaxAccuracyM}
+		MaxAccuracyM: cfg.LocationMaxAccuracyM, Hints: wakeStore, Log: log}
 	dispSvc := &dispatch.Service{Store: &postgres.DispatchStore{Pool: pool}, Locator: loc,
 		RadiiKm: cfg.DispatchRadiiKm, OfferTTL: cfg.OfferTTL}
-	return app{orders: orderSvc, payments: paySvc, refunder: refunder, location: locSvc, dispatch: dispSvc, locCache: loc}
+	wakeSvc := &wake.Service{Store: wakeStore, Locator: loc, Log: log,
+		RadiusKm: cfg.DispatchRadiiKm[len(cfg.DispatchRadiiKm)-1]}
+	recSvc := &recovery.Service{Store: &postgres.RecoveryStore{Pool: pool}, Expirer: dispSvc, Log: log}
+	return app{orders: orderSvc, payments: paySvc, refunder: refunder, location: locSvc, dispatch: dispSvc, locCache: loc,
+		wake: wakeSvc, recovery: recSvc}
 }
 
 func openDB(ctx context.Context, cfg config.Config) (*pgxpool.Pool, error) {
@@ -221,7 +230,15 @@ func runWorker() error {
 	a := services(cfg, pool, rdb, nil, log)
 	w := &jobs.Worker{Queue: &jobs.Queue{Pool: pool}, Handlers: worker.Handlers(a.orders, a.refunder, a.dispatch),
 		Concurrency: cfg.WorkerConcurrency, Poll: 200 * time.Millisecond, Lease: 30 * time.Second, Log: log}
-	sweepDone, revokeDone := make(chan struct{}), make(chan struct{})
+	sweepDone, revokeDone, wakeDone, recDone := make(chan struct{}), make(chan struct{}), make(chan struct{}), make(chan struct{})
+	go func() {
+		defer close(wakeDone)
+		worker.RunWaker(ctx, a.wake, 200*time.Millisecond, log)
+	}()
+	go func() {
+		defer close(recDone)
+		worker.RunReconciler(ctx, a.recovery, 10*time.Second, log)
+	}()
 	go func() {
 		defer close(sweepDone)
 		worker.RunSweeper(ctx, a.locCache, 5*time.Second, log)
@@ -233,6 +250,8 @@ func runWorker() error {
 	err = w.Run(ctx)
 	<-sweepDone
 	<-revokeDone
+	<-wakeDone
+	<-recDone
 	log.Info("worker stopped")
 	return err
 }

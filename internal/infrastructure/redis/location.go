@@ -36,7 +36,11 @@ const SessionTTL = 24 * time.Hour
 // KEYS: 1 geo(scope) 2 presence(scope) 3 loc(rider) 4 sess(rider) 5 geo(global)
 // ARGV: 1 rider 2 lng 3 lat 4 scope 5 mode(strict|legacy) 6 token epoch
 //
-//	7 seq 8 retention_s 9 good(1|0) 10 session ttl_s
+//	7 seq 8 retention_s 9 good(1|0) 10 session ttl_s 11 offline_ms
+//
+// Reply: {1, server_ms, reconnected} where reconnected is 1 when the rider
+// had no heartbeat or a known-offline one (>= offline_ms old) before this
+// ping; {0, reason} on rejection.
 var ingestScript = redis.NewScript(`
 local sess = redis.call('HMGET', KEYS[4], 'epoch', 'pending', 'recover', 'seq')
 if not sess[1] or sess[2] == '1' then
@@ -64,6 +68,9 @@ elseif cur > 0 then
 end
 local t = redis.call('TIME')
 local ms = tonumber(t[1]) * 1000 + math.floor(tonumber(t[2]) / 1000)
+local prev = redis.call('HGET', KEYS[3], 'hb_ms')
+local reconnected = 0
+if not prev or ms - tonumber(prev) >= tonumber(ARGV[11]) then reconnected = 1 end
 redis.call('ZADD', KEYS[2], ms, ARGV[1])
 redis.call('HSET', KEYS[3], 'hb_ms', ms, 'scope', ARGV[4], 'real_ping', '1', 'source', 'ping', 'epoch', cur)
 if strict then
@@ -77,7 +84,7 @@ if ARGV[9] == '1' then
   redis.call('HSET', KEYS[3], 'lat', ARGV[3], 'lng', ARGV[2], 'good_ms', ms, 'observed_ms', ms)
 end
 redis.call('EXPIRE', KEYS[3], tonumber(ARGV[8]))
-return {1, ms}
+return {1, ms, reconnected}
 `)
 
 // activateScript monotonically installs a newly rotated epoch: it never
@@ -154,16 +161,17 @@ func (l *Location) Ingest(ctx context.Context, in location.IngestInput) (locatio
 	v, err := ingestScript.Run(ctx, l.Client,
 		[]string{GeoKey(in.Scope), PresenceKey(in.Scope), LocKey(in.RiderID), SessKey(in.RiderID), GeoKey(location.GlobalScope)},
 		in.RiderID.String(), fmtFloat(in.Point.Lng), fmtFloat(in.Point.Lat), in.Scope, mode,
-		in.Epoch, in.Seq, int(LocRetention.Seconds()), good, int(SessionTTL.Seconds())).Slice()
+		in.Epoch, in.Seq, int(LocRetention.Seconds()), good, int(SessionTTL.Seconds()), presence.OfflineAfter.Milliseconds()).Slice()
 	if err != nil {
 		return location.IngestResult{}, fmt.Errorf("location ingest: %w", err)
 	}
-	if len(v) != 2 {
+	if len(v) < 2 {
 		return location.IngestResult{}, errors.New("location ingest: malformed script reply")
 	}
-	if ok, _ := v[0].(int64); ok == 1 {
+	if ok, _ := v[0].(int64); ok == 1 && len(v) == 3 {
 		ms, _ := v[1].(int64)
-		return location.IngestResult{Accepted: true, ServerMS: ms}, nil
+		rc, _ := v[2].(int64)
+		return location.IngestResult{Accepted: true, ServerMS: ms, Reconnected: rc == 1}, nil
 	}
 	reason, _ := v[1].(string)
 	return location.IngestResult{Reason: reason}, nil

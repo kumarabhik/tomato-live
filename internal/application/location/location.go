@@ -62,6 +62,20 @@ type IngestResult struct {
 	Accepted bool
 	Reason   string
 	ServerMS int64
+	// Reconnected: before this ping the rider had no heartbeat (UNKNOWN) or
+	// a known-offline one.
+	Reconnected bool
+}
+
+// WakeHinter commits a coalesced durable RECONNECT wake when a rider with a
+// free slot comes back (design §6.1, §8.1). Called only on transitions.
+type WakeHinter interface {
+	ReconnectHint(ctx context.Context, riderID uuid.UUID, scope string) (bool, error)
+}
+
+// Logger is the minimal logging port.
+type Logger interface {
+	Warn(msg string, args ...any)
 }
 
 // ErrUnknownRider is returned by SessionTx for a rider without a riders row.
@@ -97,6 +111,10 @@ type Service struct {
 	Sessions SessionStore
 	Tokens   TokenIssuer
 	TokenTTL time.Duration
+	// Hints, when set, receives reconnect transitions; Log reports hint
+	// failures (the ping itself already succeeded; polling covers a lost hint).
+	Hints WakeHinter
+	Log   Logger
 	// MaxAccuracyM is the accuracy filter in metres: 0 means the default
 	// PoorAccuracyM; a negative value disables the filter (every fix counts
 	// as trustworthy).
@@ -273,6 +291,11 @@ func (s *Service) Ingest(ctx context.Context, p auth.Principal, ping Ping) (Resu
 			return Result{}, errSessionRecovery
 		default: // still unknown after hydrate: fail closed
 			return Result{}, errUnavailable
+		}
+	}
+	if res.Reconnected && s.Hints != nil {
+		if _, herr := s.Hints.ReconnectHint(ctx, p.ID, in.Scope); herr != nil && s.Log != nil {
+			s.Log.Warn("reconnect wake hint failed", "rider_id", p.ID, "err", herr)
 		}
 	}
 	q := "good"

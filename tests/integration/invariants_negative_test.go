@@ -187,3 +187,65 @@ func TestP1AssignmentInvariantSQLDetectsInjectedViolations(t *testing.T) {
 	}
 	t.Logf("detected %d/%d injected batch-4 violation classes", len(want), len(want))
 }
+
+// Negative control for the batch 5 wake checks (W01..W05; W04 is guarded by
+// uq_wake_reconnect_unfinished and is a cross-check): each check reports a
+// violation planted directly in SQL behind the application's back.
+func TestP1WakeInvariantSQLDetectsInjectedViolations(t *testing.T) {
+	s := newStack(t, stackOpts{})
+	w := newWorld(t, s)
+	ctx := context.Background()
+	r := s.addRider(t, 2)
+	exec := func(q string, args ...any) {
+		t.Helper()
+		if _, err := s.pool.Exec(ctx, q, args...); err != nil {
+			t.Fatalf("%s: %v", q, err)
+		}
+	}
+	_, off := s.offerFor(t, w, r, east(200))
+	expect(t, s.decline(t, r, off), 200, "")
+	assertP1Invariants(t, s) // clean before corruption
+	var expireJob uuid.UUID
+	if err := s.pool.QueryRow(ctx, `SELECT id FROM dispatch_jobs WHERE offer_id=$1 AND type='EXPIRE_OFFER'`, off).Scan(&expireJob); err != nil {
+		t.Fatal(err)
+	}
+	// W01: the release wake no longer matches its claim's reason.
+	exec(`UPDATE wake_events SET release_reason='EXPIRED' WHERE claim_id=(SELECT id FROM slot_claims WHERE offer_id=$1)`, off)
+	// W02: a release wake without a claim.
+	exec(`INSERT INTO wake_events (id, source_key, rider_id, scope, release_reason) VALUES ($1,'neg:w02',$2,'normal','DELIVERED')`, uuid.New(), r.ID)
+	// W03: CONSUMED pointing at a job that is not a dispatch job.
+	exec(`INSERT INTO wake_events (id, source_key, rider_id, scope, release_reason, state, outcome_at, outcome_reason, scheduled_job_id)
+		VALUES ($1,'neg:w03',$2,'normal','RECONNECT','CONSUMED',clock_timestamp(),'SCHEDULED',$3)`, uuid.New(), r.ID, expireJob)
+	// W05: finished without a reason.
+	exec(`INSERT INTO wake_events (id, source_key, rider_id, scope, release_reason, state, outcome_at)
+		VALUES ($1,'neg:w05',$2,'normal','RECONNECT','NO_ELIGIBLE_WORK',clock_timestamp())`, uuid.New(), r.ID)
+
+	rows, err := s.pool.Query(ctx, p1Checks(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rows.Close()
+	found := map[string]int{}
+	for rows.Next() {
+		var name string
+		var v int
+		if err := rows.Scan(&name, &v); err != nil {
+			t.Fatal(err)
+		}
+		if v > 0 {
+			found[name] = v
+		}
+	}
+	for _, k := range []string{"W01 ", "W02 ", "W03 ", "W05 "} {
+		hit := false
+		for name := range found {
+			if strings.HasPrefix(name, k) {
+				hit = true
+			}
+		}
+		if !hit {
+			t.Errorf("invariant SQL missed injected violation: %s (found %v)", k, found)
+		}
+	}
+	t.Logf("detected: %v", found)
+}
