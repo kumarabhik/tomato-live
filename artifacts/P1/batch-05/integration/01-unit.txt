@@ -1,0 +1,42 @@
+revision: fabe94faec432727467f828dc54547ba17e0c304
+vet-integration exit=0
+?   	tomatolive/api	[no test files]
+?   	tomatolive/cmd/invariantcheck	[no test files]
+?   	tomatolive/cmd/simulator	[no test files]
+?   	tomatolive/cmd/tomato	[no test files]
+?   	tomatolive/internal/application/apperr	[no test files]
+ok  	tomatolive/internal/application/auth	2.778s
+?   	tomatolive/internal/application/dispatch	[no test files]
+ok  	tomatolive/internal/application/eval	2.921s
+?   	tomatolive/internal/application/jobresult	[no test files]
+ok  	tomatolive/internal/application/location	1.933s
+ok  	tomatolive/internal/application/orders	1.113s
+ok  	tomatolive/internal/application/payments	1.282s
+?   	tomatolive/internal/application/recovery	[no test files]
+ok  	tomatolive/internal/application/wake	1.002s
+ok  	tomatolive/internal/archtest	1.331s
+ok  	tomatolive/internal/config	0.788s
+ok  	tomatolive/internal/domain/dispatch	1.226s
+ok  	tomatolive/internal/domain/eta	0.846s
+ok  	tomatolive/internal/domain/geo	0.648s
+ok  	tomatolive/internal/domain/money	1.130s
+ok  	tomatolive/internal/domain/order	1.179s
+?   	tomatolive/internal/domain/payment	[no test files]
+ok  	tomatolive/internal/domain/presence	1.189s
+ok  	tomatolive/internal/infrastructure/jobs	1.366s
+?   	tomatolive/internal/infrastructure/postgres	[no test files]
+?   	tomatolive/internal/infrastructure/redis	[no test files]
+ok  	tomatolive/internal/invariantcheck	0.885s
+?   	tomatolive/internal/jsonx	[no test files]
+?   	tomatolive/internal/simulator	[no test files]
+?   	tomatolive/internal/testutil	[no test files]
+ok  	tomatolive/internal/transport/http	2.584s
+ok  	tomatolive/internal/verification	0.631s
+?   	tomatolive/internal/worker	[no test files]
+?   	tomatolive/migrations	[no test files]
+ok  	tomatolive/spikes/osrm	1.015s
+ok  	tomatolive/tests/blackbox	1.120s
+?   	tomatolive/tests/integration	[no test files]
+ok  	tomatolive/tests/property	0.580s
+ok  	tomatolive/tests/simulator	2.018s
+unit exit=0

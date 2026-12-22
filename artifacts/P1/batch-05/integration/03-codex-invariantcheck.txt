@@ -1,0 +1,56 @@
+read_only=true checked_at=2026-12-22T16:35:39Z
+I01       PASS      idempotency customer matches order customer   violations=0 rows=625 
+I01       PASS      orders have exactly one idempotency row       violations=0 rows=625 
+I02       PASS      cancelled orders are not cancelled after pickup violations=0 rows=625 
+I02       PASS      orders past PLACED are paid                   violations=0 rows=625 
+I02       PASS      orders past PLACED have an applied receipt    violations=0 rows=625 
+I03       PASS      at most one live claim per order              violations=0 rows=452 
+I03       PASS      at most one pending offer per order           violations=0 rows=452 
+I04       PASS      at most one live claim per physical slot      violations=0 rows=452 
+I04       PASS      live claims stay within rider capacity        violations=0 rows=452 
+I04       PASS      rider owns exactly numbered capacity slots    violations=0 rows=1380 
+I05       PASS      pending offers have one matching reserved claim violations=0 rows=452 
+I05       PASS      reserved claims point to pending offers       violations=0 rows=452 
+I06       PASS      accepted offers have matching assignment history violations=0 rows=452 
+I06       PASS      assigned claims have accepted offers and legal order state violations=0 rows=452 
+I06       PASS      picked-up orders have one live assigned claim violations=0 rows=625 
+I07       PASS      accepted offers are strictly before expiry    violations=0 rows=452 
+I08       PASS      delivered orders have a delivered release     violations=0 rows=625 
+I08       PASS      delivered release belongs to delivered order  violations=0 rows=452 
+I08       PASS      pending offers require READY and PAID orders  violations=0 rows=452 
+I08       PASS      released claims have release after reservation violations=0 rows=452 
+I08       PASS      terminal orders have no active route stops    violations=0 rows=62 
+I08       PASS      terminal orders have no live claim            violations=0 rows=452 
+I09       PASS      applied receipt amount equals order total     violations=0 rows=633 
+I09       PASS      at most one applied receipt per order         violations=0 rows=633 
+I09       PASS      completed refunds have provider movement      violations=0 rows=235 
+I09       PASS      non-applied receipts have a refund            violations=0 rows=633 
+I09       PASS      payment outcome agrees with applied flag      violations=0 rows=633 
+I09       PASS      processed payment event has exactly one receipt violations=0 rows=633 
+I09       PASS      provider movement has refund record           violations=0 rows=235 
+I09       PASS      receipt event and order agree                 violations=0 rows=633 
+I09       PASS      refund count and amount match each receipt    violations=0 rows=633 
+I09       PASS      refund idempotency key is canonical           violations=0 rows=235 
+I09       PASS      settled net amount agrees with payment status violations=0 rows=625 
+I10       PASS      order events have an outbox row               violations=0 rows=3173 
+I10       PASS      pending offers have an expiry job             violations=0 rows=452 
+I10       PASS      refunds have a durable refund job             violations=0 rows=235 
+I10       PASS      released claims have a durable wake event     violations=0 rows=452 
+I11       PASS      order event sequence has no gaps              violations=0 rows=625 
+I11       PASS      public version has no gaps                    violations=0 rows=625 
+I11       PASS      public version is increasing with event sequence violations=0 rows=2129 
+I12       PENDING                                                 violations=0 rows=0 location freshness and SSE visibility are Redis/stream-backed and are not queryable by this SQL checker
+I13       PASS      dispatch jobs are not DEAD                    violations=0 rows=1303 
+I13       PASS      offer/job generation is not ahead of order    violations=0 rows=452 
+I13       PASS      running jobs have leases and done jobs completion violations=0 rows=1303 
+I14       PENDING                                                 violations=0 rows=0 support tools and evidence are not represented in the inspected relational schema
+I15       PASS      offline revoke never occurs at or after pickup violations=0 rows=452 
+I15       PASS      revoked rider is not offered same order again violations=0 rows=452 
+I16       PENDING                                                 violations=0 rows=0 full session-epoch behavior requires Redis and API checks; only the rider session_epoch column is queryable here
+I17       PASS      PICKED_UP assigned orders have only dropoff stop violations=0 rows=452 
+I17       PASS      READY assigned orders have pickup and dropoff stops violations=0 rows=452 
+I17       PASS      active route stops have unique order/type     violations=0 rows=62 
+I17       PASS      active stops match live claim identity        violations=0 rows=62 
+I18       PASS      processed payment event amount equals order total violations=0 rows=633 
+pending=[I12 I14 I16]
+exit=0

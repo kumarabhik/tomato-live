@@ -1,0 +1,519 @@
+revision: fabe94faec432727467f828dc54547ba17e0c304
+?   	tomatolive/api	[no test files]
+?   	tomatolive/cmd/invariantcheck	[no test files]
+?   	tomatolive/cmd/simulator	[no test files]
+?   	tomatolive/cmd/tomato	[no test files]
+?   	tomatolive/internal/application/apperr	[no test files]
+=== RUN   TestIssueVerifyRoundTrip
+--- PASS: TestIssueVerifyRoundTrip (0.00s)
+=== RUN   TestVerifyRejects
+--- PASS: TestVerifyRejects (0.00s)
+=== RUN   TestAuthenticatePolicy
+--- PASS: TestAuthenticatePolicy (0.00s)
+PASS
+ok  	tomatolive/internal/application/auth	6.766s
+?   	tomatolive/internal/application/dispatch	[no test files]
+=== RUN   TestParseExactShape
+--- PASS: TestParseExactShape (0.00s)
+=== RUN   TestParseRejects
+--- PASS: TestParseRejects (0.00s)
+=== RUN   TestSeededPositionsDeterministicAndBounded
+--- PASS: TestSeededPositionsDeterministicAndBounded (0.01s)
+PASS
+ok  	tomatolive/internal/application/eval	6.797s
+?   	tomatolive/internal/application/jobresult	[no test files]
+=== RUN   TestAccuracyFilterConfigurable
+--- PASS: TestAccuracyFilterConfigurable (0.00s)
+PASS
+ok  	tomatolive/internal/application/location	5.928s
+=== RUN   TestCanonicalBody
+--- PASS: TestCanonicalBody (0.00s)
+=== RUN   TestEquivalentSpellingsHashEqual
+--- PASS: TestEquivalentSpellingsHashEqual (0.00s)
+=== RUN   TestDifferentSemanticsHashDiffer
+--- PASS: TestDifferentSemanticsHashDiffer (0.00s)
+=== RUN   TestSeededDropoffFallback
+--- PASS: TestSeededDropoffFallback (0.00s)
+=== RUN   TestTotalRules
+--- PASS: TestTotalRules (0.00s)
+=== RUN   TestStructuralValidation
+--- PASS: TestStructuralValidation (0.00s)
+=== RUN   TestGlobalCoordinatesNoGeofence
+--- PASS: TestGlobalCoordinatesNoGeofence (0.00s)
+=== RUN   TestValidIdempotencyKey
+--- PASS: TestValidIdempotencyKey (0.00s)
+=== RUN   TestParseStatus
+--- PASS: TestParseStatus (0.00s)
+=== RUN   TestMapRuleError
+--- PASS: TestMapRuleError (0.00s)
+PASS
+ok  	tomatolive/internal/application/orders	1.094s
+=== RUN   TestVerifySignature
+--- PASS: TestVerifySignature (0.01s)
+=== RUN   TestParseEventAndHash
+--- PASS: TestParseEventAndHash (0.00s)
+PASS
+ok  	tomatolive/internal/application/payments	1.111s
+?   	tomatolive/internal/application/recovery	[no test files]
+=== RUN   TestWakeDecisionTable
+=== RUN   TestWakeDecisionTable/unknown_presence_retries
+=== RUN   TestWakeDecisionTable/unknown_presence_at_cap_is_obsolete
+=== RUN   TestWakeDecisionTable/known_offline_is_obsolete
+=== RUN   TestWakeDecisionTable/stale_fix_is_obsolete
+=== RUN   TestWakeDecisionTable/rider_full
+=== RUN   TestWakeDecisionTable/rider_ineligible
+=== RUN   TestWakeDecisionTable/no_candidate
+=== RUN   TestWakeDecisionTable/candidate_scheduled
+=== RUN   TestWakeDecisionTable/redis_error_retries
+=== RUN   TestWakeDecisionTable/redis_error_at_cap_is_dead
+=== RUN   TestWakeDecisionTable/db_error_retries
+--- PASS: TestWakeDecisionTable (0.00s)
+    --- PASS: TestWakeDecisionTable/unknown_presence_retries (0.00s)
+    --- PASS: TestWakeDecisionTable/unknown_presence_at_cap_is_obsolete (0.00s)
+    --- PASS: TestWakeDecisionTable/known_offline_is_obsolete (0.00s)
+    --- PASS: TestWakeDecisionTable/stale_fix_is_obsolete (0.00s)
+    --- PASS: TestWakeDecisionTable/rider_full (0.00s)
+    --- PASS: TestWakeDecisionTable/rider_ineligible (0.00s)
+    --- PASS: TestWakeDecisionTable/no_candidate (0.00s)
+    --- PASS: TestWakeDecisionTable/candidate_scheduled (0.00s)
+    --- PASS: TestWakeDecisionTable/redis_error_retries (0.00s)
+    --- PASS: TestWakeDecisionTable/redis_error_at_cap_is_dead (0.00s)
+    --- PASS: TestWakeDecisionTable/db_error_retries (0.00s)
+=== RUN   TestRetryDelayCappedAtPollingBound
+--- PASS: TestRetryDelayCappedAtPollingBound (0.00s)
+PASS
+ok  	tomatolive/internal/application/wake	1.037s
+=== RUN   TestLayerDependencies
+--- PASS: TestLayerDependencies (0.41s)
+PASS
+ok  	tomatolive/internal/archtest	1.454s
+=== RUN   TestDefaults
+--- PASS: TestDefaults (0.00s)
+=== RUN   TestPolicyDurationsAndCORS
+--- PASS: TestPolicyDurationsAndCORS (0.00s)
+=== RUN   TestValidationErrors
+--- PASS: TestValidationErrors (0.00s)
+=== RUN   TestStringRedactsSecrets
+--- PASS: TestStringRedactsSecrets (0.00s)
+=== RUN   TestLocationAccuracyFilter
+--- PASS: TestLocationAccuracyFilter (0.00s)
+PASS
+ok  	tomatolive/internal/config	1.034s
+=== RUN   TestRankNearestEligibleFirst
+--- PASS: TestRankNearestEligibleFirst (0.00s)
+=== RUN   TestRankPresenceReasons
+--- PASS: TestRankPresenceReasons (0.00s)
+=== RUN   TestRankCohortIsolationAndFallback
+--- PASS: TestRankCohortIsolationAndFallback (0.00s)
+=== RUN   TestRankUntriedPriorityAndShortReuse
+--- PASS: TestRankUntriedPriorityAndShortReuse (0.00s)
+=== RUN   TestRankExcludesRevokedAndDisabled
+--- PASS: TestRankExcludesRevokedAndDisabled (0.00s)
+=== RUN   TestRankDeterministicTies
+--- PASS: TestRankDeterministicTies (0.00s)
+PASS
+ok  	tomatolive/internal/domain/dispatch	1.028s
+=== RUN   TestTravelSecondsDesignExample
+--- PASS: TestTravelSecondsDesignExample (0.00s)
+=== RUN   TestPromiseComposition
+--- PASS: TestPromiseComposition (0.00s)
+PASS
+ok  	tomatolive/internal/domain/eta	1.037s
+=== RUN   TestValidate
+--- PASS: TestValidate (0.00s)
+=== RUN   TestHaversineAndDestination
+--- PASS: TestHaversineAndDestination (0.00s)
+=== RUN   TestDestinationWrapsAndReflects
+--- PASS: TestDestinationWrapsAndReflects (0.00s)
+PASS
+ok  	tomatolive/internal/domain/geo	1.031s
+=== RUN   TestParseEquivalentRepresentations
+--- PASS: TestParseEquivalentRepresentations (0.00s)
+=== RUN   TestParseRejects
+--- PASS: TestParseRejects (0.00s)
+=== RUN   TestBoundaryAndArithmetic
+--- PASS: TestBoundaryAndArithmetic (0.00s)
+=== RUN   TestJSONRoundTrip
+--- PASS: TestJSONRoundTrip (0.00s)
+PASS
+ok  	tomatolive/internal/domain/money	1.031s
+=== RUN   TestLegalTransitions
+--- PASS: TestLegalTransitions (0.00s)
+=== RUN   TestCancellationMatrix
+--- PASS: TestCancellationMatrix (0.00s)
+=== RUN   TestRejections
+--- PASS: TestRejections (0.00s)
+=== RUN   TestParseTarget
+--- PASS: TestParseTarget (0.00s)
+=== RUN   TestRiderAssignmentFence
+--- PASS: TestRiderAssignmentFence (0.00s)
+PASS
+ok  	tomatolive/internal/domain/order	1.206s
+?   	tomatolive/internal/domain/payment	[no test files]
+=== RUN   TestClassifyBoundaries
+--- PASS: TestClassifyBoundaries (0.00s)
+=== RUN   TestDispatchableSeparatesHeartbeatFromGoodPosition
+--- PASS: TestDispatchableSeparatesHeartbeatFromGoodPosition (0.00s)
+=== RUN   TestKnownOfflineNeverFromMissingData
+--- PASS: TestKnownOfflineNeverFromMissingData (0.00s)
+PASS
+ok  	tomatolive/internal/domain/presence	1.046s
+=== RUN   TestExponentialBackoff
+--- PASS: TestExponentialBackoff (0.00s)
+PASS
+ok  	tomatolive/internal/infrastructure/jobs	1.047s
+=== RUN   TestIdempotencyKeyUniqueAndDeferredFK
+--- PASS: TestIdempotencyKeyUniqueAndDeferredFK (2.26s)
+=== RUN   TestOrderEventSeqAndPublicVersion
+--- PASS: TestOrderEventSeqAndPublicVersion (0.73s)
+=== RUN   TestPaymentLedgerConstraints
+--- PASS: TestPaymentLedgerConstraints (1.78s)
+=== RUN   TestOrderStateChecks
+--- PASS: TestOrderStateChecks (0.73s)
+=== RUN   TestIdentityConstraints
+--- PASS: TestIdentityConstraints (2.02s)
+=== RUN   TestDispatchSchemaUniqueLiveClaimsAndOffers
+--- PASS: TestDispatchSchemaUniqueLiveClaimsAndOffers (0.94s)
+=== RUN   TestDispatchSchemaIdentityFKsAndChecks
+--- PASS: TestDispatchSchemaIdentityFKsAndChecks (1.34s)
+=== RUN   TestDispatchJobConstraints
+--- PASS: TestDispatchJobConstraints (0.80s)
+=== RUN   TestMigrateFreshIdempotentAndComplete
+--- PASS: TestMigrateFreshIdempotentAndComplete (1.13s)
+=== RUN   TestPendingBeforeMigrate
+--- PASS: TestPendingBeforeMigrate (0.72s)
+=== RUN   TestMigrateConcurrentAdvisoryLock
+--- PASS: TestMigrateConcurrentAdvisoryLock (0.69s)
+=== RUN   TestMigrateDetectsEditedMigration
+--- PASS: TestMigrateDetectsEditedMigration (1.36s)
+=== RUN   TestLoadMigrationsRejectsGaps
+--- PASS: TestLoadMigrationsRejectsGaps (0.00s)
+=== RUN   TestMigrateUpgradeFromBatch1Schema
+--- PASS: TestMigrateUpgradeFromBatch1Schema (0.75s)
+=== RUN   TestMigrateUpgradeFromBatch2Schema
+--- PASS: TestMigrateUpgradeFromBatch2Schema (1.65s)
+=== RUN   TestMigrateUpgradeFromBatch3Schema
+--- PASS: TestMigrateUpgradeFromBatch3Schema (0.96s)
+=== RUN   TestMigrateUpgradeFromBatch4Schema
+--- PASS: TestMigrateUpgradeFromBatch4Schema (2.10s)
+PASS
+ok  	tomatolive/internal/infrastructure/postgres	27.059s
+?   	tomatolive/internal/infrastructure/redis	[no test files]
+=== RUN   TestReportViolationAndPendingSemantics
+--- PASS: TestReportViolationAndPendingSemantics (0.00s)
+PASS
+ok  	tomatolive/internal/invariantcheck	1.053s
+?   	tomatolive/internal/jsonx	[no test files]
+?   	tomatolive/internal/simulator	[no test files]
+?   	tomatolive/internal/testutil	[no test files]
+=== RUN   TestOpenAPIMatchesRouteTable
+    openapi_test.go:97: documented operations: 17
+--- PASS: TestOpenAPIMatchesRouteTable (0.03s)
+=== RUN   TestOpenAPIRefsResolveAndErrorsUseEnvelope
+--- PASS: TestOpenAPIRefsResolveAndErrorsUseEnvelope (0.05s)
+=== RUN   TestErrorEnvelopeAndAuthPolicy
+--- PASS: TestErrorEnvelopeAndAuthPolicy (4.43s)
+=== RUN   TestEvalHookDisabledIsPlain404
+--- PASS: TestEvalHookDisabledIsPlain404 (0.00s)
+=== RUN   TestEvalHookExactShape
+--- PASS: TestEvalHookExactShape (0.00s)
+=== RUN   TestEvalHookSeedFailureReportsNothing
+--- PASS: TestEvalHookSeedFailureReportsNothing (0.00s)
+=== RUN   TestHealth
+--- PASS: TestHealth (0.00s)
+=== RUN   TestDocsAndSpecServed
+--- PASS: TestDocsAndSpecServed (0.00s)
+=== RUN   TestCORSAllowlist
+--- PASS: TestCORSAllowlist (0.00s)
+PASS
+ok  	tomatolive/internal/transport/http	11.899s
+=== RUN   TestReadSSEPreservesIDsOrderingAndMultilineData
+--- PASS: TestReadSSEPreservesIDsOrderingAndMultilineData (0.00s)
+PASS
+ok  	tomatolive/internal/verification	1.037s
+?   	tomatolive/internal/worker	[no test files]
+?   	tomatolive/migrations	[no test files]
+=== RUN   TestOSRMAdapterCoordinateUnitsAndFallback
+--- PASS: TestOSRMAdapterCoordinateUnitsAndFallback (0.05s)
+=== RUN   TestOSRMTimeoutFallsBack
+--- PASS: TestOSRMTimeoutFallsBack (0.10s)
+PASS
+ok  	tomatolive/spikes/osrm	1.189s
+=== RUN   TestDispatchRaceScenarios
+    race_harness_test.go:18: PENDING: set TOMATO_TEST_BASE_URL to an isolated P1 deployment
+--- SKIP: TestDispatchRaceScenarios (0.00s)
+PASS
+ok  	tomatolive/tests/blackbox	1.061s
+=== RUN   TestConcurrentAcceptsSameOffer
+--- PASS: TestConcurrentAcceptsSameOffer (2.74s)
+=== RUN   TestAcceptVersusExpiryAtDeadline
+    assignment_concurrency_test.go:112: boundary races: 3 accepted, 7 expired
+--- PASS: TestAcceptVersusExpiryAtDeadline (7.54s)
+=== RUN   TestAcceptAcquiringLocksAfterDeadlineIsExpired
+--- PASS: TestAcceptAcquiringLocksAfterDeadlineIsExpired (1.97s)
+=== RUN   TestConcurrentOldAndNewOfferAccepts
+--- PASS: TestConcurrentOldAndNewOfferAccepts (2.58s)
+=== RUN   TestCancelVersusAccept
+    assignment_concurrency_test.go:225: cancel vs accept: accept first in 3/10
+--- PASS: TestCancelVersusAccept (4.30s)
+=== RUN   TestPickupVersusRevoke
+    assignment_concurrency_test.go:269: pickup vs revoke: pickup won 2/10
+--- PASS: TestPickupVersusRevoke (2.33s)
+=== RUN   TestCancelVersusPickup
+--- PASS: TestCancelVersusPickup (2.21s)
+=== RUN   TestConcurrentDuplicateDelivery
+--- PASS: TestConcurrentDuplicateDelivery (1.02s)
+=== RUN   TestAcceptAssignsReservedSlotAndBuildsStops
+--- PASS: TestAcceptAssignsReservedSlotAndBuildsStops (0.97s)
+=== RUN   TestAcceptAfterDeadlineExpiresAndRedispatches
+--- PASS: TestAcceptAfterDeadlineExpiresAndRedispatches (1.74s)
+=== RUN   TestDeclineReleasesAndRedispatches
+--- PASS: TestDeclineReleasesAndRedispatches (1.13s)
+=== RUN   TestThreeSuccessiveOffersSequenceAndVersions
+--- PASS: TestThreeSuccessiveOffersSequenceAndVersions (1.78s)
+=== RUN   TestPickupDeliveryReleaseAndStopPlan
+--- PASS: TestPickupDeliveryReleaseAndStopPlan (1.02s)
+=== RUN   TestAdminProvisionAndLogin
+--- PASS: TestAdminProvisionAndLogin (30.42s)
+=== RUN   TestCancellationRules
+=== RUN   TestCancellationRules/unpaid_cancel_by_owner,_repeat_is_a_no-op
+=== RUN   TestCancellationRules/restaurant_and_admin_may_cancel;_others_may_not
+=== RUN   TestCancellationRules/cancel_after_pickup_and_after_delivery_is_rejected
+=== RUN   TestCancellationRules/paid_cancel_refunds_the_applied_receipt_exactly_once
+=== RUN   TestCancellationRules/late_payment_does_not_resurrect_a_cancelled_order
+--- PASS: TestCancellationRules (1.06s)
+    --- PASS: TestCancellationRules/unpaid_cancel_by_owner,_repeat_is_a_no-op (0.08s)
+    --- PASS: TestCancellationRules/restaurant_and_admin_may_cancel;_others_may_not (0.10s)
+    --- PASS: TestCancellationRules/cancel_after_pickup_and_after_delivery_is_rejected (0.06s)
+    --- PASS: TestCancellationRules/paid_cancel_refunds_the_applied_receipt_exactly_once (0.13s)
+    --- PASS: TestCancellationRules/late_payment_does_not_resurrect_a_cancelled_order (0.09s)
+=== RUN   TestAutoCancelTimers
+--- PASS: TestAutoCancelTimers (1.08s)
+=== RUN   TestAutoCancelDisabledInEval
+--- PASS: TestAutoCancelDisabledInEval (0.62s)
+=== RUN   TestPickupKeepsCapacityUntilDelivery
+--- PASS: TestPickupKeepsCapacityUntilDelivery (1.22s)
+=== RUN   TestCohortIsolationGhostRiders
+--- PASS: TestCohortIsolationGhostRiders (0.96s)
+=== RUN   TestZeroRiderCohortFallbackGenuinePingOnly
+--- PASS: TestZeroRiderCohortFallbackGenuinePingOnly (0.97s)
+=== RUN   TestDispatchGlobalCoordinates
+=== RUN   TestDispatchGlobalCoordinates/51.5074,-0.1278
+=== RUN   TestDispatchGlobalCoordinates/-33.8688,151.2093
+=== RUN   TestDispatchGlobalCoordinates/-17.7134,179.9
+--- PASS: TestDispatchGlobalCoordinates (2.37s)
+    --- PASS: TestDispatchGlobalCoordinates/51.5074,-0.1278 (0.82s)
+    --- PASS: TestDispatchGlobalCoordinates/-33.8688,151.2093 (0.86s)
+    --- PASS: TestDispatchGlobalCoordinates/-17.7134,179.9 (0.69s)
+=== RUN   TestConcurrentSameKeyCreates
+    concurrency_test.go:92: same-key creates: requests=100 all_201=100 distinct_orders=1 orders=1 idempotency=1 events=1 outbox=1
+--- PASS: TestConcurrentSameKeyCreates (1.08s)
+=== RUN   TestConcurrentSameKeyDifferentPayloads
+    concurrency_test.go:129: mixed payloads: winner_201=30 loser_409=30 orders=1
+--- PASS: TestConcurrentSameKeyDifferentPayloads (1.06s)
+=== RUN   TestConcurrentEquivalentPayloads
+--- PASS: TestConcurrentEquivalentPayloads (1.27s)
+=== RUN   TestConcurrentDistinctCreates
+--- PASS: TestConcurrentDistinctCreates (1.75s)
+=== RUN   TestConcurrentDuplicateWebhooks
+    concurrency_test.go:210: duplicate webhooks: requests=50 fresh=1 duplicate=49 events=1 receipts=1
+--- PASS: TestConcurrentDuplicateWebhooks (0.98s)
+=== RUN   TestConcurrentDistinctPaymentEvents
+    concurrency_test.go:243: distinct events: requests=20 applied=1 extra=19 refunds_completed=19 net=499.00
+--- PASS: TestConcurrentDistinctPaymentEvents (1.49s)
+=== RUN   TestConcurrentPaymentVersusCancel
+    concurrency_test.go:288: payment vs cancel: rounds=25 pay_first=22 cancel_first=3 net_nonzero=0
+--- PASS: TestConcurrentPaymentVersusCancel (2.29s)
+=== RUN   TestConcurrentAcceptVersusPayment
+    concurrency_test.go:327: accept vs payment: rounds=25 accepted=23 payment_required=2 unpaid_accepted=0
+--- PASS: TestConcurrentAcceptVersusPayment (1.67s)
+=== RUN   TestConcurrentCancelsRefundOnce
+--- PASS: TestConcurrentCancelsRefundOnce (0.93s)
+=== RUN   TestDeterministicPaymentRaceOrderings
+=== RUN   TestDeterministicPaymentRaceOrderings/accept_then_payment:_accept_rejected,_payment_applies
+=== RUN   TestDeterministicPaymentRaceOrderings/payment_then_accept:_both_succeed
+=== RUN   TestDeterministicPaymentRaceOrderings/cancel_then_payment:_late_payment_refunded,_no_resurrection
+=== RUN   TestDeterministicPaymentRaceOrderings/payment_then_cancel:_applied_receipt_refunded
+--- PASS: TestDeterministicPaymentRaceOrderings (1.06s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/accept_then_payment:_accept_rejected,_payment_applies (0.15s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/payment_then_accept:_both_succeed (0.09s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/cancel_then_payment:_late_payment_refunded,_no_resurrection (0.08s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/payment_then_cancel:_applied_receipt_refunded (0.15s)
+=== RUN   TestConcurrentDispatchJobsSameOrder
+--- PASS: TestConcurrentDispatchJobsSameOrder (0.95s)
+=== RUN   TestOrdersCompeteForRiderCapacity
+--- PASS: TestOrdersCompeteForRiderCapacity (4.91s)
+=== RUN   TestConcurrentReservationsLastFreeSlot
+--- PASS: TestConcurrentReservationsLastFreeSlot (1.40s)
+=== RUN   TestReservationLockWaitFallsThroughToNextRider
+--- PASS: TestReservationLockWaitFallsThroughToNextRider (1.36s)
+=== RUN   TestWorkerCrashBeforeReservationCommit
+--- PASS: TestWorkerCrashBeforeReservationCommit (0.80s)
+=== RUN   TestWorkerCrashAfterReservationCommitBeforeAck
+--- PASS: TestWorkerCrashAfterReservationCommitBeforeAck (1.10s)
+=== RUN   TestReadyDispatchesNearestFreshRider
+--- PASS: TestReadyDispatchesNearestFreshRider (0.70s)
+=== RUN   TestNearestUnavailableNextEligibleChosen
+=== RUN   TestNearestUnavailableNextEligibleChosen/nearest_full
+=== RUN   TestNearestUnavailableNextEligibleChosen/nearest_offline_(heartbeat_61s_old)
+=== RUN   TestNearestUnavailableNextEligibleChosen/nearest_unknown_(no_Redis_record)
+=== RUN   TestNearestUnavailableNextEligibleChosen/nearest_stale_trustworthy_GPS_(poor_fixes_only)
+=== RUN   TestNearestUnavailableNextEligibleChosen/nearest_service_disabled
+--- PASS: TestNearestUnavailableNextEligibleChosen (4.54s)
+    --- PASS: TestNearestUnavailableNextEligibleChosen/nearest_full (0.97s)
+    --- PASS: TestNearestUnavailableNextEligibleChosen/nearest_offline_(heartbeat_61s_old) (1.02s)
+    --- PASS: TestNearestUnavailableNextEligibleChosen/nearest_unknown_(no_Redis_record) (0.82s)
+    --- PASS: TestNearestUnavailableNextEligibleChosen/nearest_stale_trustworthy_GPS_(poor_fixes_only) (0.93s)
+    --- PASS: TestNearestUnavailableNextEligibleChosen/nearest_service_disabled (0.79s)
+=== RUN   TestNoCandidateRetriesSameGeneration
+--- PASS: TestNoCandidateRetriesSameGeneration (0.85s)
+=== RUN   TestOfferExpiryRedispatchesUntriedThenReuses
+--- PASS: TestOfferExpiryRedispatchesUntriedThenReuses (3.83s)
+=== RUN   TestCancelReleasesPendingOffer
+--- PASS: TestCancelReleasesPendingOffer (1.07s)
+=== RUN   TestReadyAtomicWithDispatchJob
+--- PASS: TestReadyAtomicWithDispatchJob (0.85s)
+=== RUN   TestEvalHookEvaluatorScale
+    eval_hook_test.go:68: provisioned 100/10/200 in 162.179489ms
+--- PASS: TestEvalHookEvaluatorScale (0.96s)
+=== RUN   TestEvalTokensRoleAndOwnership
+--- PASS: TestEvalTokensRoleAndOwnership (0.65s)
+=== RUN   TestEvalCohortIsolationAndGlobalCoordinates
+--- PASS: TestEvalCohortIsolationAndGlobalCoordinates (0.81s)
+=== RUN   TestEvalSeedFailureRedisDownLeavesNoActors
+--- PASS: TestEvalSeedFailureRedisDownLeavesNoActors (0.84s)
+=== RUN   TestEvalSeedFailureCleansRedisAndDB
+--- PASS: TestEvalSeedFailureCleansRedisAndDB (0.61s)
+=== RUN   TestSeedingCohortTokensRejected
+--- PASS: TestSeedingCohortTokensRejected (0.60s)
+=== RUN   TestEvalHookDisabledInNormalMode
+--- PASS: TestEvalHookDisabledInNormalMode (0.55s)
+=== RUN   TestP1InvariantSQLDetectsInjectedViolations
+    invariants_negative_test.go:93: detected 9/9 injected violation classes: map[D04 offer lifetime is not the 30 s contract:1 D06 offer audit events that bumped the public version:1 D08 offers to a rider outside the restaurant cohort (non-fallback):2 I05 PENDING offers without exactly one matching RESERVED claim:1 I08 PENDING offers on orders that are not READY+PAID:1 I08 terminal orders holding a live claim:1 I10 PENDING offers without their EXPIRE_OFFER job due by the deadline:1 I10 READY orders without a dispatch job for their current generation:1 I10 released claims without a durable wake event:1 I13 offers or jobs ahead of their order generation:1]
+--- PASS: TestP1InvariantSQLDetectsInjectedViolations (1.15s)
+=== RUN   TestP1AssignmentInvariantSQLDetectsInjectedViolations
+    invariants_negative_test.go:188: detected 11/11 injected batch-4 violation classes
+--- PASS: TestP1AssignmentInvariantSQLDetectsInjectedViolations (2.67s)
+=== RUN   TestP1WakeInvariantSQLDetectsInjectedViolations
+    invariants_negative_test.go:250: detected: map[W01 release wakes that disagree with their claim (rider, reason, released):1 W02 RECONNECT wakes with a claim, or release wakes without one:1 W03 CONSUMED wakes whose scheduled job is not a DISPATCH_ORDER job:1 W05 finished wakes without an outcome reason:1]
+--- PASS: TestP1WakeInvariantSQLDetectsInjectedViolations (1.00s)
+=== RUN   TestStrictSessionOutOfOrderSequence
+--- PASS: TestStrictSessionOutOfOrderSequence (0.78s)
+=== RUN   TestOldSessionRejectedAfterRotation
+--- PASS: TestOldSessionRejectedAfterRotation (0.94s)
+=== RUN   TestNoCacheBootstrapFromJWT
+--- PASS: TestNoCacheBootstrapFromJWT (0.57s)
+=== RUN   TestRotateHydrateInterleaving
+--- PASS: TestRotateHydrateInterleaving (8.47s)
+=== RUN   TestRedisFlushAndRecovery
+--- PASS: TestRedisFlushAndRecovery (0.96s)
+=== RUN   TestStationaryPingsKeepOnlineWithoutSQLWrites
+--- PASS: TestStationaryPingsKeepOnlineWithoutSQLWrites (4.48s)
+=== RUN   TestPoorAccuracyIsHeartbeatOnly
+--- PASS: TestPoorAccuracyIsHeartbeatOnly (0.59s)
+=== RUN   TestSweeperRemovesStaleKeepsEvidence
+--- PASS: TestSweeperRemovesStaleKeepsEvidence (0.62s)
+=== RUN   TestLocationRedisDown
+--- PASS: TestLocationRedisDown (1.23s)
+=== RUN   TestSessionSequenceStateNotResurrected
+--- PASS: TestSessionSequenceStateNotResurrected (0.65s)
+=== RUN   TestColdHydrateUnderLockContentionFailsClosed
+--- PASS: TestColdHydrateUnderLockContentionFailsClosed (2.68s)
+=== RUN   TestOffersPollUsesPendingIndex
+    offers_read_test.go:76: offers poll plan:
+        Sort  (cost=8.16..8.16 rows=1 width=40) (actual time=0.061..0.061 rows=1 loops=1)
+          Sort Key: created_at, id
+          Sort Method: quicksort  Memory: 25kB
+          Buffers: shared hit=2
+          ->  Index Scan using ix_offers_rider_pending on offers  (cost=0.14..8.15 rows=1 width=40) (actual time=0.027..0.028 rows=1 loops=1)
+                Index Cond: (rider_id = 'fbcb99dd-1dff-4994-88e8-2528b9e33073'::uuid)
+                Filter: (expires_at > clock_timestamp())
+                Buffers: shared hit=2
+        Planning:
+          Buffers: shared hit=6
+        Planning Time: 0.292 ms
+        Execution Time: 0.130 ms
+--- PASS: TestOffersPollUsesPendingIndex (4.18s)
+=== RUN   TestCreateOrderPersistsCanonicalOrder
+--- PASS: TestCreateOrderPersistsCanonicalOrder (4.93s)
+=== RUN   TestCreateIdempotency
+=== RUN   TestCreateIdempotency/identical_retry_replays_the_original_response
+=== RUN   TestCreateIdempotency/equivalent_normalized_request_replays
+=== RUN   TestCreateIdempotency/conflicting_retry_is_409
+=== RUN   TestCreateIdempotency/keys_are_customer-scoped
+--- PASS: TestCreateIdempotency (1.95s)
+    --- PASS: TestCreateIdempotency/identical_retry_replays_the_original_response (0.01s)
+    --- PASS: TestCreateIdempotency/equivalent_normalized_request_replays (0.01s)
+    --- PASS: TestCreateIdempotency/conflicting_retry_is_409 (0.01s)
+    --- PASS: TestCreateIdempotency/keys_are_customer-scoped (0.02s)
+=== RUN   TestCreateValidation
+--- PASS: TestCreateValidation (0.67s)
+=== RUN   TestCreateRollsBackOnFailure
+--- PASS: TestCreateRollsBackOnFailure (0.58s)
+=== RUN   TestGetOrderAuthorization
+--- PASS: TestGetOrderAuthorization (0.59s)
+=== RUN   TestStatusTransitionsAndPaidGate
+--- PASS: TestStatusTransitionsAndPaidGate (0.82s)
+=== RUN   TestEvalStatusAliases
+--- PASS: TestEvalStatusAliases (0.64s)
+=== RUN   TestWebhookSignatureAndFreshness
+--- PASS: TestWebhookSignatureAndFreshness (0.65s)
+=== RUN   TestWebhookDedupConflictAndAmountCorrection
+--- PASS: TestWebhookDedupConflictAndAmountCorrection (0.76s)
+=== RUN   TestDistinctPaymentsAndRefunds
+--- PASS: TestDistinctPaymentsAndRefunds (0.79s)
+=== RUN   TestRefundRetriesAfterProviderFailure
+--- PASS: TestRefundRetriesAfterProviderFailure (0.77s)
+=== RUN   TestRefundRecoversFromWorkerInterruption
+--- PASS: TestRefundRecoversFromWorkerInterruption (0.67s)
+=== RUN   TestRefundDuplicateJobsAreIdempotent
+--- PASS: TestRefundDuplicateJobsAreIdempotent (0.89s)
+=== RUN   TestReconcilerRestoresMissingAndDeadDispatchJobs
+--- PASS: TestReconcilerRestoresMissingAndDeadDispatchJobs (1.62s)
+=== RUN   TestReconcilerRepairsMissingAndOverdueExpiry
+--- PASS: TestReconcilerRepairsMissingAndOverdueExpiry (2.79s)
+=== RUN   TestReconcilerRestoresMissingWakeAndRefundWork
+--- PASS: TestReconcilerRestoresMissingWakeAndRefundWork (1.36s)
+=== RUN   TestOfflineRevokeBeforePickup
+--- PASS: TestOfflineRevokeBeforePickup (1.83s)
+=== RUN   TestOfflineRevokeNeverWithoutKnownStaleEvidence
+--- PASS: TestOfflineRevokeNeverWithoutKnownStaleEvidence (2.26s)
+=== RUN   TestWakeSchedulesOldestEligibleWithinRadius
+--- PASS: TestWakeSchedulesOldestEligibleWithinRadius (1.37s)
+=== RUN   TestWakeRetriesWhileCandidateRunningOrLocked
+--- PASS: TestWakeRetriesWhileCandidateRunningOrLocked (1.83s)
+=== RUN   TestConcurrentDeliveriesRefillFromWaitingBacklog
+    wake_test.go:282: distinct jobs scheduled by 19 consumed wakes: 19
+    wake_test.go:287: fast path (wakes only): 19/20 slots refilled; 19 wakes consumed
+    wake_test.go:299: delivery wakes CONSUMED:SCHEDULED = 19
+    wake_test.go:299: delivery wakes OBSOLETE:RIDER_FULL = 1
+--- PASS: TestConcurrentDeliveriesRefillFromWaitingBacklog (11.37s)
+=== RUN   TestReconnectEmitsCoalescedWakeHint
+--- PASS: TestReconnectEmitsCoalescedWakeHint (0.80s)
+=== RUN   TestWakeFailureRetryDeadAndLeaseExpiry
+--- PASS: TestWakeFailureRetryDeadAndLeaseExpiry (1.27s)
+=== RUN   TestConcurrentWakesScheduleDistinctJobs
+--- PASS: TestConcurrentWakesScheduleDistinctJobs (1.47s)
+PASS
+ok  	tomatolive/tests/integration	191.631s
+=== RUN   TestRandomLegalAndIllegalSequencesPreserveReferenceInvariants
+--- PASS: TestRandomLegalAndIllegalSequencesPreserveReferenceInvariants (0.01s)
+=== RUN   TestReferenceModelKnownLegalLifecycle
+--- PASS: TestReferenceModelKnownLegalLifecycle (0.00s)
+PASS
+ok  	tomatolive/tests/property	1.103s
+=== RUN   TestMetricsPreserveWorkloadAccountingAndPhaseLatencies
+--- PASS: TestMetricsPreserveWorkloadAccountingAndPhaseLatencies (0.00s)
+=== RUN   TestConfigValidation
+--- PASS: TestConfigValidation (0.00s)
+=== RUN   TestOrderGenerationIsReproducible
+--- PASS: TestOrderGenerationIsReproducible (0.00s)
+=== RUN   TestWebhookSignatureUsesExactRawBytes
+--- PASS: TestWebhookSignatureUsesExactRawBytes (0.00s)
+=== RUN   TestClientSendsBearerIdempotencyAndSignature
+--- PASS: TestClientSendsBearerIdempotencyAndSignature (0.01s)
+=== RUN   TestMetricsStatusAndQuantiles
+--- PASS: TestMetricsStatusAndQuantiles (0.00s)
+PASS
+ok  	tomatolive/tests/simulator	1.137s
+exit=0

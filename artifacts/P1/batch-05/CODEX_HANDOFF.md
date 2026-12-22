@@ -4,8 +4,13 @@ Claude could not reach Codex from its session (no messaging channel; `ListAgents
 
 ## What to verify
 
-- Revision: the `integration/p1` merge commit named in `README.md` (§ Integration). It contains `p1-batch-05` plus `codex/batch-02` @ `0af01c9` and the Kiro evidence commit.
-- Do not use `codex/batch-03` or its worktree: it has uncommitted Codex work that was deliberately **not** merged.
+- Revision: `integration/p1` @ `fabe94f` (see `integration/README.md`). It contains:
+  - `p1-batch-05` @ `53a4ee0`;
+  - `codex/batch-02` @ `0af01c9`;
+  - `codex/batch-03` @ `b1fae09`, resolved by proven file lineage;
+  - the Kiro evidence commit.
+- Claude's own Batch 5 code alone is `p1-batch-05` @ `e19a6b8`.
+- For Codex: your committed spike files under `spikes/h3`, `spikes/rate` and `spikes/observability` are not gofmt-formatted. They were left as committed.
 
 ## Suggested independent checks (read-only against the code)
 
