@@ -127,3 +127,39 @@ func TestLocationAccuracyFilter(t *testing.T) {
 		}
 	}
 }
+
+func TestRoutingAndSupportConfig(t *testing.T) {
+	defaults := base()
+	cases := []struct {
+		name string
+		env  map[string]string
+		ok   bool
+	}{
+		{"defaults", nil, true},
+		{"osrm self-hosted", map[string]string{"ROUTING_PROVIDER": "osrm", "OSRM_URL": "http://osrm:5000"}, true},
+		{"osrm missing url", map[string]string{"ROUTING_PROVIDER": "osrm"}, false},
+		{"osrm public demo refused", map[string]string{"ROUTING_PROVIDER": "osrm", "OSRM_URL": "https://router.project-osrm.org"}, false},
+		{"bad provider", map[string]string{"ROUTING_PROVIDER": "google"}, false},
+		{"osrm timeout bounds", map[string]string{"OSRM_TIMEOUT_MS": "10"}, false},
+		{"anthropic needs key", map[string]string{"SUPPORT_PROVIDER": "anthropic"}, false},
+		{"anthropic with key", map[string]string{"SUPPORT_PROVIDER": "anthropic", "ANTHROPIC_API_KEY": "k"}, true},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			env := map[string]string{}
+			for k, v := range defaults {
+				env[k] = v
+			}
+			for k, v := range c.env {
+				env[k] = v
+			}
+			cfg, err := LoadFrom(func(k string) string { return env[k] })
+			if (err == nil) != c.ok {
+				t.Fatalf("err=%v want ok=%v", err, c.ok)
+			}
+			if err == nil && strings.Contains(cfg.String(), "ANTHROPIC") {
+				t.Fatal("secrets must not appear in String()")
+			}
+		})
+	}
+}

@@ -30,10 +30,15 @@ import (
 	"tomatolive/internal/application/orders"
 	"tomatolive/internal/application/payments"
 	"tomatolive/internal/application/recovery"
+	"tomatolive/internal/application/relay"
+	"tomatolive/internal/application/support"
+	"tomatolive/internal/application/tracking"
 	"tomatolive/internal/application/wake"
 	"tomatolive/internal/config"
 	"tomatolive/internal/domain/eta"
+	anthropicx "tomatolive/internal/infrastructure/anthropic"
 	"tomatolive/internal/infrastructure/jobs"
+	"tomatolive/internal/infrastructure/osrm"
 	"tomatolive/internal/infrastructure/postgres"
 	redisx "tomatolive/internal/infrastructure/redis"
 	httpapi "tomatolive/internal/transport/http"
@@ -156,6 +161,9 @@ type app struct {
 	locCache *redisx.Location
 	wake     *wake.Service
 	recovery *recovery.Service
+	tracking *tracking.Service
+	relay    *relay.Service
+	support  *support.Service
 }
 
 // services builds the use cases from validated config.
@@ -167,10 +175,11 @@ func services(cfg config.Config, pool *pgxpool.Pool, rdb *redis.Client, tokens *
 	if cfg.AutoCancelUnaccepted {
 		unaccepted = cfg.AutoCancelUnacceptedAfter
 	}
+	etaParams := eta.Params{PrepEstimate: cfg.PrepEstimate, DispatchAllowance: cfg.DispatchAllowance, PickupDwell: cfg.PickupDwell,
+		DropoffDwell: cfg.DropoffDwell, PromiseBuffer: cfg.PromiseBuffer, RoadFactor: cfg.RoadFactor, SpeedMPS: cfg.CitySpeedMPS}
 	orderSvc := &orders.Service{Store: &postgres.OrderStore{Pool: pool}, Log: log, Cfg: orders.Config{
 		EvalMode: cfg.EvalMode, AutoCancelUnpaidAfter: unpaid, DispatchAvailable: true,
-		ETA: eta.Params{PrepEstimate: cfg.PrepEstimate, DispatchAllowance: cfg.DispatchAllowance, PickupDwell: cfg.PickupDwell,
-			PromiseBuffer: cfg.PromiseBuffer, RoadFactor: cfg.RoadFactor, SpeedMPS: cfg.CitySpeedMPS},
+		ETA: etaParams,
 	}}
 	store := &postgres.PaymentStore{Pool: pool}
 	paySvc := &payments.Service{Store: store, Log: log, Cfg: payments.Config{
@@ -185,8 +194,22 @@ func services(cfg config.Config, pool *pgxpool.Pool, rdb *redis.Client, tokens *
 	wakeSvc := &wake.Service{Store: wakeStore, Locator: loc, Log: log,
 		RadiusKm: cfg.DispatchRadiiKm[len(cfg.DispatchRadiiKm)-1]}
 	recSvc := &recovery.Service{Store: &postgres.RecoveryStore{Pool: pool}, Expirer: dispSvc, Log: log}
+	trackSvc := &tracking.Service{Orders: orderSvc, Store: &postgres.TrackingStore{Pool: pool}, Presence: loc, ETA: etaParams,
+		Log: log, RecordPredictions: cfg.ETAPredictions}
+	if cfg.RoutingProvider == "osrm" {
+		// Optional self-hosted OSRM; any failure falls back to the heuristic.
+		trackSvc.Router = &osrm.Client{BaseURL: cfg.OSRMURL, Timeout: cfg.OSRMTimeout}
+	}
+	relaySvc := &relay.Service{Store: &postgres.OutboxStore{Pool: pool}, Publisher: &redisx.Publisher{Client: rdb}, Log: log}
+	supSvc := &support.Service{Orders: orderSvc, Tracking: trackSvc, Store: &postgres.TrackingStore{Pool: pool},
+		Timeout: cfg.SupportTimeout, ETA: etaParams, Log: log}
+	if cfg.SupportProvider == "anthropic" {
+		// Optional model routing; answers stay template-composed and fall back
+		// deterministically on any provider failure.
+		supSvc.Provider = anthropicx.New(anthropicx.Config{APIKey: string(cfg.AnthropicAPIKey), Model: cfg.SupportModel, Timeout: cfg.SupportTimeout})
+	}
 	return app{orders: orderSvc, payments: paySvc, refunder: refunder, location: locSvc, dispatch: dispSvc, locCache: loc,
-		wake: wakeSvc, recovery: recSvc}
+		wake: wakeSvc, recovery: recSvc, tracking: trackSvc, relay: relaySvc, support: supSvc}
 }
 
 func openDB(ctx context.Context, cfg config.Config) (*pgxpool.Pool, error) {
@@ -231,6 +254,11 @@ func runWorker() error {
 	w := &jobs.Worker{Queue: &jobs.Queue{Pool: pool}, Handlers: worker.Handlers(a.orders, a.refunder, a.dispatch),
 		Concurrency: cfg.WorkerConcurrency, Poll: 200 * time.Millisecond, Lease: 30 * time.Second, Log: log}
 	sweepDone, revokeDone, wakeDone, recDone := make(chan struct{}), make(chan struct{}), make(chan struct{}), make(chan struct{})
+	relayDone := make(chan struct{})
+	go func() {
+		defer close(relayDone)
+		worker.RunRelay(ctx, a.relay, 100*time.Millisecond, log)
+	}()
 	go func() {
 		defer close(wakeDone)
 		worker.RunWaker(ctx, a.wake, 200*time.Millisecond, log)
@@ -252,6 +280,7 @@ func runWorker() error {
 	<-revokeDone
 	<-wakeDone
 	<-recDone
+	<-relayDone
 	log.Info("worker stopped")
 	return err
 }
@@ -295,7 +324,15 @@ func runAPI() error {
 		log.Warn("EVAL_MODE=true: evaluator actor hook is enabled; use only in an isolated environment")
 	}
 	a := services(cfg, pool, rdb, tokens, log)
-	handler, _ := httpapi.New(httpapi.Deps{
+	hub := &redisx.Hub{Client: rdb}
+	hubDone := make(chan struct{})
+	go func() {
+		defer close(hubDone)
+		hub.Run(ctx)
+	}()
+	defer func() { <-hubDone }()
+	handler, apiSrv := httpapi.New(httpapi.Deps{
+		Tracking: a.tracking, Bus: hub, Support: supportAdapter{a.support},
 		Log: log, Auth: authSvc, Eval: evalSvc, EvalMode: cfg.EvalMode,
 		Orders: a.orders, Payments: a.payments, Location: a.location, Dispatch: a.dispatch, CORSOrigins: cfg.CORSAllowedOrigins,
 		Postgres:       httpapi.PingFunc(pool.Ping),
@@ -313,6 +350,7 @@ func runAPI() error {
 		MaxHeaderBytes:    32 << 10,
 		ErrorLog:          slog.NewLogLogger(log.Handler(), slog.LevelWarn),
 	}
+	srv.RegisterOnShutdown(apiSrv.CloseStreams)
 	errc := make(chan error, 1)
 	go func() {
 		log.Info("listening", "addr", cfg.HTTPAddr)
@@ -334,4 +372,11 @@ func runAPI() error {
 	}
 	log.Info("shutdown complete")
 	return nil
+}
+
+// supportAdapter maps the transport request to the support use case.
+type supportAdapter struct{ s *support.Service }
+
+func (a supportAdapter) Ask(ctx context.Context, p orders.Principal, r httpapi.SupportRequest) (any, error) {
+	return a.s.Ask(ctx, p, support.Request{OrderID: r.OrderID, Question: r.Question})
 }

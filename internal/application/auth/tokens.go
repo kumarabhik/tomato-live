@@ -102,6 +102,10 @@ func (t *Tokens) issue(id uuid.UUID, role Role, tokenVersion int, epoch *int64, 
 
 // Verify checks signature, algorithm, issuer, audience, expiry, subject and
 // role. It does not consult the database (see Service.Authenticate).
+// ClockLeeway is the clock-skew tolerance applied to exp/iat; a token keeps
+// authenticating until exp + ClockLeeway.
+const ClockLeeway = 30 * time.Second
+
 func (t *Tokens) Verify(token string) (uuid.UUID, Claims, error) {
 	var c Claims
 	_, err := jwt.ParseWithClaims(token, &c, func(*jwt.Token) (any, error) { return t.key, nil },
@@ -110,7 +114,7 @@ func (t *Tokens) Verify(token string) (uuid.UUID, Claims, error) {
 		jwt.WithAudience(t.audience),
 		jwt.WithExpirationRequired(),
 		jwt.WithIssuedAt(),
-		jwt.WithLeeway(30*time.Second),
+		jwt.WithLeeway(ClockLeeway),
 		jwt.WithTimeFunc(t.now),
 	)
 	if err != nil {

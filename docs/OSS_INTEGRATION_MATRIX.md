@@ -73,3 +73,12 @@ The spikes below are suitable for Codex in its own worktree. Rules:
 3. **redis_rate v10.0.1:** GCRA burst/steady behaviour against Redis 7.4.2 with `noeviction`. Write down the `Retry-After` and `Remaining` semantics.
 4. **OpenTelemetry v1.48.0 + client_golang v1.25.0:** minimal tracer/meter provider with an in-memory exporter. Confirm Go 1.26.3 module resolution and binary size delta.
 5. **VROOM v1.15.0:** a 2-vehicle, 4-shipment input with a custom matrix. Record output and solve time.
+
+## Batch 6 integration status (2026-12-22)
+
+| Component | Status | Evidence | Notes |
+|---|---|---|---|
+| OSRM (`osrm-backend`) | **Integrated as an optional provider** (`ROUTING_PROVIDER=osrm`, default `none`) | `internal/infrastructure/osrm/client_test.go` and `tests/integration/route_eta_test.go` with `TEST_OSRM_URL`, against the real engine `ghcr.io/project-osrm/osrm-backend:v6.0.0@sha256:729461bc…` | The image tag matching release v26.11.0 does not exist, so v6.0.0 is pinned by digest. Verified on a **synthetic 21×21 grid** (`deploy/osrm/make_grid.py`), not real roads; production map data (ODbL attribution) and hosting are undecided and unauthorized. Client follows Codex `spikes/osrm`. |
+| anthropic-sdk-go v2.26.0 | **Integrated as an optional provider** (`SUPPORT_PROVIDER=anthropic`, default `none`) | `internal/infrastructure/anthropic/provider_test.go` and `tests/integration/support_test.go` against **local fake Messages endpoints** | No live Anthropic call was made (no key provisioned). The model chooses intent and tools only; answers come from templates. |
+| Codex SSE parser (`internal/verification/sse.go`) | **Reused** by the SSE integration tests | `tests/integration/tracking_test.go` | Unmodified. |
+| H3, redis_rate, OpenTelemetry/Prometheus, VROOM | Not integrated (P3–P5) | Codex spikes only (`spikes/h3`, `spikes/rate`, `spikes/observability`) | Isolated experiments; not claimed as product features. |

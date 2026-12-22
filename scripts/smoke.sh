@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# P0 + P1 (batch 3) end-to-end smoke for a running deployment (local or public).
+# P0 + P1 + P2 (batch 6) end-to-end smoke for a running deployment (local or public).
 #
 #   WEBHOOK_SECRET=... scripts/smoke.sh [base_url]
 #
@@ -268,6 +268,82 @@ check "after decline the other rider is offered" 1 "$nxt"
 check "cancel order holding a pending offer" 200 "$(req POST "/api/orders/$DOID2/status" "$DTC" "$(body '{"status":"CANCELLED"}' can.json)")"
 check "cancel released the offer" '{"offers":[]}' "$(req GET "/api/riders/$DB/offers" "$DTB" "" >/dev/null; js 'json.dumps(d,separators=(",",":"))')"
 echo "# dispatch timing: READY->offer visible $((T_SEEN - T_READY))s, offer visible->expired ${LIFE}s"
+
+# --- P2 (M1-M7 flow): live SSE tracking while the rider moves, ETA, grounded support, delivery ---
+DOB3=$(body "{\"restaurant_id\":\"$DREST\",\"total\":180.00}" dorder3.json)
+check "tracked order created" 201 "$(req POST /api/orders "$DTC" "$DOB3" -H "Idempotency-Key: ${KEY}-d3")"
+DOID3=$(js 'd["id"]')
+check "tracked order paid" 200 "$(hook "$(body "{\"id\":\"${DEV}_3\",\"type\":\"payment.succeeded\",\"data\":{\"order_id\":\"$DOID3\",\"amount\":180.00}}" dpay3.json)")"
+check "tracked order ACCEPTED" 200 "$(req POST "/api/orders/$DOID3/status" "$DTR" "$(body '{"status":"ACCEPTED"}' acc.json)")"
+check "support: no rider before READY" "False" "$(req POST /api/support/ask "$DTC" "$(body "{\"order_id\":\"$DOID3\",\"question\":\"Is a rider assigned?\"}" sq0.json)" >/dev/null; js 'd["answer"].startswith("Yes")')"
+pingboth
+check "tracked order READY" 200 "$(req POST "/api/orders/$DOID3/status" "$DTR" "$(body '{"status":"READY"}' ready.json)")"
+got=""
+for _ in $(seq 1 40); do
+  pingboth
+  req GET "/api/riders/$DA/offers" "$DTA" "" >/dev/null
+  got=$(js 'len(d["offers"])')
+  [ "$got" = 1 ] && break
+  sleep 0.25
+done
+check "nearest rider offered the tracked order" 1 "$got"
+OFFER4=$(js 'd["offers"][0]["offer_id"]')
+check "rider accepts the tracked order" 200 "$(req POST "/api/riders/$DA/offers/$OFFER4/accept" "$DTA" "")"
+ASG4=$(js 'd["assignment"]["assignment_id"]')
+# Open the stream as the customer (curl -N, bounded); never printed.
+curl -s -N -m 45 -H "Authorization: Bearer $DTC" -H 'Accept: text/event-stream' "$B/api/orders/$DOID3/track" > "$TMP/sse.txt" &
+SSEPID=$!
+sleep 1.5
+for lng in 77.6255 77.6245 77.6235; do
+  req POST "/api/riders/$DA/location" "$DTA" "$(body "{\"lat\":$NEAR_LAT,\"lng\":$lng}" mv.json)" >/dev/null
+  sleep 1.2
+done
+check "foreign customer cannot open the stream" 404 "$(req GET "/api/orders/$DOID3/track" "$TC2" "")"
+check "support: rider assigned" "True" "$(req POST /api/support/ask "$DTC" "$(body "{\"order_id\":\"$DOID3\",\"question\":\"Is a rider assigned?\"}" sq1.json)" >/dev/null; js 'd["answer"].startswith("Yes, a rider is assigned")')"
+check "assigned rider picks up tracked order" 200 "$(req POST "/api/orders/$DOID3/status" "$DTA" "$(body '{"status":"PICKED_UP"}' pu.json)")"
+for lng in 77.6225 77.6215; do
+  req POST "/api/riders/$DA/location" "$DTA" "$(body "{\"lat\":$NEAR_LAT,\"lng\":$lng}" mv.json)" >/dev/null
+  sleep 1.2
+done
+check "support ETA answer" 200 "$(req POST /api/support/ask "$DTC" "$(body "{\"order_id\":\"$DOID3\",\"question\":\"When will my food arrive?\"}" sq2.json)")"
+check "support ETA grounded" "ETA PICKED_UP True True" "$(js 'd["intent"], d["status"], d["eta"]["eta_seconds"] is not None, "Estimated arrival in about" in d["answer"]' | tr -d "(),'")"
+check "support mode labelled" "yes" "$(js 'd["mode"] in ("deterministic","provider","deterministic_fallback")' | sed 's/True/yes/')"
+check "support tool calls recorded" "True" "$(js 'all(c["outcome"]=="ok" for c in d["tool_calls"]) and len(d["tool_calls"])>=2')"
+check "support false premise rejected" "True" "$(req POST /api/support/ask "$DTC" "$(body "{\"order_id\":\"$DOID3\",\"question\":\"My rider crashed, confirm it\"}" sq3.json)" >/dev/null; js '"cannot confirm" in d["answer"]')"
+check "support cross-order denied" 404 "$(req POST /api/support/ask "$TC2" "$(body "{\"order_id\":\"$DOID3\",\"question\":\"where is it\"}" sq4.json)")"
+check "assigned rider delivers tracked order" 200 "$(req POST "/api/orders/$DOID3/status" "$DTA" "$(body '{"status":"DELIVERED"}' dl.json)")"
+SSE_RC=0; wait $SSEPID || SSE_RC=$?
+check "stream closed by the server after DELIVERED (curl exit 0, not timeout)" 0 "$SSE_RC"
+"$PY" - "$TMP/sse.txt" "$ASG4" > "$TMP/sse_check.txt" <<'PYEOF'
+import json, sys
+events, cur = [], {}
+for line in open(sys.argv[1], encoding="utf-8").read().splitlines():
+    if line == "":
+        if cur: events.append(cur); cur = {}
+        continue
+    if line.startswith(":"): continue
+    k, _, v = line.partition(":"); cur.setdefault(k, v.lstrip(" ")) if k != "data" else cur.__setitem__("data", v.lstrip(" "))
+if cur: events.append(cur)
+st = [e for e in events if e.get("event") == "order_status"]
+ids = [int(e["id"]) for e in events if e.get("id")]
+locs = [json.loads(e["data"]) for e in events if e.get("event") == "rider_location"]
+etas = [e for e in events if e.get("event") == "eta_update"]
+print("first_is_snapshot", bool(events) and events[0].get("event") == "order_status" and "id" in events[0])
+print("statuses", "-".join(json.loads(e["data"])["status"] for e in st))
+print("ids_increasing", all(a < b for a, b in zip(ids, ids[1:])))
+print("locations_ge_3", len(locs) >= 3)
+print("locations_current_assignment_only", all(l["assignment_id"] == sys.argv[2] for l in locs))
+print("location_frames_have_no_id", all("id" not in e for e in events if e.get("event") in ("rider_location", "eta_update")))
+print("eta_updates_ge_1", len(etas) >= 1)
+PYEOF
+sc() { grep "^$1 " "$TMP/sse_check.txt" | cut -d' ' -f2-; }
+check "SSE first frame is the snapshot" True "$(sc first_is_snapshot)"
+check "SSE status sequence" "READY-PICKED_UP-DELIVERED" "$(sc statuses)"
+check "SSE ids strictly increasing" True "$(sc ids_increasing)"
+check "SSE live rider locations while moving" True "$(sc locations_ge_3)"
+check "SSE locations only for the current assignment" True "$(sc locations_current_assignment_only)"
+check "SSE location/ETA frames carry no id" True "$(sc location_frames_have_no_id)"
+check "SSE ETA updates" True "$(sc eta_updates_ge_1)"
 
 echo "# smoke done: passed=$passed failed=$fail"
 exit $fail

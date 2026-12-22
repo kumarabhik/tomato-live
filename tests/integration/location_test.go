@@ -339,10 +339,45 @@ func TestSweeperRemovesStaleKeepsEvidence(t *testing.T) {
 	if rdb.ZScore(ctx, redisx.PresenceKey("default"), stale.ID.String()).Err() != nil {
 		t.Fatal("presence entry dropped")
 	}
+	// Batch 6: sweeping again while the rider is still stale removes
+	// nothing and must report 0 (the count is of actual GEO removals).
+	if res, _ := s.loc.Sweep(ctx, 1000); res.GeoRemoved != 0 {
+		t.Fatalf("re-sweep of an already-removed rider must count 0: %+v", res)
+	}
 	// A fresh ping re-adds the rider; a second sweep keeps it.
 	s.mustPing(t, stale, east(100))
 	if res, _ := s.loc.Sweep(ctx, 1000); res.GeoRemoved != 0 {
 		t.Fatalf("fresh rider swept: %+v", res)
+	}
+}
+
+// Batch 6: retained known-offline evidence cannot starve the sweep. With
+// more stale riders than the batch size, one pass removes all of them from
+// GEO and reports exactly that many; the next pass reports 0.
+func TestSweeperCountsActualRemovalsBeyondBatch(t *testing.T) {
+	rdb := flushableRedis(t)
+	s := newStack(t, stackOpts{rdb: rdb})
+	ctx := context.Background()
+	const n = 7
+	for i := 0; i < n; i++ {
+		r := s.addRider(t, 1)
+		s.mustPing(t, r, east(float64(100+10*i)))
+		s.setSample(t, r.ID, "default", 700*time.Second, 700*time.Second)
+	}
+	fresh := s.addRider(t, 1)
+	s.mustPing(t, fresh, east(50))
+	res, err := s.loc.Sweep(ctx, 2) // batch smaller than the stale population
+	if err != nil || res.GeoRemoved != n {
+		t.Fatalf("one pass must remove all %d stale riders: %+v %v", n, res, err)
+	}
+	if res, _ := s.loc.Sweep(ctx, 2); res.GeoRemoved != 0 {
+		t.Fatalf("second pass must count 0: %+v", res)
+	}
+	if c := rdb.ZCard(ctx, redisx.GeoKey("default")).Val(); c != 1 {
+		t.Fatalf("only the fresh rider stays indexed, got %d", c)
+	}
+	if c := rdb.ZCard(ctx, redisx.PresenceKey("default")).Val(); c != n+1 {
+		t.Fatalf("presence evidence retained for all riders, got %d", c)
 	}
 }
 

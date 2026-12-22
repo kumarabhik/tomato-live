@@ -227,3 +227,72 @@ Alternatives rejected: wake reserving a rider directly (would duplicate I03/I04 
 Affected docs/roadmap tickets: P1-03, P1-16 … P1-19, SYSTEM wake row, README.
 Known gap found during the gate (pre-existing, P1-06, not changed here): the presence sweep re-processes members retained for 24 h on every pass, and its Lua returns 1 even when the GEO member is already gone, so `geo_removed` over-counts (968 every 5 s on the compose stack) and a scope with > 1000 retained stale members re-scans the same first 1000. Correctness is unaffected (dispatch and wake revalidate presence through Samples/Dispatchable). Proposed fix in P3 observability: count actual ZREM results and range over the GEO set.
 ```
+
+### D33: Batch 6 — route-plan ETA, outbox relay, SSE tracking, grounded support (P2-01 … P2-09)
+
+```text
+ADR / date / author: D33 / 2026-12-22 / Batch 6 coding agent (reviewed by repo owner at batch approval)
+Status: ACCEPTED (pending owner approval of Batch 6)
+Affected design section and invariant IDs: §10.1 ETA, §11 tracking, §12 support, §14 failure modes; I11, I14, I17
+Trigger: ROADMAP P2-01 … P2-09; two defects found by the new tests (below)
+```
+
+1. **Route plan (P2-01).** No schema change was needed. Batch 4's `route_stops` (one PICKUP and one DROPOFF per claim, `position`, `route_version`) is the plan.
+   - `TrackingStore.Plan` reads `route_version` and the active stops together in one REPEATABLE READ read-only transaction.
+   - Cancellation, revocation and delivery already end their claim's stops and bump `route_version` in the releasing transaction (Batch 4). The new test proves that the second order's ETA drops when the first is cancelled.
+   - Pickup keeps the claim, and so the slot (D31).
+2. **ETA (P2-02, `internal/domain/eta/live.go`).** The ETA is pure and deterministic, following the §10.1 stage table:
+   - PLACED/ACCEPTED: a rough estimate;
+   - READY without an assignment: null (`AWAITING_RIDER`);
+   - assigned: computed from the rider's last *usable* fix (younger than 60 s) through every remaining plan stop up to this order's dropoff, adding pickup dwell and the dropoff dwell of other customers' stops;
+   - terminal: none.
+   Unknown, stale or offline location gives null with an explicit reason, never a guess. `promised_at` is never recomputed. Confidence is `medium` only for fixes ≤ 15 s old. The range is [0.8×, 1.5×].
+   - *Defect fixed:* `stops_before` counted the order's **own** pickup, so a single order told the customer "1 stop before yours". It now counts only other orders' stops; the own pickup remains service time. Found by `TestTrackLifecycleSnapshotLiveStatusTerminal`. The unit test asserted the old count; it now asserts the corrected exact values (2, and 0 after cancellation).
+   - *Prediction snapshots:* new table `eta_predictions` (migration 0007). Writes are best-effort, outside business transactions, and limited to one per order per method per minute. Dispatch never reads them; outcomes stay on `orders`.
+   - *Optional road-aware legs:* `ROUTING_PROVIDER=osrm` plus `OSRM_URL` (self-hosted only; any `project-osrm.org` host is rejected).
+     - The client adapts Codex's `spikes/osrm`: 300 ms timeout, a bounded 60 s cache keyed at 1e-4°, strict leg-count and null checks.
+     - Provider legs are used only for a fresh fix and only when the leg count matches; otherwise the heuristic is used. The OSRM call happens in the read path, never inside a transaction.
+     - *Verified against the real upstream C++ engine* `ghcr.io/project-osrm/osrm-backend:v6.0.0` (digest `sha256:729461bc…`), on a **synthetic 21×21 grid** (`deploy/osrm/make_grid.py`; not real roads, no ODbL data). The matrix's `v26.11.0` tag does not exist as an image.
+     - Production road data, image choice and hosting stay undecided and unauthorized. The default is `none`.
+3. **Outbox relay (P2-03, `internal/application/relay`, worker loop every 100 ms).** Business writes already insert `order_events` and `outbox_events` in one transaction (P0). The relay works as follows:
+   - It leases rows with `FOR UPDATE SKIP LOCKED` (default batch 100, 10 s lease) and publishes with bounded concurrency (8).
+   - It acks only under its lease token; a failed publish gets capped backoff (200 ms → 5 s).
+   - A crash after publish but before ack republishes the same `event_id` after lease expiry, so delivery is at-least-once. Consumers deduplicate by public version and always re-read PostgreSQL.
+   - Migration 0007 adds `outbox_published_no_lease`. It first clears stray leases on already-published rows, so the upgrade is safe for any existing data.
+   - Redis Pub/Sub carries only `{event_id, event_seq, public_version, type}`, never state.
+   - Location changes are signalled by the ingest Lua (`PUBLISH tl:r:<rider>` on a good fix); they are not outbox events.
+4. **SSE (P2-04, `GET /api/orders/{id}/track`).** Behaviour:
+   - One `PSUBSCRIBE` per API process (`redisx.Hub`), with a one-slot coalescing channel per stream. Every re-subscription signals all streams to reconcile.
+   - The stream subscribes **before** the canonical snapshot. Its first frame is `order_status` with `id` set to the public version.
+   - `Last-Event-ID` replays the visible events after it (`order_event`, whitelisted fields), never past the snapshot.
+   - `rider_location`, `eta_update` and `tracking_stale` carry no id and are sent only on change.
+   - There is a `: keepalive` heartbeat every 15 s, a reconcile against PostgreSQL every 5 s (this alone delivers status when Pub/Sub is down), a 1 s live-update coalescing interval and a 10 s per-write deadline (slow consumers are closed).
+   - Caps: 2000 streams per process and 20 per actor (429 `TOO_MANY_STREAMS`).
+   - The lifetime is min(1 h, the time the token stops authenticating). The stream closes after a terminal status.
+   - *Privacy fence (I11/I17).* A position is attached only when all of these hold:
+     - the committed order view shows an **active** assignment;
+     - the position is read for exactly that rider;
+     - the rider's plan, read **after** the position, still holds an active stop of this order for exactly that claim.
+     Claims never reactivate, so a revoked or superseded assignment cannot leak a position.
+   - *Defect fixed:* the stream originally ended at token `exp` while the verifier accepts `exp` + 30 s leeway. A client reconnecting in that window would get a stream that ended at once, repeatedly. The lifetime now ends at `exp + auth.ClockLeeway`: the same constant the verifier uses.
+   - *Graceful shutdown:* `http.Server.Shutdown` does not cancel request contexts, so `RegisterOnShutdown(CloseStreams)` ends streams with `stream_end SERVER_SHUTDOWN`.
+5. **Support (P2-06 … P2-08, `POST /api/support/ask`).** Behaviour:
+   - The order is resolved and authorized by the server before any tool or model sees the request:
+     - an explicit `order_id` goes through `orders.Get`, so a foreign order is 404;
+     - with no `order_id`, a customer's sole active order is used, several give `AMBIGUOUS` with redacted choices, none gives `NONE_ACTIVE`;
+     - an admin must name the order.
+   - The five tools are read-only and **take no arguments**, so neither a question nor a model can select another order.
+   - Answers are composed by deterministic templates from executed tool results. False premises (accident, traffic, weather, rider conduct, delivered, refunded, cancelled, rider present or absent) are detected server-side and answered with "cannot confirm" or the contradicting fact.
+   - The bundle re-reads the order version after the tools run and recomputes everything once if it moved.
+   - Delay classes come from the pure domain `internal/domain/delay`. A reason needs a recorded fact: NO_ELIGIBLE_RIDER requires a recorded `NO_CANDIDATE` deferral, not just READY, and DELIVERY_TRAVEL_DELAY explicitly says the cause is unknown. Traffic, accidents and weather are never inferred.
+   - *Optional provider* (`SUPPORT_PROVIDER=anthropic`, official `anthropic-sdk-go/v2` v2.26.0, Apache-2.0, default model `claude-opus-5-5`, low effort):
+     - the loop is manual and bounded to 4 turns;
+     - tools are `strict` with closed schemas;
+     - the model must finish with `respond{intent, claims}` (closed enums);
+     - server-side refusal fallbacks are requested with the `server-side-fallback-2026-07-01` beta and `fallbacks: "default"`;
+     - timeout, refusal, malformed output, an unsupported tool or an API error each give `mode=deterministic_fallback` with `fallback_reason`;
+     - `tool_calls[].caller` records whether the model or the server ran each tool.
+   - *No live Anthropic call was made:* the SDK path is tested against local fake Messages endpoints only.
+6. **Presence sweep count.** `Sweep` used to count every stale rider in the 24 h presence set as `geo_removed` on every pass. The Lua returned 1 unconditionally. It now iterates the GEO set and counts actual `ZREM`s. The removal condition and dispatch behaviour are unchanged; regression tests cover re-sweep = 0 and batching.
+7. **Dependency changes.** Adding `anthropic-sdk-go/v2` raised `golang.org/x/crypto` from 0.31.0 to 0.40.0, and `x/sync` and `x/text` with it (minimal version selection). It also brings transitive OpenTelemetry, `tidwall/*`, `invopop/jsonschema` and `go.yaml.in/yaml/v4` (rc). All are pinned in `go.sum`.
+8. **Migration-test maintenance.** The upgrade tests from earlier schemas hard-coded their tail versions. They now compute "every embedded version after N", which keeps the exact-sequence assertion without editing old tests every batch. A new 0006→0007 upgrade test covers outbox rows written before the relay.

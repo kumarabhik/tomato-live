@@ -9,6 +9,7 @@ import (
 	"sync"
 	"testing"
 	"testing/fstest"
+	"time"
 
 	"github.com/google/uuid"
 
@@ -37,7 +38,7 @@ func TestMigrateFreshIdempotentAndComplete(t *testing.T) {
 		t.Fatalf("pending after migrate: %v %v", pending, err)
 	}
 	for _, table := range []string{"actors", "eval_cohorts", "restaurants", "customers", "riders", "rider_slots",
-		"orders", "order_idempotency", "order_events", "outbox_events", "payment_events", "payment_receipts", "refunds", "payment_rejections",
+		"orders", "order_idempotency", "order_events", "outbox_events", "eta_predictions", "payment_events", "payment_receipts", "refunds", "payment_rejections",
 		"dispatch_jobs", "mock_payment_provider_refunds"} {
 		if testutil.Count(t, pool, `SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename=$1`, table) != 1 {
 			t.Fatalf("table %s missing", table)
@@ -167,8 +168,8 @@ func TestMigrateUpgradeFromBatch1Schema(t *testing.T) {
 		}
 	}
 	applied, err := postgres.Migrate(ctx, pool, migrations.FS)
-	if err != nil || len(applied) != 4 || applied[0] != 3 || applied[1] != 4 || applied[2] != 5 || applied[3] != 6 {
-		t.Fatalf("upgrade must apply exactly [3 4 5 6]: %v %v", applied, err)
+	if want := versionsAfter(t, 2); err != nil || !sameVersions(applied, want) {
+		t.Fatalf("upgrade must apply exactly %v: %v %v", want, applied, err)
 	}
 	if testutil.Count(t, pool, `SELECT count(*) FROM orders WHERE id=$1 AND total=499.00`, order) != 1 {
 		t.Fatal("existing order lost or changed by the upgrade")
@@ -210,8 +211,8 @@ func TestMigrateUpgradeFromBatch2Schema(t *testing.T) {
 		}
 	}
 	applied, err := postgres.Migrate(ctx, pool, migrations.FS)
-	if err != nil || len(applied) != 3 || applied[0] != 4 || applied[1] != 5 || applied[2] != 6 {
-		t.Fatalf("upgrade must apply exactly [4 5 6]: %v %v", applied, err)
+	if want := versionsAfter(t, 3); err != nil || !sameVersions(applied, want) {
+		t.Fatalf("upgrade must apply exactly %v: %v %v", want, applied, err)
 	}
 	if testutil.Count(t, pool, `SELECT count(*) FROM orders WHERE id=$1 AND total=499.00 AND dispatch_generation=0`, order) != 1 {
 		t.Fatal("existing order lost or changed by the upgrade")
@@ -271,8 +272,8 @@ func TestMigrateUpgradeFromBatch3Schema(t *testing.T) {
 		}
 	}
 	applied, err := postgres.Migrate(ctx, pool, migrations.FS)
-	if err != nil || len(applied) != 2 || applied[0] != 5 || applied[1] != 6 {
-		t.Fatalf("upgrade must apply exactly [5 6]: %v %v", applied, err)
+	if want := versionsAfter(t, 4); err != nil || !sameVersions(applied, want) {
+		t.Fatalf("upgrade must apply exactly %v: %v %v", want, applied, err)
 	}
 	if testutil.Count(t, pool, `SELECT count(*) FROM offers WHERE id=$1 AND state='PENDING'`, offer) != 1 ||
 		testutil.Count(t, pool, `SELECT count(*) FROM slot_claims WHERE id=$1 AND state='RESERVED'`, claim) != 1 {
@@ -320,8 +321,8 @@ func TestMigrateUpgradeFromBatch4Schema(t *testing.T) {
 		}
 	}
 	applied, err := postgres.Migrate(ctx, pool, migrations.FS)
-	if err != nil || len(applied) != 1 || applied[0] != 6 {
-		t.Fatalf("upgrade must apply exactly [6]: %v %v", applied, err)
+	if want := versionsAfter(t, 5); err != nil || !sameVersions(applied, want) {
+		t.Fatalf("upgrade must apply exactly %v: %v %v", want, applied, err)
 	}
 	if testutil.Count(t, pool, `SELECT count(*) FROM wake_events WHERE source_key='release:old' AND state='QUEUED'
 		AND outcome_reason IS NULL AND scheduled_job_id IS NULL AND last_error IS NULL`) != 1 {
@@ -340,4 +341,83 @@ func TestMigrateUpgradeFromBatch4Schema(t *testing.T) {
 	if again, err := postgres.Migrate(ctx, pool, migrations.FS); err != nil || len(again) != 0 {
 		t.Fatalf("re-run must be a no-op: %v %v", again, err)
 	}
+}
+
+// TestMigrateUpgradeFromBatch5Schema upgrades a database at 0006 holding
+// outbox rows written before the relay existed (unpublished, unleased) plus a
+// published row carrying a stray lease. Exactly [7] applies; unpublished rows
+// are untouched and become relayable; the stray lease is cleared so the new
+// outbox_published_no_lease constraint holds; a re-run is a no-op.
+func TestMigrateUpgradeFromBatch5Schema(t *testing.T) {
+	pool, _ := testutil.EmptyDB(t, mustAdmin(t))
+	ctx := context.Background()
+	old := fstest.MapFS{}
+	for _, name := range []string{"0001_identity.sql", "0002_orders_payments.sql", "0003_jobs.sql", "0004_dispatch.sql", "0005_assignment.sql",
+		"0006_wake_reconcile.sql"} {
+		b, err := fs.ReadFile(migrations.FS, name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		old[name] = &fstest.MapFile{Data: b}
+	}
+	if applied, err := postgres.Migrate(ctx, pool, old); err != nil || len(applied) != 6 {
+		t.Fatalf("batch-5 schema: %v %v", applied, err)
+	}
+	pending, published := uuid.New(), uuid.New()
+	ins := `INSERT INTO outbox_events(event_id, aggregate_type, aggregate_id, type, published_at, lease_token, lease_until)
+		VALUES ($1,'rider',$1,'x',$2,$3,$4)`
+	if _, err := pool.Exec(ctx, ins, pending, nil, nil, nil); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx, ins, published, time.Now(), uuid.New(), time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	applied, err := postgres.Migrate(ctx, pool, migrations.FS)
+	if want := versionsAfter(t, 6); err != nil || !sameVersions(applied, want) || applied[0] != 7 {
+		t.Fatalf("upgrade must apply exactly %v: %v %v", want, applied, err)
+	}
+	if testutil.Count(t, pool, `SELECT count(*) FROM outbox_events WHERE event_id=$1 AND published_at IS NULL AND lease_token IS NULL`, pending) != 1 {
+		t.Fatal("pre-0007 pending outbox row changed")
+	}
+	if testutil.Count(t, pool, `SELECT count(*) FROM outbox_events WHERE event_id=$1 AND lease_token IS NULL AND lease_until IS NULL`, published) != 1 {
+		t.Fatal("stray lease on a published row not cleared")
+	}
+	if _, err := pool.Exec(ctx, `UPDATE outbox_events SET published_at=now(), lease_token=gen_random_uuid() WHERE event_id=$1`, pending); err == nil {
+		t.Fatal("published row with a lease must violate outbox_published_no_lease")
+	}
+	if testutil.Count(t, pool, `SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename='eta_predictions'`) != 1 {
+		t.Fatal("eta_predictions missing")
+	}
+	if again, err := postgres.Migrate(ctx, pool, migrations.FS); err != nil || len(again) != 0 {
+		t.Fatalf("re-run must be a no-op: %v %v", again, err)
+	}
+}
+
+// versionsAfter lists every embedded migration version greater than n, in
+// order: an upgrade from schema n must apply exactly these.
+func versionsAfter(t *testing.T, n int) []int {
+	t.Helper()
+	ms, err := postgres.LoadMigrations(migrations.FS)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out []int
+	for _, m := range ms {
+		if m.Version > n {
+			out = append(out, m.Version)
+		}
+	}
+	return out
+}
+
+func sameVersions(a, b []int) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
 }

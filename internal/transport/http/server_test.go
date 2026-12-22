@@ -24,6 +24,7 @@ import (
 	"tomatolive/internal/application/location"
 	"tomatolive/internal/application/orders"
 	"tomatolive/internal/application/payments"
+	"tomatolive/internal/application/tracking"
 	httpapi "tomatolive/internal/transport/http"
 )
 
@@ -140,6 +141,10 @@ func newHarness(t *testing.T, evalMode bool, pgErr, redisErr error) *harness {
 		// exercise validation that precedes Redis.
 		Dispatch: &dispatch.Service{Store: emptyOffers{}},
 		Location: &location.Service{},
+		// Tracking reads a fake store that knows no orders (404 for all);
+		// stream behaviour is covered against real PostgreSQL/Redis.
+		Tracking: &tracking.Service{Orders: oneOrder{}, Store: noStore{}, Presence: noPresence{}},
+		Support:  echoSupport{},
 	})
 	return &harness{h: h, srv: s, tokens: tk, actors: actors, fe: fe}
 }
@@ -234,10 +239,11 @@ func TestErrorEnvelopeAndAuthPolicy(t *testing.T) {
 	assertEnvelope(t, h.do("GET", "/api/orders/not-a-uuid", cust, nil), 400, "INVALID_REQUEST")
 	assertEnvelope(t, h.do("POST", "/api/riders/"+riderA.String()+"/offers/xyz/accept", tokA, nil), 400, "INVALID_REQUEST")
 
-	// Authorized callers of unimplemented routes get an honest 501.
+	// Tracking (P2-04) authorizes the order before any stream starts: an
+	// order the caller cannot see is the same 404 as a missing one.
 	custID := uuid.New()
 	custTok := h.token(t, custID, auth.RoleCustomer)
-	assertEnvelope(t, h.do("GET", "/api/orders/"+order+"/track", custTok, nil), 501, "FEATURE_NOT_READY")
+	assertEnvelope(t, h.do("GET", "/api/orders/"+order+"/track", custTok, nil), 404, "NOT_FOUND")
 	// Accept (P1-11) and decline (P1-12): an offer the rider does not own is 404.
 	assertEnvelope(t, h.do("POST", "/api/riders/"+riderA.String()+"/offers/"+uuid.NewString()+"/accept", tokA, nil), 404, "OFFER_NOT_FOUND")
 	assertEnvelope(t, h.do("POST", "/api/riders/"+riderA.String()+"/offers/"+uuid.NewString()+"/decline", tokA, nil), 404, "OFFER_NOT_FOUND")
@@ -416,4 +422,12 @@ func TestCORSAllowlist(t *testing.T) {
 	if rec.Header().Get("Access-Control-Allow-Origin") != "" {
 		t.Fatal("null origin must not be granted")
 	}
+}
+
+// echoSupport is a stand-in asker (support behaviour is tested in
+// application/support and the integration suite).
+type echoSupport struct{}
+
+func (echoSupport) Ask(_ context.Context, _ orders.Principal, r httpapi.SupportRequest) (any, error) {
+	return map[string]any{"question_runes": len([]rune(r.Question)), "has_order": r.OrderID != nil}, nil
 }

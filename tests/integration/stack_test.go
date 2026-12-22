@@ -26,6 +26,9 @@ import (
 	"tomatolive/internal/application/orders"
 	"tomatolive/internal/application/payments"
 	"tomatolive/internal/application/recovery"
+	"tomatolive/internal/application/relay"
+	"tomatolive/internal/application/support"
+	"tomatolive/internal/application/tracking"
 	"tomatolive/internal/application/wake"
 	"tomatolive/internal/domain/eta"
 	"tomatolive/internal/infrastructure/jobs"
@@ -44,7 +47,13 @@ var webhookSecret = []byte("integration-test-webhook-secret")
 
 // testETA uses the deployed design defaults (no shortened timings).
 var testETA = eta.Params{PrepEstimate: 900 * time.Second, DispatchAllowance: 120 * time.Second, PickupDwell: 60 * time.Second,
-	PromiseBuffer: 300 * time.Second, RoadFactor: 1.3, SpeedMPS: 5}
+	DropoffDwell: 60 * time.Second, PromiseBuffer: 300 * time.Second, RoadFactor: 1.3, SpeedMPS: 5}
+
+// testTrack shortens stream timers IN-PROCESS so SSE lifecycle tests run in
+// seconds. They are not deployable settings (TrackConfig is not read from the
+// environment; production uses the defaults: 15 s heartbeat, 5 s reconcile).
+var testTrack = httpapi.TrackConfig{Heartbeat: 300 * time.Millisecond, Reconcile: 400 * time.Millisecond,
+	MinLiveInterval: 50 * time.Millisecond, WriteTimeout: 2 * time.Second}
 
 type stack struct {
 	srv    *httptest.Server
@@ -65,6 +74,12 @@ type stack struct {
 	wake     *wake.Service
 	wstore   *postgres.WakeStore
 	recovery *recovery.Service
+	tracking *tracking.Service
+	tstore   *postgres.TrackingStore
+	hub      *redisx.Hub
+	relay    *relay.Service
+	support  *support.Service
+	api      *httpapi.Server
 }
 
 type stackOpts struct {
@@ -80,6 +95,14 @@ type stackOpts struct {
 	offerTTL time.Duration
 	// rdb overrides the Redis client (e.g. a dedicated DB for flush tests).
 	rdb *redis.Client
+	// track overrides stream bounds (zero fields use testTrack's values).
+	track *httpapi.TrackConfig
+	// router is an optional routing provider for ETA (e.g. real OSRM).
+	router tracking.Router
+	// supportProvider is an optional model provider (fake endpoint only).
+	supportProvider support.Provider
+	// noHub leaves the Pub/Sub hub stopped (Redis-outage tests).
+	noHub bool
 }
 
 func newStack(t testing.TB, o stackOpts) *stack {
@@ -124,7 +147,24 @@ func newStack(t testing.TB, o stackOpts) *stack {
 	recSvc := &recovery.Service{Store: &postgres.RecoveryStore{Pool: pool}, Expirer: dispSvc, Log: log}
 	wk := &jobs.Worker{Queue: queue, Handlers: worker.Handlers(orderSvc, refunder, dispSvc), Concurrency: 4, Lease: 30 * time.Second, Log: log,
 		Backoff: func(int) time.Duration { return 0 }}
-	h, _ := httpapi.New(httpapi.Deps{
+	tstore := &postgres.TrackingStore{Pool: pool}
+	trackSvc := &tracking.Service{Orders: orderSvc, Store: tstore, Presence: loc, Router: o.router, ETA: testETA, Log: log, RecordPredictions: true}
+	supSvc := &support.Service{Orders: orderSvc, Tracking: trackSvc, Store: tstore, Provider: o.supportProvider, Timeout: 5 * time.Second,
+		ETA: testETA, Log: log}
+	hub := &redisx.Hub{Client: rdb}
+	if !o.noHub {
+		hctx, hcancel := context.WithCancel(context.Background())
+		done := make(chan struct{})
+		go func() { defer close(done); hub.Run(hctx) }()
+		t.Cleanup(func() { hcancel(); <-done })
+	}
+	relaySvc := &relay.Service{Store: &postgres.OutboxStore{Pool: pool}, Publisher: &redisx.Publisher{Client: rdb}, Log: log}
+	tc := testTrack
+	if o.track != nil {
+		tc = *o.track
+	}
+	h, apiSrv := httpapi.New(httpapi.Deps{
+		Tracking: trackSvc, Bus: hub, Track: tc, Support: supportAdapter{supSvc},
 		Log: log, Auth: authSvc, Eval: es, EvalMode: o.evalMode,
 		Orders: orderSvc, Payments: paySvc, Location: locSvc, Dispatch: dispSvc, CORSOrigins: o.cors,
 		Postgres:       httpapi.PingFunc(pool.Ping),
@@ -137,7 +177,31 @@ func newStack(t testing.TB, o stackOpts) *stack {
 	t.Cleanup(srv.Close)
 	return &stack{srv: srv, pool: pool, rdb: rdb, tokens: tokens, auth: authSvc,
 		orders: orderSvc, payments: paySvc, refunder: refunder, queue: queue, worker: wk,
-		dispatch: dispSvc, location: locSvc, loc: loc, dstore: dstore, wake: wakeSvc, wstore: wstore, recovery: recSvc}
+		dispatch: dispSvc, location: locSvc, loc: loc, dstore: dstore, wake: wakeSvc, wstore: wstore, recovery: recSvc,
+		tracking: trackSvc, tstore: tstore, hub: hub, relay: relaySvc, support: supSvc, api: apiSrv}
+}
+
+// supportAdapter mirrors cmd/tomato's adapter.
+type supportAdapter struct{ s *support.Service }
+
+func (a supportAdapter) Ask(ctx context.Context, p orders.Principal, r httpapi.SupportRequest) (any, error) {
+	return a.s.Ask(ctx, p, support.Request{OrderID: r.OrderID, Question: r.Question})
+}
+
+// relayAll drains the outbox once (publishes every due row).
+func (s *stack) relayAll(t testing.TB) int {
+	t.Helper()
+	total := 0
+	for {
+		n, err := s.relay.RunOnce(context.Background())
+		if err != nil {
+			t.Fatal(err)
+		}
+		total += n
+		if n == 0 {
+			return total
+		}
+	}
 }
 
 // drainDueOnce runs the worker until every job that was due when it started

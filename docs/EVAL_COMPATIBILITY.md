@@ -153,3 +153,15 @@ All of these are our documented choices, not evaluator facts.
 - **Sequence state is never resurrected.** The last accepted `seq` lives in the same Redis hash as the session epoch. If that hash is lost, a strict session re-hydrated from PostgreSQL answers `401 SESSION_RECOVERY_REQUIRED` until `POST /api/riders/{id}/session` issues a new epoch. Legacy (epoch 0) riders recover silently because they have no sequence state.
 - **Timings.** Offline at 60 s (contract, enforced at startup); new work needs a trustworthy fix under 55 s (DECISIONS D29 §1, D31 §2). Redis UNKNOWN never revokes or reassigns (D29, D30 §6).
 
+
+## 9. Tracking and support notes (batch 6)
+
+- **`GET /api/orders/:id/track` is Server-Sent Events** (`text/event-stream`). Auth is the bearer header only; query-string tokens are 401. The order's customer and admins may stream; anyone else gets the same 404 as a missing order, and riders and restaurants are 403.
+- **Frame names are our design, not the brief's.** `order_status` (snapshot first; `id` = public version), `order_event` (replay after `Last-Event-ID`), `rider_location`, `eta_update`, `tracking_stale`, `stream_end`. An evaluator that only reads `data:` lines will see JSON objects carrying `order_id` and `status` or position fields. Unknown event names can be ignored safely.
+- **Assumption.** The brief requires "live tracking" without naming the frame format, so this follows design §11. If an evaluator fixture names other event types, an alias adapter is added without changing semantics.
+- **ETA can be `null`.** It is null before a rider accepts, with no reliable position in the last 60 s, or when Redis is unavailable, and comes with an explicit `reason`. It is never fabricated.
+- **`POST /api/support/ask`:** `{"order_id":"uuid","question":"…"}`, with `orderId` accepted as an alias (contradictory aliases are 400) and the question limited to 2000 characters.
+  - A customer may omit `order_id`. Their sole active order is used, several give `resolution: "AMBIGUOUS"` with redacted choices, none gives `NONE_ACTIVE`.
+  - Admins must send `order_id`.
+  - The response always carries `answer`, `as_of`, `status`, `eta` (nullable), `delay_reasons`, `evidence`, `tool_calls` and `mode`.
+- **No model is required.** The default `SUPPORT_PROVIDER=none` answers deterministically from the same tools (`mode: "deterministic"`). With a provider configured, a failure is labelled `deterministic_fallback` with `fallback_reason`.
