@@ -209,9 +209,21 @@ func TestRedisFlushAndRecovery(t *testing.T) {
 	// Old token after flush: hydrate from SQL (epoch 2), never from the JWT.
 	expect(t, seqPing(s, t, s1, east(300), 99), 401, "SESSION_SUPERSEDED")
 	expect(t, s.ping(t, r, east(300), ""), 401, "SESSION_REQUIRED")
-	// The newest session recovers; its sequence state was lost with the
-	// flush, so any sequence is accepted again in that epoch (documented).
-	expect(t, seqPing(s, t, s2, east(300), 1), 200, "")
+	// Batch 5 fix: the newest session's sequence state was lost with the
+	// flush, so a previously accepted (replayed) sequence must NOT become
+	// valid again. Strict pings fail closed until a server-issued rotation.
+	expect(t, seqPing(s, t, s2, east(300), 1), 401, "SESSION_RECOVERY_REQUIRED")
+	expect(t, seqPing(s, t, s2, east(300), 2), 401, "SESSION_RECOVERY_REQUIRED")
+	if h := s.locHash(t, r.ID); h["hb_ms"] != "" {
+		t.Fatalf("a recovery-required ping must refresh nothing: %v", h)
+	}
+	s3, e3 := s.rotate(t, r)
+	if e3 != 3 {
+		t.Fatalf("recovery rotation epoch: %d", e3)
+	}
+	expect(t, seqPing(s, t, s2, east(300), 5), 401, "SESSION_SUPERSEDED")
+	expect(t, seqPing(s, t, s3, east(300), 1), 200, "")
+	expect(t, seqPing(s, t, s3, east(300), 1), 409, "STALE_LOCATION_SAMPLE")
 	if _, err := s.pool.Exec(context.Background(), `UPDATE dispatch_jobs SET run_at=clock_timestamp() WHERE order_id=$1 AND state='QUEUED'`, id); err != nil {
 		t.Fatal(err)
 	}
@@ -343,4 +355,79 @@ func TestLocationRedisDown(t *testing.T) {
 	s := newStack(t, stackOpts{rdb: dead})
 	r := s.addRider(t, 1)
 	expect(t, s.ping(t, r, east(10), ""), 503, "LOCATION_UNAVAILABLE")
+}
+
+// Batch 5: sequence state survives everything except its own loss. (1) The
+// loc hash expiring or being evicted does not reopen replays, because the
+// last accepted seq lives with the epoch. (2) An interrupted rotation (only
+// the pending marker set) re-hydrates without discarding sequence state.
+// (3) Legacy riders (epoch 0) keep working after a flush with no recovery.
+func TestSessionSequenceStateNotResurrected(t *testing.T) {
+	rdb := flushableRedis(t)
+	s := newStack(t, stackOpts{rdb: rdb})
+	ctx := context.Background()
+	r := s.addRider(t, 1)
+	sess, _ := s.rotate(t, r)
+	expect(t, seqPing(s, t, sess, east(300), 7), 200, "")
+
+	if err := rdb.Del(ctx, redisx.LocKey(r.ID)).Err(); err != nil {
+		t.Fatal(err)
+	}
+	expect(t, seqPing(s, t, sess, east(300), 7), 409, "STALE_LOCATION_SAMPLE")
+	expect(t, seqPing(s, t, sess, east(300), 3), 409, "STALE_LOCATION_SAMPLE")
+
+	if err := s.loc.MarkSessionPending(ctx, r.ID); err != nil {
+		t.Fatal(err)
+	}
+	expect(t, seqPing(s, t, sess, east(300), 7), 409, "STALE_LOCATION_SAMPLE")
+	expect(t, seqPing(s, t, sess, east(300), 8), 200, "")
+
+	legacy := s.addRider(t, 1)
+	expect(t, s.ping(t, legacy, east(400), ""), 200, "")
+	if err := rdb.FlushDB(ctx).Err(); err != nil {
+		t.Fatal(err)
+	}
+	expect(t, s.ping(t, legacy, east(400), ""), 200, "")
+	expect(t, s.ping(t, legacy, east(400), ""), 200, "")
+	if h := rdb.HGetAll(ctx, redisx.SessKey(legacy.ID)).Val(); h["recover"] != "" || h["epoch"] != "0" {
+		t.Fatalf("legacy rider must not need recovery: %v", h)
+	}
+	expect(t, seqPing(s, t, sess, east(300), 9), 401, "SESSION_RECOVERY_REQUIRED")
+}
+
+// Batch 5: behaviour under database lock contention. Warm pings never touch
+// PostgreSQL, so business row locks cannot delay them. A cold-cache ping
+// needs the per-rider coordination lock to hydrate; if that lock is held past
+// its bounded wait (2 s) the ping fails closed with a retryable 503 and
+// records nothing, then succeeds once the lock is free.
+func TestColdHydrateUnderLockContentionFailsClosed(t *testing.T) {
+	s := newStack(t, stackOpts{})
+	ctx := context.Background()
+	r := s.addRider(t, 1)
+	expect(t, s.ping(t, r, east(300), ""), 200, "") // warm
+	conn, err := s.pool.Acquire(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Release()
+	key := "tomato.rider_session:" + r.ID.String()
+	if _, err := conn.Exec(ctx, `SELECT pg_advisory_lock(hashtextextended($1, 0))`, key); err != nil {
+		t.Fatal(err)
+	}
+	expect(t, s.ping(t, r, east(300), ""), 200, "") // warm cache: no lock needed
+	if err := s.rdb.Del(ctx, redisx.SessKey(r.ID), redisx.LocKey(r.ID)).Err(); err != nil {
+		t.Fatal(err)
+	}
+	start := time.Now()
+	expect(t, s.ping(t, r, east(300), ""), 503, "LOCATION_UNAVAILABLE")
+	if d := time.Since(start); d > 6*time.Second {
+		t.Fatalf("contended hydrate must be bounded, took %s", d)
+	}
+	if h := s.locHash(t, r.ID); len(h) != 0 {
+		t.Fatalf("a failed-closed ping must record nothing: %v", h)
+	}
+	if _, err := conn.Exec(ctx, `SELECT pg_advisory_unlock(hashtextextended($1, 0))`, key); err != nil {
+		t.Fatal(err)
+	}
+	expect(t, s.ping(t, r, east(300), ""), 200, "")
 }

@@ -173,7 +173,8 @@ func services(cfg config.Config, pool *pgxpool.Pool, rdb *redis.Client, tokens *
 		Secret: cfg.WebhookSecret, MaxAge: cfg.WebhookMaxAge, FutureSkew: cfg.WebhookFutureSk, AutoCancelUnacceptedAfter: unaccepted}}
 	refunder := &payments.Refunder{Store: store, Provider: &postgres.MockProvider{Pool: pool}}
 	loc := &redisx.Location{Client: rdb}
-	locSvc := &location.Service{Cache: loc, Sessions: &postgres.SessionStore{Pool: pool}, Tokens: tokens, TokenTTL: cfg.JWTTTL}
+	locSvc := &location.Service{Cache: loc, Sessions: &postgres.SessionStore{Pool: pool}, Tokens: tokens, TokenTTL: cfg.JWTTTL,
+		MaxAccuracyM: cfg.LocationMaxAccuracyM}
 	dispSvc := &dispatch.Service{Store: &postgres.DispatchStore{Pool: pool}, Locator: loc,
 		RadiiKm: cfg.DispatchRadiiKm, OfferTTL: cfg.OfferTTL}
 	return app{orders: orderSvc, payments: paySvc, refunder: refunder, location: locSvc, dispatch: dispSvc, locCache: loc}

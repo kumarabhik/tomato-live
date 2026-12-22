@@ -23,8 +23,11 @@ import (
 	"tomatolive/internal/domain/geo"
 )
 
-// PoorAccuracyM: a reported horizontal accuracy above this is a heartbeat
-// only (rider stays ONLINE, position and good timestamp are not refreshed).
+// PoorAccuracyM is the default accuracy filter: a reported horizontal
+// accuracy above it is a heartbeat only (rider stays ONLINE, position and
+// good timestamp are not refreshed). Service.MaxAccuracyM overrides it
+// (LOCATION_MAX_ACCURACY_M); pings without an accuracy are always trusted,
+// so the evaluator's lat/lng-only pings are unaffected.
 const PoorAccuracyM = 100.0
 
 // GlobalScope holds genuinely pinging riders from every scope. It is used
@@ -38,6 +41,9 @@ const (
 	ReasonStaleSession    = "STALE_SESSION"    // token epoch is not the current epoch
 	ReasonSessionRequired = "SESSION_REQUIRED" // legacy token for a rider that switched to strict sessions
 	ReasonStaleSequence   = "STALE_SEQUENCE"   // duplicate/older sequence in the current epoch
+	// ReasonRecoveryRequired: the strict epoch was re-hydrated after its
+	// sequence state was lost (Redis flush/eviction); rotate to continue.
+	ReasonRecoveryRequired = "SESSION_RECOVERY_REQUIRED"
 )
 
 // IngestInput is one validated ping, ready for the atomic cache update.
@@ -77,6 +83,7 @@ type Cache interface {
 	Ingest(ctx context.Context, in IngestInput) (IngestResult, error)
 	MarkSessionPending(ctx context.Context, rider uuid.UUID) error
 	ActivateEpoch(ctx context.Context, rider uuid.UUID, epoch int64) (int64, error)
+	HydrateEpoch(ctx context.Context, rider uuid.UUID, epoch int64) (int64, error)
 }
 
 // TokenIssuer issues session-aware rider tokens.
@@ -90,6 +97,21 @@ type Service struct {
 	Sessions SessionStore
 	Tokens   TokenIssuer
 	TokenTTL time.Duration
+	// MaxAccuracyM is the accuracy filter in metres: 0 means the default
+	// PoorAccuracyM; a negative value disables the filter (every fix counts
+	// as trustworthy).
+	MaxAccuracyM float64
+}
+
+func (s *Service) trustworthy(acc *float64) bool {
+	limit := s.MaxAccuracyM
+	switch {
+	case acc == nil || limit < 0:
+		return true
+	case limit == 0:
+		limit = PoorAccuracyM
+	}
+	return *acc <= limit
 }
 
 // ScopeFor maps a cohort to its location scope ("default" for normal mode).
@@ -213,6 +235,8 @@ var (
 		"This rider uses session-aware tokens; legacy tokens can no longer report location.")
 	errStaleSample = apperr.New(apperr.KindConflict, "STALE_LOCATION_SAMPLE",
 		"The sample's sequence is not newer than the last accepted sample; it was ignored.")
+	errSessionRecovery = apperr.New(apperr.KindUnauthenticated, "SESSION_RECOVERY_REQUIRED",
+		"The server lost this session's sequence state; rotate the session (POST /api/riders/{id}/session) and continue with the new token.")
 	errSeqRequired = apperr.Invalid("seq", "session-aware location pings must include a sequence number")
 )
 
@@ -220,7 +244,7 @@ var (
 func (s *Service) Ingest(ctx context.Context, p auth.Principal, ping Ping) (Result, error) {
 	strict := p.SessionEpoch != nil
 	in := IngestInput{RiderID: p.ID, Scope: ScopeFor(p.CohortID), Point: ping.Point, Strict: strict,
-		Good: ping.Accuracy == nil || *ping.Accuracy <= PoorAccuracyM}
+		Good: s.trustworthy(ping.Accuracy)}
 	if strict {
 		if ping.Seq == nil {
 			return Result{}, errSeqRequired
@@ -245,6 +269,8 @@ func (s *Service) Ingest(ctx context.Context, p auth.Principal, ping Ping) (Resu
 			return Result{}, errSessionRequired
 		case ReasonStaleSequence:
 			return Result{}, errStaleSample
+		case ReasonRecoveryRequired:
+			return Result{}, errSessionRecovery
 		default: // still unknown after hydrate: fail closed
 			return Result{}, errUnavailable
 		}
@@ -264,7 +290,7 @@ func (s *Service) hydrate(ctx context.Context, rider uuid.UUID) error {
 		if err != nil {
 			return err
 		}
-		_, err = s.Cache.ActivateEpoch(ctx, rider, e)
+		_, err = s.Cache.HydrateEpoch(ctx, rider, e)
 		return err
 	})
 }

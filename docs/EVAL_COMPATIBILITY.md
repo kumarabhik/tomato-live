@@ -145,3 +145,11 @@ All of these are our documented choices, not evaluator facts.
 - **Decline is an addition.** `POST /api/riders/{id}/offers/{offerId}/decline` answers `200 {"offer_id","state"}`. The evaluator never needs it; an offer it ignores expires at 30 s.
 - **Status-only rider updates still work.** `{"status":"PICKED_UP"}` and `{"status":"DELIVERED"}` from the assigned rider are enough. The fence fields `assignment_id` / `offer_id` are optional and checked only when present.
 - **Offline revoke.** Before pickup only, after a known heartbeat older than 600 s (`OFFLINE_REVOKE_GRACE`), checked by a 15 s worker poll that re-reads Redis per rider just before revoking. The order is redispatched, never to the revoked rider. UNKNOWN (no Redis data, or Redis down) never revokes.
+
+## 8. Location session notes (batch 5)
+
+- **Evaluator pings unchanged.** `{"lat","lng"}` with the hook token is accepted in arrival order; no `seq`, no session and no accuracy are needed. Pings without `accuracy` are always trustworthy.
+- **Accuracy filter is configurable.** `LOCATION_MAX_ACCURACY_M` (default `100`, `off` disables it). A worse fix is a heartbeat only.
+- **Sequence state is never resurrected.** The last accepted `seq` lives in the same Redis hash as the session epoch. If that hash is lost, a strict session re-hydrated from PostgreSQL answers `401 SESSION_RECOVERY_REQUIRED` until `POST /api/riders/{id}/session` issues a new epoch. Legacy (epoch 0) riders recover silently because they have no sequence state.
+- **Timings.** Offline at 60 s (contract, enforced at startup); new work needs a trustworthy fix under 55 s (DECISIONS D29 §1, D31 §2). Redis UNKNOWN never revokes or reassigns (D29, D30 §6).
+

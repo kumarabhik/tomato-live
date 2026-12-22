@@ -132,3 +132,35 @@ Compatibility/security effect: accept now answers 200 instead of 501; decline ro
 Migration / rollback plan: 0005 is additive (nullable column + CHECK + partial index); rollback = ignore the column.
 Affected docs/roadmap tickets: P1-11..P1-15, README, ROUTE_MAP, EVAL_COMPATIBILITY §7, OpenAPI 0.3.0-p1.
 ```
+
+### D31: Batch 5 checkpoint — capacity on pickup, layering, session recovery
+
+```text
+ADR / date / author: D31 / 2026-12-22 / Batch 5 coding agent (reviewed by repo owner at batch approval)
+Status: ACCEPTED (pending owner approval of Batch 5)
+Affected design section and invariant IDs: §2 layering; §6 sessions (D11, D12); §7 capacity; I04, I06, I12, I16
+Trigger: owner's Batch 5 checkpoint (capacity wording in the Batch 4 report, architecture audit, Redis-flush sequence weakness recorded in TestRedisFlushAndRecovery)
+```
+
+1. **Pickup never released capacity: the problem was the report's wording, not the code.** `riderProgress` (`internal/infrastructure/postgres/orders.go`) ends only the PICKUP stop on `PICKED_UP`. Only `DELIVERED` calls `releaseClaim`. Cancel, expiry, decline and revoke release only before pickup. The SQL check "I06 PICKED_UP orders without exactly one live ASSIGNED claim" already enforced this. The Batch 4 report said "pickup, delivery and cancellation each free the exact slot", which was wrong for pickup. *New regression test:* `TestPickupKeepsCapacityUntilDelivery` (capacity-2 rider, two orders picked up, a third order is not offered even after repeated retries until a delivery frees the exact slot). Mutation B5-M1 makes pickup release the slot, and the test catches it.
+2. **Layering: one real violation, fixed.** `application/dispatch` imported `infrastructure/jobs` only to use `DeferError`/`PermanentError`. Those types now live in `application/jobresult`, and `infrastructure/jobs` aliases them, so callers are unchanged. `internal/archtest` now fails the build if domain imports application, infrastructure, transport or an I/O driver; if application imports infrastructure, transport or a driver; or if transport imports infrastructure. Not changed, by design: each atomic use case is one port method (`Store.Accept`, `Store.Revoke`, …). The application decides the boundary through that port's granularity, and the PostgreSQL adapter runs it as one transaction with the locks in the documented order. Moving `BEGIN/COMMIT` into the application would need a unit-of-work abstraction across every store, which is a large refactor with no correctness gain. `worker` depends on `infrastructure/redis` and `infrastructure/jobs`: it is a driving adapter like `transport` and is wired in `cmd/tomato`.
+3. **Sequence state cannot be resurrected after Redis loses it.** Before: `seq` lived in `loc:<rider>` and the epoch in `sess:<rider>`. After a flush, the epoch was re-hydrated from PostgreSQL and any `seq` was accepted again in that epoch, so a replayed packet could pass. Now:
+   - `seq` lives in `sess:<rider>` with the epoch, so they are lost together. Losing `loc:<rider>` alone reopens nothing.
+   - A cold hydrate of a strict epoch (> 0) whose hash was lost sets `recover=1`. Strict pings then get `401 SESSION_RECOVERY_REQUIRED` and record nothing until the rider calls `POST /api/riders/{id}/session`. That call issues epoch + 1 with no sequence history, and every packet of the old epoch is then `SESSION_SUPERSEDED`.
+   - An interrupted rotation (only `pending` set) keeps the intact sequence state.
+   - Legacy epoch-0 riders recover silently, so the evaluator contract is unchanged.
+   - Accepted pings refresh the `sess` TTL, so an active rider never hits forced recovery from TTL expiry.
+   - No ping writes PostgreSQL. Only a cold hydrate (read) and a rotation (one UPDATE) touch it.
+   *Alternative rejected:* persisting the last `seq` per ping in PostgreSQL, which would add a write per ping. *Tests:* `TestRedisFlushAndRecovery` (assertion strengthened from "accepted again" to "fails closed"), `TestSessionSequenceStateNotResurrected`.
+4. **Lock contention.** Warm pings do not touch PostgreSQL, so order, rider and slot row locks never delay them. A cold-cache ping and a rotation take the per-rider advisory lock with a 2 s bound. When the bound is hit they fail closed with a retryable `503 LOCATION_UNAVAILABLE` and record nothing. Dispatch, accept, revoke and expiry transactions use a bounded `lock_timeout`; on timeout the job is retried (queue backoff) and the HTTP call returns a retryable error. Nothing is half-applied. *Test:* `TestColdHydrateUnderLockContentionFailsClosed`.
+5. **Accuracy filtering is configurable.** `LOCATION_MAX_ACCURACY_M`: default 100; `off` disables it; validated range (0, 100000]. Pings without `accuracy` are always trusted. *Tests:* `TestLocationAccuracyFilter`, `TestAccuracyFilterConfigurable`.
+6. **Unchanged and re-verified:**
+   - 60 s offline is still enforced at startup.
+   - The 55 s trustworthy-fix rule (D29 §1) stays. It is 5 s below the 60 s offline cutoff, so the fix used to rank a rider cannot age past the offline window during the search and reservation.
+   - Redis UNKNOWN never revokes or reassigns (`TestOfflineRevokeNeverWithoutKnownStaleEvidence`).
+
+```text
+Compatibility/security effect: new 401 SESSION_RECOVERY_REQUIRED only for session-aware riders after cache loss; legacy pings unchanged; new optional env LOCATION_MAX_ACCURACY_M.
+Migration / rollback plan: no SQL migration. Redis: sess hashes written before this change lack 'seq'; the script then falls back to loc's seq for the same epoch, so no replay window opens at deploy. loc 'seq' is still written for that fallback and for observability.
+Affected docs/roadmap tickets: P1-05..P1-07 (re-verified), README, ROUTE_MAP, EVAL_COMPATIBILITY §8, OpenAPI.
+```

@@ -46,6 +46,11 @@ type Config struct {
 	AutoCancelUnpaidAfter     time.Duration
 	AutoCancelUnacceptedAfter time.Duration
 
+	// LocationMaxAccuracyM: fixes reporting a worse horizontal accuracy are
+	// heartbeat-only. -1 disables the filter ("off"). Pings without an
+	// accuracy field are always trusted (evaluator lat/lng pings).
+	LocationMaxAccuracyM float64
+
 	// DispatchRadiiKm is the ascending nearest-rider search ladder.
 	DispatchRadiiKm []float64
 
@@ -163,6 +168,13 @@ func LoadFrom(getenv func(string) string) (Config, error) {
 			break
 		}
 		c.DispatchRadiiKm, prev = append(c.DispatchRadiiKm, v), v
+	}
+	if v := get("LOCATION_MAX_ACCURACY_M", "100"); strings.EqualFold(v, "off") {
+		c.LocationMaxAccuracyM = -1
+	} else if f, err := strconv.ParseFloat(v, 64); err != nil || f <= 0 || f > 100000 {
+		errs = append(errs, errors.New("LOCATION_MAX_ACCURACY_M: metres in (0, 100000], or off"))
+	} else {
+		c.LocationMaxAccuracyM = f
 	}
 	c.PrepEstimate = secs("PREP_ESTIMATE_SECONDS", 900, 1)
 	c.DispatchAllowance = secs("DISPATCH_ALLOWANCE_SECONDS", 120, 0)

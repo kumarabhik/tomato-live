@@ -106,3 +106,24 @@ func TestStringRedactsSecrets(t *testing.T) {
 		}
 	}
 }
+
+func TestLocationAccuracyFilter(t *testing.T) {
+	c, err := LoadFrom(env(base()))
+	if err != nil || c.LocationMaxAccuracyM != 100 {
+		t.Fatalf("default accuracy filter must be 100 m: %v %v", c.LocationMaxAccuracyM, err)
+	}
+	for v, want := range map[string]float64{"25": 25, "off": -1, "OFF": -1} {
+		m := base()
+		m["LOCATION_MAX_ACCURACY_M"] = v
+		if c, err := LoadFrom(env(m)); err != nil || c.LocationMaxAccuracyM != want {
+			t.Fatalf("%q: got %v %v", v, c.LocationMaxAccuracyM, err)
+		}
+	}
+	for _, bad := range []string{"0", "-5", "abc", "100001"} {
+		m := base()
+		m["LOCATION_MAX_ACCURACY_M"] = bad
+		if _, err := LoadFrom(env(m)); err == nil || !strings.Contains(err.Error(), "LOCATION_MAX_ACCURACY_M") {
+			t.Fatalf("%q must be rejected: %v", bad, err)
+		}
+	}
+}

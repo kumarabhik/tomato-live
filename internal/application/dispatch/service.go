@@ -18,12 +18,12 @@ import (
 	"github.com/google/uuid"
 
 	"tomatolive/internal/application/apperr"
+	"tomatolive/internal/application/jobresult"
 	"tomatolive/internal/application/location"
 	"tomatolive/internal/application/orders"
 	dom "tomatolive/internal/domain/dispatch"
 	"tomatolive/internal/domain/geo"
 	"tomatolive/internal/domain/presence"
-	"tomatolive/internal/infrastructure/jobs"
 )
 
 // OfferTTL is the contract offer lifetime (design §1, D04). Deployments
@@ -298,13 +298,13 @@ func countsString(c map[dom.Reason]int) string {
 }
 
 // Dispatch handles a DISPATCH_ORDER job for (orderID, generation). It returns
-// nil when an offer was reserved or the job is obsolete, a *jobs.DeferError
+// nil when an offer was reserved or the job is obsolete, a *jobresult.DeferError
 // for normal backlog (no eligible rider yet), or an error for dependency
 // failures (bounded exponential backoff by the worker).
 func (s *Service) Dispatch(ctx context.Context, orderID uuid.UUID, generation int64) error {
 	oc, err := s.Store.DispatchContext(ctx, orderID)
 	if errors.Is(err, ErrOrderNotFound) {
-		return &jobs.PermanentError{Err: err}
+		return &jobresult.PermanentError{Err: err}
 	}
 	if err != nil {
 		return err
@@ -350,7 +350,7 @@ func (s *Service) Dispatch(ctx context.Context, orderID uuid.UUID, generation in
 			counts[res.Reason]++
 		}
 	}
-	return &jobs.DeferError{Delay: s.retryDelay(ranked.Wait), Reason: "NO_CANDIDATE " + countsString(counts)}
+	return &jobresult.DeferError{Delay: s.retryDelay(ranked.Wait), Reason: "NO_CANDIDATE " + countsString(counts)}
 }
 
 // Expire handles an EXPIRE_OFFER job. An early run defers until the DB
@@ -366,7 +366,7 @@ func (s *Service) Expire(ctx context.Context, offerID uuid.UUID) error {
 		if w < 10*time.Millisecond {
 			w = 10 * time.Millisecond
 		}
-		return &jobs.DeferError{Delay: w, Reason: "OFFER_NOT_DUE"}
+		return &jobresult.DeferError{Delay: w, Reason: "OFFER_NOT_DUE"}
 	}
 	return nil
 }

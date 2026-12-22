@@ -576,7 +576,7 @@
             "$ref": "#/components/responses/Unavailable"
           }
         },
-        "description": "Same rider only. lat/lng are required bare JSON numbers within the Redis GEO range (lat ±85.05112878, lng ±180; no city geofence). Legacy/evaluator tokens: server arrival order, any sequence is ignored. Session-aware tokens (from POST /api/riders/{id}/session) must send a strictly increasing seq within the current epoch; older/duplicate samples are ignored with 409 STALE_LOCATION_SAMPLE and refresh nothing; tokens of a superseded session get 401 SESSION_SUPERSEDED. Presence uses the Redis server clock. A fix with accuracy > 100 m is a heartbeat only (rider stays online; position not updated). Stationary repeated coordinates are valid heartbeats. Pings never write to PostgreSQL. 503 LOCATION_UNAVAILABLE when the sample cannot be recorded."
+        "description": "Same rider only. lat/lng are required bare JSON numbers within the Redis GEO range (lat ±85.05112878, lng ±180; no city geofence). Legacy/evaluator tokens: server arrival order, any sequence is ignored. Session-aware tokens (from POST /api/riders/{id}/session) must send a strictly increasing seq within the current epoch; older/duplicate samples are ignored with 409 STALE_LOCATION_SAMPLE and refresh nothing; tokens of a superseded session get 401 SESSION_SUPERSEDED. If the server lost the session's sequence state (location cache flushed or evicted), session-aware pings get 401 SESSION_RECOVERY_REQUIRED and record nothing until the rider rotates the session; a previously accepted sequence never becomes valid again. Presence uses the Redis server clock. A fix with accuracy above LOCATION_MAX_ACCURACY_M (default 100 m; configurable, can be off) is a heartbeat only (rider stays online; position not updated). Stationary repeated coordinates are valid heartbeats. Pings never write to PostgreSQL. 503 LOCATION_UNAVAILABLE when the sample cannot be recorded (Redis down, or the cold-cache coordination lock not obtained within 2 s); retry."
       }
     },
     "/api/riders/{id}/offers": {
@@ -843,7 +843,7 @@
         ],
         "operationId": "rotateRiderSession",
         "summary": "Start a new session-aware rider session (same rider)",
-        "description": "Increments the rider's durable session epoch, activates it in the location cache monotonically, then issues a session-aware token bound to that epoch. After success, location pings with any earlier session token are rejected (401 SESSION_SUPERSEDED) and legacy tokens can no longer report location for this rider (401 SESSION_REQUIRED). Optional for evaluator flows, which use legacy tokens. 503 if the cache could not be activated (no token is issued).",
+        "description": "Increments the rider's durable session epoch, activates it in the location cache monotonically, then issues a session-aware token bound to that epoch. After success, location pings with any earlier session token are rejected (401 SESSION_SUPERSEDED) and legacy tokens can no longer report location for this rider (401 SESSION_REQUIRED). This is also the recovery step after 401 SESSION_RECOVERY_REQUIRED. Optional for evaluator flows, which use legacy tokens. 503 if the cache could not be activated (no token is issued).",
         "x-implementation-status": "implemented",
         "x-roadmap-ticket": "P1-07",
         "security": [

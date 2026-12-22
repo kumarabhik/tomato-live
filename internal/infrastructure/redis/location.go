@@ -28,12 +28,17 @@ const SessionTTL = 24 * time.Hour
 // the GEO indexes and the good-position timestamp. Rejected samples refresh
 // nothing. Presence time is Redis server time, never the device clock.
 //
+// The last accepted sequence lives in the SAME hash as the epoch (sess), so
+// the two can only be lost together. A strict epoch re-hydrated from
+// PostgreSQL after that loss is marked 'recover': its sequence history is
+// unknown, so strict pings fail closed until the rider rotates (Batch 5).
+//
 // KEYS: 1 geo(scope) 2 presence(scope) 3 loc(rider) 4 sess(rider) 5 geo(global)
 // ARGV: 1 rider 2 lng 3 lat 4 scope 5 mode(strict|legacy) 6 token epoch
 //
-//	7 seq 8 retention_s 9 good(1|0)
+//	7 seq 8 retention_s 9 good(1|0) 10 session ttl_s
 var ingestScript = redis.NewScript(`
-local sess = redis.call('HMGET', KEYS[4], 'epoch', 'pending')
+local sess = redis.call('HMGET', KEYS[4], 'epoch', 'pending', 'recover', 'seq')
 if not sess[1] or sess[2] == '1' then
   return {0, 'SESSION_UNKNOWN'}
 end
@@ -43,8 +48,15 @@ if strict then
   if tonumber(ARGV[6]) ~= cur then
     return {0, 'STALE_SESSION'}
   end
-  local last = redis.call('HMGET', KEYS[3], 'epoch', 'seq')
-  if last[1] and last[2] and tonumber(last[1]) == cur and tonumber(ARGV[7]) <= tonumber(last[2]) then
+  if sess[3] == '1' then
+    return {0, 'SESSION_RECOVERY_REQUIRED'}
+  end
+  local last = sess[4]
+  if not last then -- hashes written before Batch 5 kept seq only in loc
+    local l = redis.call('HMGET', KEYS[3], 'epoch', 'seq')
+    if l[1] and l[2] and tonumber(l[1]) == cur then last = l[2] end
+  end
+  if last and tonumber(ARGV[7]) <= tonumber(last) then
     return {0, 'STALE_SEQUENCE'}
   end
 elseif cur > 0 then
@@ -55,8 +67,10 @@ local ms = tonumber(t[1]) * 1000 + math.floor(tonumber(t[2]) / 1000)
 redis.call('ZADD', KEYS[2], ms, ARGV[1])
 redis.call('HSET', KEYS[3], 'hb_ms', ms, 'scope', ARGV[4], 'real_ping', '1', 'source', 'ping', 'epoch', cur)
 if strict then
+  redis.call('HSET', KEYS[4], 'seq', ARGV[7])
   redis.call('HSET', KEYS[3], 'seq', ARGV[7])
 end
+redis.call('EXPIRE', KEYS[4], tonumber(ARGV[10]))
 if ARGV[9] == '1' then
   redis.call('GEOADD', KEYS[1], ARGV[2], ARGV[3], ARGV[1])
   redis.call('GEOADD', KEYS[5], ARGV[2], ARGV[3], ARGV[1])
@@ -66,17 +80,48 @@ redis.call('EXPIRE', KEYS[3], tonumber(ARGV[8]))
 return {1, ms}
 `)
 
-// activateScript monotonically installs an epoch: it never lowers a cached
-// epoch, clears the activation-in-progress marker and refreshes the TTL.
+// activateScript monotonically installs a newly rotated epoch: it never
+// lowers a cached epoch, clears the activation-in-progress marker and
+// refreshes the TTL. A strictly newer epoch starts with no sequence history
+// and no recovery flag (the server just issued it).
 // KEYS: 1 sess ; ARGV: 1 epoch 2 ttl_s
 var activateScript = redis.NewScript(`
 local n = tonumber(ARGV[1])
 local cur = redis.call('HGET', KEYS[1], 'epoch')
-if cur and tonumber(cur) > n then n = tonumber(cur) end
-redis.call('HSET', KEYS[1], 'epoch', n)
+if cur and tonumber(cur) >= n then
+  n = tonumber(cur)
+else
+  redis.call('HSET', KEYS[1], 'epoch', n)
+  redis.call('HDEL', KEYS[1], 'seq', 'recover')
+end
 redis.call('HDEL', KEYS[1], 'pending')
 redis.call('EXPIRE', KEYS[1], tonumber(ARGV[2]))
 return n
+`)
+
+// hydrateScript refills the cache from the durable epoch after a miss. If
+// the cached epoch is still there (only the pending marker was set), the
+// sequence state is intact and is kept. If the hash was lost, the epoch is
+// restored and, for a strict epoch (> 0), marked 'recover' because the last
+// accepted sequence is unknown. Legacy epoch 0 has no sequence state.
+// KEYS: 1 sess ; ARGV: 1 durable epoch 2 ttl_s
+var hydrateScript = redis.NewScript(`
+local e = tonumber(ARGV[1])
+local cur = redis.call('HGET', KEYS[1], 'epoch')
+if cur and tonumber(cur) >= e then
+  redis.call('HDEL', KEYS[1], 'pending')
+  redis.call('EXPIRE', KEYS[1], tonumber(ARGV[2]))
+  return tonumber(cur)
+end
+redis.call('HSET', KEYS[1], 'epoch', e)
+redis.call('HDEL', KEYS[1], 'pending', 'seq')
+if not cur and e > 0 then
+  redis.call('HSET', KEYS[1], 'recover', '1')
+else
+  redis.call('HDEL', KEYS[1], 'recover')
+end
+redis.call('EXPIRE', KEYS[1], tonumber(ARGV[2]))
+return e
 `)
 
 // sweepScript removes a rider from the GEO indexes only if its heartbeat is
@@ -109,7 +154,7 @@ func (l *Location) Ingest(ctx context.Context, in location.IngestInput) (locatio
 	v, err := ingestScript.Run(ctx, l.Client,
 		[]string{GeoKey(in.Scope), PresenceKey(in.Scope), LocKey(in.RiderID), SessKey(in.RiderID), GeoKey(location.GlobalScope)},
 		in.RiderID.String(), fmtFloat(in.Point.Lng), fmtFloat(in.Point.Lat), in.Scope, mode,
-		in.Epoch, in.Seq, int(LocRetention.Seconds()), good).Slice()
+		in.Epoch, in.Seq, int(LocRetention.Seconds()), good, int(SessionTTL.Seconds())).Slice()
 	if err != nil {
 		return location.IngestResult{}, fmt.Errorf("location ingest: %w", err)
 	}
@@ -133,6 +178,12 @@ func (l *Location) MarkSessionPending(ctx context.Context, rider uuid.UUID) erro
 		return nil
 	})
 	return err
+}
+
+// HydrateEpoch refills the epoch cache from the durable epoch after a miss
+// (see hydrateScript) and returns the cached epoch.
+func (l *Location) HydrateEpoch(ctx context.Context, rider uuid.UUID, epoch int64) (int64, error) {
+	return hydrateScript.Run(ctx, l.Client, []string{SessKey(rider)}, epoch, int(SessionTTL.Seconds())).Int64()
 }
 
 // ActivateEpoch monotonically installs epoch and returns the cached value.
