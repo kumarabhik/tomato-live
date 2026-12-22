@@ -2,15 +2,18 @@
 """Drive real P1 dispatch traffic through a deployment so the independent
 invariant SQL (tests/sql/p1_invariants.sql) runs against offers, claims,
 expiries, redispatches, cancellations and capacity contention produced by the
-real API + worker with the DEPLOYED 30 s offer deadline.
+real API + worker with the DEPLOYED 30 s offer deadline, plus accepts,
+declines, pickups, deliveries and cancel-after-accept (P1-11..P1-13).
 
     WEBHOOK_SECRET=... python3 scripts/populate_p1.py [base_url] [orders] [riders] [seed]
 
 Everything goes through the public API (eval hook, rider location pings,
 orders, signed webhooks, status changes, offer polling). Nothing is written
-to the database directly. Riders never accept (accept is P1-11), so every
-offer either expires at its real deadline or is cancelled. Prints only
-aggregate counts (never tokens or secrets).
+to the database directly. Phase 1 lets offers expire at their real deadline
+or be cancelled; phase 2 makes riders act on their visible offers with a
+seeded choice (accept / decline / ignore), then deliver, pick up only, or be
+cancelled on part of the accepted orders. Prints only aggregate counts (never
+tokens or secrets).
 """
 import hashlib
 import hmac
@@ -139,6 +142,40 @@ def main():
     after, mx2 = offers_now()
     stats["offers_visible_after_70s"] = after
     stats["max_offers_one_rider_after_70s"] = mx2
+    cust_of = dict(orders)
+    # Phase 2: riders act on what they see. Seeded and serial, so repeatable.
+    accepted = []
+    for r in riders:
+        s, b = call("GET", f"/api/riders/{r['id']}/offers", r["token"])
+        for off in (b["offers"] if s == 200 else []):
+            roll = rng.random()
+            if roll < 0.6:
+                s2, o = call("POST", f"/api/riders/{r['id']}/offers/{off['offer_id']}/accept", r["token"])
+                bump(f"accept_{s2}")
+                if s2 == 200:
+                    assert o["assignment"]["rider_id"] == r["id"], o
+                    s3, _ = call("POST", f"/api/riders/{r['id']}/offers/{off['offer_id']}/accept", r["token"])
+                    bump(f"accept_replay_{s3}")
+                    accepted.append((off["order_id"], r))
+            elif roll < 0.8:
+                s2, _ = call("POST", f"/api/riders/{r['id']}/offers/{off['offer_id']}/decline", r["token"])
+                bump(f"decline_{s2}")
+            else:
+                bump("offer_ignored")
+    for i, (oid, r) in enumerate(accepted):
+        kind = i % 4  # 0,1 deliver; 2 pick up only; 3 customer cancels while assigned
+        if kind == 3:
+            s, _ = call("POST", f"/api/orders/{oid}/status", cust_of[oid], {"status": "CANCELLED"})
+            bump(f"cancel_assigned_{s}")
+            continue
+        s, _ = call("POST", f"/api/orders/{oid}/status", r["token"], {"status": "PICKED_UP"})
+        bump(f"picked_up_{s}")
+        if kind < 2:
+            s, _ = call("POST", f"/api/orders/{oid}/status", r["token"], {"status": "DELIVERED"})
+            bump(f"delivered_{s}")
+            s, _ = call("POST", f"/api/orders/{oid}/status", r["token"], {"status": "DELIVERED"})
+            bump(f"delivered_replay_{s}")
+    time.sleep(3)  # let redispatch jobs from declines / freed capacity run
     stop.set()
     pt.join(timeout=10)
     stats["orders_ready"] = len(orders)

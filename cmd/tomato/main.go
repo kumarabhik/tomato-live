@@ -220,13 +220,18 @@ func runWorker() error {
 	a := services(cfg, pool, rdb, nil, log)
 	w := &jobs.Worker{Queue: &jobs.Queue{Pool: pool}, Handlers: worker.Handlers(a.orders, a.refunder, a.dispatch),
 		Concurrency: cfg.WorkerConcurrency, Poll: 200 * time.Millisecond, Lease: 30 * time.Second, Log: log}
-	sweepDone := make(chan struct{})
+	sweepDone, revokeDone := make(chan struct{}), make(chan struct{})
 	go func() {
 		defer close(sweepDone)
 		worker.RunSweeper(ctx, a.locCache, 5*time.Second, log)
 	}()
+	go func() {
+		defer close(revokeDone)
+		worker.RunRevoker(ctx, a.dispatch, 15*time.Second, cfg.OfflineRevokeGrace, log)
+	}()
 	err = w.Run(ctx)
 	<-sweepDone
+	<-revokeDone
 	log.Info("worker stopped")
 	return err
 }

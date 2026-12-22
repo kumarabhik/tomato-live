@@ -30,7 +30,7 @@ type View struct {
 	Status              order.Status `json:"status"`
 	Total               money.Amount `json:"total"`
 	PaymentStatus       string       `json:"payment_status"`
-	Assignment          any          `json:"assignment"` // always null until P1
+	Assignment          *Assignment  `json:"assignment"` // null unless a confirmed assignment exists
 	Version             int64        `json:"version"`
 	CustomerID          uuid.UUID    `json:"customer_id"`
 	RestaurantID        uuid.UUID    `json:"restaurant_id"`
@@ -57,6 +57,17 @@ func (v View) Snapshot() order.Snapshot { return v.snapshot }
 
 // WithSnapshot is used by store adapters to attach the authorization state.
 func (v View) WithSnapshot(s order.Snapshot) View { v.snapshot = s; return v }
+
+// Assignment is the order's confirmed rider assignment (P1-11). Active is
+// false after delivery (historical); cancelled or revoked assignments are not
+// shown (null).
+type Assignment struct {
+	AssignmentID uuid.UUID `json:"assignment_id"`
+	OfferID      uuid.UUID `json:"offer_id"`
+	RiderID      uuid.UUID `json:"rider_id"`
+	AssignedAt   time.Time `json:"assigned_at"`
+	Active       bool      `json:"active"`
+}
 
 // CreateInput is everything the store needs to create an order atomically.
 type CreateInput struct {
@@ -314,7 +325,8 @@ func (s *Service) Transition(ctx context.Context, p Principal, id uuid.UUID, req
 		reason = "cancelled_by_" + string(p.Role)
 	}
 	v, _, err := s.Store.Transition(ctx, id, func(snap order.Snapshot) (order.Decision, error) {
-		return order.Decide(snap, order.Request{Target: req.Target, Role: p.Role, ActorID: p.ID, DispatchAvailable: s.Cfg.DispatchAvailable})
+		return order.Decide(snap, order.Request{Target: req.Target, Role: p.Role, ActorID: p.ID, DispatchAvailable: s.Cfg.DispatchAvailable,
+			AssignmentID: req.AssignmentID, OfferID: req.OfferID})
 	}, TransitionMeta{Role: p.Role, Reason: reason})
 	if errors.Is(err, ErrNotFound) {
 		return View{}, errOrderNotFound

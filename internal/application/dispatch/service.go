@@ -17,7 +17,9 @@ import (
 
 	"github.com/google/uuid"
 
+	"tomatolive/internal/application/apperr"
 	"tomatolive/internal/application/location"
+	"tomatolive/internal/application/orders"
 	dom "tomatolive/internal/domain/dispatch"
 	"tomatolive/internal/domain/geo"
 	"tomatolive/internal/domain/presence"
@@ -113,7 +115,42 @@ type Store interface {
 	Reserve(ctx context.Context, in ReserveInput) (ReserveResult, error)
 	Expire(ctx context.Context, offerID uuid.UUID) (ExpireResult, error)
 	PendingOffers(ctx context.Context, riderID uuid.UUID) ([]OfferRef, error)
+	Accept(ctx context.Context, riderID, offerID uuid.UUID) (AcceptResult, error)
+	Decline(ctx context.Context, riderID, offerID uuid.UUID) (string, error)
+	OfflineCandidates(ctx context.Context, grace time.Duration, limit int) ([]AssignedRef, error)
+	Revoke(ctx context.Context, claimID uuid.UUID) (bool, error)
 }
+
+// AcceptOutcome classifies a successful accept.
+type AcceptOutcome int
+
+const (
+	AcceptNew       AcceptOutcome = iota // the pending offer became the assignment now
+	AcceptReplayed                       // already accepted by this rider and still active
+	AcceptDelivered                      // already accepted and delivered by this rider (historical)
+)
+
+// AcceptResult is a 200 accept: the current order with its assignment.
+type AcceptResult struct {
+	Outcome AcceptOutcome
+	OrderID uuid.UUID
+	Order   orders.View
+}
+
+// AssignedRef is one live ASSIGNED claim (offline-revocation candidate).
+type AssignedRef struct {
+	ClaimID, OrderID, RiderID uuid.UUID
+}
+
+// Accept/decline errors (design §7.4, EVAL_COMPATIBILITY A14). Offers of
+// another rider are reported as not found (no existence leak).
+var (
+	ErrOfferNotFound   = apperr.New(apperr.KindNotFound, "OFFER_NOT_FOUND", "No such offer for this rider.")
+	ErrOfferExpired    = apperr.New(apperr.KindConflict, "OFFER_EXPIRED", "The offer expired; it can no longer be accepted.")
+	ErrOfferDeclined   = apperr.New(apperr.KindConflict, "OFFER_DECLINED", "The offer was declined.")
+	ErrOfferAccepted   = apperr.New(apperr.KindConflict, "OFFER_ALREADY_ACCEPTED", "The offer was already accepted.")
+	ErrAssignmentEnded = apperr.New(apperr.KindConflict, "ASSIGNMENT_ENDED", "This order is no longer assigned to you; do not collect it.")
+)
 
 // ErrOrderNotFound is returned by Store.DispatchContext for unknown orders.
 var ErrOrderNotFound = errors.New("order not found")
@@ -337,4 +374,62 @@ func (s *Service) Expire(ctx context.Context, offerID uuid.UUID) error {
 // Offers lists the rider's live pending offers.
 func (s *Service) Offers(ctx context.Context, riderID uuid.UUID) ([]OfferRef, error) {
 	return s.Store.PendingOffers(ctx, riderID)
+}
+
+// Accept confirms the rider's exact offer (P1-11). Synchronous by contract:
+// one short PostgreSQL transaction, no Redis or network under its locks.
+func (s *Service) Accept(ctx context.Context, riderID, offerID uuid.UUID) (AcceptResult, error) {
+	return s.Store.Accept(ctx, riderID, offerID)
+}
+
+// Decline ends the rider's exact pending offer and redispatches (P1-12).
+func (s *Service) Decline(ctx context.Context, riderID, offerID uuid.UUID) (string, error) {
+	return s.Store.Decline(ctx, riderID, offerID)
+}
+
+// RevokeOffline revokes pre-pickup assignments whose rider is *known*
+// offline for at least grace (design §8.2, I12, I15). Assignment age comes
+// from PostgreSQL; presence comes from Redis, read outside any transaction
+// and re-read for each rider just before its revoke attempt. A missing Redis
+// record is UNKNOWN and never revokes; a Redis error revokes nothing. Revoke
+// itself rechecks READY and the exact ASSIGNED claim under locks, so a pickup
+// that wins the race is never undone. Returns the number revoked.
+func (s *Service) RevokeOffline(ctx context.Context, grace time.Duration, limit int) (int, error) {
+	cands, err := s.Store.OfflineCandidates(ctx, grace, limit)
+	if err != nil || len(cands) == 0 {
+		return 0, err
+	}
+	ids := make([]uuid.UUID, 0, len(cands))
+	seen := map[uuid.UUID]bool{}
+	for _, c := range cands {
+		if !seen[c.RiderID] {
+			seen[c.RiderID] = true
+			ids = append(ids, c.RiderID)
+		}
+	}
+	samples, now, err := s.Locator.Samples(ctx, ids)
+	if err != nil {
+		return 0, fmt.Errorf("presence read: %w", err)
+	}
+	n := 0
+	for _, c := range cands {
+		if age, ok := presence.KnownOfflineFor(samples[c.RiderID], now); !ok || age < grace {
+			continue
+		}
+		fresh, now2, err := s.Locator.Samples(ctx, []uuid.UUID{c.RiderID})
+		if err != nil {
+			return n, fmt.Errorf("presence recheck: %w", err)
+		}
+		if age, ok := presence.KnownOfflineFor(fresh[c.RiderID], now2); !ok || age < grace {
+			continue
+		}
+		ok, err := s.Store.Revoke(ctx, c.ClaimID)
+		if err != nil {
+			return n, err
+		}
+		if ok {
+			n++
+		}
+	}
+	return n, nil
 }

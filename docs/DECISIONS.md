@@ -77,7 +77,7 @@ Each item below is the smallest change that keeps the external contract and the 
 
 1. **Heartbeat freshness and position freshness are separate.** `loc:<rider>` stores `hb_ms` (any authenticated ping) and `good_ms` (last fix with `accuracy` ≤ 100 m or no accuracy given).
    - *Before:* one `last_seen` timestamp, so a poor or repeated fix and a good fix were indistinguishable.
-   - *Now:* online/offline uses only the heartbeat (60 s). Offering new work additionally requires a good fix under 55 s old. Missing data is `UNKNOWN`, never `OFFLINE`, including in the dispatch evidence counts (`skipped.UNKNOWN` vs `skipped.OFFLINE`).
+   - *Now:* online/offline uses only the heartbeat (60 s). Offering new work additionally requires a good fix under 55 s old. Missing data is `UNKNOWN`, never `OFFLINE`, including in the dispatch evidence counts (`skipped.UNKNOWN` vs `skipped.OFFLINE`). The 55 s position cutoff is 5 s below the 60 s offline cutoff (OSS_REUSE_PLAN suggested 60 s). The 5 s margin keeps the fix used for ranking from going stale during the search and reservation, so a rider is never offered work from a position older than the offline window.
    - *Why:* a stationary rider with a valid GPS stays online, while a rider whose GPS has degraded is not sent new orders from a wrong position. `KnownOfflineFor` (used by P1-15 later) is still driven only by a known heartbeat.
    - *Option rejected:* treating poor accuracy as offline. It would make revocation depend on GPS quality.
    - *Tests:* `TestDispatchableSeparatesHeartbeatFromGoodPosition`, `TestKnownOfflineNeverFromMissingData`, `TestStationaryPingsKeepOnlineWithoutSQLWrites`, `TestPoorAccuracyIsHeartbeatOnly`, `TestNearestUnavailableNextEligibleChosen/stale_gps`.
@@ -105,4 +105,30 @@ Each item below is the smallest change that keeps the external contract and the 
 Compatibility/security effect: legacy {lat,lng} payload unchanged; new optional fields (seq/sequence, accuracy, speed_mps, heading) and POST /api/riders/{id}/session are additive.
 Migration / rollback plan: migration 0004 is additive; Redis keys gain fields only (old readers ignore them).
 Affected docs/roadmap tickets: P1-04..P1-09, README, EVAL_COMPATIBILITY §6, ROUTE_MAP.
+```
+
+
+### D30: P1 accept, decline, release, stops and offline revoke (Batch 4)
+
+```text
+ADR / date / author: D30 / 2026-12-22 / Batch 4 coding agent (reviewed by repo owner at batch approval)
+Status: ACCEPTED (pending owner approval of Batch 4)
+Affected design section and invariant IDs: §7 accept/decline/release, §8 route plan; I05, I06, I07, I08, I12, I15, I17
+Trigger: P1-11..P1-15 implementation and its regression tests (artifacts/P1/batch-04/)
+```
+
+1. **Accept response is the order view.** The brief fixes the route, not the body. We return the same order JSON as GET (with `id`, `status`, `total`) plus `assignment`. The request body is ignored. *Alternative:* a separate assignment object, rejected because a caller that reads the order fields would break. *Tests:* `TestAcceptAssignsReservedSlotAndBuildsStops`, `TestOpenAPIMatchesRouteTable`.
+2. **A late accept commits the expiry before answering 409.** At first a sentinel error returned from the transaction rolled back the expiry (found by `TestAcceptAfterDeadlineExpiresAndRedispatches`). The guarded UPDATE now reads `clock_timestamp()` once after all locks; when it is at or after `expires_at`, the transaction expires the offer, releases the claim, advances the generation, commits, and only then returns `OFFER_EXPIRED`. *Tests:* `TestAcceptVersusExpiryAtDeadline`, `TestAcceptAcquiringLocksAfterDeadlineIsExpired`.
+3. **Decline route (our addition).** `POST /api/riders/{id}/offers/{offerId}/decline`. It releases the exact claim `DECLINED` (or `EXPIRED` at/after the deadline), writes the wake event and a new-generation dispatch job in the same transaction. As with expiry, the redispatch tries other eligible riders first; the declining rider can be offered the order again only after the reuse delay (only a revoked rider is permanently excluded). *Test:* `TestDeclineReleasesAndRedispatches`.
+4. **Migration 0005 adds `route_stops.end_reason`.** Values `COMPLETED`/`CANCELLED`/`REVOKED`, with a CHECK that a stop is inactive exactly when it has a reason. Existing inactive rows are backfilled `COMPLETED` (the only way a stop could end before 0005). It is additive and needs no downtime. *Tests:* `TestMigrateUpgradeFromBatch3Schema`, I17 checks in `tests/sql/p1_invariants.sql`.
+5. **Baseline plan.** Accept appends PICKUP then DROPOFF at the end of the rider's active plan. Pickup completes the PICKUP stop; delivery completes the rest; cancel and revoke end the stops with their reason. Every change renumbers active positions 0..n-1 and bumps the rider's route version under the rider lock. *Test:* `TestPickupDeliveryReleaseAndStopPlan`.
+6. **Offline revoke is a worker poll, not a durable per-assignment job.** Every 15 s the worker lists ASSIGNED claims older than the grace, reads Redis outside any transaction, re-reads each rider just before revoking, and revokes only on a known heartbeat older than 600 s. The revoke transaction locks order → rider → slot → offer → claim and requires READY plus the exact ASSIGNED claim. *Why:* the condition depends on Redis evidence that changes over time, so a fixed due time would still need a re-check. A poll is the simpler correct form, and the work is still idempotent and fenced. *Tests:* `TestOfflineRevokeBeforePickup`, `TestOfflineRevokeNeverWithoutKnownStaleEvidence`, `TestPickupVersusRevoke`.
+7. **Optional rider fence.** A rider status body may carry `assignment_id` and/or `offer_id`; if either does not match the current assignment the update is `409 ASSIGNMENT_ENDED`. Status-only bodies (the evaluator) skip the fence. *Test:* `TestRiderAssignmentFence`.
+8. **Rider visibility.** A rider sees an order only through its current ASSIGNED claim or a DELIVERED one. A revoked or cancelled rider gets 404 (no existence leak) on GET and status updates; their accept replay is `409 ASSIGNMENT_ENDED`.
+9. **Physical custody assumption (P1-15).** The restaurant hands the food over only after the backend has accepted `PICKED_UP` from the currently assigned rider. Until then the order is not in anyone's hands and can be revoked and redispatched; from `PICKED_UP` on, nothing revokes it automatically (the revoke transaction requires `READY` under the order lock, so a pickup that commits first always wins). *Test:* `TestPickupVersusRevoke`, I15 SQL checks.
+
+```text
+Compatibility/security effect: accept now answers 200 instead of 501; decline route and optional fence fields are additive; no auth change.
+Migration / rollback plan: 0005 is additive (nullable column + CHECK + partial index); rollback = ignore the column.
+Affected docs/roadmap tickets: P1-11..P1-15, README, ROUTE_MAP, EVAL_COMPATIBILITY §7, OpenAPI 0.3.0-p1.
 ```

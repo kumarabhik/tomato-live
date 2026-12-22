@@ -63,9 +63,16 @@ type Snapshot struct {
 	RestaurantID  uuid.UUID
 	Status        Status
 	PaymentStatus PaymentStatus
-	// HasActiveAssignment is the current assigned rider's claim (P1). Always
-	// false in P0, which makes rider pickup/delivery unreachable.
+	// AssignedRiderID is the rider of the order's confirmed assignment: the
+	// live ASSIGNED claim, or after delivery the claim released DELIVERED
+	// (historical, so a delivered rider can still read and replay). Nil when
+	// unassigned, cancelled or revoked.
 	AssignedRiderID *uuid.UUID
+	// AssignmentID and AssignedOfferID identify that claim and its offer.
+	AssignmentID    *uuid.UUID
+	AssignedOfferID *uuid.UUID
+	// AssignmentActive is true only for a live ASSIGNED claim.
+	AssignmentActive bool
 }
 
 // Request is a requested transition.
@@ -76,6 +83,11 @@ type Request struct {
 	// DispatchAvailable is false until the P1 dispatcher is installed; READY
 	// then answers DISPATCH_NOT_READY instead of pretending dispatch works.
 	DispatchAvailable bool
+	// Optional rider fence (A12): when supplied, must name the current
+	// assignment (claim) and/or its offer, or the request is 409
+	// ASSIGNMENT_ENDED. Status-only requests (evaluator) skip the fence.
+	AssignmentID *uuid.UUID
+	OfferID      *uuid.UUID
 }
 
 // Class says how a rule error is surfaced.
@@ -146,6 +158,9 @@ func Decide(s Snapshot, r Request) (Decision, error) {
 	if !mayTarget(r.Role, r.Target) {
 		return Decision{}, ruleErr(ClassForbidden, "FORBIDDEN", "This role may not move an order to "+string(r.Target)+".")
 	}
+	if r.Role == RoleRider && !fenceMatches(s, r) {
+		return Decision{}, ruleErr(ClassConflict, "ASSIGNMENT_ENDED", "The assignment or offer named in the request is not the current one.")
+	}
 	if s.Status == r.Target {
 		return Decision{NoOp: true, From: s.Status, To: s.Status}, nil
 	}
@@ -170,10 +185,17 @@ func Decide(s Snapshot, r Request) (Decision, error) {
 		}
 		return d, nil
 	case (s.Status == Ready && r.Target == PickedUp) || (s.Status == PickedUp && r.Target == Delivered):
-		if s.AssignedRiderID == nil || *s.AssignedRiderID != r.ActorID {
+		if !s.AssignmentActive || s.AssignedRiderID == nil || *s.AssignedRiderID != r.ActorID {
 			return Decision{}, ruleErr(ClassConflict, "NO_ACTIVE_ASSIGNMENT", "Only the currently assigned rider may do this.")
 		}
 		return d, nil
 	}
 	return Decision{}, ruleErr(ClassConflict, "ILLEGAL_TRANSITION", "Cannot move an order from "+string(s.Status)+" to "+string(r.Target)+".")
+}
+
+// fenceMatches reports whether the optional ids in r name the snapshot's
+// current assignment.
+func fenceMatches(s Snapshot, r Request) bool {
+	same := func(want, have *uuid.UUID) bool { return want == nil || (have != nil && *want == *have) }
+	return same(r.AssignmentID, s.AssignmentID) && same(r.OfferID, s.AssignedOfferID)
 }

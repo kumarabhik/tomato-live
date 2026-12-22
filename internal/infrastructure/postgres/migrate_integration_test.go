@@ -138,7 +138,7 @@ func TestLoadMigrationsRejectsGaps(t *testing.T) {
 	}
 }
 
-// Later batches add 0003 and 0004 to databases that already hold Batch 1
+// Later batches add 0003..0005 to databases that already hold Batch 1
 // data: applying them must be forward-only and leave existing rows untouched.
 func TestMigrateUpgradeFromBatch1Schema(t *testing.T) {
 	pool, _ := testutil.EmptyDB(t, mustAdmin(t))
@@ -167,8 +167,8 @@ func TestMigrateUpgradeFromBatch1Schema(t *testing.T) {
 		}
 	}
 	applied, err := postgres.Migrate(ctx, pool, migrations.FS)
-	if err != nil || len(applied) != 2 || applied[0] != 3 || applied[1] != 4 {
-		t.Fatalf("upgrade must apply exactly [3 4]: %v %v", applied, err)
+	if err != nil || len(applied) != 3 || applied[0] != 3 || applied[1] != 4 || applied[2] != 5 {
+		t.Fatalf("upgrade must apply exactly [3 4 5]: %v %v", applied, err)
 	}
 	if testutil.Count(t, pool, `SELECT count(*) FROM orders WHERE id=$1 AND total=499.00`, order) != 1 {
 		t.Fatal("existing order lost or changed by the upgrade")
@@ -179,7 +179,7 @@ func TestMigrateUpgradeFromBatch1Schema(t *testing.T) {
 }
 
 // Batch 3 adds 0004 (dispatch schema) to a Batch 2 database that already holds
-// orders and queued P0 jobs: exactly [4] applies, existing rows and jobs are
+// orders and queued P0 jobs: exactly [4 5] applies, existing rows and jobs are
 // preserved, and the new constraints accept them.
 func TestMigrateUpgradeFromBatch2Schema(t *testing.T) {
 	pool, _ := testutil.EmptyDB(t, mustAdmin(t))
@@ -210,8 +210,8 @@ func TestMigrateUpgradeFromBatch2Schema(t *testing.T) {
 		}
 	}
 	applied, err := postgres.Migrate(ctx, pool, migrations.FS)
-	if err != nil || len(applied) != 1 || applied[0] != 4 {
-		t.Fatalf("upgrade must apply exactly [4]: %v %v", applied, err)
+	if err != nil || len(applied) != 2 || applied[0] != 4 || applied[1] != 5 {
+		t.Fatalf("upgrade must apply exactly [4 5]: %v %v", applied, err)
 	}
 	if testutil.Count(t, pool, `SELECT count(*) FROM orders WHERE id=$1 AND total=499.00 AND dispatch_generation=0`, order) != 1 {
 		t.Fatal("existing order lost or changed by the upgrade")
@@ -226,6 +226,64 @@ func TestMigrateUpgradeFromBatch2Schema(t *testing.T) {
 		if testutil.Count(t, pool, `SELECT count(*) FROM `+tbl) != 0 {
 			t.Fatalf("upgrade must not invent %s", tbl)
 		}
+	}
+	if again, err := postgres.Migrate(ctx, pool, migrations.FS); err != nil || len(again) != 0 {
+		t.Fatalf("re-run must be a no-op: %v %v", again, err)
+	}
+}
+
+// Batch 4 adds 0005 (stop end reasons, revoke-scan index) to a Batch 3
+// database holding live dispatch state: a pending offer with its RESERVED
+// claim and an inactive stop row. Exactly [5] applies, live rows keep their
+// meaning, the inactive stop is backfilled as COMPLETED and the new
+// active-iff-no-reason constraint holds; a re-run is a no-op.
+func TestMigrateUpgradeFromBatch3Schema(t *testing.T) {
+	pool, _ := testutil.EmptyDB(t, mustAdmin(t))
+	ctx := context.Background()
+	old := fstest.MapFS{}
+	for _, name := range []string{"0001_identity.sql", "0002_orders_payments.sql", "0003_jobs.sql", "0004_dispatch.sql"} {
+		b, err := fs.ReadFile(migrations.FS, name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		old[name] = &fstest.MapFile{Data: b}
+	}
+	if applied, err := postgres.Migrate(ctx, pool, old); err != nil || len(applied) != 4 {
+		t.Fatalf("batch-3 schema: %v %v", applied, err)
+	}
+	cust, rest, rider, order, offer, claim := uuid.New(), uuid.New(), uuid.New(), uuid.New(), uuid.New(), uuid.New()
+	for _, q := range []string{
+		`INSERT INTO actors(id, role) VALUES ('` + cust.String() + `','customer'),('` + rest.String() + `','restaurant'),('` + rider.String() + `','rider')`,
+		`INSERT INTO customers(actor_id) VALUES ('` + cust.String() + `')`,
+		`INSERT INTO restaurants(actor_id, name, pickup_lat, pickup_lng) VALUES ('` + rest.String() + `','R',1,1)`,
+		`BEGIN; INSERT INTO riders(actor_id, capacity) VALUES ('` + rider.String() + `',2); INSERT INTO rider_slots VALUES ('` + rider.String() + `',1),('` + rider.String() + `',2); COMMIT`,
+		`INSERT INTO orders(id, customer_id, restaurant_id, total, pickup_lat, pickup_lng, dropoff_lat, dropoff_lng, dropoff_source, prep_estimate_seconds, promised_at, status, payment_status, dispatch_generation, paid_at, accepted_at, prep_due_at, ready_at)
+		 VALUES ('` + order.String() + `','` + cust.String() + `','` + rest.String() + `',499.00,1,1,1,1,'request',900,now(),'READY','PAID',1,now(),now(),now(),now())`,
+		`INSERT INTO offers(id, order_id, rider_id, slot_no, generation, attempt_no, state, created_at, expires_at)
+		 VALUES ('` + offer.String() + `','` + order.String() + `','` + rider.String() + `',1,1,1,'PENDING',now(),now()+interval '30 seconds')`,
+		`INSERT INTO slot_claims(id, order_id, rider_id, slot_no, offer_id, state, reserved_at)
+		 VALUES ('` + claim.String() + `','` + order.String() + `','` + rider.String() + `',1,'` + offer.String() + `','RESERVED',now())`,
+		`INSERT INTO route_stops(id, rider_id, order_id, claim_id, type, position, lat, lng, active, completed_at)
+		 VALUES (gen_random_uuid(),'` + rider.String() + `','` + order.String() + `','` + claim.String() + `','PICKUP',0,1,1,false,now())`,
+	} {
+		if _, err := pool.Exec(ctx, q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	applied, err := postgres.Migrate(ctx, pool, migrations.FS)
+	if err != nil || len(applied) != 1 || applied[0] != 5 {
+		t.Fatalf("upgrade must apply exactly [5]: %v %v", applied, err)
+	}
+	if testutil.Count(t, pool, `SELECT count(*) FROM offers WHERE id=$1 AND state='PENDING'`, offer) != 1 ||
+		testutil.Count(t, pool, `SELECT count(*) FROM slot_claims WHERE id=$1 AND state='RESERVED'`, claim) != 1 {
+		t.Fatal("live dispatch state changed by the upgrade")
+	}
+	if testutil.Count(t, pool, `SELECT count(*) FROM route_stops WHERE NOT active AND end_reason='COMPLETED'`) != 1 {
+		t.Fatal("inactive stop not backfilled as COMPLETED")
+	}
+	if _, err := pool.Exec(ctx, `INSERT INTO route_stops(id, rider_id, order_id, claim_id, type, position, lat, lng, active, completed_at)
+		VALUES (gen_random_uuid(), $1, $2, $3, 'DROPOFF', 1, 1, 1, false, now())`, rider, order, claim); err == nil {
+		t.Fatal("an inactive stop without end_reason must violate stops_end_reason_iff_inactive")
 	}
 	if again, err := postgres.Migrate(ctx, pool, migrations.FS); err != nil || len(again) != 0 {
 		t.Fatalf("re-run must be a no-op: %v %v", again, err)

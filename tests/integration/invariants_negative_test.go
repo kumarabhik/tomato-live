@@ -92,3 +92,98 @@ func TestP1InvariantSQLDetectsInjectedViolations(t *testing.T) {
 	}
 	t.Logf("detected %d/%d injected violation classes: %v", len(want), len(want), found)
 }
+
+// Negative control for the batch 4 checks (P1-11..P1-15): each assignment,
+// stop-plan, delivery and revocation check reports a violation planted
+// directly in SQL behind the application's back.
+func TestP1AssignmentInvariantSQLDetectsInjectedViolations(t *testing.T) {
+	s := newStack(t, stackOpts{})
+	w := newWorld(t, s)
+	ctx := context.Background()
+	r := s.addRider(t, 10)
+	assertP1Invariants(t, s) // clean before corruption
+	exec := func(q string, args ...any) {
+		t.Helper()
+		if _, err := s.pool.Exec(ctx, q, args...); err != nil {
+			t.Fatalf("%s: %v", q, err)
+		}
+	}
+	assigned := func() (uuid.UUID, uuid.UUID, uuid.UUID) { return s.assignedFor(t, w, r) }
+
+	// I06: PICKED_UP without a live ASSIGNED claim; I08: DELIVERED without a
+	// DELIVERED release (both on plain READY orders with no assignment).
+	s.mustPing(t, r, east(200))
+	plain1, plain2 := s.readyOrder(t, w), s.readyOrder(t, w)
+	exec(`UPDATE orders SET status='PICKED_UP', picked_up_at=clock_timestamp() WHERE id=$1`, plain1)
+	exec(`UPDATE orders SET status='DELIVERED', picked_up_at=clock_timestamp(), delivered_at=clock_timestamp() WHERE id=$1`, plain2)
+	// I08 terminal with active stops (+ live claim): cancel in SQL only.
+	o1, _, _ := assigned()
+	exec(`UPDATE orders SET status='CANCELLED', cancelled_at=clock_timestamp(), cancel_reason='sql', payment_status='REFUND_PENDING' WHERE id=$1`, o1)
+	// I17 stops whose claim is no longer live (claim released in SQL).
+	_, _, c2 := assigned()
+	exec(`UPDATE slot_claims SET state='RELEASED', released_at=clock_timestamp(), release_reason='CANCELLED' WHERE id=$1`, c2)
+	// I17 READY assignment without its stops.
+	o3, _, _ := assigned()
+	exec(`DELETE FROM route_stops WHERE order_id=$1`, o3)
+	// I17 pickup after dropoff, and non-contiguous positions. Planted last
+	// (below): a later pickup renumbers the rider's plan and would heal it.
+	o4, _, _ := assigned()
+	// I06 accepted offer whose claim was assigned at another time; D06
+	// assignment event without a public version.
+	o5, _, c5 := assigned()
+	exec(`UPDATE slot_claims SET assigned_at = assigned_at + interval '1 second' WHERE id=$1`, c5)
+	exec(`UPDATE order_events SET public_version = NULL WHERE order_id=$1 AND type='assignment_confirmed'`, o5)
+	// I15 revoked at/after pickup.
+	o6, _, c6 := assigned()
+	if res := s.statusBody(t, r, o6, `{"status":"PICKED_UP"}`); res.status != 200 {
+		t.Fatalf("pickup: %d %s", res.status, res.body)
+	}
+	exec(`UPDATE slot_claims SET state='RELEASED', released_at=clock_timestamp(), release_reason='OFFLINE_REVOKED' WHERE id=$1`, c6)
+	// I15 revoked rider offered the same order (revocation dated before the offer).
+	_, off7, c7 := assigned()
+	exec(`UPDATE slot_claims SET state='RELEASED', release_reason='OFFLINE_REVOKED',
+		released_at = (SELECT created_at FROM offers WHERE id=$2) - interval '1 second' WHERE id=$1`, c7, off7)
+	exec(`UPDATE route_stops SET position = position + 100 WHERE order_id=$1 AND type='PICKUP'`, o4)
+
+	rows, err := s.pool.Query(ctx, p1Checks(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rows.Close()
+	found := map[string]int{}
+	for rows.Next() {
+		var name string
+		var v int
+		if err := rows.Scan(&name, &v); err != nil {
+			t.Fatal(err)
+		}
+		if v > 0 {
+			found[name] = v
+		}
+	}
+	want := []string{
+		"I06 PICKED_UP orders without exactly one live ASSIGNED claim",
+		"I08 DELIVERED orders without exactly one claim released DELIVERED",
+		"I08 terminal orders with active stops",
+		"I17 active stops whose claim is not a live ASSIGNED claim",
+		"I17 ASSIGNED READY orders without exactly an active PICKUP and DROPOFF",
+		"I17 active pickup not before its dropoff",
+		"I17 riders whose active stop positions are not 0..n-1",
+		"I06 ACCEPTED offers whose claim was never assigned or assigned at another time",
+		"D06 assignment events that did not bump the public version",
+		"I15 assignments revoked at or after pickup",
+		"I15 revoked rider offered the same order again",
+	}
+	for _, k := range want {
+		hit := false
+		for name := range found {
+			if strings.HasPrefix(name, k) {
+				hit = true
+			}
+		}
+		if !hit {
+			t.Errorf("invariant SQL missed injected violation: %s (found %v)", k, found)
+		}
+	}
+	t.Logf("detected %d/%d injected batch-4 violation classes", len(want), len(want))
+}

@@ -44,3 +44,6 @@ The Go standard library and runtime (BSD-3-Clause, The Go Authors) are also link
 These projects were consulted as design references only. No source code, schema or text from them is part of this repository:
 
 - [Traccar](https://github.com/traccar/traccar): separating a device's last heartbeat from its last trustworthy position, and treating a missing position as unknown rather than offline. See ADR D29 in [docs/DECISIONS.md](docs/DECISIONS.md).
+- [Fleetbase Fleet-Ops](https://github.com/fleetbase/fleetops) (AGPL-3.0): per-reason skip counts recorded on each dispatch decision (`offer_created` event, P1-10). No code was used.
+
+Planned integrations and their inspected sources are tracked in [docs/OSS_INTEGRATION_MATRIX.md](docs/OSS_INTEGRATION_MATRIX.md). They are not listed above until they are actually in the build.

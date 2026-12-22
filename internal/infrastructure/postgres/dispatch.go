@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -12,6 +13,7 @@ import (
 
 	"tomatolive/internal/application/dispatch"
 	dom "tomatolive/internal/domain/dispatch"
+	"tomatolive/internal/domain/geo"
 	"tomatolive/internal/infrastructure/jobs"
 )
 
@@ -206,93 +208,373 @@ func (s *DispatchStore) Reserve(ctx context.Context, in dispatch.ReserveInput) (
 	return res, err
 }
 
-// Expire releases one exact pending offer at or after its DB deadline under
-// the universal lock order, advances the order's dispatch generation, writes
-// the next dispatch job, the wake event and an audit event atomically. The
-// DB clock is read after all locks are held; equality counts as expired.
-func (s *DispatchStore) Expire(ctx context.Context, offerID uuid.UUID) (dispatch.ExpireResult, error) {
-	var hint struct {
-		OrderID, RiderID uuid.UUID
-		Slot             int
-	}
-	err := s.Pool.QueryRow(ctx, `SELECT order_id, rider_id, slot_no FROM offers WHERE id=$1`, offerID).
-		Scan(&hint.OrderID, &hint.RiderID, &hint.Slot)
+// offerHint is the unlocked offer identity used only to know which rows to
+// lock; everything is re-read under the locks.
+type offerHint struct {
+	OrderID, RiderID uuid.UUID
+	Slot             int
+}
+
+func (s *DispatchStore) offerHint(ctx context.Context, offerID uuid.UUID) (offerHint, bool, error) {
+	var h offerHint
+	err := s.Pool.QueryRow(ctx, `SELECT order_id, rider_id, slot_no FROM offers WHERE id=$1`, offerID).Scan(&h.OrderID, &h.RiderID, &h.Slot)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return dispatch.ExpireResult{Outcome: dispatch.AlreadyFinal}, nil
+		return h, false, nil
+	}
+	return h, err == nil, err
+}
+
+// lockedOffer is the offer and its claim read under lock levels 1-4.
+type lockedOffer struct {
+	ID          uuid.UUID
+	State       string
+	Generation  int64
+	Attempt     int
+	Wait        time.Duration // expires_at - DB now at read time
+	Claim       liveClaim
+	ClaimReason *string
+	Order       lockedOrder
+	Rider       lockedRider
+	Hint        offerHint
+}
+
+// lockOffer takes order -> rider -> slot -> offer -> claim (universal order)
+// for one offer and re-reads both rows under lock.
+func lockOffer(ctx context.Context, tx pgx.Tx, offerID uuid.UUID, h offerHint) (lockedOffer, error) {
+	lo := lockedOffer{ID: offerID, Hint: h}
+	var err error
+	if lo.Order, err = lockOrderRow(ctx, tx, h.OrderID); err != nil {
+		return lo, fmt.Errorf("lock order: %w", err)
+	}
+	if lo.Rider, err = lockRiderRow(ctx, tx, h.RiderID); err != nil {
+		return lo, fmt.Errorf("lock rider: %w", err)
+	}
+	if err := lockSlotRow(ctx, tx, h.RiderID, h.Slot); err != nil {
+		return lo, err
+	}
+	var wait float64
+	if err := tx.QueryRow(ctx, `
+		SELECT state, generation, attempt_no, extract(epoch FROM expires_at - clock_timestamp())
+		FROM offers WHERE id=$1 FOR UPDATE`, offerID).Scan(&lo.State, &lo.Generation, &lo.Attempt, &wait); err != nil {
+		return lo, fmt.Errorf("lock offer: %w", err)
+	}
+	lo.Wait = time.Duration(wait * float64(time.Second))
+	c := &lo.Claim
+	if err := tx.QueryRow(ctx, `SELECT id, offer_id, rider_id, slot_no, state, release_reason FROM slot_claims WHERE offer_id=$1 FOR UPDATE`, offerID).
+		Scan(&c.ID, &c.OfferID, &c.RiderID, &c.SlotNo, &c.State, &lo.ClaimReason); err != nil {
+		return lo, fmt.Errorf("lock claim: %w", err)
+	}
+	return lo, nil
+}
+
+// endKind selects how endPending ends a PENDING offer.
+type endKind int
+
+const (
+	endExpire  endKind = iota // only at/after the DB deadline
+	endDecline                // DECLINED before the deadline, EXPIRED at/after it
+)
+
+// endPending ends one locked PENDING offer (design §7.4): one guarded UPDATE
+// with a single DB clock read decides the outcome; then the exact claim is
+// released with its wake event, the order's dispatch generation advances with
+// a new durable dispatch job (only if the order is READY on that same
+// generation) and a non-public audit event is written. Returns the final
+// offer state, or "" when an expiry is not yet due.
+func endPending(ctx context.Context, tx pgx.Tx, lo lockedOffer, kind endKind) (string, error) {
+	var final string
+	err := tx.QueryRow(ctx, `
+		UPDATE offers o SET state = CASE WHEN $2 AND n.t < o.expires_at THEN 'DECLINED' ELSE 'EXPIRED' END, ended_at = n.t
+		FROM (SELECT clock_timestamp() AS t) n
+		WHERE o.id=$1 AND o.state='PENDING' AND ($2 OR n.t >= o.expires_at)
+		RETURNING o.state`, lo.ID, kind == endDecline).Scan(&final)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", nil
 	}
 	if err != nil {
-		return dispatch.ExpireResult{}, err
+		return "", err
+	}
+	if _, err := releaseClaim(ctx, tx, lo.Claim, lo.Rider.CohortID, final); err != nil {
+		return "", err
+	}
+	payload := map[string]any{"offer_id": lo.ID.String(), "rider_id": lo.Hint.RiderID.String(), "attempt_no": lo.Attempt,
+		"claim_id": lo.Claim.ID.String(), "generation": lo.Generation}
+	if lo.Order.Status == "READY" && lo.Order.Generation == lo.Generation {
+		next, err := advanceGeneration(ctx, tx, lo.Hint.OrderID)
+		if err != nil {
+			return "", err
+		}
+		payload["next_generation"] = next
+	}
+	return final, appendEvent(ctx, tx, lo.Hint.OrderID, false, "offer_"+strings.ToLower(final), payload)
+}
+
+// advanceGeneration increments the order's dispatch generation and enqueues
+// the durable dispatch job for it (I10, I13).
+func advanceGeneration(ctx context.Context, tx pgx.Tx, orderID uuid.UUID) (int64, error) {
+	var next int64
+	if err := tx.QueryRow(ctx, `UPDATE orders SET dispatch_generation = dispatch_generation + 1 WHERE id=$1 RETURNING dispatch_generation`,
+		orderID).Scan(&next); err != nil {
+		return 0, err
+	}
+	oid := orderID
+	_, err := jobs.Enqueue(ctx, tx, jobs.NewJob{DedupKey: fmt.Sprintf("dispatch:%s:%d", oid, next),
+		Type: jobs.TypeDispatchOrder, OrderID: &oid, ExpectedGeneration: &next})
+	return next, err
+}
+
+// Expire releases one exact pending offer at or after its DB deadline under
+// the universal lock order (EXPIRE_OFFER job). Equality counts as expired.
+func (s *DispatchStore) Expire(ctx context.Context, offerID uuid.UUID) (dispatch.ExpireResult, error) {
+	h, ok, err := s.offerHint(ctx, offerID)
+	if err != nil || !ok {
+		return dispatch.ExpireResult{Outcome: dispatch.AlreadyFinal}, err
 	}
 	var res dispatch.ExpireResult
 	err = pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
 		if err := setLockTimeout(ctx, tx, s.expireWait()); err != nil {
 			return err
 		}
-		o, err := lockOrderRow(ctx, tx, hint.OrderID)
+		lo, err := lockOffer(ctx, tx, offerID, h)
 		if err != nil {
-			return fmt.Errorf("lock order: %w", err)
-		}
-		r, err := lockRiderRow(ctx, tx, hint.RiderID)
-		if err != nil {
-			return fmt.Errorf("lock rider: %w", err)
-		}
-		if err := lockSlotRow(ctx, tx, hint.RiderID, hint.Slot); err != nil {
 			return err
 		}
-		var state string
-		var gen int64
-		var attempt int
-		var wait float64
-		if err := tx.QueryRow(ctx, `
-			SELECT state, generation, attempt_no, extract(epoch FROM expires_at - clock_timestamp())
-			FROM offers WHERE id=$1 FOR UPDATE`, offerID).Scan(&state, &gen, &attempt, &wait); err != nil {
-			return err
-		}
-		var c liveClaim
-		if err := tx.QueryRow(ctx, `SELECT id, offer_id, rider_id, slot_no, state FROM slot_claims WHERE offer_id=$1 FOR UPDATE`, offerID).
-			Scan(&c.ID, &c.OfferID, &c.RiderID, &c.SlotNo, &c.State); err != nil {
-			return fmt.Errorf("lock claim: %w", err)
-		}
-		if state != "PENDING" {
+		if lo.State != "PENDING" {
 			res = dispatch.ExpireResult{Outcome: dispatch.AlreadyFinal}
 			return nil
 		}
-		// Guarded mutation with a fresh DB clock read: only at/after deadline.
-		tag, err := tx.Exec(ctx, `
-			UPDATE offers SET state='EXPIRED', ended_at=clock_timestamp()
-			WHERE id=$1 AND state='PENDING' AND clock_timestamp() >= expires_at`, offerID)
-		if err != nil {
+		final, err := endPending(ctx, tx, lo, endExpire)
+		switch {
+		case err != nil:
 			return err
+		case final == "":
+			res = dispatch.ExpireResult{Outcome: dispatch.NotDue, Wait: lo.Wait}
+		default:
+			res = dispatch.ExpireResult{Outcome: dispatch.Expired}
 		}
-		if tag.RowsAffected() != 1 {
-			res = dispatch.ExpireResult{Outcome: dispatch.NotDue, Wait: time.Duration(wait * float64(time.Second))}
-			return nil
-		}
-		if _, err := releaseClaim(ctx, tx, c, r.CohortID, "EXPIRED"); err != nil {
-			return err
-		}
-		payload := map[string]any{"offer_id": offerID.String(), "rider_id": hint.RiderID.String(), "attempt_no": attempt,
-			"claim_id": c.ID.String(), "generation": gen}
-		if o.Status == "READY" && o.Generation == gen {
-			var next int64
-			if err := tx.QueryRow(ctx, `UPDATE orders SET dispatch_generation = dispatch_generation + 1 WHERE id=$1 RETURNING dispatch_generation`,
-				hint.OrderID).Scan(&next); err != nil {
-				return err
-			}
-			oid := hint.OrderID
-			if _, err := jobs.Enqueue(ctx, tx, jobs.NewJob{DedupKey: fmt.Sprintf("dispatch:%s:%d", oid, next),
-				Type: jobs.TypeDispatchOrder, OrderID: &oid, ExpectedGeneration: &next}); err != nil {
-				return err
-			}
-			payload["next_generation"] = next
-		}
-		if err := appendEvent(ctx, tx, hint.OrderID, false, "offer_expired", payload); err != nil {
-			return err
-		}
-		res = dispatch.ExpireResult{Outcome: dispatch.Expired}
 		return nil
 	})
 	return res, err
+}
+
+// Accept confirms the rider's exact offer (design §7.4, I05-I07, I17). The
+// DB clock is read once in the guarded UPDATE after all locks: strictly
+// before expires_at succeeds, equality is expired. A due PENDING offer is
+// expired and redispatched in the same transaction, which commits before the
+// 409. Replays: ACCEPTED + live ASSIGNED claim, or ACCEPTED + claim released
+// DELIVERED, are 200 with no new effects; cancelled or revoked is 409
+// ASSIGNMENT_ENDED.
+func (s *DispatchStore) Accept(ctx context.Context, riderID, offerID uuid.UUID) (dispatch.AcceptResult, error) {
+	h, ok, err := s.offerHint(ctx, offerID)
+	if err != nil {
+		return dispatch.AcceptResult{}, err
+	}
+	if !ok || h.RiderID != riderID {
+		return dispatch.AcceptResult{}, dispatch.ErrOfferNotFound
+	}
+	var res dispatch.AcceptResult
+	// expiredHere is set when the offer was found due: the expiry and
+	// redispatch must COMMIT (the transaction function returns nil), and only
+	// then is 409 OFFER_EXPIRED reported.
+	expiredHere := false
+	err = pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
+		if err := setLockTimeout(ctx, tx, s.expireWait()); err != nil {
+			return err
+		}
+		lo, err := lockOffer(ctx, tx, offerID, h)
+		if err != nil {
+			return err
+		}
+		res.OrderID = h.OrderID
+		switch lo.State {
+		case "ACCEPTED":
+			switch {
+			case lo.Claim.State == "ASSIGNED":
+				res.Outcome = dispatch.AcceptReplayed
+			case lo.ClaimReason != nil && *lo.ClaimReason == "DELIVERED":
+				res.Outcome = dispatch.AcceptDelivered
+			default:
+				return dispatch.ErrAssignmentEnded
+			}
+		case "EXPIRED":
+			return dispatch.ErrOfferExpired
+		case "DECLINED":
+			return dispatch.ErrOfferDeclined
+		case "CANCELLED":
+			return dispatch.ErrAssignmentEnded
+		case "PENDING":
+			if lo.Order.Status != "READY" || lo.Order.PaymentStatus != "PAID" || lo.Claim.State != "RESERVED" ||
+				lo.Order.Generation != lo.Generation {
+				return dispatch.ErrAssignmentEnded // cannot happen while I05/I08/I13 hold; fail closed
+			}
+			var acceptedAt time.Time
+			err := tx.QueryRow(ctx, `
+				UPDATE offers o SET state='ACCEPTED', accepted_at=n.t
+				FROM (SELECT clock_timestamp() AS t) n
+				WHERE o.id=$1 AND o.state='PENDING' AND n.t < o.expires_at
+				RETURNING o.accepted_at`, offerID).Scan(&acceptedAt)
+			if errors.Is(err, pgx.ErrNoRows) {
+				if _, err := endPending(ctx, tx, lo, endExpire); err != nil {
+					return err
+				}
+				expiredHere = true
+				return nil
+			}
+			if err != nil {
+				return err
+			}
+			if _, err := tx.Exec(ctx, `UPDATE slot_claims SET state='ASSIGNED', assigned_at=$2 WHERE id=$1 AND state='RESERVED'`,
+				lo.Claim.ID, acceptedAt); err != nil {
+				return fmt.Errorf("assign claim: %w", err)
+			}
+			var pickup, dropoff geo.Point
+			if err := tx.QueryRow(ctx, `SELECT pickup_lat, pickup_lng, dropoff_lat, dropoff_lng FROM orders WHERE id=$1`, h.OrderID).
+				Scan(&pickup.Lat, &pickup.Lng, &dropoff.Lat, &dropoff.Lng); err != nil {
+				return err
+			}
+			if err := appendStops(ctx, tx, riderID, h.OrderID, lo.Claim.ID, pickup, dropoff); err != nil {
+				return err
+			}
+			if err := appendEvent(ctx, tx, h.OrderID, true, "assignment_confirmed", map[string]any{
+				"offer_id": offerID.String(), "assignment_id": lo.Claim.ID.String(), "rider_id": riderID.String(),
+				"attempt_no": lo.Attempt, "generation": lo.Generation}); err != nil {
+				return err
+			}
+			res.Outcome = dispatch.AcceptNew
+		default:
+			return fmt.Errorf("offer %s in unknown state %s", offerID, lo.State)
+		}
+		res.Order, err = getView(ctx, tx, h.OrderID, false)
+		return err
+	})
+	switch {
+	case err != nil:
+		return dispatch.AcceptResult{}, err
+	case expiredHere:
+		return dispatch.AcceptResult{}, dispatch.ErrOfferExpired
+	}
+	return res, nil
+}
+
+// Decline ends the rider's exact PENDING offer: DECLINED before the DB
+// deadline, EXPIRED at or after it; either way the claim is released and the
+// order redispatched on a new generation in the same transaction.
+func (s *DispatchStore) Decline(ctx context.Context, riderID, offerID uuid.UUID) (string, error) {
+	h, ok, err := s.offerHint(ctx, offerID)
+	if err != nil {
+		return "", err
+	}
+	if !ok || h.RiderID != riderID {
+		return "", dispatch.ErrOfferNotFound
+	}
+	var final string
+	err = pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
+		if err := setLockTimeout(ctx, tx, s.expireWait()); err != nil {
+			return err
+		}
+		lo, err := lockOffer(ctx, tx, offerID, h)
+		if err != nil {
+			return err
+		}
+		switch lo.State {
+		case "PENDING":
+			final, err = endPending(ctx, tx, lo, endDecline)
+			return err
+		case "ACCEPTED":
+			return dispatch.ErrOfferAccepted
+		case "EXPIRED":
+			return dispatch.ErrOfferExpired
+		case "DECLINED":
+			final = "DECLINED" // idempotent replay, no effects
+			return nil
+		default:
+			return dispatch.ErrAssignmentEnded
+		}
+	})
+	return final, err
+}
+
+// OfflineCandidates lists live ASSIGNED claims of READY orders assigned at
+// least grace ago (index ix_claims_assigned_age). A hint only: Revoke
+// rechecks everything under locks.
+func (s *DispatchStore) OfflineCandidates(ctx context.Context, grace time.Duration, limit int) ([]dispatch.AssignedRef, error) {
+	rows, err := s.Pool.Query(ctx, `
+		SELECT c.id, c.order_id, c.rider_id FROM slot_claims c JOIN orders o ON o.id = c.order_id
+		WHERE c.state = 'ASSIGNED' AND o.status = 'READY' AND c.assigned_at <= clock_timestamp() - make_interval(secs => $1)
+		ORDER BY c.assigned_at LIMIT $2`, grace.Seconds(), limit)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (dispatch.AssignedRef, error) {
+		var a dispatch.AssignedRef
+		err := r.Scan(&a.ClaimID, &a.OrderID, &a.RiderID)
+		return a, err
+	})
+}
+
+// Revoke ends one exact ASSIGNED claim of a READY order after the caller
+// observed the rider known-offline beyond the grace (design §8.2, I15). Under
+// the order -> rider -> slot -> claim locks it requires the order still READY
+// and the claim still this live ASSIGNED claim, then releases it
+// OFFLINE_REVOKED (with wake), removes the rider's stops for the order,
+// advances the generation with a new dispatch job and writes a public event.
+// The ACCEPTED offer stays immutable; a replayed accept is then 409
+// ASSIGNMENT_ENDED and the rider is never re-offered this order. Returns
+// false (no effects) when anything changed, e.g. pickup won the race.
+func (s *DispatchStore) Revoke(ctx context.Context, claimID uuid.UUID) (bool, error) {
+	var h offerHint
+	err := s.Pool.QueryRow(ctx, `SELECT order_id, rider_id, slot_no FROM slot_claims WHERE id=$1`, claimID).Scan(&h.OrderID, &h.RiderID, &h.Slot)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	var revoked bool
+	err = pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
+		if err := setLockTimeout(ctx, tx, s.expireWait()); err != nil {
+			return err
+		}
+		o, err := lockOrderRow(ctx, tx, h.OrderID)
+		if err != nil {
+			return fmt.Errorf("lock order: %w", err)
+		}
+		if o.Status != "READY" {
+			return nil
+		}
+		r, err := lockRiderRow(ctx, tx, h.RiderID)
+		if err != nil {
+			return fmt.Errorf("lock rider: %w", err)
+		}
+		if err := lockSlotRow(ctx, tx, h.RiderID, h.Slot); err != nil {
+			return err
+		}
+		c := liveClaim{ID: claimID, RiderID: h.RiderID, SlotNo: h.Slot}
+		if err := tx.QueryRow(ctx, `SELECT offer_id, state FROM slot_claims WHERE id=$1 FOR UPDATE`, claimID).Scan(&c.OfferID, &c.State); err != nil {
+			return fmt.Errorf("lock claim: %w", err)
+		}
+		if c.State != "ASSIGNED" {
+			return nil
+		}
+		if ok, err := releaseClaim(ctx, tx, c, r.CohortID, "OFFLINE_REVOKED"); err != nil || !ok {
+			return err
+		}
+		if _, err := endOrderStops(ctx, tx, h.RiderID, h.OrderID, "", "REVOKED"); err != nil {
+			return err
+		}
+		next, err := advanceGeneration(ctx, tx, h.OrderID)
+		if err != nil {
+			return err
+		}
+		if err := appendEvent(ctx, tx, h.OrderID, true, "assignment_revoked", map[string]any{
+			"assignment_id": claimID.String(), "offer_id": c.OfferID.String(), "rider_id": h.RiderID.String(),
+			"reason": "RIDER_OFFLINE", "next_generation": next}); err != nil {
+			return err
+		}
+		revoked = true
+		return nil
+	})
+	return revoked, err
 }
 
 // PendingOffers lists the rider's PENDING offers whose DB deadline has not

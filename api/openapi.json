@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Tomato Live API",
-    "version": "0.2.0-p1",
-    "description": "Order dispatch and live tracking backend. Routes marked x-implementation-status=not-implemented (dispatch, location, offers, accept, tracking, support) are part of the fixed contract but currently answer 501 FEATURE_NOT_READY after authentication; they never report fabricated success. Request bodies other than the evaluator-specified actor hook, offers list and payment webhook are proposed shapes (see docs/EVAL_COMPATIBILITY.md). All errors use the single ErrorEnvelope."
+    "version": "0.3.0-p1",
+    "description": "Order dispatch and live tracking backend. Routes marked x-implementation-status=not-implemented (tracking, support) are part of the fixed contract but currently answer 501 FEATURE_NOT_READY after authentication; they never report fabricated success. Request bodies other than the evaluator-specified actor hook, offers list and payment webhook are proposed shapes (see docs/EVAL_COMPATIBILITY.md). All errors use the single ErrorEnvelope."
   },
   "servers": [
     {
@@ -419,7 +419,7 @@
         ],
         "operationId": "changeOrderStatus",
         "summary": "Legal state transition",
-        "description": "Legal transitions only (design §4). Restaurant: ACCEPTED (requires an applied payment, else 409 PAYMENT_REQUIRED), READY, CANCELLED. Customer and admin: CANCELLED. Assigned rider: PICKED_UP, DELIVERED (from P1-11/P1-13). Cancellation is allowed before pickup only (409 CANCEL_AFTER_PICKUP); cancelling a paid order sets payment_status=REFUND_PENDING and enqueues a durable mock refund; cancelling an order that holds a pending offer releases that offer and its reserved slot in the same transaction. READY commits the status, a new dispatch generation, its durable DISPATCH_ORDER job and the public event atomically and returns after commit; rider selection happens asynchronously in the worker (never in this request). A same-state retry by an authorized actor returns 200 with no effects. Terminal orders reject changes with 409 ORDER_TERMINAL.",
+        "description": "Legal transitions only (design §4). Restaurant: ACCEPTED (requires an applied payment, else 409 PAYMENT_REQUIRED), READY, CANCELLED. Customer and admin: CANCELLED. Assigned rider: PICKED_UP (completes the pickup stop), DELIVERED (releases the exact slot claim once and completes the remaining stops); optional assignment_id/offer_id fence, 409 ASSIGNMENT_ENDED on mismatch, 409 NO_ACTIVE_ASSIGNMENT without a live assignment. A repeated DELIVERED by the delivering rider is 200 with no effects. Cancellation is allowed before pickup only (409 CANCEL_AFTER_PICKUP); cancelling a paid order sets payment_status=REFUND_PENDING and enqueues a durable mock refund; cancelling an order that holds a pending offer releases that offer and its reserved slot in the same transaction. READY commits the status, a new dispatch generation, its durable DISPATCH_ORDER job and the public event atomically and returns after commit; rider selection happens asynchronously in the worker (never in this request). A same-state retry by an authorized actor returns 200 with no effects. Terminal orders reject changes with 409 ORDER_TERMINAL.",
         "x-implementation-status": "implemented",
         "x-roadmap-ticket": "P0-11",
         "security": [
@@ -634,8 +634,7 @@
         ],
         "operationId": "acceptOffer",
         "summary": "Accept an offer before its 30 s deadline (body optional)",
-        "x-implementation-status": "not-implemented",
-        "x-roadmap-ticket": "P1-11",
+        "x-implementation-status": "implemented",
         "security": [
           {
             "bearerAuth": []
@@ -651,7 +650,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Assignment active (also idempotent replay)",
+            "description": "Current order with its assignment (new acceptance or same-rider replay)",
             "content": {
               "application/json": {
                 "schema": {
@@ -671,11 +670,57 @@
           },
           "409": {
             "$ref": "#/components/responses/Conflict"
-          },
-          "501": {
-            "$ref": "#/components/responses/NotReady"
           }
-        }
+        },
+        "description": "Accepts the exact offer in the URL; any body is ignored. Under the order, rider, slot and offer locks the DB clock is read once: strictly before the offer's expires_at the pending offer becomes the assignment (same reserved slot), the baseline pickup/dropoff stops are appended and a public assignment_confirmed event is written; at or after the deadline the offer is expired and the order redispatched in the same committed transaction, then 409 OFFER_EXPIRED. 200 returns the current order (with assignment). Replays by the same rider are 200 with no effects when the assignment is active or was delivered. 409 OFFER_EXPIRED, OFFER_DECLINED, or ASSIGNMENT_ENDED (order cancelled or assignment revoked: do not collect). 404 OFFER_NOT_FOUND for an unknown offer or another rider's offer."
+      }
+    },
+    "/api/riders/{id}/offers/{offerId}/decline": {
+      "post": {
+        "tags": [
+          "riders"
+        ],
+        "operationId": "declineOffer",
+        "summary": "Decline a pending offer (optional route)",
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RiderId"
+          },
+          {
+            "$ref": "#/components/parameters/OfferId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Offer ended",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeclineResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        },
+        "description": "Ends the rider's exact pending offer: DECLINED strictly before the DB deadline, EXPIRED at or after it. Either way the reserved slot is released and the order is redispatched on a new generation in the same transaction. A repeated decline is 200 DECLINED with no effects. 409 OFFER_ALREADY_ACCEPTED, OFFER_EXPIRED or ASSIGNMENT_ENDED; 404 OFFER_NOT_FOUND."
       }
     },
     "/api/payments/webhook": {
@@ -1347,11 +1392,15 @@
             "description": "Lifecycle of the single applied receipt. Extra/late payments are refunded separately and do not change it."
           },
           "assignment": {
-            "type": [
-              "object",
-              "null"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Assignment"
+              },
+              {
+                "type": "null"
+              }
             ],
-            "description": "Always null until dispatch (P1)."
+            "description": "Confirmed assignment, or null."
           },
           "version": {
             "type": "integer",
@@ -1477,12 +1526,12 @@
           "assignment_id": {
             "type": "string",
             "format": "uuid",
-            "description": "Optional assignment fence for pickup/delivery (used from P1)."
+            "description": "Optional fence for rider pickup/delivery: must equal the current assignment_id, else 409 ASSIGNMENT_ENDED. Omit for status-only (evaluator) requests."
           },
           "offer_id": {
             "type": "string",
             "format": "uuid",
-            "description": "Optional offer fence for pickup/delivery (used from P1)."
+            "description": "Optional fence for rider pickup/delivery: must equal the current assignment's offer_id, else 409 ASSIGNMENT_ENDED."
           }
         }
       },
@@ -1697,6 +1746,58 @@
           "expires_at": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "Assignment": {
+        "type": "object",
+        "required": [
+          "assignment_id",
+          "offer_id",
+          "rider_id",
+          "assigned_at",
+          "active"
+        ],
+        "description": "The order's confirmed rider assignment. active=false after delivery (historical). Cancelled or revoked assignments are not shown (assignment is null).",
+        "properties": {
+          "assignment_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The slot claim id; usable as the assignment_id fence in status changes."
+          },
+          "offer_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rider_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assigned_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "DeclineResult": {
+        "type": "object",
+        "required": [
+          "offer_id",
+          "state"
+        ],
+        "properties": {
+          "offer_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "enum": [
+              "DECLINED",
+              "EXPIRED"
+            ]
           }
         }
       }

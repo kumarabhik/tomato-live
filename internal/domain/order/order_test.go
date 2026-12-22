@@ -36,7 +36,7 @@ func TestLegalTransitions(t *testing.T) {
 		t.Fatalf("ready with dispatcher: %v", err)
 	}
 	s := snap(Ready, PaymentPaid)
-	s.AssignedRiderID = &rid
+	s.AssignedRiderID, s.AssignmentActive = &rid, true
 	if d, err = Decide(s, Request{Target: PickedUp, Role: RoleRider, ActorID: rid}); err != nil || d.To != PickedUp {
 		t.Fatalf("pickup: %v", err)
 	}
@@ -131,5 +131,45 @@ func TestParseTarget(t *testing.T) {
 		if _, ok := ParseTarget(in); ok {
 			t.Fatalf("%q should be invalid", in)
 		}
+	}
+}
+
+// P1-13: rider progress needs the live assignment; the optional fence must
+// name it; a delivered rider's replay is a no-op; a historical (delivered)
+// assignment cannot be progressed again.
+func TestRiderAssignmentFence(t *testing.T) {
+	claim, offer := uuid.New(), uuid.New()
+	s := snap(Ready, PaymentPaid)
+	s.AssignedRiderID, s.AssignmentID, s.AssignedOfferID, s.AssignmentActive = &rid, &claim, &offer, true
+	if _, err := Decide(s, Request{Target: PickedUp, Role: RoleRider, ActorID: rid, AssignmentID: &claim, OfferID: &offer}); err != nil {
+		t.Fatalf("matching fence: %v", err)
+	}
+	other := uuid.New()
+	for _, r := range []Request{
+		{Target: PickedUp, Role: RoleRider, ActorID: rid, AssignmentID: &other},
+		{Target: PickedUp, Role: RoleRider, ActorID: rid, OfferID: &other},
+	} {
+		if _, err := Decide(s, r); err == nil {
+			t.Fatal("stale fence accepted")
+		} else if c, code := code(t, err); c != ClassConflict || code != "ASSIGNMENT_ENDED" {
+			t.Fatalf("stale fence: %v %s", c, code)
+		}
+	}
+	if _, err := Decide(s, Request{Target: PickedUp, Role: RoleRider, ActorID: uuid.New()}); err == nil {
+		t.Fatal("another rider progressed the order")
+	} else if c, _ := code(t, err); c != ClassNotFound {
+		t.Fatalf("another rider must get not-found, got class %v", c)
+	}
+	// Delivered: the historical assignment keeps the order visible to its
+	// rider, a DELIVERED replay is a no-op and nothing else is legal.
+	s.Status, s.AssignmentActive = Delivered, false
+	if d, err := Decide(s, Request{Target: Delivered, Role: RoleRider, ActorID: rid}); err != nil || !d.NoOp {
+		t.Fatalf("delivered replay: %+v %v", d, err)
+	}
+	s.Status = PickedUp // a historical assignment cannot deliver again
+	if _, err := Decide(s, Request{Target: Delivered, Role: RoleRider, ActorID: rid}); err == nil {
+		t.Fatal("inactive assignment delivered")
+	} else if _, code := code(t, err); code != "NO_ACTIVE_ASSIGNMENT" {
+		t.Fatalf("want NO_ACTIVE_ASSIGNMENT got %s", code)
 	}
 }

@@ -1,5 +1,6 @@
 -- Independent read-only invariant checks for the P1 dispatch schema (batch 3,
--- ROADMAP P1-01..P1-10). Every "violations" value must be 0.
+-- ROADMAP P1-01..P1-10; batch 4 adds assignment, stop-plan, delivery and
+-- offline-revocation checks for P1-11..P1-15). Every "violations" value must be 0.
 -- Run after p0_invariants.sql: psql -f tests/sql/p1_invariants.sql
 -- The integration suite executes this same file (tests/integration) after
 -- every dispatch race test, so the SQL is the single source of truth.
@@ -78,17 +79,70 @@ SELECT 'history: claims RELEASED without a reason (constraint cross-check)', cou
   WHERE state = 'RELEASED' AND (release_reason IS NULL OR released_at IS NULL)
 UNION ALL
 SELECT 'D06 offer audit events that bumped the public version', count(*) FROM order_events
-  WHERE type IN ('offer_created','offer_expired') AND public_version IS NOT NULL
+  WHERE type IN ('offer_created','offer_expired','offer_declined') AND public_version IS NOT NULL
+UNION ALL
+SELECT 'D06 assignment events that did not bump the public version', count(*) FROM order_events
+  WHERE type IN ('assignment_confirmed','assignment_revoked') AND public_version IS NULL
 UNION ALL
 SELECT 'wake: RUNNING without lease (constraint cross-check)', count(*) FROM wake_events
   WHERE state = 'RUNNING' AND (lease_token IS NULL OR lease_until IS NULL)
 UNION ALL
 SELECT 'stops: duplicate active stop per order and type', count(*) FROM (
-  SELECT order_id, type FROM route_stops WHERE active GROUP BY 1,2 HAVING count(*) > 1) x;
+  SELECT order_id, type FROM route_stops WHERE active GROUP BY 1,2 HAVING count(*) > 1) x
+UNION ALL
+SELECT 'I06 ACCEPTED offers whose claim was never assigned or assigned at another time', count(*) FROM offers o
+  JOIN slot_claims c ON c.offer_id = o.id
+  WHERE o.state = 'ACCEPTED' AND (c.assigned_at IS DISTINCT FROM o.accepted_at OR c.release_reason IN ('EXPIRED','DECLINED'))
+UNION ALL
+SELECT 'I06 PICKED_UP orders without exactly one live ASSIGNED claim', count(*) FROM orders d
+  WHERE d.status = 'PICKED_UP' AND (SELECT count(*) FROM slot_claims c WHERE c.order_id = d.id AND c.state = 'ASSIGNED') <> 1
+UNION ALL
+SELECT 'I08 DELIVERED orders without exactly one claim released DELIVERED', count(*) FROM orders d
+  WHERE d.status = 'DELIVERED' AND (SELECT count(*) FROM slot_claims c WHERE c.order_id = d.id AND c.release_reason = 'DELIVERED') <> 1
+UNION ALL
+SELECT 'I08 claims released DELIVERED on orders that are not DELIVERED', count(*) FROM slot_claims c JOIN orders d ON d.id = c.order_id
+  WHERE c.release_reason = 'DELIVERED' AND d.status <> 'DELIVERED'
+UNION ALL
+SELECT 'I08 terminal orders with active stops', count(*) FROM route_stops s JOIN orders d ON d.id = s.order_id
+  WHERE s.active AND d.status IN ('DELIVERED','CANCELLED')
+UNION ALL
+SELECT 'I17 active stops whose claim is not a live ASSIGNED claim of that rider and order', count(*) FROM route_stops s
+  LEFT JOIN slot_claims c ON c.id = s.claim_id
+  WHERE s.active AND (c.state IS DISTINCT FROM 'ASSIGNED' OR c.rider_id <> s.rider_id OR c.order_id <> s.order_id)
+UNION ALL
+SELECT 'I17 ASSIGNED READY orders without exactly an active PICKUP and DROPOFF', count(*) FROM slot_claims c JOIN orders d ON d.id = c.order_id
+  WHERE c.state = 'ASSIGNED' AND d.status = 'READY' AND (
+    (SELECT count(*) FROM route_stops s WHERE s.claim_id = c.id AND s.active AND s.type = 'PICKUP') <> 1 OR
+    (SELECT count(*) FROM route_stops s WHERE s.claim_id = c.id AND s.active AND s.type = 'DROPOFF') <> 1)
+UNION ALL
+SELECT 'I17 ASSIGNED PICKED_UP orders without exactly one active DROPOFF and no PICKUP', count(*) FROM slot_claims c JOIN orders d ON d.id = c.order_id
+  WHERE c.state = 'ASSIGNED' AND d.status = 'PICKED_UP' AND (
+    (SELECT count(*) FROM route_stops s WHERE s.claim_id = c.id AND s.active AND s.type = 'PICKUP') <> 0 OR
+    (SELECT count(*) FROM route_stops s WHERE s.claim_id = c.id AND s.active AND s.type = 'DROPOFF') <> 1)
+UNION ALL
+SELECT 'I17 active pickup not before its dropoff', count(*) FROM route_stops p JOIN route_stops q
+  ON q.order_id = p.order_id AND q.active AND q.type = 'DROPOFF'
+  WHERE p.active AND p.type = 'PICKUP' AND p.position >= q.position
+UNION ALL
+SELECT 'I17 riders whose active stop positions are not 0..n-1', count(*) FROM (
+  SELECT rider_id FROM (SELECT rider_id, position, row_number() OVER (PARTITION BY rider_id ORDER BY position) - 1 AS want
+                        FROM route_stops WHERE active) x WHERE position <> want GROUP BY rider_id) y
+UNION ALL
+SELECT 'I17 inactive stops without an end reason (constraint cross-check)', count(*) FROM route_stops
+  WHERE NOT active AND (end_reason IS NULL OR completed_at IS NULL)
+UNION ALL
+SELECT 'I15 assignments revoked at or after pickup', count(*) FROM slot_claims c JOIN orders d ON d.id = c.order_id
+  WHERE c.release_reason = 'OFFLINE_REVOKED' AND d.picked_up_at IS NOT NULL AND d.picked_up_at <= c.released_at
+UNION ALL
+SELECT 'I15 revoked rider offered the same order again', count(*) FROM offers o
+  WHERE EXISTS (SELECT 1 FROM slot_claims c WHERE c.order_id = o.order_id AND c.rider_id = o.rider_id
+                AND c.release_reason = 'OFFLINE_REVOKED' AND c.released_at <= o.created_at);
 
 \echo '== P1 population (context, not violations) =='
 SELECT 'offers' AS what, state, count(*) FROM offers GROUP BY state
 UNION ALL SELECT 'slot_claims', state || coalesce(':' || release_reason, ''), count(*) FROM slot_claims GROUP BY 2
-UNION ALL SELECT 'wake_events', state, count(*) FROM wake_events GROUP BY state
+UNION ALL SELECT 'wake_events', state || ':' || release_reason, count(*) FROM wake_events GROUP BY 2
+UNION ALL SELECT 'route_stops', CASE WHEN active THEN 'ACTIVE:' || type ELSE 'ENDED:' || end_reason END, count(*) FROM route_stops GROUP BY 2
+UNION ALL SELECT 'orders', status, count(*) FROM orders GROUP BY status
 UNION ALL SELECT 'dispatch_jobs', type || ':' || state, count(*) FROM dispatch_jobs WHERE type IN ('DISPATCH_ORDER','EXPIRE_OFFER') GROUP BY 2
 ORDER BY 1, 2;

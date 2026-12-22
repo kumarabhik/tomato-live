@@ -96,12 +96,20 @@ type harness struct {
 	fe     *fakeEval
 }
 
-// emptyOffers is a dispatch.Store with no offers (only PendingOffers is
-// reachable from HTTP).
+// emptyOffers is a dispatch.Store with no offers (only PendingOffers,
+// Accept and Decline are reachable from HTTP).
 type emptyOffers struct{ dispatch.Store }
 
 func (emptyOffers) PendingOffers(context.Context, uuid.UUID) ([]dispatch.OfferRef, error) {
 	return nil, nil
+}
+
+func (emptyOffers) Accept(context.Context, uuid.UUID, uuid.UUID) (dispatch.AcceptResult, error) {
+	return dispatch.AcceptResult{}, dispatch.ErrOfferNotFound
+}
+
+func (emptyOffers) Decline(context.Context, uuid.UUID, uuid.UUID) (string, error) {
+	return "", dispatch.ErrOfferNotFound
 }
 
 func newHarness(t *testing.T, evalMode bool, pgErr, redisErr error) *harness {
@@ -219,6 +227,8 @@ func TestErrorEnvelopeAndAuthPolicy(t *testing.T) {
 	assertEnvelope(t, h.do("GET", "/api/riders/"+riderB.String()+"/offers", tokA, nil), 403, "FORBIDDEN")
 	assertEnvelope(t, h.do("POST", "/api/riders/"+riderB.String()+"/location", tokA, []byte(`{"lat":1,"lng":1}`)), 403, "FORBIDDEN")
 	assertEnvelope(t, h.do("POST", "/api/riders/"+riderB.String()+"/offers/"+uuid.NewString()+"/accept", tokA, nil), 403, "FORBIDDEN")
+	assertEnvelope(t, h.do("POST", "/api/riders/"+riderB.String()+"/offers/"+uuid.NewString()+"/decline", tokA, nil), 403, "FORBIDDEN")
+	assertEnvelope(t, h.do("POST", "/api/riders/"+riderA.String()+"/offers/"+uuid.NewString()+"/accept", cust, nil), 403, "FORBIDDEN")
 
 	// Path validation.
 	assertEnvelope(t, h.do("GET", "/api/orders/not-a-uuid", cust, nil), 400, "INVALID_REQUEST")
@@ -228,7 +238,9 @@ func TestErrorEnvelopeAndAuthPolicy(t *testing.T) {
 	custID := uuid.New()
 	custTok := h.token(t, custID, auth.RoleCustomer)
 	assertEnvelope(t, h.do("GET", "/api/orders/"+order+"/track", custTok, nil), 501, "FEATURE_NOT_READY")
-	assertEnvelope(t, h.do("POST", "/api/riders/"+riderA.String()+"/offers/"+uuid.NewString()+"/accept", tokA, nil), 501, "FEATURE_NOT_READY")
+	// Accept (P1-11) and decline (P1-12): an offer the rider does not own is 404.
+	assertEnvelope(t, h.do("POST", "/api/riders/"+riderA.String()+"/offers/"+uuid.NewString()+"/accept", tokA, nil), 404, "OFFER_NOT_FOUND")
+	assertEnvelope(t, h.do("POST", "/api/riders/"+riderA.String()+"/offers/"+uuid.NewString()+"/decline", tokA, nil), 404, "OFFER_NOT_FOUND")
 	// Offers (P1-09) answer the exact contract shape, empty when none.
 	rec := h.do("GET", "/api/riders/"+riderA.String()+"/offers", tokA, nil)
 	if rec.Code != 200 || strings.TrimSpace(rec.Body.String()) != `{"offers":[]}` {

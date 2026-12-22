@@ -25,7 +25,7 @@ race:
 
 # Race suites repeated with the race detector (barrier-synchronized).
 concurrency:
-	go test -race -tags integration -count=5 -run 'TestConcurrent|TestDeterministic|TestRefund|TestOrdersCompete|TestReservationLockWait|TestWorkerCrash|TestCohortIsolation|TestEvalCohortIsolation|TestRotateHydrate|TestOfferExpiryRedispatches' ./tests/integration/
+	go test -race -tags integration -count=5 -run 'TestConcurrent|TestDeterministic|TestRefund|TestOrdersCompete|TestReservationLockWait|TestWorkerCrash|TestCohortIsolation|TestEvalCohortIsolation|TestRotateHydrate|TestOfferExpiryRedispatches|TestAcceptVersusExpiry|TestAcceptAcquiringLocks|TestCancelVersus|TestPickupVersusRevoke' ./tests/integration/
 
 # End-to-end smoke against the local compose stack (needs EVAL_MODE=true).
 smoke:

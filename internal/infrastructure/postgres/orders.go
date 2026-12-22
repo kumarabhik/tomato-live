@@ -177,8 +177,27 @@ func getView(ctx context.Context, q querier, id uuid.UUID, lock bool) (orders.Vi
 		}
 	}
 	v.PromisedAt, v.CreatedAt = v.PromisedAt.UTC(), v.CreatedAt.UTC()
-	return v.WithSnapshot(order.Snapshot{ID: v.ID, CustomerID: v.CustomerID, RestaurantID: v.RestaurantID,
-		Status: v.Status, PaymentStatus: order.PaymentStatus(v.PaymentStatus)}), nil
+	snap := order.Snapshot{ID: v.ID, CustomerID: v.CustomerID, RestaurantID: v.RestaurantID,
+		Status: v.Status, PaymentStatus: order.PaymentStatus(v.PaymentStatus)}
+	// The confirmed assignment: the live ASSIGNED claim, or the claim released
+	// DELIVERED (historical). Every claim mutation holds this order's row lock,
+	// so a read under that lock is authoritative.
+	var a orders.Assignment
+	err = q.QueryRow(ctx, `
+		SELECT id, offer_id, rider_id, assigned_at, state = 'ASSIGNED' FROM slot_claims
+		WHERE order_id=$1 AND (state = 'ASSIGNED' OR release_reason = 'DELIVERED')
+		ORDER BY assigned_at DESC LIMIT 1`, id).Scan(&a.AssignmentID, &a.OfferID, &a.RiderID, &a.AssignedAt, &a.Active)
+	switch {
+	case errors.Is(err, pgx.ErrNoRows):
+	case err != nil:
+		return v, fmt.Errorf("read assignment: %w", err)
+	default:
+		a.AssignedAt = a.AssignedAt.UTC()
+		v.Assignment = &a
+		snap.AssignedRiderID, snap.AssignmentID, snap.AssignedOfferID = &a.RiderID, &a.AssignmentID, &a.OfferID
+		snap.AssignmentActive = a.Active
+	}
+	return v.WithSnapshot(snap), nil
 }
 
 // insertEvent writes one timeline event and its outbox row.
@@ -262,10 +281,12 @@ func (s *OrderStore) Transition(ctx context.Context, id uuid.UUID, decide orders
 				_, err = jobs.Enqueue(ctx, tx, jobs.NewJob{DedupKey: fmt.Sprintf("dispatch:%s:%d", id, gen),
 					Type: jobs.TypeDispatchOrder, OrderID: &id, ExpectedGeneration: &gen})
 			}
-		case order.PickedUp:
-			_, err = tx.Exec(ctx, `UPDATE orders SET status='PICKED_UP', picked_up_at=clock_timestamp() WHERE id=$1`, id)
-		case order.Delivered:
-			_, err = tx.Exec(ctx, `UPDATE orders SET status='DELIVERED', delivered_at=clock_timestamp() WHERE id=$1`, id)
+		case order.PickedUp, order.Delivered:
+			// Decide required the live ASSIGNED claim of this rider. Lock
+			// order (held) -> rider -> slot -> claim, then mutate the plan.
+			if err = riderProgress(ctx, tx, id, cur.Snapshot(), d.To, payload); err != nil {
+				return err
+			}
 		case order.Cancelled:
 			payload["reason"] = meta.Reason
 			// Release the exact live claim (and end a pending offer) under the
@@ -276,6 +297,13 @@ func (s *OrderStore) Transition(ctx context.Context, id uuid.UUID, decide orders
 			}
 			if len(released) > 0 {
 				payload["released_claims"] = len(released)
+			}
+			for _, c := range released {
+				if c.State == "ASSIGNED" {
+					if _, err = endOrderStops(ctx, tx, c.RiderID, id, "", "CANCELLED"); err != nil {
+						return err
+					}
+				}
 			}
 			_, err = tx.Exec(ctx, `UPDATE orders SET status='CANCELLED', cancelled_at=clock_timestamp(), cancel_reason=$2,
 				payment_status = CASE WHEN $3 THEN 'REFUND_PENDING' ELSE payment_status END WHERE id=$1`, id, meta.Reason, d.RefundApplied)
@@ -300,4 +328,53 @@ func (s *OrderStore) Transition(ctx context.Context, id uuid.UUID, decide orders
 		return err
 	})
 	return v, d, err
+}
+
+// riderProgress applies READY->PICKED_UP or PICKED_UP->DELIVERED for the
+// order's live ASSIGNED claim (I06, I08, I17). Pickup completes the PICKUP
+// stop; delivery releases the exact claim once (with its wake event) and
+// completes the remaining stops. The rider's plan is renumbered under the
+// rider lock.
+func riderProgress(ctx context.Context, tx pgx.Tx, orderID uuid.UUID, snap order.Snapshot, to order.Status, payload map[string]any) error {
+	if snap.AssignmentID == nil || !snap.AssignmentActive {
+		return fmt.Errorf("rider progress without an active assignment")
+	}
+	var c liveClaim
+	if err := tx.QueryRow(ctx, `SELECT id, offer_id, rider_id, slot_no, state FROM slot_claims WHERE id=$1`, *snap.AssignmentID).
+		Scan(&c.ID, &c.OfferID, &c.RiderID, &c.SlotNo, &c.State); err != nil {
+		return fmt.Errorf("read claim: %w", err)
+	}
+	rider, err := lockRiderRow(ctx, tx, c.RiderID)
+	if err != nil {
+		return fmt.Errorf("lock rider: %w", err)
+	}
+	if err := lockSlotRow(ctx, tx, c.RiderID, c.SlotNo); err != nil {
+		return err
+	}
+	if err := tx.QueryRow(ctx, `SELECT state FROM slot_claims WHERE id=$1 FOR UPDATE`, c.ID).Scan(&c.State); err != nil {
+		return fmt.Errorf("lock claim: %w", err)
+	}
+	if c.State != "ASSIGNED" {
+		return fmt.Errorf("claim %s is %s, not ASSIGNED", c.ID, c.State)
+	}
+	payload["assignment_id"], payload["rider_id"] = c.ID.String(), c.RiderID.String()
+	if to == order.PickedUp {
+		if _, err := endOrderStops(ctx, tx, c.RiderID, orderID, "PICKUP", "COMPLETED"); err != nil {
+			return err
+		}
+		_, err = tx.Exec(ctx, `UPDATE orders SET status='PICKED_UP', picked_up_at=clock_timestamp() WHERE id=$1`, orderID)
+		return err
+	}
+	ok, err := releaseClaim(ctx, tx, c, rider.CohortID, "DELIVERED")
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return fmt.Errorf("claim %s was not live at delivery", c.ID)
+	}
+	if _, err := endOrderStops(ctx, tx, c.RiderID, orderID, "", "COMPLETED"); err != nil {
+		return err
+	}
+	_, err = tx.Exec(ctx, `UPDATE orders SET status='DELIVERED', delivered_at=clock_timestamp() WHERE id=$1`, orderID)
+	return err
 }

@@ -73,3 +73,42 @@ func (s *Server) riderSession(w http.ResponseWriter, r *http.Request) {
 		"expires_at": sess.ExpiresAt.UTC().Format(time.RFC3339),
 	})
 }
+
+// riderAcceptOffer handles POST /api/riders/{id}/offers/{offerId}/accept
+// (P1-11, A14). The body is ignored (empty allowed); the exact offer comes
+// from the URL. 200 returns the current order with its assignment, also for
+// an active or delivered replay by the same rider. 409 OFFER_EXPIRED,
+// OFFER_DECLINED or ASSIGNMENT_ENDED otherwise; another rider's offer is 404.
+func (s *Server) riderAcceptOffer(w http.ResponseWriter, r *http.Request) {
+	if _, err := readBody(r); err != nil {
+		writeError(w, r, s.log, err)
+		return
+	}
+	p, _ := PrincipalFrom(r.Context())
+	offerID, _ := pathUUID(r, "offerId")
+	res, err := s.dispatcher.Accept(r.Context(), p.ID, offerID)
+	if err != nil {
+		writeError(w, r, s.log, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, res.Order)
+}
+
+// riderDeclineOffer handles POST /api/riders/{id}/offers/{offerId}/decline
+// (P1-12, optional route). 200 {"offer_id","state"} where state is DECLINED,
+// or EXPIRED when the DB deadline had already passed; a repeated decline is
+// 200 DECLINED with no effects.
+func (s *Server) riderDeclineOffer(w http.ResponseWriter, r *http.Request) {
+	if _, err := readBody(r); err != nil {
+		writeError(w, r, s.log, err)
+		return
+	}
+	p, _ := PrincipalFrom(r.Context())
+	offerID, _ := pathUUID(r, "offerId")
+	state, err := s.dispatcher.Decline(r.Context(), p.ID, offerID)
+	if err != nil {
+		writeError(w, r, s.log, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"offer_id": offerID, "state": state})
+}

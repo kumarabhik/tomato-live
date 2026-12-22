@@ -135,3 +135,13 @@ All of these are our documented choices, not evaluator facts.
 - **Eligibility:** heartbeat < 60 s and a trustworthy fix < 55 s. Fixes with accuracy > 100 m count as a heartbeat only. A rider with no Redis data is UNKNOWN and is not offered work. Seeded hook riders are fresh for the first 60 s after the hook.
 - **Radius ladder:** 2/5/10 km (configurable). Eval cohorts are searched in their own GEO scope with no geofence. The zero-rider fallback reaches only riders sending real pings.
 - **Offer lifetime:** exactly 30 s from DB `clock_timestamp()` at reservation. Expiry releases the exact claim and redispatches with a new generation.
+
+## 7. P1 implementation notes (batch 4)
+
+All of these are our documented choices, not evaluator facts.
+
+- **Accept body is ignored.** `POST /api/riders/{id}/offers/{offerId}/accept` needs no body. The `200` response is the order view (`id`, `status`, `total`, … plus `assignment`), and the order stays `READY` until pickup.
+- **Accept replays.** Same rider, active or delivered assignment: `200` with the current order. Cancelled or revoked: `409 ASSIGNMENT_ENDED`. After the DB deadline: `409 OFFER_EXPIRED`, and the expiry plus redispatch are committed before the reply.
+- **Decline is an addition.** `POST /api/riders/{id}/offers/{offerId}/decline` answers `200 {"offer_id","state"}`. The evaluator never needs it; an offer it ignores expires at 30 s.
+- **Status-only rider updates still work.** `{"status":"PICKED_UP"}` and `{"status":"DELIVERED"}` from the assigned rider are enough. The fence fields `assignment_id` / `offer_id` are optional and checked only when present.
+- **Offline revoke.** Before pickup only, after a known heartbeat older than 600 s (`OFFLINE_REVOKE_GRACE`), checked by a 15 s worker poll that re-reads Redis per rider just before revoking. The order is redispatched, never to the revoked rider. UNKNOWN (no Redis data, or Redis down) never revokes.

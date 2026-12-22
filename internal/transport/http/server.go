@@ -94,8 +94,8 @@ func New(d Deps) (http.Handler, *Server) {
 		s.handle("POST", "/api/eval/actors", true, s.evalActors)
 	}
 
-	// Order, payment (P0-11/P0-12), rider location/session and offer polling
-	// (P1-05..P1-09) routes. The remaining mandatory routes land in later
+	// Order, payment (P0-11/P0-12), rider location/session, offer polling,
+	// accept and decline (P1-05..P1-12) routes. The remaining mandatory routes land in later
 	// tickets: they enforce authentication, role and (where
 	// possible) ownership, then answer 501 FEATURE_NOT_READY. They never
 	// fabricate success.
@@ -106,7 +106,8 @@ func New(d Deps) (http.Handler, *Server) {
 	s.handle("POST", "/api/riders/{id}/location", true, s.requireAuth(riderOnly, s.riderScoped(s.riderLocation)))
 	s.handle("GET", "/api/riders/{id}/offers", true, s.requireAuth(riderOnly, s.riderScoped(s.riderOffers)))
 	s.handle("POST", "/api/riders/{id}/session", true, s.requireAuth(riderOnly, s.riderScoped(s.riderSession)))
-	s.handle("POST", "/api/riders/{id}/offers/{offerId}/accept", false, s.requireAuth(riderOnly, s.riderScoped(s.withPathUUID("offerId", s.notReady("P1-11")))))
+	s.handle("POST", "/api/riders/{id}/offers/{offerId}/accept", true, s.requireAuth(riderOnly, s.riderScoped(s.withPathUUID("offerId", s.riderAcceptOffer))))
+	s.handle("POST", "/api/riders/{id}/offers/{offerId}/decline", true, s.requireAuth(riderOnly, s.riderScoped(s.withPathUUID("offerId", s.riderDeclineOffer))))
 	s.handle("POST", "/api/payments/webhook", true, s.paymentWebhook) // signature-authenticated, no JWT
 	s.handle("POST", "/api/support/ask", false, s.requireAuth(customerAdmin, s.notReady("P2-07")))
 

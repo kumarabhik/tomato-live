@@ -2,7 +2,7 @@
 
 Order dispatch and live-tracking backend: a Go modular monolith with PostgreSQL as the transactional authority and Redis for GEO/presence.
 
-> **Status: P0 verified locally; P1-01..P1-10 (dispatch reservation, location ingestion, session epochs, offers) implemented and verified locally in Batch 3. Public deployment, public repository and GitHub CI are pending authorization.** Implemented: health, `/docs` and `/openapi.json`, JWT auth, the EVAL_MODE actor hook, orders (idempotent create, GET, legal transitions with the paid gate, cancellation with refunds), the signed payment webhook with receipts and durable mock refunds, the job worker, `READY` with asynchronous dispatch, rider location pings, rider session rotation and the exact offers list. Accepting an offer (P1-11), tracking (P2) and support (P2) still answer `501 FEATURE_NOT_READY` after authentication. See [ROADMAP.md](ROADMAP.md), [docs/ROUTE_MAP.md](docs/ROUTE_MAP.md) and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). There is no public URL.
+> **Status: P0 verified locally; P1-01..P1-10 (dispatch reservation, location ingestion, session epochs, offers) verified locally in Batch 3; P1-11..P1-15 (accept, decline, pickup/delivery release with route stops, race barriers, offline revoke before pickup) verified locally in Batch 4. The P1-03 reconciler and P1-16..P1-19 are not done yet. Public deployment, public repository and GitHub CI are pending authorization.** Implemented: health, `/docs` and `/openapi.json`, JWT auth, the EVAL_MODE actor hook, orders (idempotent create, GET, legal transitions with the paid gate, cancellation with refunds), the signed payment webhook with receipts and durable mock refunds, the job worker, `READY` with asynchronous dispatch, rider location pings, rider session rotation, the exact offers list, accepting and declining offers, pickup and delivery by the assigned rider, and automatic revocation of a known-offline rider before pickup. Tracking (P2) and support (P2) still answer `501 FEATURE_NOT_READY` after authentication. See [ROADMAP.md](ROADMAP.md), [docs/ROUTE_MAP.md](docs/ROUTE_MAP.md) and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). There is no public URL.
 
 ## Requirements
 
@@ -70,7 +70,21 @@ curl -s -X POST localhost:8080/api/riders/$RIDER_ID/session -H "Authorization: B
 # -> {"token":"…","token_type":"Bearer","session_epoch":1,"expires_at":"…"}
 curl -s -X POST localhost:8080/api/riders/$RIDER_ID/location -H "Authorization: Bearer $SESSION_TOKEN" \
   -d '{"lat":12.9611,"lng":77.6387,"seq":1,"accuracy":8}'
+
+# accept the exact offer (no body needed); the response is the order with its assignment
+curl -s -X POST localhost:8080/api/riders/$RIDER_ID/offers/$OFFER_ID/accept -H "Authorization: Bearer $RIDER"
+# -> {"id":"…","status":"READY","total":"…",…,"assignment":{"assignment_id":"…","offer_id":"…","rider_id":"…","assigned_at":"…","active":true}}
+# optional: decline instead (our addition; the brief does not define it)
+curl -s -X POST localhost:8080/api/riders/$RIDER_ID/offers/$OFFER_ID/decline -H "Authorization: Bearer $RIDER"
+# -> {"offer_id":"…","state":"DECLINED"}
+# the assigned rider picks up and delivers
+curl -s -X POST localhost:8080/api/orders/$ORDER_ID/status -H "Authorization: Bearer $RIDER" -d '{"status":"PICKED_UP"}'
+curl -s -X POST localhost:8080/api/orders/$ORDER_ID/status -H "Authorization: Bearer $RIDER" -d '{"status":"DELIVERED"}'
 ```
+
+- **Accept.** The DB clock is read once, after all row locks, and the offer must still be strictly before its deadline (equal counts as expired). A late accept commits the expiry and the redispatch, then answers `409 OFFER_EXPIRED`. Replays: the same rider on an active or delivered assignment gets `200`; on a cancelled or revoked one `409 ASSIGNMENT_ENDED`; a declined offer `409 OFFER_DECLINED`; another rider's offer `404 OFFER_NOT_FOUND`.
+- **Pickup and delivery.** Only the currently assigned rider may move the order to `PICKED_UP` and `DELIVERED`. Delivery releases that exact capacity slot. A rider may send the optional fence `assignment_id` / `offer_id` in the status body; a stale one is `409 ASSIGNMENT_ENDED`.
+- **Offline revoke.** Before pickup, a rider known to be offline for longer than `OFFLINE_REVOKE_GRACE` (default 600 s) loses the assignment and the order is redispatched to someone else. Missing Redis data (`UNKNOWN`) never revokes, and nothing is revoked after pickup.
 
 - **Online and dispatchable.** A ping refreshes the rider's heartbeat even when the coordinates repeat. A rider is online while the last heartbeat is under 60 s old. A rider is offered new orders only if they are online *and* their last trustworthy fix is under 55 s old. A fix with `accuracy` above 100 m counts as a heartbeat only. A rider with no Redis data is `UNKNOWN` (never treated as offline) and is not offered orders.
 - **Strict sessions.** Once a rider has rotated a session, pings with an older session token are `401 SESSION_SUPERSEDED`. Pings with a pre-session token are `401 SESSION_REQUIRED`, and a non-increasing `seq` is `409 STALE_LOCATION_SAMPLE`. If Redis is unavailable the ping is `503 LOCATION_UNAVAILABLE`.
@@ -121,7 +135,7 @@ Tomato Live implements the challenge API, the order state machine, transactional
 
 No upstream source code has been copied or adapted into this repository. Indirect modules, upstream copyright lines and full license texts are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [LICENSES/third-party/](LICENSES/third-party/).
 
-Architectural reference (not integrated source): [Traccar](https://github.com/traccar/traccar), for separating heartbeat freshness from position freshness (ADR D29). OSRM and VROOM are not integrated.
+Architectural references (not integrated source): [Traccar](https://github.com/traccar/traccar), for separating heartbeat freshness from position freshness (ADR D29); [Fleetbase Fleet-Ops](https://github.com/fleetbase/fleetops) (AGPL-3.0, no code used), for recording per-reason skip counts on each dispatch decision. OSRM, VROOM, H3, redis_rate, OpenTelemetry and Prometheus are planned for P2–P5 and are not integrated yet; per-component decisions, pins and inspected source files are in [docs/OSS_INTEGRATION_MATRIX.md](docs/OSS_INTEGRATION_MATRIX.md).
 
 ## Errors
 

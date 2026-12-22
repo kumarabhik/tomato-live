@@ -195,7 +195,7 @@ check "offer element exact keys" "['offer_id', 'order_id']" "$(js 'sorted(d["off
 check "offer is for the READY order" "$DOID" "$(js 'd["offers"][0]["order_id"]')"
 OFFER1=$(js 'd["offers"][0]["offer_id"]')
 check "farther rider has no offer" '{"offers":[]}' "$(req GET "/api/riders/$DB/offers" "$DTB" "" >/dev/null; js 'json.dumps(d,separators=(",",":"))')"
-check "accept is the next ticket (honest 501)" 501 "$(req POST "/api/riders/$DA/offers/$OFFER1/accept" "$DTA" "")"
+check "another rider cannot accept this offer" 404 "$(req POST "/api/riders/$DB/offers/$OFFER1/accept" "$DTB" "")"
 # Observe the deployed deadline: keep both riders fresh, wait for expiry.
 gone=""
 for _ in $(seq 1 90); do
@@ -219,7 +219,53 @@ done
 check "after expiry the next eligible rider is offered" 1 "$nxt"
 check "next offer is the same order" "$DOID" "$(js 'd["offers"][0]["order_id"]')"
 check "next offer is a new offer id" yes "$([ "$(js 'd["offers"][0]["offer_id"]')" != "$OFFER1" ] && echo yes || echo no)"
-check "cancel order holding a pending offer" 200 "$(req POST "/api/orders/$DOID/status" "$DTC" "$(body '{"status":"CANCELLED"}' can.json)")"
+OFFER2=$(js 'd["offers"][0]["offer_id"]')
+# --- P1-11..P1-13: accept, pickup, delivery, replays ---
+check "expired offer cannot be accepted" 409 "$(req POST "/api/riders/$DA/offers/$OFFER1/accept" "$DTA" "")"
+check "expired accept code" OFFER_EXPIRED "$(js 'd["error"]["code"]')"
+check "accept the current offer" 200 "$(req POST "/api/riders/$DB/offers/$OFFER2/accept" "$DTB" "")"
+check "accept returns the order with its assignment" "READY $DB True" "$(js 'd["status"], d["assignment"]["rider_id"], d["assignment"]["active"]' | tr -d "(),'")"
+check "accept replay is 200" 200 "$(req POST "/api/riders/$DB/offers/$OFFER2/accept" "$DTB" "")"
+check "accepted offer leaves the offers list" '{"offers":[]}' "$(req GET "/api/riders/$DB/offers" "$DTB" "" >/dev/null; js 'json.dumps(d,separators=(",",":"))')"
+check "customer sees the assignment" "$DB" "$(req GET "/api/orders/$DOID" "$DTC" "" >/dev/null; js 'd["assignment"]["rider_id"]')"
+check "other rider cannot pick up" 404 "$(req POST "/api/orders/$DOID/status" "$DTA" "$(body '{"status":"PICKED_UP"}' pu.json)")"
+check "assigned rider picks up" 200 "$(req POST "/api/orders/$DOID/status" "$DTB" "$(body '{"status":"PICKED_UP"}' pu.json)")"
+check "no cancellation after pickup" 409 "$(req POST "/api/orders/$DOID/status" "$DTC" "$(body '{"status":"CANCELLED"}' can.json)")"
+check "assigned rider delivers" 200 "$(req POST "/api/orders/$DOID/status" "$DTB" "$(body '{"status":"DELIVERED"}' dl.json)")"
+check "delivered order, assignment historical" "DELIVERED False" "$(js 'd["status"], d["assignment"]["active"]' | tr -d "(),'")"
+check "delivery replay is 200" 200 "$(req POST "/api/orders/$DOID/status" "$DTB" "$(body '{"status":"DELIVERED"}' dl.json)")"
+check "accept replay after delivery is 200" 200 "$(req POST "/api/riders/$DB/offers/$OFFER2/accept" "$DTB" "")"
+# --- P1-12/P1-13: decline redispatches; cancel releases a pending offer ---
+DOB2=$(body "{\"restaurant_id\":\"$DREST\",\"total\":120.00}" dorder2.json)
+check "second dispatch order created" 201 "$(req POST /api/orders "$DTC" "$DOB2" -H "Idempotency-Key: ${KEY}-d2")"
+DOID2=$(js 'd["id"]')
+check "second order paid" 200 "$(hook "$(body "{\"id\":\"${DEV}_2\",\"type\":\"payment.succeeded\",\"data\":{\"order_id\":\"$DOID2\",\"amount\":120.00}}" dpay2.json)")"
+check "second order ACCEPTED" 200 "$(req POST "/api/orders/$DOID2/status" "$DTR" "$(body '{"status":"ACCEPTED"}' acc.json)")"
+pingboth
+check "second order READY" 200 "$(req POST "/api/orders/$DOID2/status" "$DTR" "$(body '{"status":"READY"}' ready.json)")"
+got=""
+for _ in $(seq 1 40); do
+  pingboth
+  req GET "/api/riders/$DA/offers" "$DTA" "" >/dev/null
+  got=$(js 'len(d["offers"])')
+  [ "$got" = 1 ] && break
+  sleep 0.25
+done
+check "nearest rider offered the second order" 1 "$got"
+OFFER3=$(js 'd["offers"][0]["offer_id"]')
+check "rider declines" 200 "$(req POST "/api/riders/$DA/offers/$OFFER3/decline" "$DTA" "")"
+check "decline result" DECLINED "$(js 'd["state"]')"
+check "declined offer cannot be accepted" 409 "$(req POST "/api/riders/$DA/offers/$OFFER3/accept" "$DTA" "")"
+nxt=""
+for _ in $(seq 1 40); do
+  pingboth
+  req GET "/api/riders/$DB/offers" "$DTB" "" >/dev/null
+  nxt=$(js 'len(d["offers"])')
+  [ "$nxt" = 1 ] && break
+  sleep 0.25
+done
+check "after decline the other rider is offered" 1 "$nxt"
+check "cancel order holding a pending offer" 200 "$(req POST "/api/orders/$DOID2/status" "$DTC" "$(body '{"status":"CANCELLED"}' can.json)")"
 check "cancel released the offer" '{"offers":[]}' "$(req GET "/api/riders/$DB/offers" "$DTB" "" >/dev/null; js 'json.dumps(d,separators=(",",":"))')"
 echo "# dispatch timing: READY->offer visible $((T_SEEN - T_READY))s, offer visible->expired ${LIFE}s"
 
