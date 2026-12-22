@@ -1,0 +1,7716 @@
+{
+  "assignments": 189,
+  "cancelled_orders": 0,
+  "delivered_orders": 182,
+  "duration_seconds": 130.4116678,
+  "endpoints": {
+    "/api/eval/actors": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 300.5389,
+        "p95": 300.5389,
+        "p99": 300.5389
+      },
+      "requests": 1,
+      "statuses": {
+        "201": 1
+      },
+      "successes": 1
+    },
+    "/api/orders": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 245.6874,
+        "p95": 3464.8378,
+        "p99": 4408.384
+      },
+      "requests": 200,
+      "statuses": {
+        "201": 200
+      },
+      "successes": 200
+    },
+    "/api/orders/0013ca92-8725-4d8f-8109-2da3cee39b20/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 15.0137,
+        "p95": 134.282,
+        "p99": 134.282
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/038a1afb-62bb-4bb6-9d4d-1d330cd8a21b/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 72.8286,
+        "p95": 325.945,
+        "p99": 325.945
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/03e042fe-1f06-4991-93a6-76139acba7e6/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 1004.8951,
+        "p95": 1540.5859,
+        "p99": 1540.5859
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/043cd24b-16d6-4946-b3fd-34eb8b5aaab5/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 37.7877,
+        "p95": 277.5343,
+        "p99": 277.5343
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/07a29c0e-41d2-4d09-b16f-df4ee03c4f7f/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 214.6639,
+        "p95": 484.9337,
+        "p99": 484.9337
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/07d9aec0-1398-479a-9ea0-5beb55503b42/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 1215.1168,
+        "p95": 1602.0488,
+        "p99": 1602.0488
+      },
+      "requests": 2,
+      "statuses": {
+        "200": 2
+      },
+      "successes": 2
+    },
+    "/api/orders/08ec46f1-0517-45dd-8859-7f0a7aa1b74e/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 446.9209,
+        "p95": 835.3154,
+        "p99": 835.3154
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/0aaed69f-da34-4fa3-9786-17c67a2495ea/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 35.5981,
+        "p95": 331.4088,
+        "p99": 331.4088
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/0c6d5c9d-41ac-48bd-b5ce-83f0bc54ccc9/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 31.6261,
+        "p95": 56.5339,
+        "p99": 56.5339
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/0c8fbf3c-76d4-449f-bfab-4843c0d7c0a7/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 32.3813,
+        "p95": 612.9376,
+        "p99": 612.9376
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/0d1b8afa-9cf6-434e-9d13-e817f8718cab/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 71.5194,
+        "p95": 1402.3761,
+        "p99": 1402.3761
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/0d7e67a5-005f-422d-977f-0abeca1a558b/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 1428.0218,
+        "p95": 2089.2789,
+        "p99": 2089.2789
+      },
+      "requests": 2,
+      "statuses": {
+        "200": 2
+      },
+      "successes": 2
+    },
+    "/api/orders/0e901aab-ddf2-402e-96a4-c9fee1efa113/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 27.5739,
+        "p95": 264.1396,
+        "p99": 264.1396
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/0f273d66-78d3-440b-864f-9fdb3d429403/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 535.7175,
+        "p95": 933.6989,
+        "p99": 933.6989
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/118ced7c-7cdf-43c6-95a0-947290b0c628/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 123.5756,
+        "p95": 1368.6236,
+        "p99": 1368.6236
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/120b074d-132f-4294-a368-39676fb07dec/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 51.997,
+        "p95": 394.2234,
+        "p99": 394.2234
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/12cbf87f-220e-41b3-9bec-a542ad026506/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 27.5123,
+        "p95": 628.159,
+        "p99": 628.159
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/1329d843-d9d9-494f-9a35-be7e717d3078/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 116.3228,
+        "p95": 838.7814,
+        "p99": 838.7814
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/14093eda-f3bd-43e4-a85e-4d496a734d61/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 16.1269,
+        "p95": 42.2028,
+        "p99": 42.2028
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/1546f8fc-96fb-4f3a-ba38-d9e0348c5638/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 166.9859,
+        "p95": 475.2256,
+        "p99": 475.2256
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/159ae2e9-b05b-4a85-b34a-7d3c7f49ea64/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 93.971,
+        "p95": 377.704,
+        "p99": 377.704
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/1708bb78-4b64-491e-9d90-78805bb3d50a/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 218.864,
+        "p95": 2950.0002,
+        "p99": 2950.0002
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/193adac4-8640-478d-8fdb-825b08a171c5/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 1092.0063,
+        "p95": 1530.3751,
+        "p99": 1530.3751
+      },
+      "requests": 2,
+      "statuses": {
+        "200": 2
+      },
+      "successes": 2
+    },
+    "/api/orders/1afb9c95-6bf1-4fb2-9e76-7a0c08281cf0/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 154.3205,
+        "p95": 761.0107,
+        "p99": 761.0107
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/1b063b67-162b-4baf-b55f-f81467972536/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 60.615,
+        "p95": 374.8234,
+        "p99": 374.8234
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/1b7f62ee-4e4a-459f-a0ec-12e2f23c58be/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 1404.1758,
+        "p95": 1743.897,
+        "p99": 1743.897
+      },
+      "requests": 2,
+      "statuses": {
+        "200": 2
+      },
+      "successes": 2
+    },
+    "/api/orders/1d4d6b3f-8c49-442b-9e06-7a78bc21e700/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 32.9034,
+        "p95": 250.6771,
+        "p99": 250.6771
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/1ea3a77f-4256-422b-a88f-ad79ad5f27ff/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 289.7968,
+        "p95": 415.5674,
+        "p99": 415.5674
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/1fb9ac9e-5d42-4b79-9b65-792f9e1e1b66/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 189.3553,
+        "p95": 561.5931,
+        "p99": 561.5931
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/201cdb20-37f8-4c68-912d-0d25de57da6b/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 29.8095,
+        "p95": 59.0171,
+        "p99": 59.0171
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/2086e36b-8881-47d1-b922-6bcc7c112d9d/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 70.7436,
+        "p95": 107.2702,
+        "p99": 107.2702
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/20981131-f9dd-456c-9189-b5cf249aa948/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 32.4652,
+        "p95": 100.4906,
+        "p99": 100.4906
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/20a8d2af-b076-48cc-af6e-8740cd4a353e/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 978.8571,
+        "p95": 1995.2548,
+        "p99": 1995.2548
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/225d9037-424b-474f-95b7-23d3d8cd46bf/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 97.3472,
+        "p95": 159.0208,
+        "p99": 159.0208
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/22627862-5a5e-4ea7-b9bb-4a7ee49f6ae6/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 364.8976,
+        "p95": 1394.9791,
+        "p99": 1394.9791
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/2392c0ab-bb97-4457-bb68-887e30f34ba8/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 18.8585,
+        "p95": 46.9618,
+        "p99": 46.9618
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/25550a9a-d32f-493a-b184-e19193a638e7/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 334.5166,
+        "p95": 1221.4211,
+        "p99": 1221.4211
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/2565713e-0021-45c9-a2be-c5bc5bb975f2/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 33.3962,
+        "p95": 48.412,
+        "p99": 48.412
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/261a7624-bdcd-425a-9062-a766582329bf/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 1250.6866,
+        "p95": 2616.3752,
+        "p99": 2616.3752
+      },
+      "requests": 2,
+      "statuses": {
+        "200": 2
+      },
+      "successes": 2
+    },
+    "/api/orders/2a276423-308c-4413-bcee-c419c711bd94/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 178.9432,
+        "p95": 596.3961,
+        "p99": 596.3961
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/2c50867c-dc6b-414b-a0b3-a5ce653c4ee1/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 161.8621,
+        "p95": 1005.3045,
+        "p99": 1005.3045
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/2ce07387-ce11-40b2-85c7-5a132fa785d9/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 89.2664,
+        "p95": 920.4812,
+        "p99": 920.4812
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/2d14bc02-99b0-4043-8296-7073e61aae5a/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 40.4953,
+        "p95": 326.3154,
+        "p99": 326.3154
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/2d38f415-372e-4c02-a518-c888f388a9af/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 158.4644,
+        "p95": 302.5284,
+        "p99": 302.5284
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/2da2126a-afc8-446c-9b83-1e9693a00b69/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 47.402,
+        "p95": 55.7987,
+        "p99": 55.7987
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/2dd6f8b0-5914-4b94-93f4-f55dc917bf40/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 506.6437,
+        "p95": 1068.3962,
+        "p99": 1068.3962
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/2f434158-c90d-433c-a570-25dd35e0682c/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 941.585,
+        "p95": 1352.915,
+        "p99": 1352.915
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/2fc7dc6b-b7af-437e-9f71-f60cd24127c5/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 28.2728,
+        "p95": 1342.6672,
+        "p99": 1342.6672
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/305f7506-e1be-4f8c-a6d5-6336918ef3f6/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 2208.5605,
+        "p95": 2624.5923,
+        "p99": 2624.5923
+      },
+      "requests": 3,
+      "statuses": {
+        "200": 3
+      },
+      "successes": 3
+    },
+    "/api/orders/306e5c74-6a0a-4e64-8a8c-fcd72b54911c/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 34.41,
+        "p95": 429.9107,
+        "p99": 429.9107
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/30803716-93c0-4f53-8a27-e2f31abe9918/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 17.2257,
+        "p95": 58.8696,
+        "p99": 58.8696
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/311d1744-1ddf-4ef1-96e9-3471e60600bf/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 281.8429,
+        "p95": 1391.5684,
+        "p99": 1391.5684
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/314c55e0-6dfb-48c6-9a34-5d8ecd9ae991/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 76.2055,
+        "p95": 270.0515,
+        "p99": 270.0515
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/31c5d443-ad36-4cb1-ac5c-11bb7fcb2458/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 64.3878,
+        "p95": 172.0978,
+        "p99": 172.0978
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/3210cdd6-9bcd-47ad-b183-6b7d1e0aae86/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 36.7219,
+        "p95": 69.6691,
+        "p99": 69.6691
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/326bc08d-c4d1-468b-a59b-835841b96320/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 602.7454,
+        "p95": 1396.262,
+        "p99": 1396.262
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/3528c0ee-5a95-49d6-8638-019d94f9cb05/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 35.4011,
+        "p95": 411.6776,
+        "p99": 411.6776
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/36d42c1c-0cea-4688-a861-4c50757d26d3/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 83.8953,
+        "p95": 264.1013,
+        "p99": 264.1013
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/391701fe-fabf-4dec-b6c4-bc1be4726318/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 84.0099,
+        "p95": 1006.2607,
+        "p99": 1006.2607
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/39e26b7e-bb9f-4b9d-ab3f-ee0270b27483/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 1121.3805,
+        "p95": 2595.2376,
+        "p99": 2595.2376
+      },
+      "requests": 2,
+      "statuses": {
+        "200": 2
+      },
+      "successes": 2
+    },
+    "/api/orders/39ec755b-884e-4ef9-a789-80d2796d9b8e/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 17.3691,
+        "p95": 118.5658,
+        "p99": 118.5658
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/3ba56f12-1165-4437-ab9b-63bf9523be9c/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 59.3654,
+        "p95": 312.12,
+        "p99": 312.12
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/3e62d1d8-4c8e-4fd9-bda2-17841b406137/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 17.7774,
+        "p95": 33.4331,
+        "p99": 33.4331
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/3eeda79a-f8ae-47cd-a5ce-def3c3b76c0e/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 1361.1537,
+        "p95": 2484.0063,
+        "p99": 2484.0063
+      },
+      "requests": 2,
+      "statuses": {
+        "200": 2
+      },
+      "successes": 2
+    },
+    "/api/orders/3f6eac39-57fe-43ee-b3f5-82373edd370e/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 19.3916,
+        "p95": 131.0669,
+        "p99": 131.0669
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/42b2927b-3562-417a-aeda-ef8ea628930e/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 71.029,
+        "p95": 405.5313,
+        "p99": 405.5313
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/45690ea8-5f90-4d43-847a-a25f3ee24394/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 305.6454,
+        "p95": 1002.4085,
+        "p99": 1002.4085
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/456aae1a-417f-49b0-95f2-97076ca79dcf/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 1936.862,
+        "p95": 2216.7468,
+        "p99": 2216.7468
+      },
+      "requests": 3,
+      "statuses": {
+        "200": 3
+      },
+      "successes": 3
+    },
+    "/api/orders/45db7833-f549-4cb6-bef4-da40e50f3bbf/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 1075.9077,
+        "p95": 1576.7882,
+        "p99": 1576.7882
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/47084b41-6924-431a-aaf2-77b9e16fcbb8/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 113.929,
+        "p95": 413.2139,
+        "p99": 413.2139
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/4735a4ae-827e-4d20-a43b-b867c160350e/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 40.7334,
+        "p95": 233.47,
+        "p99": 233.47
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/4882dce8-8c37-4248-b044-dac116dde8f4/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 33.801,
+        "p95": 36.4248,
+        "p99": 36.4248
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/4a4cdcf2-5da9-4ead-b137-49c03cd5858f/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 56.8981,
+        "p95": 297.6316,
+        "p99": 297.6316
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/4c168340-7a5b-49e6-b7bb-709acedd3ae3/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 192.5161,
+        "p95": 3172.5234,
+        "p99": 3172.5234
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/4d79a27f-e357-4c42-9cd7-5285d53b25f2/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 88.7273,
+        "p95": 1562.8257,
+        "p99": 1562.8257
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/50c876c8-9eb4-47e3-aaf6-9d7a5fc60fca/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 45.8894,
+        "p95": 147.7163,
+        "p99": 147.7163
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/50cf2d15-9685-4933-91f4-dad1b94b0a6b/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 14.8968,
+        "p95": 90.1405,
+        "p99": 90.1405
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/53001064-1cdc-4e73-8560-07981607ea59/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 15.6558,
+        "p95": 56.4747,
+        "p99": 56.4747
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/54272fb6-ba96-4657-a9dc-4f5529c7e409/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 72.4656,
+        "p95": 609.4425,
+        "p99": 609.4425
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/5498728d-09ec-43d7-8d8f-762d74802ccf/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 23.8213,
+        "p95": 30.8635,
+        "p99": 30.8635
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/55898844-9eb9-4284-b11a-578e725df2e1/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 17.874,
+        "p95": 440.296,
+        "p99": 440.296
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/62c2fc32-6008-4726-8668-c988f09258c0/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 31.9623,
+        "p95": 57.2964,
+        "p99": 57.2964
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/62f00cc1-e36a-41c8-89bd-080879cfa3b7/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 42.1715,
+        "p95": 853.3195,
+        "p99": 853.3195
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/62f249ec-d9b6-43ed-9b96-dc8ae70edaff/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 38.1623,
+        "p95": 46.7404,
+        "p99": 46.7404
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/6426464e-dbe7-451b-9479-0a06d3b0a881/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 1320.5906,
+        "p95": 1986.4287,
+        "p99": 1986.4287
+      },
+      "requests": 2,
+      "statuses": {
+        "200": 2
+      },
+      "successes": 2
+    },
+    "/api/orders/66a8be52-7088-4bec-9afe-b8ea4c9eaa62/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 29.3772,
+        "p95": 154.647,
+        "p99": 154.647
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/691623af-3a42-4c94-addd-3dcec27ef3a9/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 63.2873,
+        "p95": 172.8015,
+        "p99": 172.8015
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/6a5b95e0-3b2e-4fda-966e-41699f7cccb8/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 89.1032,
+        "p95": 241.2068,
+        "p99": 241.2068
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/6a998f91-5009-4722-a5fd-0097c801ca56/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 93.7125,
+        "p95": 201.1952,
+        "p99": 201.1952
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/6b429ff0-e3f4-4431-bbed-3d451186271a/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 98.4396,
+        "p95": 121.0814,
+        "p99": 121.0814
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/6bbc6d2c-c78f-40ce-aa9f-be5fb3c25134/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 282.2414,
+        "p95": 580.7879,
+        "p99": 580.7879
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/6be800d6-667a-4f56-97f8-837f23fc3ee8/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 25.4107,
+        "p95": 60.9612,
+        "p99": 60.9612
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/6c9cc03d-80d6-4593-a10f-28c27b1fbaae/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 29.7106,
+        "p95": 84.8691,
+        "p99": 84.8691
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/6e058b43-244a-41c3-b21e-a57e069f945b/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 66.5764,
+        "p95": 264.4114,
+        "p99": 264.4114
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/6f3854b1-1a0f-4011-808a-e9af5ec478eb/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 21.8803,
+        "p95": 45.054,
+        "p99": 45.054
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/6fa9f57c-496f-40b3-82b4-81d65ab42396/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 20.7508,
+        "p95": 177.0847,
+        "p99": 177.0847
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/721302ef-3ae2-4f7f-be78-cb9997564599/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 134.6567,
+        "p95": 629.4152,
+        "p99": 629.4152
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/7443e168-d07e-43ac-be32-8d7f429ab4a4/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 1237.722,
+        "p95": 2197.2411,
+        "p99": 2197.2411
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/74bac202-bc84-4e51-8705-bd3bbf12a7c7/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 1495.4662,
+        "p95": 2957.7755,
+        "p99": 2957.7755
+      },
+      "requests": 2,
+      "statuses": {
+        "200": 2
+      },
+      "successes": 2
+    },
+    "/api/orders/750b8cc2-a0b8-40e9-88d2-0ac79511ed0a/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 37.7794,
+        "p95": 582.4767,
+        "p99": 582.4767
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/757090b5-bc19-45be-b957-fb72b907c22d/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 399.1391,
+        "p95": 865.3716,
+        "p99": 865.3716
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/77d8a5e6-5e11-49e0-8ac3-6907bc0baeba/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 198.5112,
+        "p95": 425.3589,
+        "p99": 425.3589
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/77f0dad9-9c2c-48fa-8f09-979409e80b0f/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 26.3132,
+        "p95": 2215.9083,
+        "p99": 2215.9083
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/78435217-564e-404a-b701-65be0d03cb2f/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 90.1137,
+        "p95": 1442.048,
+        "p99": 1442.048
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/7a013a1f-b9b4-4e24-bbc4-d9c2938d21ce/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 43.8016,
+        "p95": 314.5188,
+        "p99": 314.5188
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/7a1e70e4-0604-4b7d-bbde-875b6052c253/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 66.8831,
+        "p95": 1051.7122,
+        "p99": 1051.7122
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/7d33fe6c-947c-493f-b528-1baa2ba48e4f/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 604.546,
+        "p95": 1448.3511,
+        "p99": 1448.3511
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/7e18423b-4bac-475f-8af8-6194d82f8163/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 21.0684,
+        "p95": 446.2706,
+        "p99": 446.2706
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/7e390d7b-c537-48e5-8877-efa7478cec18/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 31.3086,
+        "p95": 532.7344,
+        "p99": 532.7344
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/7ef1121a-0b16-4e4f-8aa1-9a4cc372304a/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 18.2326,
+        "p95": 56.2025,
+        "p99": 56.2025
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/81c25f80-3773-49f6-9201-1067caf28cd3/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 1033.9098,
+        "p95": 1276.243,
+        "p99": 1276.243
+      },
+      "requests": 2,
+      "statuses": {
+        "200": 2
+      },
+      "successes": 2
+    },
+    "/api/orders/826a3c6c-2135-4af9-ab37-fb67d753287e/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 31.2718,
+        "p95": 594.6491,
+        "p99": 594.6491
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/8434fff0-320d-4ddd-8b57-dcdac3b8d3f0/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 341.7178,
+        "p95": 949.3515,
+        "p99": 949.3515
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/84fa5d06-2a0c-4b9c-9303-17eb1b5c892c/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 17.9415,
+        "p95": 25.3012,
+        "p99": 25.3012
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/85041062-6c68-4404-a6ad-c85891338b08/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 39.5374,
+        "p95": 122.5741,
+        "p99": 122.5741
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/856c3c7e-b046-46ee-9202-54ee42fa2254/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 674.007,
+        "p95": 1059.178,
+        "p99": 1059.178
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/8a570491-eb48-4170-b5b0-e93ebdc19cdc/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 42.1741,
+        "p95": 197.1072,
+        "p99": 197.1072
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/8c70ebae-e2e1-4763-9fc4-4dfdf0470a1d/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 40.6197,
+        "p95": 76.7809,
+        "p99": 76.7809
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/8dcd4142-5dd4-4a2b-9642-a33df2e956d2/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 235.3455,
+        "p95": 1499.7708,
+        "p99": 1499.7708
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/8f75a27c-0955-47c4-996c-75ff3d800ed6/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 2348.4653,
+        "p95": 2629.9601,
+        "p99": 2629.9601
+      },
+      "requests": 3,
+      "statuses": {
+        "200": 3
+      },
+      "successes": 3
+    },
+    "/api/orders/92aefec9-10b1-4b77-8ccd-cc7a4a1c9058/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 67.343,
+        "p95": 250.0241,
+        "p99": 250.0241
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/92d9139f-7931-4b81-8211-718ec7a1ed9b/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 25.4842,
+        "p95": 341.9365,
+        "p99": 341.9365
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/94b1d898-846c-44fb-956e-da7d3f09c637/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 53.448,
+        "p95": 109.3406,
+        "p99": 109.3406
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/95744b6c-f1a1-4275-a7aa-17e3f4407d4b/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 215.541,
+        "p95": 693.8486,
+        "p99": 693.8486
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/96f23c8e-af4c-4b6a-bbe3-5764af87d890/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 20.834,
+        "p95": 122.8361,
+        "p99": 122.8361
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/9d19ba64-008c-46e2-8be8-e3a785c82d0f/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 139.915,
+        "p95": 690.8702,
+        "p99": 690.8702
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/9d26f51c-215d-4a00-b53a-ffc18db27a73/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 20.3346,
+        "p95": 163.3706,
+        "p99": 163.3706
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/a183a7bf-bcb2-4f2f-b279-8fb2fcdacc5e/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 39.8521,
+        "p95": 3233.7382,
+        "p99": 3233.7382
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/a3ccecf0-8fe5-411a-ad6f-77d7816ccfd5/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 355.7589,
+        "p95": 996.5622,
+        "p99": 996.5622
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/a4518f1e-3784-40c1-aa36-99584cdf0312/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 44.5581,
+        "p95": 74.6055,
+        "p99": 74.6055
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/a513769f-1e88-42cc-b2f7-8c8363a71e42/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 140.4947,
+        "p95": 1758.8141,
+        "p99": 1758.8141
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/a61bba97-0479-4542-9e5d-fd6856100ebb/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 423.3777,
+        "p95": 1676.4324,
+        "p99": 1676.4324
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/a65c2728-26ef-4295-8d06-66789016ebef/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 2386.292,
+        "p95": 2468.8208,
+        "p99": 2468.8208
+      },
+      "requests": 3,
+      "statuses": {
+        "200": 3
+      },
+      "successes": 3
+    },
+    "/api/orders/a8144bc8-0e9d-4062-a307-c7f7832cee4c/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 94.2869,
+        "p95": 380.9148,
+        "p99": 380.9148
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/a9d6f963-01d4-40b2-97b9-1a396deeb472/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 604.0028,
+        "p95": 838.3208,
+        "p99": 838.3208
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/ab697f95-0370-419d-a47e-6dea854849c6/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 156.9127,
+        "p95": 1012.5646,
+        "p99": 1012.5646
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/acf88898-1b14-4794-bf09-77d35b57dd24/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 76.0821,
+        "p95": 277.3833,
+        "p99": 277.3833
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/ad0c596c-b4a7-457e-90cb-b21ad69b9341/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 619.8366,
+        "p95": 1104.9179,
+        "p99": 1104.9179
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/add9053e-5f36-475e-9c74-a931b578585e/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 27.2351,
+        "p95": 145.0796,
+        "p99": 145.0796
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/b1d235a4-f748-4c3d-8a38-25529fbcf208/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 25.9989,
+        "p95": 180.9633,
+        "p99": 180.9633
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/b3f883b8-8d29-45c7-a1ae-7d7162681225/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 132.3231,
+        "p95": 344.512,
+        "p99": 344.512
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/b4156d05-f5ed-400a-b9dc-f794ff844c6a/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 60.6249,
+        "p95": 65.3927,
+        "p99": 65.3927
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/b62d0cbb-d839-4666-b58c-ca06598e884b/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 21.5798,
+        "p95": 24.1928,
+        "p99": 24.1928
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/b6e672d9-31be-4bf4-92c5-356e7cdea1e6/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 35.5413,
+        "p95": 118.5205,
+        "p99": 118.5205
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/b76c960b-357b-4f1f-8a7f-4f8bd2dfb222/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 988.1392,
+        "p95": 1708.1294,
+        "p99": 1708.1294
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/b81bcd1a-4e6d-4ab9-b67d-8fee39ab8cf2/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 188.2915,
+        "p95": 1081.2387,
+        "p99": 1081.2387
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/b8535215-a5aa-4252-ab97-41b15dc7c534/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 14.7943,
+        "p95": 172.2075,
+        "p99": 172.2075
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/bddf56b1-b30a-4c6d-8779-591cd69f6136/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 338.4901,
+        "p95": 453.3513,
+        "p99": 453.3513
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/be95b0a5-bb54-4dbd-bf56-807db0008e90/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 45.6322,
+        "p95": 64.1135,
+        "p99": 64.1135
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/bec91de7-9914-43a5-90f6-3073b2f391bd/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 202.3494,
+        "p95": 1409.2377,
+        "p99": 1409.2377
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/bf5fdc2e-994f-4359-ac77-8057d9e5af50/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 231.0497,
+        "p95": 3046.7472,
+        "p99": 3046.7472
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/bfcd1834-aed4-4f02-96e8-d36ab2abe880/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 20.5952,
+        "p95": 421.9336,
+        "p99": 421.9336
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/c28d1fb1-b20a-4909-b67b-88f6e7e49c2f/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 45.2372,
+        "p95": 90.3383,
+        "p99": 90.3383
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/c2b5ec7e-4fc7-4566-abc9-858c9583349b/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 17.5605,
+        "p95": 165.2517,
+        "p99": 165.2517
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/c3aba61b-dc2b-4287-9c2f-c967fe1651bc/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 35.5369,
+        "p95": 65.6783,
+        "p99": 65.6783
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/c5b9f1ce-0bd5-4ae3-907c-0ed269960ae1/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 20.1347,
+        "p95": 28.9484,
+        "p99": 28.9484
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/c6fce282-ec51-4d12-8dc8-6531e7b8fb7d/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 133.5265,
+        "p95": 263.7159,
+        "p99": 263.7159
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/c77ee960-ac06-4d58-a3c2-0a1428d366a6/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 1214.4051,
+        "p95": 1216.2366,
+        "p99": 1216.2366
+      },
+      "requests": 2,
+      "statuses": {
+        "200": 2
+      },
+      "successes": 2
+    },
+    "/api/orders/c7ce3bc5-227c-44e5-adf2-2a32f487845b/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 61.2528,
+        "p95": 282.4856,
+        "p99": 282.4856
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/c8294e30-da44-43fe-8fae-21e455572401/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 1182.3636,
+        "p95": 1963.4835,
+        "p99": 1963.4835
+      },
+      "requests": 2,
+      "statuses": {
+        "200": 2
+      },
+      "successes": 2
+    },
+    "/api/orders/c8fb0219-07ef-4046-b3a8-85ff694015d8/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 126.5077,
+        "p95": 367.9959,
+        "p99": 367.9959
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/ccaac397-2a77-42b6-a774-041d708563ed/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 708.2715,
+        "p95": 1039.8564,
+        "p99": 1039.8564
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/cd600258-afea-4152-8a76-ecd3a45d9215/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 110.1231,
+        "p95": 761.6865,
+        "p99": 761.6865
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/cf57fbe0-bbd4-4488-8aa5-66b6274b7631/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 43.8143,
+        "p95": 260.816,
+        "p99": 260.816
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/d10fe104-b90c-4802-8314-bbe2a77d65b8/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 140.4424,
+        "p95": 504.7784,
+        "p99": 504.7784
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/d2753739-47c2-4cd4-8386-2f4e439f7f5a/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 109.2236,
+        "p95": 478.9414,
+        "p99": 478.9414
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/d2c60dc9-be61-4725-8f0c-c51e140c1209/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 372.3433,
+        "p95": 665.0501,
+        "p99": 665.0501
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/d3c89356-2793-4dd2-bfdb-6e4a5af75c4c/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 181.6255,
+        "p95": 1215.6231,
+        "p99": 1215.6231
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/d5a4c82d-2154-4c0a-a5fd-ae807f1ee8c5/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 34.349,
+        "p95": 43.1382,
+        "p99": 43.1382
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/d6ba4710-72b5-41a5-89d8-90b5a1754d4b/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 24.0088,
+        "p95": 175.0828,
+        "p99": 175.0828
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/d8983d3e-01b3-4794-a15a-b4e4e70b3401/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 28.6099,
+        "p95": 39.731,
+        "p99": 39.731
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/d9082b0a-f21b-4e2f-ae0f-eebb6fa8fef3/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 28.2412,
+        "p95": 478.1083,
+        "p99": 478.1083
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/d975a8ad-4889-4750-88c5-f9ab3daf040f/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 44.227,
+        "p95": 522.1645,
+        "p99": 522.1645
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/da841f88-3a22-4a61-89d1-57b7094cad9b/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 71.0318,
+        "p95": 145.7187,
+        "p99": 145.7187
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/dbcbf728-8486-424b-b4e3-33be4d3eb491/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 33.0223,
+        "p95": 484.6425,
+        "p99": 484.6425
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/e0c09f9f-223a-4f8f-a591-39edc971f85c/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 25.7045,
+        "p95": 455.0094,
+        "p99": 455.0094
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/e26fb4b7-ebcc-48c4-8797-5b497f375259/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 445.5069,
+        "p95": 690.9954,
+        "p99": 690.9954
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/e4d13878-0cd3-4cd0-bc65-c79c5b9159ed/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 25.1973,
+        "p95": 67.31,
+        "p99": 67.31
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/e5167a07-8d19-4e79-9368-4acfa326dea6/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 72.3022,
+        "p95": 872.0181,
+        "p99": 872.0181
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/e55e0b3f-25ca-4267-ba96-daf429ec63ae/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 34.0185,
+        "p95": 226.9289,
+        "p99": 226.9289
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/e7340fe1-d017-4c97-8229-7e0532f41ac0/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 24.8342,
+        "p95": 314.7955,
+        "p99": 314.7955
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/e7386ba5-8364-45c2-9eba-5bc4f0cff420/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 107.9105,
+        "p95": 165.3065,
+        "p99": 165.3065
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/e7e3c97f-8d00-4694-964a-93abc9171ec8/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 21.7947,
+        "p95": 60.2092,
+        "p99": 60.2092
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/ea513845-e2be-4e7e-86b5-bd8928bc8dbf/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 1873.9789,
+        "p95": 2449.2799,
+        "p99": 2449.2799
+      },
+      "requests": 2,
+      "statuses": {
+        "200": 2
+      },
+      "successes": 2
+    },
+    "/api/orders/eb7a0e6b-6ff4-46f8-995b-2a848cf18a57/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 154.5965,
+        "p95": 249.8194,
+        "p99": 249.8194
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/ec09deaa-2a5d-4776-8d05-7e0d2ceb641d/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 707.3829,
+        "p95": 2524.8332,
+        "p99": 2524.8332
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/f2094b92-14a3-499c-bd50-3483327759df/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 13.7665,
+        "p95": 49.603,
+        "p99": 49.603
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/f3b2264f-7a5c-4e58-8a84-60867fd80d82/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 68.7813,
+        "p95": 91.5186,
+        "p99": 91.5186
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/f3d78e90-5af7-4687-ade2-b80e626e3551/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 98.4399,
+        "p95": 370.7052,
+        "p99": 370.7052
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/f4d2fd99-3393-48ef-8770-df05773572a7/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 72.6892,
+        "p95": 454.0171,
+        "p99": 454.0171
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/f4dae5f8-365b-4492-99ef-a28871279e6f/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 26.9411,
+        "p95": 246.1763,
+        "p99": 246.1763
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/f70a0b63-3b2c-4e2b-ab40-1898f9dcd229/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 2096.7424,
+        "p95": 3801.6158,
+        "p99": 3801.6158
+      },
+      "requests": 3,
+      "statuses": {
+        "200": 3
+      },
+      "successes": 3
+    },
+    "/api/orders/f7ae0104-5670-437a-9297-14dc931c35bb/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 56.6358,
+        "p95": 627.935,
+        "p99": 627.935
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/f7aea700-b98c-4bb7-84af-c517a2635a41/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 113.1529,
+        "p95": 995.2946,
+        "p99": 995.2946
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/f8544210-55e8-4afb-a922-9a2fe8c3b076/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 29.1025,
+        "p95": 90.7082,
+        "p99": 90.7082
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/f913da1f-6535-4c25-ae61-acb90ca97f3d/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 255.6527,
+        "p95": 925.9526,
+        "p99": 925.9526
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/fa1cd7f0-0cf6-4c8c-9054-0e515db9d1f0/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 44.022,
+        "p95": 161.4129,
+        "p99": 161.4129
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/fcac5153-76e3-4bc1-ac7d-a4d4351294cc/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 17.9034,
+        "p95": 79.4102,
+        "p99": 79.4102
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/fd000863-9aa7-4947-af7c-d47d076d3d82/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 57.7682,
+        "p95": 144.5986,
+        "p99": 144.5986
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/orders/fef4c80c-a235-4cbf-ab3b-8933a8c76354/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 26.4032,
+        "p95": 365.0868,
+        "p99": 365.0868
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/payments/webhook": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 70.3873,
+        "p95": 1389.2304,
+        "p99": 1677.7094
+      },
+      "requests": 200,
+      "statuses": {
+        "200": 200
+      },
+      "successes": 200
+    },
+    "/api/riders/021d5b68-df98-4be4-a979-909aa7d419fd/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 449.8643,
+        "p95": 1501.8519,
+        "p99": 2133.1732
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/05de9660-31ba-41b9-96e4-af758a3cb1b1/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 403.385,
+        "p95": 1003.3134,
+        "p99": 1003.3134
+      },
+      "requests": 10,
+      "statuses": {
+        "200": 10
+      },
+      "successes": 10
+    },
+    "/api/riders/05de9660-31ba-41b9-96e4-af758a3cb1b1/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 432.5301,
+        "p95": 1577.7832,
+        "p99": 2192.3335
+      },
+      "requests": 122,
+      "statuses": {
+        "200": 122
+      },
+      "successes": 122
+    },
+    "/api/riders/068352be-1b07-4409-adf8-a90efe56aecb/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 304.6614,
+        "p95": 1386.8091,
+        "p99": 1405.3336
+      },
+      "requests": 25,
+      "statuses": {
+        "200": 25
+      },
+      "successes": 25
+    },
+    "/api/riders/068352be-1b07-4409-adf8-a90efe56aecb/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 405.3819,
+        "p95": 1446.0468,
+        "p99": 2916.3604
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/07f04702-e9a9-41ce-b2e7-01945415b2a6/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 454.3845,
+        "p95": 1358.3502,
+        "p99": 1423.2471
+      },
+      "requests": 25,
+      "statuses": {
+        "200": 25
+      },
+      "successes": 25
+    },
+    "/api/riders/07f04702-e9a9-41ce-b2e7-01945415b2a6/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 414.1882,
+        "p95": 1582.3845,
+        "p99": 2693.8479
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/08af73d3-c2c9-4246-b2b8-1a276f22a206/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 493.7851,
+        "p95": 686.4023,
+        "p99": 686.4023
+      },
+      "requests": 7,
+      "statuses": {
+        "200": 7
+      },
+      "successes": 7
+    },
+    "/api/riders/08af73d3-c2c9-4246-b2b8-1a276f22a206/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 430.6657,
+        "p95": 1583.0091,
+        "p99": 2549.1297
+      },
+      "requests": 120,
+      "statuses": {
+        "200": 120
+      },
+      "successes": 120
+    },
+    "/api/riders/0a1987d2-8b58-43f6-aac7-ffd1e6617710/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 327.5519,
+        "p95": 1592.4545,
+        "p99": 1592.4545
+      },
+      "requests": 16,
+      "statuses": {
+        "200": 16
+      },
+      "successes": 16
+    },
+    "/api/riders/0a1987d2-8b58-43f6-aac7-ffd1e6617710/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 401.8017,
+        "p95": 1488.9092,
+        "p99": 2684.2551
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/0b393e0f-5d03-4d15-9091-c2a5c9532596/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 301.8454,
+        "p95": 1199.454,
+        "p99": 1960.1126
+      },
+      "requests": 22,
+      "statuses": {
+        "200": 22
+      },
+      "successes": 22
+    },
+    "/api/riders/0b393e0f-5d03-4d15-9091-c2a5c9532596/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 412.1311,
+        "p95": 1746.6319,
+        "p99": 2483.8765
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/12225da6-d160-46e7-bb1c-75a031c598a8/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 360.0155,
+        "p95": 1360.6799,
+        "p99": 1572.0371
+      },
+      "requests": 25,
+      "statuses": {
+        "200": 25
+      },
+      "successes": 25
+    },
+    "/api/riders/12225da6-d160-46e7-bb1c-75a031c598a8/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 444.57,
+        "p95": 1536.0573,
+        "p99": 2187.8678
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/12b3cb30-373f-40c9-a168-7d5ecde16c15/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 979.2906,
+        "p95": 4116.0319,
+        "p99": 4116.0319
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/riders/12b3cb30-373f-40c9-a168-7d5ecde16c15/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 424.223,
+        "p95": 1486.8072,
+        "p99": 2194.3085
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/17e8bfa0-b8d3-4977-9b82-d21d2386c5fc/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 241.6728,
+        "p95": 1398.5616,
+        "p99": 1398.5616
+      },
+      "requests": 8,
+      "statuses": {
+        "200": 8
+      },
+      "successes": 8
+    },
+    "/api/riders/17e8bfa0-b8d3-4977-9b82-d21d2386c5fc/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 430.4015,
+        "p95": 1558.2726,
+        "p99": 2140.4311
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/1838cedf-b7af-4d38-bcd3-8a64904c2ab4/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 373.9521,
+        "p95": 1426.5374,
+        "p99": 1833.5783
+      },
+      "requests": 25,
+      "statuses": {
+        "200": 25
+      },
+      "successes": 25
+    },
+    "/api/riders/1838cedf-b7af-4d38-bcd3-8a64904c2ab4/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 393.125,
+        "p95": 1413.4138,
+        "p99": 2599.0854
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/1ab7e50a-09ac-4cc3-b00d-68fdd363d933/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 294.1746,
+        "p95": 959.8123,
+        "p99": 1355.6762
+      },
+      "requests": 21,
+      "statuses": {
+        "200": 21
+      },
+      "successes": 21
+    },
+    "/api/riders/1ab7e50a-09ac-4cc3-b00d-68fdd363d933/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 423.9686,
+        "p95": 1607.0523,
+        "p99": 2281.0194
+      },
+      "requests": 120,
+      "statuses": {
+        "200": 120
+      },
+      "successes": 120
+    },
+    "/api/riders/1d468321-bae0-42a6-9f33-bc8239743d29/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 449.5402,
+        "p95": 1968.8775,
+        "p99": 1968.8775
+      },
+      "requests": 10,
+      "statuses": {
+        "200": 10
+      },
+      "successes": 10
+    },
+    "/api/riders/1d468321-bae0-42a6-9f33-bc8239743d29/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 421.8779,
+        "p95": 1578.4831,
+        "p99": 2379.5599
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/1e904bec-c0ae-4dd6-a3a6-6399912abb17/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 532.0865,
+        "p95": 795.5923,
+        "p99": 795.5923
+      },
+      "requests": 6,
+      "statuses": {
+        "200": 6
+      },
+      "successes": 6
+    },
+    "/api/riders/1e904bec-c0ae-4dd6-a3a6-6399912abb17/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 437.6823,
+        "p95": 1537.5422,
+        "p99": 2762.2132
+      },
+      "requests": 115,
+      "statuses": {
+        "200": 115
+      },
+      "successes": 115
+    },
+    "/api/riders/1e904bec-c0ae-4dd6-a3a6-6399912abb17/offers/0fa99d1b-6fe9-4c68-9c87-9699128dd030/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 585.082,
+        "p95": 585.082,
+        "p99": 585.082
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/1e904bec-c0ae-4dd6-a3a6-6399912abb17/offers/6bfd0388-c854-4ec5-900f-54e9adc391fb/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 182.2045,
+        "p95": 182.2045,
+        "p99": 182.2045
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/1e904bec-c0ae-4dd6-a3a6-6399912abb17/offers/ca03ffc0-d211-427b-b4ce-d009dd08553b/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 43.6317,
+        "p95": 43.6317,
+        "p99": 43.6317
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/1e904bec-c0ae-4dd6-a3a6-6399912abb17/offers/e1861d12-ff62-41b3-ac00-f5369eda63aa/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 867.4719,
+        "p95": 867.4719,
+        "p99": 867.4719
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/25031fab-2141-4981-ab33-ac8c4b7a9f61/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 327.0537,
+        "p95": 1360.5591,
+        "p99": 1985.7578
+      },
+      "requests": 25,
+      "statuses": {
+        "200": 25
+      },
+      "successes": 25
+    },
+    "/api/riders/25031fab-2141-4981-ab33-ac8c4b7a9f61/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 478.9024,
+        "p95": 1461.4977,
+        "p99": 2258.3292
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/25bc998f-3345-4a4b-9577-3b018453e0a6/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 265.4562,
+        "p95": 752.5449,
+        "p99": 752.5449
+      },
+      "requests": 6,
+      "statuses": {
+        "200": 6
+      },
+      "successes": 6
+    },
+    "/api/riders/25bc998f-3345-4a4b-9577-3b018453e0a6/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 407.5491,
+        "p95": 1459.6441,
+        "p99": 2562.5689
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/2bed9849-bbca-413d-820a-6f3bd9613ad9/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 617.7201,
+        "p95": 1083.6579,
+        "p99": 1083.6579
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/riders/2bed9849-bbca-413d-820a-6f3bd9613ad9/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 398.7668,
+        "p95": 1512.4433,
+        "p99": 2418.2605
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/2eb24a3a-543e-4ba2-b004-cad2a2cdd0e8/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 455.4183,
+        "p95": 1269.7429,
+        "p99": 1269.7429
+      },
+      "requests": 14,
+      "statuses": {
+        "200": 14
+      },
+      "successes": 14
+    },
+    "/api/riders/2eb24a3a-543e-4ba2-b004-cad2a2cdd0e8/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 430.257,
+        "p95": 1380.1916,
+        "p99": 2094.2911
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/2ecf5fab-96c7-4fb8-9e21-e5db543c16ad/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 540.4372,
+        "p95": 2112.4413,
+        "p99": 2112.4413
+      },
+      "requests": 9,
+      "statuses": {
+        "200": 9
+      },
+      "successes": 9
+    },
+    "/api/riders/2ecf5fab-96c7-4fb8-9e21-e5db543c16ad/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 425.7719,
+        "p95": 1386.2441,
+        "p99": 2172.9683
+      },
+      "requests": 120,
+      "statuses": {
+        "200": 120
+      },
+      "successes": 120
+    },
+    "/api/riders/3128118f-3494-4afd-be2e-43b239b4a04f/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 370.5721,
+        "p95": 1240.0778,
+        "p99": 1406.9619
+      },
+      "requests": 25,
+      "statuses": {
+        "200": 25
+      },
+      "successes": 25
+    },
+    "/api/riders/3128118f-3494-4afd-be2e-43b239b4a04f/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 401.3636,
+        "p95": 1494.3564,
+        "p99": 2143.4191
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/31739ae0-e438-4d6f-995b-671e733513ea/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 356.8263,
+        "p95": 1370.5547,
+        "p99": 2191.2575
+      },
+      "requests": 21,
+      "statuses": {
+        "200": 21
+      },
+      "successes": 21
+    },
+    "/api/riders/31739ae0-e438-4d6f-995b-671e733513ea/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 417.6407,
+        "p95": 1490.4878,
+        "p99": 2182.3768
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/33eb0bd4-a939-478f-9241-255d6ca5cded/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 397.7529,
+        "p95": 1564.2208,
+        "p99": 2197.4907
+      },
+      "requests": 25,
+      "statuses": {
+        "200": 25
+      },
+      "successes": 25
+    },
+    "/api/riders/33eb0bd4-a939-478f-9241-255d6ca5cded/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 440.8593,
+        "p95": 1478.209,
+        "p99": 2736.1221
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/344a316e-656e-4318-9058-9b7715794068/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 537.2704,
+        "p95": 1209.8164,
+        "p99": 1569.8653
+      },
+      "requests": 25,
+      "statuses": {
+        "200": 25
+      },
+      "successes": 25
+    },
+    "/api/riders/344a316e-656e-4318-9058-9b7715794068/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 427.2253,
+        "p95": 1542.1642,
+        "p99": 2735.4978
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/3493f494-4cc3-4f00-bd13-38fe70032ed0/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 309.7945,
+        "p95": 1064.1724,
+        "p99": 1453.4796
+      },
+      "requests": 25,
+      "statuses": {
+        "200": 25
+      },
+      "successes": 25
+    },
+    "/api/riders/3493f494-4cc3-4f00-bd13-38fe70032ed0/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 416.6788,
+        "p95": 1520.4031,
+        "p99": 2258.3292
+      },
+      "requests": 116,
+      "statuses": {
+        "200": 116
+      },
+      "successes": 116
+    },
+    "/api/riders/3493f494-4cc3-4f00-bd13-38fe70032ed0/offers/0356f591-07c7-48d8-8d7f-7a117fa6fef5/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 287.3044,
+        "p95": 287.3044,
+        "p99": 287.3044
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/3493f494-4cc3-4f00-bd13-38fe70032ed0/offers/17ddc376-2df6-4ca1-b422-616b9828d276/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 102.4028,
+        "p95": 102.4028,
+        "p99": 102.4028
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/3493f494-4cc3-4f00-bd13-38fe70032ed0/offers/268f862a-4e56-4690-87ae-393dee1960f2/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 2795.7503,
+        "p95": 2795.7503,
+        "p99": 2795.7503
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/3493f494-4cc3-4f00-bd13-38fe70032ed0/offers/5206c776-5770-48e8-a38c-8e129ae22585/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 355.7825,
+        "p95": 355.7825,
+        "p99": 355.7825
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/3493f494-4cc3-4f00-bd13-38fe70032ed0/offers/97d63c6f-5aa7-4d94-b2ab-642eeb0019f1/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 419.6386,
+        "p95": 419.6386,
+        "p99": 419.6386
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/35f3e1bc-9c8a-4ad7-8a9e-6227e02914e9/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 380.8471,
+        "p95": 1234.6032,
+        "p99": 1455.9993
+      },
+      "requests": 25,
+      "statuses": {
+        "200": 25
+      },
+      "successes": 25
+    },
+    "/api/riders/35f3e1bc-9c8a-4ad7-8a9e-6227e02914e9/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 444.2768,
+        "p95": 1567.8384,
+        "p99": 2652.8692
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/37ddb9b3-3387-4b3c-a846-fbef734ee7d5/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 282.41,
+        "p95": 1159.8419,
+        "p99": 1704.18
+      },
+      "requests": 22,
+      "statuses": {
+        "200": 22
+      },
+      "successes": 22
+    },
+    "/api/riders/37ddb9b3-3387-4b3c-a846-fbef734ee7d5/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 436.7077,
+        "p95": 1533.1446,
+        "p99": 2514.7262
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/37ddb9b3-3387-4b3c-a846-fbef734ee7d5/offers/a2b5e5b5-7d84-46ad-9a53-393a0da24131/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 208.1693,
+        "p95": 208.1693,
+        "p99": 208.1693
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/3960377a-a034-4f7f-af02-2d65eb5c3224/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 478.1198,
+        "p95": 953.9625,
+        "p99": 953.9625
+      },
+      "requests": 7,
+      "statuses": {
+        "200": 7
+      },
+      "successes": 7
+    },
+    "/api/riders/3960377a-a034-4f7f-af02-2d65eb5c3224/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 393.0353,
+        "p95": 1517.2708,
+        "p99": 2238.6535
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/3fe7df4b-2cb1-4c0c-a56b-0909a3ad7207/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 509.4601,
+        "p95": 1240.625,
+        "p99": 1240.625
+      },
+      "requests": 13,
+      "statuses": {
+        "200": 13
+      },
+      "successes": 13
+    },
+    "/api/riders/3fe7df4b-2cb1-4c0c-a56b-0909a3ad7207/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 435.5668,
+        "p95": 1525.3216,
+        "p99": 2352.0699
+      },
+      "requests": 120,
+      "statuses": {
+        "200": 120
+      },
+      "successes": 120
+    },
+    "/api/riders/42bed81c-cc15-47ff-905f-04cb61915f14/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 537.9491,
+        "p95": 886.2548,
+        "p99": 886.2548
+      },
+      "requests": 8,
+      "statuses": {
+        "200": 8
+      },
+      "successes": 8
+    },
+    "/api/riders/42bed81c-cc15-47ff-905f-04cb61915f14/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 422.7978,
+        "p95": 1458.9642,
+        "p99": 2516.4057
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/43b7a697-f460-4622-859d-55972943cd70/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 331.8758,
+        "p95": 1507.3016,
+        "p99": 1566.7273
+      },
+      "requests": 24,
+      "statuses": {
+        "200": 24
+      },
+      "successes": 24
+    },
+    "/api/riders/43b7a697-f460-4622-859d-55972943cd70/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 451.1959,
+        "p95": 1420.5117,
+        "p99": 2346.4471
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/451661f7-bf9e-457e-8581-b9c4a99e5e10/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 270.6716,
+        "p95": 1299.7339,
+        "p99": 1299.7339
+      },
+      "requests": 17,
+      "statuses": {
+        "200": 17
+      },
+      "successes": 17
+    },
+    "/api/riders/451661f7-bf9e-457e-8581-b9c4a99e5e10/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 453.1837,
+        "p95": 1524.9559,
+        "p99": 2380.0771
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/45ab8fae-1bdf-4c08-bcfc-59162a5cc394/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 236.6763,
+        "p95": 1318.743,
+        "p99": 1338.6389
+      },
+      "requests": 25,
+      "statuses": {
+        "200": 25
+      },
+      "successes": 25
+    },
+    "/api/riders/45ab8fae-1bdf-4c08-bcfc-59162a5cc394/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 403.4425,
+        "p95": 1431.8494,
+        "p99": 2733.5051
+      },
+      "requests": 109,
+      "statuses": {
+        "200": 109
+      },
+      "successes": 109
+    },
+    "/api/riders/45ab8fae-1bdf-4c08-bcfc-59162a5cc394/offers/092c8643-9b14-4ec1-b65e-dfffa61570e4/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 196.6671,
+        "p95": 196.6671,
+        "p99": 196.6671
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/45ab8fae-1bdf-4c08-bcfc-59162a5cc394/offers/1111e898-4bc0-4a4c-8d35-37877f855d08/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 48.6718,
+        "p95": 48.6718,
+        "p99": 48.6718
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/45ab8fae-1bdf-4c08-bcfc-59162a5cc394/offers/19da9dc4-8a29-47c2-ba4a-07a6e21bad86/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 42.5283,
+        "p95": 42.5283,
+        "p99": 42.5283
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/45ab8fae-1bdf-4c08-bcfc-59162a5cc394/offers/347af824-1d94-4e48-8641-4c996d66b146/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 169.5079,
+        "p95": 169.5079,
+        "p99": 169.5079
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/45ab8fae-1bdf-4c08-bcfc-59162a5cc394/offers/3af08859-8d71-41ea-9cbf-d3eabcd63c24/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 88.7022,
+        "p95": 88.7022,
+        "p99": 88.7022
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/45ab8fae-1bdf-4c08-bcfc-59162a5cc394/offers/899fce1c-0fdf-4e22-b30d-48013efce8ef/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 930.8684,
+        "p95": 930.8684,
+        "p99": 930.8684
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/45ab8fae-1bdf-4c08-bcfc-59162a5cc394/offers/9f62869e-b73c-4c2e-979f-03fb135146fd/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 399.3088,
+        "p95": 399.3088,
+        "p99": 399.3088
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/45ab8fae-1bdf-4c08-bcfc-59162a5cc394/offers/e486bfa8-5f69-425f-9dce-e50b32a5391b/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 1808.0114,
+        "p95": 1808.0114,
+        "p99": 1808.0114
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/45ab8fae-1bdf-4c08-bcfc-59162a5cc394/offers/eeddd6ee-5848-490e-97f5-bdbdac1589ac/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 1238.0627,
+        "p95": 1238.0627,
+        "p99": 1238.0627
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/45ab8fae-1bdf-4c08-bcfc-59162a5cc394/offers/f8bfa1b8-254b-4bf1-93a9-d7a7c7c901f2/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 110.6075,
+        "p95": 110.6075,
+        "p99": 110.6075
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/47bf0341-88a5-4994-94bf-2e0b21dea61d/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 308.2224,
+        "p95": 1164.8727,
+        "p99": 1390.2195
+      },
+      "requests": 20,
+      "statuses": {
+        "200": 20
+      },
+      "successes": 20
+    },
+    "/api/riders/47bf0341-88a5-4994-94bf-2e0b21dea61d/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 434.199,
+        "p95": 1572.7686,
+        "p99": 2588.7842
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/47eb5621-aa16-4324-9278-1397d3382443/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 281.8799,
+        "p95": 1376.8754,
+        "p99": 1376.8754
+      },
+      "requests": 15,
+      "statuses": {
+        "200": 15
+      },
+      "successes": 15
+    },
+    "/api/riders/47eb5621-aa16-4324-9278-1397d3382443/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 420.4949,
+        "p95": 1565.1824,
+        "p99": 2710.8045
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/481b7694-d33c-4fa0-8c0c-6710404010ca/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 739.9028,
+        "p95": 2192.8212,
+        "p99": 2192.8212
+      },
+      "requests": 13,
+      "statuses": {
+        "200": 13
+      },
+      "successes": 13
+    },
+    "/api/riders/481b7694-d33c-4fa0-8c0c-6710404010ca/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 416.2608,
+        "p95": 1693.3659,
+        "p99": 2429.4009
+      },
+      "requests": 120,
+      "statuses": {
+        "200": 120
+      },
+      "successes": 120
+    },
+    "/api/riders/4923d1a7-85db-40fd-a598-b8d392118616/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 389.3045,
+        "p95": 1559.6675,
+        "p99": 1703.6564
+      },
+      "requests": 25,
+      "statuses": {
+        "200": 25
+      },
+      "successes": 25
+    },
+    "/api/riders/4923d1a7-85db-40fd-a598-b8d392118616/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 450.4611,
+        "p95": 1533.1446,
+        "p99": 2485.4271
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/4945bfd3-1982-4640-b2bd-84afdaf7d39f/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 258.9574,
+        "p95": 581.278,
+        "p99": 581.278
+      },
+      "requests": 11,
+      "statuses": {
+        "200": 11
+      },
+      "successes": 11
+    },
+    "/api/riders/4945bfd3-1982-4640-b2bd-84afdaf7d39f/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 479.1998,
+        "p95": 1507.1347,
+        "p99": 2282.3818
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/4aeee7ad-4c1d-49dd-8d10-726fc9599cde/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 478.2933,
+        "p95": 1383.8558,
+        "p99": 1663.5142
+      },
+      "requests": 20,
+      "statuses": {
+        "200": 20
+      },
+      "successes": 20
+    },
+    "/api/riders/4aeee7ad-4c1d-49dd-8d10-726fc9599cde/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 444.7097,
+        "p95": 1521.8793,
+        "p99": 2902.47
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/4e35f03d-2d7f-4e1d-a2eb-e9981afebd17/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 329.0603,
+        "p95": 979.6298,
+        "p99": 979.6298
+      },
+      "requests": 2,
+      "statuses": {
+        "200": 2
+      },
+      "successes": 2
+    },
+    "/api/riders/4e35f03d-2d7f-4e1d-a2eb-e9981afebd17/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 404.8404,
+        "p95": 1484.1305,
+        "p99": 2733.2556
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/51af1268-c14b-46fa-b73a-3f1f82e5123a/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 251.1088,
+        "p95": 1232.0042,
+        "p99": 2193.3725
+      },
+      "requests": 22,
+      "statuses": {
+        "200": 22
+      },
+      "successes": 22
+    },
+    "/api/riders/51af1268-c14b-46fa-b73a-3f1f82e5123a/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 412.888,
+        "p95": 1421.2553,
+        "p99": 2783.7221
+      },
+      "requests": 112,
+      "statuses": {
+        "200": 112
+      },
+      "successes": 112
+    },
+    "/api/riders/51af1268-c14b-46fa-b73a-3f1f82e5123a/offers/4fa019fc-51e3-4456-b9f3-5f67935bd4dd/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 78.0816,
+        "p95": 78.0816,
+        "p99": 78.0816
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/51af1268-c14b-46fa-b73a-3f1f82e5123a/offers/8f5e3154-7b20-4dec-9580-1db507f22016/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 937.0802,
+        "p95": 937.0802,
+        "p99": 937.0802
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/51af1268-c14b-46fa-b73a-3f1f82e5123a/offers/d4eebbb9-9cf1-4850-860e-18a7f10df873/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 2052.6518,
+        "p95": 2052.6518,
+        "p99": 2052.6518
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/51af1268-c14b-46fa-b73a-3f1f82e5123a/offers/f0042232-da15-48e1-b7d3-1dc2631f38d1/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 330.756,
+        "p95": 330.756,
+        "p99": 330.756
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/51af1268-c14b-46fa-b73a-3f1f82e5123a/offers/f974d49f-30c3-4800-9da0-4a0fba05b99b/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 188.8847,
+        "p95": 188.8847,
+        "p99": 188.8847
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/5a484278-b517-4c7a-b932-319a338beffe/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 505.277,
+        "p95": 824.0801,
+        "p99": 824.0801
+      },
+      "requests": 3,
+      "statuses": {
+        "200": 3
+      },
+      "successes": 3
+    },
+    "/api/riders/5a484278-b517-4c7a-b932-319a338beffe/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 433.7272,
+        "p95": 1426.3118,
+        "p99": 2143.951
+      },
+      "requests": 120,
+      "statuses": {
+        "200": 120
+      },
+      "successes": 120
+    },
+    "/api/riders/5f0d1a3c-33ec-4a2f-bb77-a0f7999f65d9/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 482.6447,
+        "p95": 613.3315,
+        "p99": 613.3315
+      },
+      "requests": 5,
+      "statuses": {
+        "200": 5
+      },
+      "successes": 5
+    },
+    "/api/riders/5f0d1a3c-33ec-4a2f-bb77-a0f7999f65d9/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 432.9781,
+        "p95": 1539.7686,
+        "p99": 2349.4586
+      },
+      "requests": 120,
+      "statuses": {
+        "200": 120
+      },
+      "successes": 120
+    },
+    "/api/riders/638c6036-bf33-43b0-91fc-bfa9d3ca1710/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 341.1169,
+        "p95": 732.2259,
+        "p99": 732.2259
+      },
+      "requests": 7,
+      "statuses": {
+        "200": 7
+      },
+      "successes": 7
+    },
+    "/api/riders/638c6036-bf33-43b0-91fc-bfa9d3ca1710/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 441.1553,
+        "p95": 1402.7612,
+        "p99": 2273.203
+      },
+      "requests": 119,
+      "statuses": {
+        "200": 119
+      },
+      "successes": 119
+    },
+    "/api/riders/638c6036-bf33-43b0-91fc-bfa9d3ca1710/offers/42147021-5e8d-4b10-bc00-dd6b746a883d/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 3134.5243,
+        "p95": 3134.5243,
+        "p99": 3134.5243
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/688e4a13-9c37-49c9-8ee5-e90002f853fc/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 378.985,
+        "p95": 1612.4543,
+        "p99": 2180.0459
+      },
+      "requests": 25,
+      "statuses": {
+        "200": 25
+      },
+      "successes": 25
+    },
+    "/api/riders/688e4a13-9c37-49c9-8ee5-e90002f853fc/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 404.9554,
+        "p95": 1518.8515,
+        "p99": 2345.4482
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/6b4d7e89-bcf3-4fcb-8d5b-a60ea0f4181e/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 372.2635,
+        "p95": 1364.7227,
+        "p99": 1364.7227
+      },
+      "requests": 16,
+      "statuses": {
+        "200": 16
+      },
+      "successes": 16
+    },
+    "/api/riders/6b4d7e89-bcf3-4fcb-8d5b-a60ea0f4181e/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 435.4596,
+        "p95": 1498.4789,
+        "p99": 2762.1736
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/6beb100b-3a72-4be4-8b31-9074b59e250f/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 407.1024,
+        "p95": 1441.7894,
+        "p99": 1441.7894
+      },
+      "requests": 16,
+      "statuses": {
+        "200": 16
+      },
+      "successes": 16
+    },
+    "/api/riders/6beb100b-3a72-4be4-8b31-9074b59e250f/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 425.026,
+        "p95": 1464.1673,
+        "p99": 2550.7498
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/711059bf-83ac-4d52-a35a-de54ddac6928/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 280.3789,
+        "p95": 1413.9354,
+        "p99": 1658.3213
+      },
+      "requests": 25,
+      "statuses": {
+        "200": 25
+      },
+      "successes": 25
+    },
+    "/api/riders/711059bf-83ac-4d52-a35a-de54ddac6928/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 443.9568,
+        "p95": 1577.4593,
+        "p99": 2270.4958
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/73151d85-c398-49de-b899-f89c209c7fa4/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 365.3482,
+        "p95": 1119.9666,
+        "p99": 1119.9666
+      },
+      "requests": 14,
+      "statuses": {
+        "200": 14
+      },
+      "successes": 14
+    },
+    "/api/riders/73151d85-c398-49de-b899-f89c209c7fa4/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 402.4072,
+        "p95": 1431.954,
+        "p99": 2659.0005
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/73f2842a-c552-438c-974f-cecae5dfb245/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 394.9852,
+        "p95": 1355.6762,
+        "p99": 1551.1456
+      },
+      "requests": 25,
+      "statuses": {
+        "200": 25
+      },
+      "successes": 25
+    },
+    "/api/riders/73f2842a-c552-438c-974f-cecae5dfb245/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 417.3154,
+        "p95": 1520.0202,
+        "p99": 2398.8143
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/75b5fa2a-2662-450c-a223-169bbd3ccc84/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 415.9666,
+        "p95": 1454.5399,
+        "p99": 2183.3739
+      },
+      "requests": 23,
+      "statuses": {
+        "200": 23
+      },
+      "successes": 23
+    },
+    "/api/riders/75b5fa2a-2662-450c-a223-169bbd3ccc84/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 426.9554,
+        "p95": 1537.2028,
+        "p99": 2753.0725
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/75e14584-e6ab-4803-b0ff-ec0b7d57950d/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 268.8338,
+        "p95": 1233.4003,
+        "p99": 1382.6498
+      },
+      "requests": 25,
+      "statuses": {
+        "200": 25
+      },
+      "successes": 25
+    },
+    "/api/riders/75e14584-e6ab-4803-b0ff-ec0b7d57950d/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 421.8076,
+        "p95": 1556.5652,
+        "p99": 2581.1173
+      },
+      "requests": 120,
+      "statuses": {
+        "200": 120
+      },
+      "successes": 120
+    },
+    "/api/riders/7e460234-36a1-47ac-8d9f-36be3246861e/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 557.1911,
+        "p95": 1326.0081,
+        "p99": 1326.0081
+      },
+      "requests": 6,
+      "statuses": {
+        "200": 6
+      },
+      "successes": 6
+    },
+    "/api/riders/7e460234-36a1-47ac-8d9f-36be3246861e/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 452.906,
+        "p95": 1509.6935,
+        "p99": 2761.6581
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/7f8004d4-4524-4529-a6a6-1d04595176a5/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 337.1968,
+        "p95": 1381.061,
+        "p99": 2119.7786
+      },
+      "requests": 25,
+      "statuses": {
+        "200": 25
+      },
+      "successes": 25
+    },
+    "/api/riders/7f8004d4-4524-4529-a6a6-1d04595176a5/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 425.4883,
+        "p95": 1534.6126,
+        "p99": 2261.8008
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/805d67c0-6a07-4add-9621-30bbb2fe3e18/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 321.9999,
+        "p95": 1216.0918,
+        "p99": 1285.8829
+      },
+      "requests": 23,
+      "statuses": {
+        "200": 23
+      },
+      "successes": 23
+    },
+    "/api/riders/805d67c0-6a07-4add-9621-30bbb2fe3e18/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 415.4542,
+        "p95": 1503.6348,
+        "p99": 2734.993
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/85040dce-eb0d-4af3-ab72-c35685ab81a2/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 319.7267,
+        "p95": 1095.0089,
+        "p99": 1095.0089
+      },
+      "requests": 18,
+      "statuses": {
+        "200": 18
+      },
+      "successes": 18
+    },
+    "/api/riders/85040dce-eb0d-4af3-ab72-c35685ab81a2/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 435.749,
+        "p95": 1522.3052,
+        "p99": 2734.3422
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/887b41cc-9fcf-4763-b445-5b125a115f01/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 294.1889,
+        "p95": 837.7209,
+        "p99": 837.7209
+      },
+      "requests": 12,
+      "statuses": {
+        "200": 12
+      },
+      "successes": 12
+    },
+    "/api/riders/887b41cc-9fcf-4763-b445-5b125a115f01/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 397.0153,
+        "p95": 1462.6805,
+        "p99": 2142.382
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/8c8e82a4-b6d0-46de-83f3-63aeffa2e8b2/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 194.5177,
+        "p95": 1292.4326,
+        "p99": 1309.0923
+      },
+      "requests": 24,
+      "statuses": {
+        "200": 24
+      },
+      "successes": 24
+    },
+    "/api/riders/8c8e82a4-b6d0-46de-83f3-63aeffa2e8b2/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 416.2608,
+        "p95": 1465.7613,
+        "p99": 2113.6907
+      },
+      "requests": 122,
+      "statuses": {
+        "200": 122
+      },
+      "successes": 122
+    },
+    "/api/riders/8e3c8c55-c7b1-41e1-a812-7b9ed37b944c/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 320.6242,
+        "p95": 1253.5587,
+        "p99": 1253.5587
+      },
+      "requests": 10,
+      "statuses": {
+        "200": 10
+      },
+      "successes": 10
+    },
+    "/api/riders/8e3c8c55-c7b1-41e1-a812-7b9ed37b944c/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 417.5627,
+        "p95": 1594.5496,
+        "p99": 2179.8635
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/98a0acfa-4768-473b-8d0d-53c99374e527/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 357.8472,
+        "p95": 632.7413,
+        "p99": 632.7413
+      },
+      "requests": 3,
+      "statuses": {
+        "200": 3
+      },
+      "successes": 3
+    },
+    "/api/riders/98a0acfa-4768-473b-8d0d-53c99374e527/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 446.218,
+        "p95": 1614.3525,
+        "p99": 2419.3526
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 546.211,
+        "p95": 802.779,
+        "p99": 802.779
+      },
+      "requests": 7,
+      "statuses": {
+        "200": 7
+      },
+      "successes": 7
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 318.1514,
+        "p95": 1918.42,
+        "p99": 3373.1336
+      },
+      "requests": 92,
+      "statuses": {
+        "200": 92
+      },
+      "successes": 92
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/0842427a-6b5a-45ae-a223-f69af70ec5c7/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 205.5018,
+        "p95": 205.5018,
+        "p99": 205.5018
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/0bbab870-a930-4dd8-bf46-8f0c54e04e80/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 118.5995,
+        "p95": 118.5995,
+        "p99": 118.5995
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/0d327529-0875-4513-884e-48ca97258ade/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 62.8217,
+        "p95": 62.8217,
+        "p99": 62.8217
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/10190599-05a6-40fd-9ea0-df09c2f868ff/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 110.5359,
+        "p95": 110.5359,
+        "p99": 110.5359
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/144790ac-df42-4adc-87c7-ad8a2ca4611f/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 287.5871,
+        "p95": 287.5871,
+        "p99": 287.5871
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/1e2a16ee-9f49-4d43-a6a8-e19e4339e151/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 196.7932,
+        "p95": 196.7932,
+        "p99": 196.7932
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/2ad80ec9-0003-422a-aa32-118532eef300/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 1358.3753,
+        "p95": 1358.3753,
+        "p99": 1358.3753
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/3286936f-25bc-4558-9b80-f624c2a49c7f/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 293.161,
+        "p95": 293.161,
+        "p99": 293.161
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/35fad3cd-a844-4471-b7d9-c51688aa988b/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 533.7348,
+        "p95": 533.7348,
+        "p99": 533.7348
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/45541bdc-1b29-4055-ab19-5faa7231f441/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 160.1351,
+        "p95": 160.1351,
+        "p99": 160.1351
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/4b323e92-d39c-42af-a1d6-ca1a99c19a68/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 32.4832,
+        "p95": 32.4832,
+        "p99": 32.4832
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/4b834c41-fbd9-4a94-ad30-3b8d76eb687a/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 1406.5915,
+        "p95": 1406.5915,
+        "p99": 1406.5915
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/5001390d-8343-4c13-b747-6c1725b686bd/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 59.9093,
+        "p95": 59.9093,
+        "p99": 59.9093
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/503b3780-db2b-41ca-912f-2e95d35b780f/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 20.2619,
+        "p95": 20.2619,
+        "p99": 20.2619
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/61c53f61-8e3e-4aed-8654-153ac93092a6/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 154.5499,
+        "p95": 154.5499,
+        "p99": 154.5499
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/631601c2-29b8-4c53-8741-b842cd931325/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 144.0278,
+        "p95": 144.0278,
+        "p99": 144.0278
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/759eb88c-edbd-4832-a248-f64ae1dafa23/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 22.5152,
+        "p95": 22.5152,
+        "p99": 22.5152
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/7e11f60d-799f-4efc-9090-69989ed2cb61/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 59.747,
+        "p95": 59.747,
+        "p99": 59.747
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/80ef38e7-85e7-47ff-a84b-1ac5861a268e/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 61.1276,
+        "p95": 61.1276,
+        "p99": 61.1276
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/877e4cdd-b49e-4c0b-8129-e2a3c473c50a/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 212.5394,
+        "p95": 212.5394,
+        "p99": 212.5394
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/90bcc1e6-c9b7-4183-94ab-40a1e2a04dd6/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 238.618,
+        "p95": 238.618,
+        "p99": 238.618
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/94979947-8f79-4bcb-9480-ad4b667949f5/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 101.719,
+        "p95": 101.719,
+        "p99": 101.719
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/9f75178f-3119-4dff-999e-4157a4b6e3f0/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 57.0291,
+        "p95": 57.0291,
+        "p99": 57.0291
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/a38feb2b-3419-4b9c-b5ba-a6e95a56aff1/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 428.045,
+        "p95": 428.045,
+        "p99": 428.045
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/a76c557b-56b5-4375-a5c7-a3efeae1e5a4/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 91.8805,
+        "p95": 91.8805,
+        "p99": 91.8805
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/b6b1f178-85a5-4405-b27b-f4e60b08efbe/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 436.8532,
+        "p95": 436.8532,
+        "p99": 436.8532
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/b984a6ab-bcc7-4758-aa12-12777effd06e/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 166.2409,
+        "p95": 166.2409,
+        "p99": 166.2409
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/d665ad4b-b2ce-49c7-83ac-dc4be05e27ef/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 336.3263,
+        "p95": 336.3263,
+        "p99": 336.3263
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/de626dca-8aec-43a4-a2eb-0d5e07bceef0/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 78.7882,
+        "p95": 78.7882,
+        "p99": 78.7882
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/eb5ffa8c-e583-45a8-bf1c-2bec48087744/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 396.6848,
+        "p95": 396.6848,
+        "p99": 396.6848
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/ec692a6a-e9a3-4030-bda8-bda821d2027d/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 36.7932,
+        "p95": 36.7932,
+        "p99": 36.7932
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/ef8b3014-1f94-4888-b9bd-f240acc30615/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 381.8694,
+        "p95": 381.8694,
+        "p99": 381.8694
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9948be21-af50-4c0b-91ec-826bc853198c/offers/f5cd1fe9-67cb-4cc8-906a-a77e2b80a3b1/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 131.7232,
+        "p95": 131.7232,
+        "p99": 131.7232
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/9a5ffac4-1a9b-4fdd-869d-78f52d5858a3/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 354.38,
+        "p95": 1365.9404,
+        "p99": 1467.9219
+      },
+      "requests": 25,
+      "statuses": {
+        "200": 25
+      },
+      "successes": 25
+    },
+    "/api/riders/9a5ffac4-1a9b-4fdd-869d-78f52d5858a3/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 442.9114,
+        "p95": 1604.7425,
+        "p99": 2351.5571
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/9b3f1297-c0e8-4e75-8bb6-28ed529fb8c8/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 416.6089,
+        "p95": 1502.7861,
+        "p99": 1656.1061
+      },
+      "requests": 22,
+      "statuses": {
+        "200": 22
+      },
+      "successes": 22
+    },
+    "/api/riders/9b3f1297-c0e8-4e75-8bb6-28ed529fb8c8/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 427.1132,
+        "p95": 1493.6229,
+        "p99": 2850.5383
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/9cc3be0d-887b-4e70-8848-9863646a9821/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 454.9937,
+        "p95": 1453.2622,
+        "p99": 1831.9767
+      },
+      "requests": 25,
+      "statuses": {
+        "200": 25
+      },
+      "successes": 25
+    },
+    "/api/riders/9cc3be0d-887b-4e70-8848-9863646a9821/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 434.6414,
+        "p95": 1575.9311,
+        "p99": 2282.8545
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/a08eb090-75c7-4d4c-b35b-f852e17cc106/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 426.1958,
+        "p95": 1212.9126,
+        "p99": 1352.5478
+      },
+      "requests": 25,
+      "statuses": {
+        "200": 25
+      },
+      "successes": 25
+    },
+    "/api/riders/a08eb090-75c7-4d4c-b35b-f852e17cc106/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 404.6663,
+        "p95": 1639.3163,
+        "p99": 2392.8855
+      },
+      "requests": 120,
+      "statuses": {
+        "200": 120
+      },
+      "successes": 120
+    },
+    "/api/riders/a0e4372f-474d-4149-9c51-eeb93f807c33/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 615.508,
+        "p95": 615.508,
+        "p99": 615.508
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/a0e4372f-474d-4149-9c51-eeb93f807c33/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 425.7456,
+        "p95": 1541.143,
+        "p99": 2171.7462
+      },
+      "requests": 120,
+      "statuses": {
+        "200": 120
+      },
+      "successes": 120
+    },
+    "/api/riders/a4ea2198-445c-43d2-9a9f-747284b9ef58/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 803.9797,
+        "p95": 2129.3518,
+        "p99": 2129.3518
+      },
+      "requests": 5,
+      "statuses": {
+        "200": 5
+      },
+      "successes": 5
+    },
+    "/api/riders/a4ea2198-445c-43d2-9a9f-747284b9ef58/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 398.7619,
+        "p95": 1471.1358,
+        "p99": 2666.826
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/a588a175-4823-4254-b65c-41663c1ba722/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 424.7239,
+        "p95": 1382.2168,
+        "p99": 1384.424
+      },
+      "requests": 25,
+      "statuses": {
+        "200": 25
+      },
+      "successes": 25
+    },
+    "/api/riders/a588a175-4823-4254-b65c-41663c1ba722/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 451.3251,
+        "p95": 1563.0649,
+        "p99": 2154.0096
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/a8710c48-1420-4851-b348-d19071792a11/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 444.9063,
+        "p95": 731.328,
+        "p99": 731.328
+      },
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "successes": 4
+    },
+    "/api/riders/a8710c48-1420-4851-b348-d19071792a11/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 454.3441,
+        "p95": 1584.9195,
+        "p99": 2252.3642
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/aa3c5aea-7b54-406d-99f8-557b76dfa01b/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 269.725,
+        "p95": 1233.4003,
+        "p99": 1233.4003
+      },
+      "requests": 13,
+      "statuses": {
+        "200": 13
+      },
+      "successes": 13
+    },
+    "/api/riders/aa3c5aea-7b54-406d-99f8-557b76dfa01b/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 421.0742,
+        "p95": 1510.8754,
+        "p99": 2313.7
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/aa7d14ad-14be-4e6f-8cf4-3ed220091e1c/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 305.426,
+        "p95": 1360.3107,
+        "p99": 1360.3107
+      },
+      "requests": 14,
+      "statuses": {
+        "200": 14
+      },
+      "successes": 14
+    },
+    "/api/riders/aa7d14ad-14be-4e6f-8cf4-3ed220091e1c/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 434.87,
+        "p95": 1482.9704,
+        "p99": 2762.2132
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/b0a1c32a-ab9d-45bd-80b4-34e4845e8494/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 291.2316,
+        "p95": 984.9865,
+        "p99": 1292.8088
+      },
+      "requests": 20,
+      "statuses": {
+        "200": 20
+      },
+      "successes": 20
+    },
+    "/api/riders/b0a1c32a-ab9d-45bd-80b4-34e4845e8494/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 374.8568,
+        "p95": 1477.6388,
+        "p99": 2408.19
+      },
+      "requests": 114,
+      "statuses": {
+        "200": 114
+      },
+      "successes": 114
+    },
+    "/api/riders/b0a1c32a-ab9d-45bd-80b4-34e4845e8494/offers/88819eae-6aa2-4502-a663-3eda6f8ab1ae/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 188.3788,
+        "p95": 188.3788,
+        "p99": 188.3788
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/b0a1c32a-ab9d-45bd-80b4-34e4845e8494/offers/96580e33-ff39-4f01-9298-a90b7d12d0fe/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 864.7176,
+        "p95": 864.7176,
+        "p99": 864.7176
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/b0a1c32a-ab9d-45bd-80b4-34e4845e8494/offers/aa94bc96-557d-4cfa-aeed-6aa857c6e4e5/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 46.9641,
+        "p95": 46.9641,
+        "p99": 46.9641
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/b0a1c32a-ab9d-45bd-80b4-34e4845e8494/offers/b1679bd1-51a6-415e-8bea-9e97beba65fe/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 366.1539,
+        "p95": 366.1539,
+        "p99": 366.1539
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/b0a1c32a-ab9d-45bd-80b4-34e4845e8494/offers/e13198fa-5aea-4cda-83e0-ef101ecfdd8e/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 2616.0217,
+        "p95": 2616.0217,
+        "p99": 2616.0217
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/b0dc7201-bb38-4908-88ad-ac3b86944fe8/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 544.2754,
+        "p95": 1845.9063,
+        "p99": 1845.9063
+      },
+      "requests": 13,
+      "statuses": {
+        "200": 13
+      },
+      "successes": 13
+    },
+    "/api/riders/b0dc7201-bb38-4908-88ad-ac3b86944fe8/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 437.5169,
+        "p95": 1537.746,
+        "p99": 2750.9913
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/b0ec9f71-058f-4c36-94e9-372bb1765724/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 325.6364,
+        "p95": 1351.1307,
+        "p99": 1506.6815
+      },
+      "requests": 25,
+      "statuses": {
+        "200": 25
+      },
+      "successes": 25
+    },
+    "/api/riders/b0ec9f71-058f-4c36-94e9-372bb1765724/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 415.7131,
+        "p95": 1523.4415,
+        "p99": 2770.239
+      },
+      "requests": 120,
+      "statuses": {
+        "200": 120
+      },
+      "successes": 120
+    },
+    "/api/riders/b3387c01-510e-445a-aa2e-8db07cca1275/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 314.387,
+        "p95": 1047.2825,
+        "p99": 1209.2088
+      },
+      "requests": 22,
+      "statuses": {
+        "200": 22
+      },
+      "successes": 22
+    },
+    "/api/riders/b3387c01-510e-445a-aa2e-8db07cca1275/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 395.9355,
+        "p95": 1572.5492,
+        "p99": 2331.2593
+      },
+      "requests": 120,
+      "statuses": {
+        "200": 120
+      },
+      "successes": 120
+    },
+    "/api/riders/b8f65912-9042-4a7b-9ea2-8d38b1aa2b1e/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 440.3546,
+        "p95": 1454.7492,
+        "p99": 1827.067
+      },
+      "requests": 25,
+      "statuses": {
+        "200": 25
+      },
+      "successes": 25
+    },
+    "/api/riders/b8f65912-9042-4a7b-9ea2-8d38b1aa2b1e/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 445.5189,
+        "p95": 1567.8384,
+        "p99": 2717.9321
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/c421cc32-262a-4dae-8e1a-2847cf01f4d5/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 565.6963,
+        "p95": 1376.8754,
+        "p99": 1376.8754
+      },
+      "requests": 12,
+      "statuses": {
+        "200": 12
+      },
+      "successes": 12
+    },
+    "/api/riders/c421cc32-262a-4dae-8e1a-2847cf01f4d5/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 405.6396,
+        "p95": 1639.0907,
+        "p99": 2266.759
+      },
+      "requests": 118,
+      "statuses": {
+        "200": 118
+      },
+      "successes": 118
+    },
+    "/api/riders/c421cc32-262a-4dae-8e1a-2847cf01f4d5/offers/1700e5a5-e7b8-4e1c-9f31-2c604075160f/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 103.6607,
+        "p95": 103.6607,
+        "p99": 103.6607
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/c421cc32-262a-4dae-8e1a-2847cf01f4d5/offers/2ea2a2fe-fa50-47a2-9937-455f8890a4f0/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 62.8309,
+        "p95": 62.8309,
+        "p99": 62.8309
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/c421cc32-262a-4dae-8e1a-2847cf01f4d5/offers/495758e9-ff26-4014-9052-64c0a98e6c9b/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 570.7826,
+        "p95": 570.7826,
+        "p99": 570.7826
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/cb8cda6c-0bb7-47cd-ba3b-513614bce2d8/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 279.199,
+        "p95": 1341.7567,
+        "p99": 1341.7567
+      },
+      "requests": 15,
+      "statuses": {
+        "200": 15
+      },
+      "successes": 15
+    },
+    "/api/riders/cb8cda6c-0bb7-47cd-ba3b-513614bce2d8/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 355.6181,
+        "p95": 1151.5683,
+        "p99": 1453.3565
+      },
+      "requests": 105,
+      "statuses": {
+        "200": 105
+      },
+      "successes": 105
+    },
+    "/api/riders/cb8cda6c-0bb7-47cd-ba3b-513614bce2d8/offers/00209348-4340-4814-ae0b-42d94eaa8375/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 2244.0971,
+        "p95": 2244.0971,
+        "p99": 2244.0971
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/cb8cda6c-0bb7-47cd-ba3b-513614bce2d8/offers/34676a3f-1c7f-4e33-ad4a-d9aefed9eea1/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 1926.5973,
+        "p95": 1926.5973,
+        "p99": 1926.5973
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/cb8cda6c-0bb7-47cd-ba3b-513614bce2d8/offers/42a2c10e-411a-4e29-b990-584cf955cf66/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 126.7488,
+        "p95": 126.7488,
+        "p99": 126.7488
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/cb8cda6c-0bb7-47cd-ba3b-513614bce2d8/offers/7d015f77-d6c5-4426-b431-bd3b34ec580f/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 53.2847,
+        "p95": 53.2847,
+        "p99": 53.2847
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/cb8cda6c-0bb7-47cd-ba3b-513614bce2d8/offers/a4d72554-9493-4665-bce5-39b56979acd2/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 339.5866,
+        "p95": 339.5866,
+        "p99": 339.5866
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/cb8cda6c-0bb7-47cd-ba3b-513614bce2d8/offers/c3a85613-b76f-4b19-aea5-eee91ac3abe8/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 664.6311,
+        "p95": 664.6311,
+        "p99": 664.6311
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/cb8cda6c-0bb7-47cd-ba3b-513614bce2d8/offers/c77f34b6-6098-413a-b76c-d1f14bab0d27/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 192.5427,
+        "p95": 192.5427,
+        "p99": 192.5427
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/cf5fd6a5-36b6-4bd6-a917-17cdb4474779/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 355.933,
+        "p95": 1249.9235,
+        "p99": 1372.815
+      },
+      "requests": 22,
+      "statuses": {
+        "200": 22
+      },
+      "successes": 22
+    },
+    "/api/riders/cf5fd6a5-36b6-4bd6-a917-17cdb4474779/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 420.3739,
+        "p95": 1524.2119,
+        "p99": 2672.1627
+      },
+      "requests": 120,
+      "statuses": {
+        "200": 120
+      },
+      "successes": 120
+    },
+    "/api/riders/d070f5bd-2bc3-482c-b40d-db6499fda80f/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 333.6706,
+        "p95": 1228.4865,
+        "p99": 1228.4865
+      },
+      "requests": 15,
+      "statuses": {
+        "200": 15
+      },
+      "successes": 15
+    },
+    "/api/riders/d070f5bd-2bc3-482c-b40d-db6499fda80f/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 433.7882,
+        "p95": 1964.276,
+        "p99": 2189.6389
+      },
+      "requests": 119,
+      "statuses": {
+        "200": 119
+      },
+      "successes": 119
+    },
+    "/api/riders/d0da2f18-9c36-4313-966c-d0f4d27345ff/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 286.2932,
+        "p95": 1423.779,
+        "p99": 1569.8653
+      },
+      "requests": 20,
+      "statuses": {
+        "200": 20
+      },
+      "successes": 20
+    },
+    "/api/riders/d0da2f18-9c36-4313-966c-d0f4d27345ff/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 404.6663,
+        "p95": 1569.0525,
+        "p99": 2182.3768
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/d173707c-0f2e-4992-bfd6-125a8bee1f97/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 329.0525,
+        "p95": 1290.0421,
+        "p99": 1474.8084
+      },
+      "requests": 25,
+      "statuses": {
+        "200": 25
+      },
+      "successes": 25
+    },
+    "/api/riders/d173707c-0f2e-4992-bfd6-125a8bee1f97/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 431.7386,
+        "p95": 1447.6166,
+        "p99": 2141.8055
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/d1d98002-bd7a-46a5-b6a3-8785aaf92de9/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 369.656,
+        "p95": 697.782,
+        "p99": 697.782
+      },
+      "requests": 8,
+      "statuses": {
+        "200": 8
+      },
+      "successes": 8
+    },
+    "/api/riders/d1d98002-bd7a-46a5-b6a3-8785aaf92de9/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 405.2735,
+        "p95": 1606.8809,
+        "p99": 2169.2551
+      },
+      "requests": 120,
+      "statuses": {
+        "200": 120
+      },
+      "successes": 120
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 395.0611,
+        "p95": 1026.9615,
+        "p99": 1026.9615
+      },
+      "requests": 11,
+      "statuses": {
+        "200": 11
+      },
+      "successes": 11
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 41.4935,
+        "p95": 1112.7925,
+        "p99": 2322.2565
+      },
+      "requests": 68,
+      "statuses": {
+        "200": 68
+      },
+      "successes": 68
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/03df1f41-9f5c-40f3-bed9-d081f7c178f0/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 608.9856,
+        "p95": 608.9856,
+        "p99": 608.9856
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/04eb3f22-6fb3-40a8-86ae-537c8509a858/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 273.5827,
+        "p95": 273.5827,
+        "p99": 273.5827
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/092bb437-4b20-4eba-b7a5-ab189edf3213/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 105.9871,
+        "p95": 105.9871,
+        "p99": 105.9871
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/095ad939-440d-44ff-b420-e25d6133ea6a/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 927.6133,
+        "p95": 927.6133,
+        "p99": 927.6133
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/0d5c345f-7c34-4f3a-be91-668b401782d6/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 28.8724,
+        "p95": 28.8724,
+        "p99": 28.8724
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/0d914fb9-d417-4bcf-a8ac-7fa26a89a161/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 1374.2828,
+        "p95": 1374.2828,
+        "p99": 1374.2828
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/19d22633-460d-4dcb-bee4-8725089c0781/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 77.1711,
+        "p95": 77.1711,
+        "p99": 77.1711
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/1baac7a8-a906-4f10-b4b5-08072cb25b67/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 392.1744,
+        "p95": 392.1744,
+        "p99": 392.1744
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/1c265fb1-2809-4f67-9dc8-27c44549c6bd/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 337.1594,
+        "p95": 337.1594,
+        "p99": 337.1594
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/1d400e60-f8d7-4b4b-ad39-f5d1ab531829/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 50.7976,
+        "p95": 50.7976,
+        "p99": 50.7976
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/2d95e50a-6149-4996-8427-09de77a378d7/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 23.7665,
+        "p95": 23.7665,
+        "p99": 23.7665
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/307f1a16-a85f-4d8b-8030-23a9b347271e/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 99.328,
+        "p95": 99.328,
+        "p99": 99.328
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/313cc9ec-bab5-4691-98d1-64fa2bb061c5/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 193.0361,
+        "p95": 193.0361,
+        "p99": 193.0361
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/316f3738-5c3c-444d-b905-471ecf62ac94/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 22.0629,
+        "p95": 22.0629,
+        "p99": 22.0629
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/31dccc1b-c531-4ae5-9e86-c8c7a921539a/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 1022.5174,
+        "p95": 1022.5174,
+        "p99": 1022.5174
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/33bdae37-9d4f-47ac-9939-096c5df42123/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 283.6151,
+        "p95": 283.6151,
+        "p99": 283.6151
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/3a12a6e6-22dc-4320-a3c5-b3dbb264cbe3/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 58.696,
+        "p95": 58.696,
+        "p99": 58.696
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/3ccc24da-1908-425f-b1d8-5d75638b54a8/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 39.5468,
+        "p95": 39.5468,
+        "p99": 39.5468
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/434e1cc5-2b24-4525-8914-00f880556526/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 416.0172,
+        "p95": 416.0172,
+        "p99": 416.0172
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/4df02a83-1f4f-4f2f-adbb-a31a84c0e3a9/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 23.5842,
+        "p95": 23.5842,
+        "p99": 23.5842
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/51961a08-d7b4-47f1-a106-8f8f4bd34b7c/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 32.2898,
+        "p95": 32.2898,
+        "p99": 32.2898
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/551e0a51-6928-4b09-9e39-c698062eee99/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 222.9772,
+        "p95": 222.9772,
+        "p99": 222.9772
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/56dfa035-d4dc-4ea4-a0f5-1526274d3036/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 76.1827,
+        "p95": 76.1827,
+        "p99": 76.1827
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/57c0842e-bb45-43f9-b5df-1437ea0e1130/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 25.6408,
+        "p95": 25.6408,
+        "p99": 25.6408
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/5a0dd500-61b9-435c-92e7-4f1223c0e7eb/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 2033.5111,
+        "p95": 2033.5111,
+        "p99": 2033.5111
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/5b711e66-f9cb-4194-ab8e-cea0128deb53/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 381.7026,
+        "p95": 381.7026,
+        "p99": 381.7026
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/5f1710b0-69ec-4aaa-9c19-217375c058be/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 43.2637,
+        "p95": 43.2637,
+        "p99": 43.2637
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/67629d81-8528-4e7e-914a-5f9d03d0720f/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 223.0053,
+        "p95": 223.0053,
+        "p99": 223.0053
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/6812675c-0890-4d63-b177-4c21730b957c/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 34.7029,
+        "p95": 34.7029,
+        "p99": 34.7029
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/6936c2f4-90f1-4fc5-be70-8ffab71b27d1/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 159.7418,
+        "p95": 159.7418,
+        "p99": 159.7418
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/698667c5-aa72-4e6d-9378-118853de45c4/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 92.0425,
+        "p95": 92.0425,
+        "p99": 92.0425
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/7c698229-2509-48b1-b00b-9d7ad7443a7d/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 247.2663,
+        "p95": 247.2663,
+        "p99": 247.2663
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/83e5ef71-121d-4a8f-8fed-23428b73f946/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 59.7111,
+        "p95": 59.7111,
+        "p99": 59.7111
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/8d69df94-6697-485f-be9f-2ee258a4439f/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 414.3336,
+        "p95": 414.3336,
+        "p99": 414.3336
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/9483975b-ee5c-4ae3-b6d6-26fc3568ec1d/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 37.9521,
+        "p95": 37.9521,
+        "p99": 37.9521
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/a0222c01-6806-49b5-843a-8e17a10cb981/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 138.4833,
+        "p95": 138.4833,
+        "p99": 138.4833
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/a520e7b0-5e7e-4956-8a20-b0f7737228bb/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 69.1104,
+        "p95": 69.1104,
+        "p99": 69.1104
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/b065436f-1710-4572-97cb-d878ec1f6172/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 71.6244,
+        "p95": 71.6244,
+        "p99": 71.6244
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/b4e906e8-ba7f-4b59-8de5-4c7e1eb3a849/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 58.8845,
+        "p95": 58.8845,
+        "p99": 58.8845
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/b655f1df-8e54-423b-babe-5f13e2b951d8/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 21.7173,
+        "p95": 21.7173,
+        "p99": 21.7173
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/c151b413-dc8e-4bf8-b27f-c02dd8328f72/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 39.795,
+        "p95": 39.795,
+        "p99": 39.795
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/c4c82a2f-8aad-424c-8b99-327e9dd0c4df/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 440.88,
+        "p95": 440.88,
+        "p99": 440.88
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/d155adbb-4b6a-4e2b-abc5-a4a546ca026b/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 274.6444,
+        "p95": 274.6444,
+        "p99": 274.6444
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/d1daae8c-8b45-4091-bb8c-d1c4d20494aa/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 52.0846,
+        "p95": 52.0846,
+        "p99": 52.0846
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/d8c0e335-0078-4e2a-951a-30c9fafd23c9/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 476.4694,
+        "p95": 476.4694,
+        "p99": 476.4694
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/e3d6ffc0-9685-46c5-84f5-653111162f6a/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 37.9098,
+        "p95": 37.9098,
+        "p99": 37.9098
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/e420f9ec-b4ab-4aaa-921a-69c218c5b1b9/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 195.2617,
+        "p95": 195.2617,
+        "p99": 195.2617
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/e4359c88-323b-44a2-b287-4faeb641b361/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 85.1853,
+        "p95": 85.1853,
+        "p99": 85.1853
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/e88ba5d0-eae9-44b5-87fb-3e02dca39a8d/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 31.3586,
+        "p95": 31.3586,
+        "p99": 31.3586
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/ece2320e-3695-45f8-a1ab-e85c27613b7e/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 29.1593,
+        "p95": 29.1593,
+        "p99": 29.1593
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/f176f83a-f1ba-44d5-afac-376c0e8d57d2/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 226.335,
+        "p95": 226.335,
+        "p99": 226.335
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/f227a109-d70f-4d96-b862-09b1acd163f1/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 2961.3526,
+        "p95": 2961.3526,
+        "p99": 2961.3526
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/fd577d26-d07f-4fa4-b914-4b01c60faca2/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 21.2355,
+        "p95": 21.2355,
+        "p99": 21.2355
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/ff8cd204-7947-4fd2-aa46-0785f3dfdb74/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 951.2965,
+        "p95": 951.2965,
+        "p99": 951.2965
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5a72631-e3c2-405f-a659-107cca0a4e93/offers/ffe59836-bc32-416c-9e1f-ee52d6703c7d/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 105.8453,
+        "p95": 105.8453,
+        "p99": 105.8453
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/d5eecafe-cca9-4ff9-8f72-0ca8f4385b6a/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 379.1543,
+        "p95": 843.2665,
+        "p99": 1280.7774
+      },
+      "requests": 20,
+      "statuses": {
+        "200": 20
+      },
+      "successes": 20
+    },
+    "/api/riders/d5eecafe-cca9-4ff9-8f72-0ca8f4385b6a/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 431.845,
+        "p95": 1577.7805,
+        "p99": 2162.6343
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/d8a0104f-6992-47fe-b54a-144056e121dd/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 256.0251,
+        "p95": 1184.1009,
+        "p99": 1184.1009
+      },
+      "requests": 5,
+      "statuses": {
+        "200": 5
+      },
+      "successes": 5
+    },
+    "/api/riders/d8a0104f-6992-47fe-b54a-144056e121dd/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 434.535,
+        "p95": 1530.9647,
+        "p99": 2142.3948
+      },
+      "requests": 122,
+      "statuses": {
+        "200": 122
+      },
+      "successes": 122
+    },
+    "/api/riders/d9d60213-9534-4069-b91a-ef103b200ef3/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 358.9132,
+        "p95": 1454.1278,
+        "p99": 1710.644
+      },
+      "requests": 25,
+      "statuses": {
+        "200": 25
+      },
+      "successes": 25
+    },
+    "/api/riders/d9d60213-9534-4069-b91a-ef103b200ef3/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 440.2703,
+        "p95": 1431.2988,
+        "p99": 2169.2471
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/df609af6-a8ce-4db1-80f8-e120d5ef01e2/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 373.7978,
+        "p95": 1710.5374,
+        "p99": 1710.5374
+      },
+      "requests": 19,
+      "statuses": {
+        "200": 19
+      },
+      "successes": 19
+    },
+    "/api/riders/df609af6-a8ce-4db1-80f8-e120d5ef01e2/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 397.4642,
+        "p95": 1525.7297,
+        "p99": 2358.9685
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/e04aa39e-ad39-4f33-850f-af04af39407a/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 909.8826,
+        "p95": 909.8826,
+        "p99": 909.8826
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/e04aa39e-ad39-4f33-850f-af04af39407a/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 426.1483,
+        "p95": 1484.9618,
+        "p99": 2181.6446
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/e105d1ed-d9f0-4e35-a9d3-06d930162bee/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 416.9962,
+        "p95": 1569.2652,
+        "p99": 1569.2652
+      },
+      "requests": 19,
+      "statuses": {
+        "200": 19
+      },
+      "successes": 19
+    },
+    "/api/riders/e105d1ed-d9f0-4e35-a9d3-06d930162bee/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 434.5589,
+        "p95": 1532.4103,
+        "p99": 2737.7175
+      },
+      "requests": 120,
+      "statuses": {
+        "200": 120
+      },
+      "successes": 120
+    },
+    "/api/riders/e58338a9-c57c-4fc9-9635-409f7c0480af/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 469.2998,
+        "p95": 1347.7319,
+        "p99": 1508.958
+      },
+      "requests": 25,
+      "statuses": {
+        "200": 25
+      },
+      "successes": 25
+    },
+    "/api/riders/e58338a9-c57c-4fc9-9635-409f7c0480af/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 427.3014,
+        "p95": 1482.8747,
+        "p99": 2737.7175
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/e9b50e3d-7f54-48db-a0ca-6ea7b68ea5df/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 307.7683,
+        "p95": 1149.7389,
+        "p99": 1359.0255
+      },
+      "requests": 25,
+      "statuses": {
+        "200": 25
+      },
+      "successes": 25
+    },
+    "/api/riders/e9b50e3d-7f54-48db-a0ca-6ea7b68ea5df/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 414.8608,
+        "p95": 1528.8466,
+        "p99": 2756.7974
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/eca0e4dc-6487-495f-82fc-8a9066e65266/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 422.6042,
+        "p95": 1368.6603,
+        "p99": 1913.4846
+      },
+      "requests": 23,
+      "statuses": {
+        "200": 23
+      },
+      "successes": 23
+    },
+    "/api/riders/eca0e4dc-6487-495f-82fc-8a9066e65266/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 407.7453,
+        "p95": 1438.2814,
+        "p99": 2673.9516
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 325.1673,
+        "p95": 1295.5723,
+        "p99": 1380.9796
+      },
+      "requests": 23,
+      "statuses": {
+        "200": 23
+      },
+      "successes": 23
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 169.4396,
+        "p95": 1040.1988,
+        "p99": 1656.8007
+      },
+      "requests": 81,
+      "statuses": {
+        "200": 81
+      },
+      "successes": 81
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/016172ae-f5ad-4ced-87e6-05dcf54ae40d/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 136.8965,
+        "p95": 136.8965,
+        "p99": 136.8965
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/05583530-1788-4e04-8ca5-d1182ea28516/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 353.3004,
+        "p95": 353.3004,
+        "p99": 353.3004
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/10f701e3-3508-49db-b092-989f88863ef6/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 272.015,
+        "p95": 272.015,
+        "p99": 272.015
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/13caccae-8b28-43aa-a150-3ee5ff90cc6a/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 46.8279,
+        "p95": 46.8279,
+        "p99": 46.8279
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/1ece3f1c-7cec-4361-a533-40cdf5a3c83e/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 268.902,
+        "p95": 268.902,
+        "p99": 268.902
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/24046494-ebce-4a56-8c37-c8d874619ece/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 267.0063,
+        "p95": 267.0063,
+        "p99": 267.0063
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/26fd37a8-21da-4cd8-a151-bd5ff43b7ae7/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 142.0967,
+        "p95": 142.0967,
+        "p99": 142.0967
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/28f7fa54-dee7-405a-84f4-3e977271bbf0/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 70.2862,
+        "p95": 70.2862,
+        "p99": 70.2862
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/2f04ef16-a929-4751-a848-948b4736d752/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 224.63,
+        "p95": 224.63,
+        "p99": 224.63
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/34112ee8-0312-4fa6-acf5-32d4c08fdf22/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 227.7708,
+        "p95": 227.7708,
+        "p99": 227.7708
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/38e5bd80-9c6d-4211-a096-489f0216d452/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 76.5968,
+        "p95": 76.5968,
+        "p99": 76.5968
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/3c588194-cbfd-4805-a339-03abea5c7f1e/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 20.1272,
+        "p95": 20.1272,
+        "p99": 20.1272
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/421896f3-8ea2-4b94-b03c-f0be6b9310d3/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 38.6616,
+        "p95": 38.6616,
+        "p99": 38.6616
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/4279f285-e09b-447f-a041-d060a51db1ee/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 47.68,
+        "p95": 47.68,
+        "p99": 47.68
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/47f2fa1a-0744-4722-8102-040cb76b4b82/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 54.1833,
+        "p95": 54.1833,
+        "p99": 54.1833
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/48131c54-4cfc-4de2-8fa0-27761797aece/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 2253.3972,
+        "p95": 2253.3972,
+        "p99": 2253.3972
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/4c1d242e-abb0-4099-80f4-79ec38bd87b5/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 66.0705,
+        "p95": 66.0705,
+        "p99": 66.0705
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/72145b2a-5850-4738-869c-6648a90eea07/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 815.6037,
+        "p95": 815.6037,
+        "p99": 815.6037
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/847b0828-b807-4286-9346-2992029d8f8d/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 450.9104,
+        "p95": 450.9104,
+        "p99": 450.9104
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/8a473c28-23fb-411c-9406-f7cc06746ef5/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 242.9498,
+        "p95": 242.9498,
+        "p99": 242.9498
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/8ba0bfb2-8c05-43a9-b272-c1a01b109274/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 22.4283,
+        "p95": 22.4283,
+        "p99": 22.4283
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/a2e810e2-7bf5-4420-acd0-1eed67b1fa08/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 25.2925,
+        "p95": 25.2925,
+        "p99": 25.2925
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/a5d8d4d8-61ba-4691-b120-7a0ab737f835/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 774.0461,
+        "p95": 774.0461,
+        "p99": 774.0461
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/ad0ca649-44f0-4c67-a735-9ca04efce4de/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 28.5452,
+        "p95": 28.5452,
+        "p99": 28.5452
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/b1395ce9-4846-4705-8fe8-12f7f6298dfa/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 76.8773,
+        "p95": 76.8773,
+        "p99": 76.8773
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/b2e47f19-1320-459f-9087-2a126c8a9355/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 50.3284,
+        "p95": 50.3284,
+        "p99": 50.3284
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/b51e8c14-8b2b-4f67-a8fd-391d833209a7/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 285.8819,
+        "p95": 285.8819,
+        "p99": 285.8819
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/b5a97b5d-adb5-4a98-b503-ebd3ddd7d0df/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 143.8526,
+        "p95": 143.8526,
+        "p99": 143.8526
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/b862ad46-5465-4482-b3bb-cc7927547b13/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 468.8173,
+        "p95": 468.8173,
+        "p99": 468.8173
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/c86dafec-4c84-436a-9a27-966f23d3e0b0/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 33.0256,
+        "p95": 33.0256,
+        "p99": 33.0256
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/d7762925-450b-47c8-b9bb-8c4195235d0b/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 652.3905,
+        "p95": 652.3905,
+        "p99": 652.3905
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/d998f718-9b43-46df-8b60-b70d9d009ec1/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 53.8168,
+        "p95": 53.8168,
+        "p99": 53.8168
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/dd5daa51-8d9f-47aa-9a0d-ca823cd8e01c/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 106.7799,
+        "p95": 106.7799,
+        "p99": 106.7799
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/e023b5f5-2e86-44ae-928b-fdcae6307231/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 23.8736,
+        "p95": 23.8736,
+        "p99": 23.8736
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/e1b08ed8-55e1-4999-a545-e2b878d78288/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 202.0264,
+        "p95": 202.0264,
+        "p99": 202.0264
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/e23db593-ae13-4143-83a1-f5f4ac49970c/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 1882.9494,
+        "p95": 1882.9494,
+        "p99": 1882.9494
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/e3b0f6a8-b1fa-4c0f-b47a-183760d44ae9/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 2493.0893,
+        "p95": 2493.0893,
+        "p99": 2493.0893
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/e6fe8b0d-39fc-462e-b9fc-6baa8a8b2528/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 212.613,
+        "p95": 212.613,
+        "p99": 212.613
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/ea8dea40-89ad-44f8-8fc2-7fbdf26d14da/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 158.647,
+        "p95": 158.647,
+        "p99": 158.647
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/f2a2297b-2626-433e-b09b-2d8cc5dd7233/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 1907.1194,
+        "p95": 1907.1194,
+        "p99": 1907.1194
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/f541dda0-fe01-4a2d-9f45-36e01ac912f3/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 29.4166,
+        "p95": 29.4166,
+        "p99": 29.4166
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/f8c00971-3290-4ec6-8115-83d8d655adaa/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 208.7186,
+        "p95": 208.7186,
+        "p99": 208.7186
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ecf7d63a-386a-4138-ad33-f83b1939b98a/offers/fe485cbb-6571-4945-b89d-bf614c17c6ff/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 950.7565,
+        "p95": 950.7565,
+        "p99": 950.7565
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/ed3373d6-0350-4e41-9e3a-fe9b89008733/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 495.4809,
+        "p95": 847.0458,
+        "p99": 847.0458
+      },
+      "requests": 9,
+      "statuses": {
+        "200": 9
+      },
+      "successes": 9
+    },
+    "/api/riders/ed3373d6-0350-4e41-9e3a-fe9b89008733/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 425.0785,
+        "p95": 1418.7907,
+        "p99": 2607.0074
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/ee0d0585-dbbe-4457-912b-43f046873fdc/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 328.1458,
+        "p95": 1454.7492,
+        "p99": 1853.3847
+      },
+      "requests": 25,
+      "statuses": {
+        "200": 25
+      },
+      "successes": 25
+    },
+    "/api/riders/ee0d0585-dbbe-4457-912b-43f046873fdc/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 398.2304,
+        "p95": 1508.3942,
+        "p99": 2169.9131
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/f29a7325-34f8-44f2-a07d-3cd3c16a4244/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 208.6762,
+        "p95": 1059.0368,
+        "p99": 1192.2651
+      },
+      "requests": 20,
+      "statuses": {
+        "200": 20
+      },
+      "successes": 20
+    },
+    "/api/riders/f29a7325-34f8-44f2-a07d-3cd3c16a4244/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 369.4633,
+        "p95": 1299.0573,
+        "p99": 2155.3484
+      },
+      "requests": 96,
+      "statuses": {
+        "200": 96
+      },
+      "successes": 96
+    },
+    "/api/riders/f29a7325-34f8-44f2-a07d-3cd3c16a4244/offers/02fd918a-8941-45ce-82aa-7ccd415efe65/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 138.2999,
+        "p95": 138.2999,
+        "p99": 138.2999
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/f29a7325-34f8-44f2-a07d-3cd3c16a4244/offers/0598b6c3-fce5-43f3-812b-5c8328fa17e6/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 121.0105,
+        "p95": 121.0105,
+        "p99": 121.0105
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/f29a7325-34f8-44f2-a07d-3cd3c16a4244/offers/0940299a-ddbf-44ed-8456-84897ad8f094/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 349.1292,
+        "p95": 349.1292,
+        "p99": 349.1292
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/f29a7325-34f8-44f2-a07d-3cd3c16a4244/offers/0f97b849-2dc5-4648-86d9-2bbfe3299589/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 1718.0953,
+        "p95": 1718.0953,
+        "p99": 1718.0953
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/f29a7325-34f8-44f2-a07d-3cd3c16a4244/offers/3d407533-1743-4972-ac9f-8bad55851f1b/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 70.7195,
+        "p95": 70.7195,
+        "p99": 70.7195
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/f29a7325-34f8-44f2-a07d-3cd3c16a4244/offers/5b6b4e4d-9351-432f-acc0-35016808cfc9/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 269.5838,
+        "p95": 269.5838,
+        "p99": 269.5838
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/f29a7325-34f8-44f2-a07d-3cd3c16a4244/offers/78c1aaa8-9c65-4f99-86a1-1f8b2123f567/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 239.6885,
+        "p95": 239.6885,
+        "p99": 239.6885
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/f29a7325-34f8-44f2-a07d-3cd3c16a4244/offers/7cb239be-84ed-4534-bdb0-138bf6c755b7/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 3201.5874,
+        "p95": 3201.5874,
+        "p99": 3201.5874
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/f29a7325-34f8-44f2-a07d-3cd3c16a4244/offers/851ca21a-e9e9-412b-8b81-f204d207cd68/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 131.5924,
+        "p95": 131.5924,
+        "p99": 131.5924
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/f29a7325-34f8-44f2-a07d-3cd3c16a4244/offers/8d554fa8-6ad8-43bd-b03e-fb3cef75601b/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 178.6237,
+        "p95": 178.6237,
+        "p99": 178.6237
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/f29a7325-34f8-44f2-a07d-3cd3c16a4244/offers/98d49ef9-b982-4023-b706-3fa565d811f4/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 35.9536,
+        "p95": 35.9536,
+        "p99": 35.9536
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/f29a7325-34f8-44f2-a07d-3cd3c16a4244/offers/9987aafd-d096-4506-ae2f-d7452e7ae9b5/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 258.798,
+        "p95": 258.798,
+        "p99": 258.798
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/f29a7325-34f8-44f2-a07d-3cd3c16a4244/offers/b25a76ae-166a-4efe-b305-7927c79c05d6/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 653.8971,
+        "p95": 653.8971,
+        "p99": 653.8971
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/f29a7325-34f8-44f2-a07d-3cd3c16a4244/offers/cc4b1f0f-cf24-468f-8f65-b5b7f4e94d89/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 1067.4899,
+        "p95": 1067.4899,
+        "p99": 1067.4899
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/f29a7325-34f8-44f2-a07d-3cd3c16a4244/offers/de73bcd1-c0de-4f44-a2ed-970d61b340dd/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 896.9633,
+        "p95": 896.9633,
+        "p99": 896.9633
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/f29a7325-34f8-44f2-a07d-3cd3c16a4244/offers/f46dd0a4-0153-4c0d-b8df-c5e41426748a/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 23.3622,
+        "p95": 23.3622,
+        "p99": 23.3622
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/f29a7325-34f8-44f2-a07d-3cd3c16a4244/offers/fbdf0c9c-dfad-44c7-9d3d-c31e23988acb/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 88.2869,
+        "p95": 88.2869,
+        "p99": 88.2869
+      },
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "successes": 1
+    },
+    "/api/riders/f8803168-ba04-479d-96d5-67d8f83d9b2f/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 252.6556,
+        "p95": 1190.5663,
+        "p99": 1215.768
+      },
+      "requests": 21,
+      "statuses": {
+        "200": 21
+      },
+      "successes": 21
+    },
+    "/api/riders/f8803168-ba04-479d-96d5-67d8f83d9b2f/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 385.3927,
+        "p95": 1510.7191,
+        "p99": 2308.5025
+      },
+      "requests": 120,
+      "statuses": {
+        "200": 120
+      },
+      "successes": 120
+    },
+    "/api/riders/f9239845-4a3e-459b-a4d4-31b7c1fb8b00/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 471.7349,
+        "p95": 698.0769,
+        "p99": 698.0769
+      },
+      "requests": 7,
+      "statuses": {
+        "200": 7
+      },
+      "successes": 7
+    },
+    "/api/riders/f9239845-4a3e-459b-a4d4-31b7c1fb8b00/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 421.4935,
+        "p95": 1465.7945,
+        "p99": 2424.73
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/fb732949-8dcf-4e5b-a7f9-881c71f6324c/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 320.7811,
+        "p95": 1195.6019,
+        "p99": 1240.8675
+      },
+      "requests": 22,
+      "statuses": {
+        "200": 22
+      },
+      "successes": 22
+    },
+    "/api/riders/fb732949-8dcf-4e5b-a7f9-881c71f6324c/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 476.7236,
+        "p95": 1482.9704,
+        "p99": 2762.2132
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    },
+    "/api/riders/fcdb1299-8f72-40ce-9fcd-082d93727210/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 421.1194,
+        "p95": 1577.6816,
+        "p99": 1577.6816
+      },
+      "requests": 15,
+      "statuses": {
+        "200": 15
+      },
+      "successes": 15
+    },
+    "/api/riders/fcdb1299-8f72-40ce-9fcd-082d93727210/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 420.3615,
+        "p95": 1499.6194,
+        "p99": 2161.2201
+      },
+      "requests": 121,
+      "statuses": {
+        "200": 121
+      },
+      "successes": 121
+    }
+  },
+  "expired_offers": 19,
+  "failed_operations": 191,
+  "finished_at": "2026-12-22T17:31:54.2885904Z",
+  "offered_orders": 196,
+  "offers_observed": 246,
+  "order_arrival_window_seconds": 127.0728022,
+  "orders_accepted": 200,
+  "orders_created": 200,
+  "paid_orders": 200,
+  "picked_up_orders": 187,
+  "ready_orders": 200,
+  "ready_to_first_assignment_latency_ms": {
+    "p50": 1598.9717,
+    "p95": 5538.4382,
+    "p99": 11847.823
+  },
+  "ready_to_first_offer_latency_ms": {
+    "p50": 1165.6426,
+    "p95": 4758.3849,
+    "p99": 9430.1157
+  },
+  "requested_orders": 200,
+  "seed": 20261226,
+  "started_at": "2026-12-22T17:29:43.8769226Z",
+  "waiting_orders": 11
+}
