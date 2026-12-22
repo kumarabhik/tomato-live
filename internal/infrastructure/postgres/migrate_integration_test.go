@@ -4,10 +4,13 @@ package postgres_test
 
 import (
 	"context"
+	"io/fs"
 	"strings"
 	"sync"
 	"testing"
 	"testing/fstest"
+
+	"github.com/google/uuid"
 
 	"tomatolive/internal/infrastructure/postgres"
 	"tomatolive/internal/testutil"
@@ -34,7 +37,8 @@ func TestMigrateFreshIdempotentAndComplete(t *testing.T) {
 		t.Fatalf("pending after migrate: %v %v", pending, err)
 	}
 	for _, table := range []string{"actors", "eval_cohorts", "restaurants", "customers", "riders", "rider_slots",
-		"orders", "order_idempotency", "order_events", "outbox_events", "payment_events", "payment_receipts", "refunds", "payment_rejections"} {
+		"orders", "order_idempotency", "order_events", "outbox_events", "payment_events", "payment_receipts", "refunds", "payment_rejections",
+		"dispatch_jobs", "mock_payment_provider_refunds"} {
 		if testutil.Count(t, pool, `SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename=$1`, table) != 1 {
 			t.Fatalf("table %s missing", table)
 		}
@@ -131,5 +135,45 @@ func TestLoadMigrationsRejectsGaps(t *testing.T) {
 	}
 	if _, err := postgres.LoadMigrations(fstest.MapFS{"x_a.sql": {}}); err == nil {
 		t.Fatal("bad name must be rejected")
+	}
+}
+
+// Batch 2 adds 0003 to databases that already hold Batch 1 data: applying it
+// must be forward-only and leave existing rows untouched.
+func TestMigrateUpgradeFromBatch1Schema(t *testing.T) {
+	pool, _ := testutil.EmptyDB(t, mustAdmin(t))
+	ctx := context.Background()
+	old := fstest.MapFS{}
+	for _, name := range []string{"0001_identity.sql", "0002_orders_payments.sql"} {
+		b, err := fs.ReadFile(migrations.FS, name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		old[name] = &fstest.MapFile{Data: b}
+	}
+	if applied, err := postgres.Migrate(ctx, pool, old); err != nil || len(applied) != 2 {
+		t.Fatalf("batch-1 schema: %v %v", applied, err)
+	}
+	cust, rest, order := uuid.New(), uuid.New(), uuid.New()
+	for _, q := range []string{
+		`INSERT INTO actors(id, role) VALUES ('` + cust.String() + `','customer'),('` + rest.String() + `','restaurant')`,
+		`INSERT INTO customers(actor_id) VALUES ('` + cust.String() + `')`,
+		`INSERT INTO restaurants(actor_id, name, pickup_lat, pickup_lng) VALUES ('` + rest.String() + `','R',1,1)`,
+		`INSERT INTO orders(id, customer_id, restaurant_id, total, pickup_lat, pickup_lng, dropoff_lat, dropoff_lng, dropoff_source, prep_estimate_seconds, promised_at)
+		 VALUES ('` + order.String() + `','` + cust.String() + `','` + rest.String() + `',499.00,1,1,1,1,'request',900,now())`,
+	} {
+		if _, err := pool.Exec(ctx, q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	applied, err := postgres.Migrate(ctx, pool, migrations.FS)
+	if err != nil || len(applied) != 1 || applied[0] != 3 {
+		t.Fatalf("upgrade must apply exactly [3]: %v %v", applied, err)
+	}
+	if testutil.Count(t, pool, `SELECT count(*) FROM orders WHERE id=$1 AND total=499.00`, order) != 1 {
+		t.Fatal("existing order lost or changed by the upgrade")
+	}
+	if testutil.Count(t, pool, `SELECT count(*) FROM dispatch_jobs`) != 0 {
+		t.Fatal("upgrade must not invent jobs")
 	}
 }

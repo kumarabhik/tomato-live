@@ -3,7 +3,7 @@
   "info": {
     "title": "Tomato Live API",
     "version": "0.1.0-p0",
-    "description": "Order dispatch and live tracking backend. Routes marked x-implementation-status=not-implemented are part of the fixed contract but currently answer 501 FEATURE_NOT_READY after authentication; they never report fabricated success. Request bodies other than the evaluator-specified actor hook, offers list and payment webhook are proposed shapes (see docs/EVAL_COMPATIBILITY.md). All errors use the single ErrorEnvelope."
+    "description": "Order dispatch and live tracking backend. Routes marked x-implementation-status=not-implemented (dispatch, location, offers, accept, tracking, support) are part of the fixed contract but currently answer 501 FEATURE_NOT_READY after authentication; they never report fabricated success. Request bodies other than the evaluator-specified actor hook, offers list and payment webhook are proposed shapes (see docs/EVAL_COMPATIBILITY.md). All errors use the single ErrorEnvelope."
   },
   "servers": [
     {
@@ -288,8 +288,8 @@
         ],
         "operationId": "createOrder",
         "summary": "Create an order (customer)",
-        "description": "Requires Idempotency-Key. Proposed body; aliases restaurantId, delivery_location, deliveryLocation are accepted and must agree. In eval mode a valid supplied total is authoritative.",
-        "x-implementation-status": "not-implemented",
+        "description": "Idempotency-Key is required (1-255 printable ASCII) and scoped to the authenticated customer. A repeat with the same key and the same canonical request (aliases, key order, whitespace and 499 vs 499.00 do not matter) replays the original 201 body byte-for-byte; the same key with a different request is 409 IDEMPOTENCY_KEY_CONFLICT. Aliases restaurantId, delivery_location, deliveryLocation are accepted and must agree. Pickup is always the restaurant's stored location. EVAL_MODE: a valid supplied total is authoritative (may include fees/tax) and a missing dropoff falls back to the seeded customer location. Normal mode: there is no trusted catalogue, so the total must equal the sum of priced items.",
+        "x-implementation-status": "implemented",
         "x-roadmap-ticket": "P0-11",
         "security": [
           {
@@ -328,11 +328,22 @@
         },
         "responses": {
           "201": {
-            "description": "Order created (or original response replayed for the same key and semantic body)",
+            "description": "Order created, or the original response replayed for the same key and canonical body",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Order"
+                }
+              }
+            },
+            "headers": {
+              "Idempotent-Replayed": {
+                "description": "\"true\" when this is the stored original response replayed for a repeated (customer, Idempotency-Key, canonical body).",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true"
+                  ]
                 }
               }
             }
@@ -352,8 +363,8 @@
           "422": {
             "$ref": "#/components/responses/Unprocessable"
           },
-          "501": {
-            "$ref": "#/components/responses/NotReady"
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
           }
         }
       }
@@ -365,8 +376,7 @@
         ],
         "operationId": "getOrder",
         "summary": "Get an order (owner, restaurant, assigned rider, admin)",
-        "x-implementation-status": "not-implemented",
-        "x-roadmap-ticket": "P0-11",
+        "x-implementation-status": "implemented",
         "security": [
           {
             "bearerAuth": []
@@ -396,11 +406,10 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
-          },
-          "501": {
-            "$ref": "#/components/responses/NotReady"
           }
-        }
+        },
+        "x-roadmap-ticket": "P0-11",
+        "description": "Visible to the owning customer, the owning restaurant, the currently assigned rider (from P1) and admins (admin reads are audit-logged). Everyone else gets the same 404 as an unknown id (no existence leak)."
       }
     },
     "/api/orders/{id}/status": {
@@ -410,8 +419,8 @@
         ],
         "operationId": "changeOrderStatus",
         "summary": "Legal state transition",
-        "description": "Canonical body {\"status\":\"ACCEPTED\"}. PLACED->ACCEPTED requires an applied payment.",
-        "x-implementation-status": "not-implemented",
+        "description": "Legal transitions only (design §4). Restaurant: ACCEPTED (requires an applied payment, else 409 PAYMENT_REQUIRED), READY, CANCELLED. Customer and admin: CANCELLED. Assigned rider: PICKED_UP, DELIVERED (from P1). Cancellation is allowed before pickup only (409 CANCEL_AFTER_PICKUP); cancelling a paid order sets payment_status=REFUND_PENDING and enqueues a durable mock refund. A same-state retry by an authorized actor returns 200 with no effects. Terminal orders reject changes with 409 ORDER_TERMINAL. READY currently answers 501 DISPATCH_NOT_READY without changing the order until the P1 dispatcher exists.",
+        "x-implementation-status": "implemented",
         "x-roadmap-ticket": "P0-11",
         "security": [
           {
@@ -431,7 +440,7 @@
                 "$ref": "#/components/schemas/StatusRequest"
               },
               "example": {
-                "status": "READY"
+                "status": "ACCEPTED"
               }
             }
           }
@@ -463,7 +472,7 @@
             "$ref": "#/components/responses/Conflict"
           },
           "501": {
-            "$ref": "#/components/responses/NotReady"
+            "$ref": "#/components/responses/DispatchNotReady"
           }
         }
       }
@@ -670,8 +679,8 @@
         ],
         "operationId": "paymentWebhook",
         "summary": "Signed mock payment webhook (no JWT)",
-        "description": "X-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256(secret, \"<t>.<raw body>\")> over the exact raw bytes.",
-        "x-implementation-status": "not-implemented",
+        "description": "No JWT. X-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256(secret, \"<t>.<raw body>\")> over the exact raw bytes, compared in constant time; the timestamp must be within 300s past / 30s future. Forged or stale signatures are 401 with no effect, even for processed ids. A fresh redelivery of a processed event id with the same semantic content (id, type, order, exact amount) is 200 duplicate=true with no effect; different content is 409 EVENT_ID_CONFLICT. Authenticated rejections (malformed body, unsupported type, unknown order, amount not equal to the order total) are audited separately and do not consume the event id, so a corrected event with the same id can succeed later. Each distinct valid event id is one mock receipt; at most one is applied per order, and every other receipt is refunded exactly once by a durable job. Body limit 64 KiB.",
+        "x-implementation-status": "implemented",
         "x-roadmap-ticket": "P0-12",
         "parameters": [
           {
@@ -698,7 +707,14 @@
         },
         "responses": {
           "200": {
-            "description": "Processed, or fresh duplicate acknowledged with no effect"
+            "description": "Processed, or fresh duplicate acknowledged with no effect",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentAck"
+                }
+              }
+            }
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
@@ -706,14 +722,17 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
           "409": {
             "$ref": "#/components/responses/Conflict"
           },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
           "422": {
             "$ref": "#/components/responses/Unprocessable"
-          },
-          "501": {
-            "$ref": "#/components/responses/NotReady"
           }
         },
         "security": []
@@ -926,6 +945,26 @@
                 "request_id": "uuid",
                 "details": {
                   "roadmap_ticket": "P0-11"
+                }
+              }
+            }
+          }
+        }
+      },
+      "DispatchNotReady": {
+        "description": "READY needs the P1 dispatcher, which is not installed yet. The order is not changed and no dispatch is faked.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            },
+            "example": {
+              "error": {
+                "code": "DISPATCH_NOT_READY",
+                "message": "READY requires the dispatcher, which is not installed yet; the order was not changed.",
+                "request_id": "uuid",
+                "details": {
+                  "roadmap_ticket": "P1-07"
                 }
               }
             }
@@ -1242,7 +1281,10 @@
         "required": [
           "id",
           "status",
-          "total"
+          "total",
+          "payment_status",
+          "assignment",
+          "version"
         ],
         "properties": {
           "id": {
@@ -1260,7 +1302,8 @@
             ]
           },
           "total": {
-            "type": "number"
+            "type": "number",
+            "description": "Exact decimal with 2 fractional digits, serialized as a JSON number (e.g. 499.00). Same opaque currency unit as the webhook amount."
           },
           "payment_status": {
             "enum": [
@@ -1268,16 +1311,113 @@
               "PAID",
               "REFUND_PENDING",
               "REFUNDED"
-            ]
+            ],
+            "description": "Lifecycle of the single applied receipt. Extra/late payments are refunded separately and do not change it."
           },
           "assignment": {
             "type": [
               "object",
               "null"
-            ]
+            ],
+            "description": "Always null until dispatch (P1)."
           },
           "version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Monotone public version; increments only on customer-visible changes."
+          },
+          "customer_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "restaurant_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pickup": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "dropoff": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "dropoff_source": {
+            "enum": [
+              "request",
+              "customer_seed"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            }
+          },
+          "prep_estimate_seconds": {
             "type": "integer"
+          },
+          "promised_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Stable promise computed once at creation; never overwritten."
+          },
+          "prep_due_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "paid_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "accepted_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "ready_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "picked_up_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "delivered_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "cancelled_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "cancel_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -1286,6 +1426,7 @@
         "required": [
           "status"
         ],
+        "description": "Canonical {\"status\":\"ACCEPTED\"}; casing is normalised. In EVAL_MODE the aliases new_status/newStatus are accepted and must agree with status (contradiction = 400 CONTRADICTORY_ALIASES); outside EVAL_MODE unknown fields are rejected.",
         "properties": {
           "status": {
             "enum": [
@@ -1295,6 +1436,21 @@
               "DELIVERED",
               "CANCELLED"
             ]
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Optional cancellation reason."
+          },
+          "assignment_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Optional assignment fence for pickup/delivery (used from P1)."
+          },
+          "offer_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Optional offer fence for pickup/delivery (used from P1)."
           }
         }
       },
@@ -1396,6 +1552,36 @@
           },
           "question": {
             "type": "string"
+          }
+        }
+      },
+      "PaymentAck": {
+        "type": "object",
+        "required": [
+          "received",
+          "event_id",
+          "outcome",
+          "duplicate"
+        ],
+        "properties": {
+          "received": {
+            "type": "boolean",
+            "const": true
+          },
+          "event_id": {
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "APPLIED",
+              "EXTRA_PAYMENT",
+              "LATE_PAYMENT_CANCELLED"
+            ],
+            "description": "APPLIED marks the order PAID. EXTRA_PAYMENT (already paid) and LATE_PAYMENT_CANCELLED (order cancelled) create a receipt that is refunded by the durable mock refund job; the order is not changed."
+          },
+          "duplicate": {
+            "type": "boolean",
+            "description": "true for a fresh, semantically identical redelivery of a processed event id: no effect."
           }
         }
       }

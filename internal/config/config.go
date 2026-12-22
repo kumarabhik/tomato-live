@@ -6,6 +6,7 @@ package config
 import (
 	"errors"
 	"fmt"
+	"net/url"
 	"os"
 	"strconv"
 	"strings"
@@ -40,6 +41,14 @@ type Config struct {
 	OfflineRevokeGrace   time.Duration
 	AutoCancelUnpaid     bool
 	AutoCancelUnaccepted bool
+	// Delays for the guarded auto-cancel timers (design §4: 15 min unpaid,
+	// 10 min paid-unaccepted from paid_at).
+	AutoCancelUnpaidAfter     time.Duration
+	AutoCancelUnacceptedAfter time.Duration
+
+	// CORSAllowedOrigins is an exact-match allowlist; empty disables CORS.
+	CORSAllowedOrigins []string
+	WorkerConcurrency  int
 
 	PrepEstimate      time.Duration
 	DispatchAllowance time.Duration
@@ -111,6 +120,29 @@ func LoadFrom(getenv func(string) string) (Config, error) {
 	// Auto-cancel policies default off in eval and on in normal mode.
 	c.AutoCancelUnpaid = boolVar("AUTO_CANCEL_UNPAID", !c.EvalMode)
 	c.AutoCancelUnaccepted = boolVar("AUTO_CANCEL_UNACCEPTED", !c.EvalMode)
+	c.AutoCancelUnpaidAfter = secs("AUTO_CANCEL_UNPAID_SECONDS", 900, 1)
+	c.AutoCancelUnacceptedAfter = secs("AUTO_CANCEL_UNACCEPTED_SECONDS", 600, 1)
+	for _, o := range strings.Split(getenv("CORS_ALLOWED_ORIGINS"), ",") {
+		o = strings.TrimSpace(o)
+		if o == "" {
+			continue
+		}
+		if o == "*" || strings.Contains(o, "*") {
+			errs = append(errs, errors.New("CORS_ALLOWED_ORIGINS: wildcards are not allowed; list exact origins"))
+			continue
+		}
+		u, err := url.Parse(o)
+		if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" || (u.Path != "" && u.Path != "/") || u.RawQuery != "" {
+			errs = append(errs, fmt.Errorf("CORS_ALLOWED_ORIGINS: %q is not an origin (scheme://host[:port])", o))
+			continue
+		}
+		c.CORSAllowedOrigins = append(c.CORSAllowedOrigins, u.Scheme+"://"+u.Host)
+	}
+	wc, err := strconv.Atoi(get("WORKER_CONCURRENCY", "8"))
+	if err != nil || wc < 1 || wc > 64 {
+		errs = append(errs, errors.New("WORKER_CONCURRENCY: integer 1..64"))
+	}
+	c.WorkerConcurrency = wc
 	c.PrepEstimate = secs("PREP_ESTIMATE_SECONDS", 900, 1)
 	c.DispatchAllowance = secs("DISPATCH_ALLOWANCE_SECONDS", 120, 0)
 	c.PickupDwell = secs("PICKUP_DWELL_SECONDS", 60, 0)
@@ -153,7 +185,7 @@ func LoadFrom(getenv func(string) string) (Config, error) {
 
 // String renders non-secret configuration for startup logs.
 func (c Config) String() string {
-	return fmt.Sprintf("addr=%s eval_mode=%t offer_ttl=%s rider_offline=%s revoke_grace=%s auto_cancel_unpaid=%t auto_cancel_unaccepted=%t jwt_issuer=%s jwt_audience=%s secrets=redacted",
+	return fmt.Sprintf("addr=%s eval_mode=%t offer_ttl=%s rider_offline=%s revoke_grace=%s auto_cancel_unpaid=%t auto_cancel_unaccepted=%t cors_origins=%d jwt_issuer=%s jwt_audience=%s secrets=redacted",
 		c.HTTPAddr, c.EvalMode, c.OfferTTL, c.RiderOffline, c.OfflineRevokeGrace,
-		c.AutoCancelUnpaid, c.AutoCancelUnaccepted, c.JWTIssuer, c.JWTAudience)
+		c.AutoCancelUnpaid, c.AutoCancelUnaccepted, len(c.CORSAllowedOrigins), c.JWTIssuer, c.JWTAudience)
 }

@@ -40,18 +40,44 @@ func TestDefaults(t *testing.T) {
 	}
 }
 
+func TestPolicyDurationsAndCORS(t *testing.T) {
+	c, err := LoadFrom(env(base()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.AutoCancelUnpaidAfter != 15*time.Minute || c.AutoCancelUnacceptedAfter != 10*time.Minute {
+		t.Fatalf("design auto-cancel delays not applied: %s %s", c.AutoCancelUnpaidAfter, c.AutoCancelUnacceptedAfter)
+	}
+	if len(c.CORSAllowedOrigins) != 0 {
+		t.Fatal("CORS must default to disabled (no origins)")
+	}
+	m := base()
+	m["CORS_ALLOWED_ORIGINS"] = "https://ui.example.com, http://localhost:5173/"
+	c, err = LoadFrom(env(m))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(c.CORSAllowedOrigins) != 2 || c.CORSAllowedOrigins[0] != "https://ui.example.com" || c.CORSAllowedOrigins[1] != "http://localhost:5173" {
+		t.Fatalf("origins not normalized: %v", c.CORSAllowedOrigins)
+	}
+}
+
 func TestValidationErrors(t *testing.T) {
 	cases := map[string]func(m map[string]string){
-		"DATABASE_URL":           func(m map[string]string) { delete(m, "DATABASE_URL") },
-		"REDIS_URL":              func(m map[string]string) { delete(m, "REDIS_URL") },
-		"JWT_SIGNING_KEY: req":   func(m map[string]string) { m["JWT_SIGNING_KEY"] = "short" },
-		"PAYMENT_WEBHOOK_SECRET": func(m map[string]string) { delete(m, "PAYMENT_WEBHOOK_SECRET") },
-		"evaluator test secret":  func(m map[string]string) { m["PAYMENT_WEBHOOK_SECRET"] = EvalWebhookSecret },
-		"independent":            func(m map[string]string) { m["PAYMENT_WEBHOOK_SECRET"] = m["JWT_SIGNING_KEY"] },
-		"EVAL_MODE":              func(m map[string]string) { m["EVAL_MODE"] = "maybe" },
-		"OFFER_TTL_SECONDS":      func(m map[string]string) { m["OFFER_TTL_SECONDS"] = "0" },
-		"LOG_LEVEL":              func(m map[string]string) { m["LOG_LEVEL"] = "loud" },
-		"ROAD_FACTOR":            func(m map[string]string) { m["ROAD_FACTOR"] = "-1" },
+		"DATABASE_URL":                   func(m map[string]string) { delete(m, "DATABASE_URL") },
+		"REDIS_URL":                      func(m map[string]string) { delete(m, "REDIS_URL") },
+		"JWT_SIGNING_KEY: req":           func(m map[string]string) { m["JWT_SIGNING_KEY"] = "short" },
+		"PAYMENT_WEBHOOK_SECRET":         func(m map[string]string) { delete(m, "PAYMENT_WEBHOOK_SECRET") },
+		"evaluator test secret":          func(m map[string]string) { m["PAYMENT_WEBHOOK_SECRET"] = EvalWebhookSecret },
+		"independent":                    func(m map[string]string) { m["PAYMENT_WEBHOOK_SECRET"] = m["JWT_SIGNING_KEY"] },
+		"EVAL_MODE":                      func(m map[string]string) { m["EVAL_MODE"] = "maybe" },
+		"OFFER_TTL_SECONDS":              func(m map[string]string) { m["OFFER_TTL_SECONDS"] = "0" },
+		"LOG_LEVEL":                      func(m map[string]string) { m["LOG_LEVEL"] = "loud" },
+		"ROAD_FACTOR":                    func(m map[string]string) { m["ROAD_FACTOR"] = "-1" },
+		"CORS_ALLOWED_ORIGINS: wildcard": func(m map[string]string) { m["CORS_ALLOWED_ORIGINS"] = "*" },
+		"CORS_ALLOWED_ORIGINS: path":     func(m map[string]string) { m["CORS_ALLOWED_ORIGINS"] = "https://a.example/app" },
+		"AUTO_CANCEL_UNPAID_SECONDS":     func(m map[string]string) { m["AUTO_CANCEL_UNPAID_SECONDS"] = "0" },
+		"WORKER_CONCURRENCY":             func(m map[string]string) { m["WORKER_CONCURRENCY"] = "0" },
 	}
 	for want, mutate := range cases {
 		m := base()

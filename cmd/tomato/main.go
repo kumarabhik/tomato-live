@@ -1,6 +1,7 @@
 // Command tomato is the single binary for every runtime role (design §2):
 //
 //	tomato api              HTTP API
+//	tomato worker           durable job worker (refunds, guarded timers; P1 dispatch)
 //	tomato migrate          apply versioned SQL migrations and exit
 //	tomato provision-admin  create/reset an admin (password from ADMIN_PASSWORD)
 //	tomato healthcheck      probe the local API liveness endpoint (container use)
@@ -18,25 +19,33 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgxpool"
 	"tomatolive/api"
 	"tomatolive/internal/application/auth"
 	"tomatolive/internal/application/eval"
+	"tomatolive/internal/application/orders"
+	"tomatolive/internal/application/payments"
 	"tomatolive/internal/config"
+	"tomatolive/internal/domain/eta"
+	"tomatolive/internal/infrastructure/jobs"
 	"tomatolive/internal/infrastructure/postgres"
 	redisx "tomatolive/internal/infrastructure/redis"
 	httpapi "tomatolive/internal/transport/http"
+	"tomatolive/internal/worker"
 	"tomatolive/migrations"
 )
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "usage: tomato <api|migrate|provision-admin|healthcheck>")
+		fmt.Fprintln(os.Stderr, "usage: tomato <api|worker|migrate|provision-admin|healthcheck>")
 		os.Exit(2)
 	}
 	var err error
 	switch os.Args[1] {
 	case "api":
 		err = runAPI()
+	case "worker":
+		err = runWorker()
 	case "migrate":
 		err = runMigrate()
 	case "provision-admin":
@@ -131,6 +140,68 @@ func runHealthcheck() error {
 	return nil
 }
 
+// services builds the order/payment use cases from validated config.
+func services(cfg config.Config, pool *pgxpool.Pool, log *slog.Logger) (*orders.Service, *payments.Service, *payments.Refunder) {
+	var unpaid, unaccepted time.Duration
+	if cfg.AutoCancelUnpaid {
+		unpaid = cfg.AutoCancelUnpaidAfter
+	}
+	if cfg.AutoCancelUnaccepted {
+		unaccepted = cfg.AutoCancelUnacceptedAfter
+	}
+	orderSvc := &orders.Service{Store: &postgres.OrderStore{Pool: pool}, Log: log, Cfg: orders.Config{
+		EvalMode: cfg.EvalMode, AutoCancelUnpaidAfter: unpaid,
+		ETA: eta.Params{PrepEstimate: cfg.PrepEstimate, DispatchAllowance: cfg.DispatchAllowance, PickupDwell: cfg.PickupDwell,
+			PromiseBuffer: cfg.PromiseBuffer, RoadFactor: cfg.RoadFactor, SpeedMPS: cfg.CitySpeedMPS},
+	}}
+	store := &postgres.PaymentStore{Pool: pool}
+	paySvc := &payments.Service{Store: store, Log: log, Cfg: payments.Config{
+		Secret: cfg.WebhookSecret, MaxAge: cfg.WebhookMaxAge, FutureSkew: cfg.WebhookFutureSk, AutoCancelUnacceptedAfter: unaccepted}}
+	refunder := &payments.Refunder{Store: store, Provider: &postgres.MockProvider{Pool: pool}}
+	return orderSvc, paySvc, refunder
+}
+
+func openDB(ctx context.Context, cfg config.Config) (*pgxpool.Pool, error) {
+	pool, err := postgres.Open(ctx, cfg.DatabaseURL)
+	if err != nil {
+		return nil, err
+	}
+	pending, err := postgres.PendingMigrations(ctx, pool, migrations.FS)
+	if err != nil {
+		pool.Close()
+		return nil, err
+	}
+	if len(pending) > 0 {
+		pool.Close()
+		return nil, fmt.Errorf("database schema is behind this binary (pending migrations %v); run `tomato migrate`", pending)
+	}
+	return pool, nil
+}
+
+// runWorker leases and runs durable jobs until SIGTERM, then stops leasing and
+// drains in-flight jobs. Unacked jobs are recovered by lease expiry.
+func runWorker() error {
+	cfg, err := config.Load()
+	if err != nil {
+		return fmt.Errorf("invalid configuration:\n%w", err)
+	}
+	log := newLogger(cfg.LogLevel)
+	log.Info("starting worker", "config", cfg.String(), "concurrency", cfg.WorkerConcurrency)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	pool, err := openDB(ctx, cfg)
+	if err != nil {
+		return err
+	}
+	defer pool.Close()
+	orderSvc, _, refunder := services(cfg, pool, log)
+	w := &jobs.Worker{Queue: &jobs.Queue{Pool: pool}, Handlers: worker.Handlers(orderSvc, refunder),
+		Concurrency: cfg.WorkerConcurrency, Poll: 200 * time.Millisecond, Lease: 30 * time.Second, Log: log}
+	err = w.Run(ctx)
+	log.Info("worker stopped")
+	return err
+}
+
 func runAPI() error {
 	cfg, err := config.Load()
 	if err != nil {
@@ -142,18 +213,11 @@ func runAPI() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	pool, err := postgres.Open(ctx, cfg.DatabaseURL)
+	pool, err := openDB(ctx, cfg)
 	if err != nil {
 		return err
 	}
 	defer pool.Close()
-	pending, err := postgres.PendingMigrations(ctx, pool, migrations.FS)
-	if err != nil {
-		return err
-	}
-	if len(pending) > 0 {
-		return fmt.Errorf("database schema is behind this binary (pending migrations %v); run `tomato migrate`", pending)
-	}
 	rdb, err := redisx.New(cfg.RedisURL)
 	if err != nil {
 		return err
@@ -176,8 +240,10 @@ func runAPI() error {
 			Tokens: tokens, TokenTTL: cfg.EvalTokenTTL, Log: log}
 		log.Warn("EVAL_MODE=true: evaluator actor hook is enabled; use only in an isolated environment")
 	}
+	orderSvc, paySvc, _ := services(cfg, pool, log)
 	handler, _ := httpapi.New(httpapi.Deps{
 		Log: log, Auth: authSvc, Eval: evalSvc, EvalMode: cfg.EvalMode,
+		Orders: orderSvc, Payments: paySvc, CORSOrigins: cfg.CORSAllowedOrigins,
 		Postgres:       httpapi.PingFunc(pool.Ping),
 		Redis:          httpapi.PingFunc(func(ctx context.Context) error { return rdb.Ping(ctx).Err() }),
 		OpenAPI:        api.OpenAPI,

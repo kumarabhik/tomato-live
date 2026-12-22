@@ -20,6 +20,8 @@ import (
 	"tomatolive/api"
 	"tomatolive/internal/application/auth"
 	"tomatolive/internal/application/eval"
+	"tomatolive/internal/application/orders"
+	"tomatolive/internal/application/payments"
 	httpapi "tomatolive/internal/transport/http"
 )
 
@@ -110,6 +112,12 @@ func newHarness(t *testing.T, evalMode bool, pgErr, redisErr error) *harness {
 		Postgres: httpapi.PingFunc(func(context.Context) error { return pgErr }),
 		Redis:    httpapi.PingFunc(func(context.Context) error { return redisErr }),
 		OpenAPI:  api.OpenAPI, MaxBodyBytes: 4096, RequestTimeout: 5 * time.Second,
+		// No stores: unit tests only exercise validation that precedes
+		// persistence (header/signature checks). Persistence is covered by
+		// the integration suite against real PostgreSQL.
+		Orders:      &orders.Service{Cfg: orders.Config{EvalMode: evalMode}},
+		Payments:    &payments.Service{Cfg: payments.Config{Secret: []byte("unit-test-webhook-secret"), MaxAge: 300 * time.Second, FutureSkew: 30 * time.Second}},
+		CORSOrigins: []string{"https://ui.example.com"},
 	})
 	return &harness{h: h, srv: s, tokens: tk, actors: actors, fe: fe}
 }
@@ -205,8 +213,9 @@ func TestErrorEnvelopeAndAuthPolicy(t *testing.T) {
 	// Authorized callers of unimplemented routes get an honest 501.
 	rec := h.do("GET", "/api/riders/"+riderA.String()+"/offers", tokA, nil)
 	assertEnvelope(t, rec, 501, "FEATURE_NOT_READY")
-	assertEnvelope(t, h.do("POST", "/api/orders", cust, []byte(`{}`)), 501, "FEATURE_NOT_READY")
-	assertEnvelope(t, h.do("POST", "/api/payments/webhook", "", []byte(`{}`)), 501, "FEATURE_NOT_READY")
+	// Implemented routes validate before touching storage.
+	assertEnvelope(t, h.do("POST", "/api/orders", cust, []byte(`{}`)), 400, "IDEMPOTENCY_KEY_REQUIRED")
+	assertEnvelope(t, h.do("POST", "/api/payments/webhook", "", []byte(`{}`)), 401, "INVALID_SIGNATURE")
 
 	// Body limit (MaxBodyBytes=4096 in harness).
 	big := bytes.Repeat([]byte("a"), 5000)
@@ -324,5 +333,43 @@ func TestDocsAndSpecServed(t *testing.T) {
 	rec = h.do("GET", "/openapi.json", "", nil)
 	if rec.Code != 200 || !bytes.Equal(rec.Body.Bytes(), api.OpenAPI) {
 		t.Fatal("openapi.json must serve the embedded spec")
+	}
+}
+
+func TestCORSAllowlist(t *testing.T) {
+	h := newHarness(t, false, nil, nil)
+	pre := func(origin string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest("OPTIONS", "/api/orders", nil)
+		req.Header.Set("Origin", origin)
+		req.Header.Set("Access-Control-Request-Method", "POST")
+		req.Header.Set("Access-Control-Request-Headers", "authorization,content-type,idempotency-key")
+		rec := httptest.NewRecorder()
+		h.h.ServeHTTP(rec, req)
+		return rec
+	}
+	ok := pre("https://ui.example.com")
+	if ok.Code != 204 || ok.Header().Get("Access-Control-Allow-Origin") != "https://ui.example.com" ||
+		!strings.Contains(ok.Header().Get("Access-Control-Allow-Headers"), "Idempotency-Key") ||
+		ok.Header().Get("Access-Control-Allow-Credentials") != "" {
+		t.Fatalf("allowed preflight: %d %v", ok.Code, ok.Header())
+	}
+	bad := pre("https://evil.example.com")
+	if bad.Header().Get("Access-Control-Allow-Origin") != "" || bad.Code == 204 {
+		t.Fatalf("disallowed origin must get no CORS grant: %d %v", bad.Code, bad.Header())
+	}
+	// Simple request from an allowed origin carries the grant; others do not.
+	req := httptest.NewRequest("GET", "/health/live", nil)
+	req.Header.Set("Origin", "https://ui.example.com")
+	rec := httptest.NewRecorder()
+	h.h.ServeHTTP(rec, req)
+	if rec.Header().Get("Access-Control-Allow-Origin") != "https://ui.example.com" || !strings.Contains(strings.Join(rec.Header().Values("Vary"), ","), "Origin") {
+		t.Fatalf("simple request: %v", rec.Header())
+	}
+	req = httptest.NewRequest("GET", "/health/live", nil)
+	req.Header.Set("Origin", "null")
+	rec = httptest.NewRecorder()
+	h.h.ServeHTTP(rec, req)
+	if rec.Header().Get("Access-Control-Allow-Origin") != "" {
+		t.Fatal("null origin must not be granted")
 	}
 }

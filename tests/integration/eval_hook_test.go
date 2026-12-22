@@ -146,7 +146,15 @@ func TestEvalTokensRoleAndOwnership(t *testing.T) {
 	expect(t, s.call(t, "GET", "/api/riders/"+b.ID.String()+"/offers", a.Token, nil), 403, "FORBIDDEN")
 	expect(t, s.call(t, "POST", "/api/riders/"+b.ID.String()+"/location", a.Token, `{"lat":51.5,"lng":-0.12}`), 403, "FORBIDDEN")
 	expect(t, s.call(t, "GET", "/api/riders/"+a.ID.String()+"/offers", cust, nil), 403, "FORBIDDEN")
-	expect(t, s.call(t, "POST", "/api/orders", cust, `{}`), 501, "FEATURE_NOT_READY")
+	// The hook's customer token creates a real order (P0-11). No dropoff is
+	// supplied, so the seeded customer location is used (eval fallback, A10).
+	created := s.callH(t, "POST", "/api/orders", cust,
+		`{"restaurant_id":"`+out.Restaurants[0].ID.String()+`","total":499.00}`, map[string]string{"Idempotency-Key": "eval-k1"})
+	expect(t, created, 201, "")
+	var src string
+	if err := s.pool.QueryRow(context.Background(), `SELECT dropoff_source FROM orders WHERE id=$1`, decodeOrder(t, created).ID).Scan(&src); err != nil || src != "customer_seed" {
+		t.Fatalf("dropoff_source %q %v", src, err)
+	}
 	expect(t, s.call(t, "POST", "/api/orders", rest, `{}`), 403, "FORBIDDEN")
 	expect(t, s.call(t, "POST", "/api/orders", a.Token, `{}`), 403, "FORBIDDEN")
 

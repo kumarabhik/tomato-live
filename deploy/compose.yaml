@@ -1,4 +1,4 @@
-# Local stack: PostgreSQL, Redis (noeviction), one-shot migrate, API.
+# Local stack: PostgreSQL, Redis (noeviction), one-shot migrate, API, worker.
 # Secrets come from deploy/.env (gitignored; copy deploy/.env.example).
 # Database and Redis ports bind to 127.0.0.1 only, for local integration tests;
 # they are never published publicly.
@@ -14,6 +14,9 @@ x-app-env: &app-env
   RIDER_OFFLINE_SECONDS: "60"
   OFFLINE_REVOKE_GRACE_SECONDS: "600"
   LOG_LEVEL: ${LOG_LEVEL:-info}
+  # Exact-match browser origins; empty disables CORS.
+  CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+  # Auto-cancel defaults: off when EVAL_MODE=true, on otherwise (config.go).
 
 services:
   postgres:
@@ -87,6 +90,28 @@ services:
         limits:
           cpus: "2"
           memory: 512M
+    restart: unless-stopped
+
+  # Durable job worker: mock refunds and guarded auto-cancel timers (P1 adds
+  # dispatch/expiry). Several replicas are safe: jobs are leased with
+  # FOR UPDATE SKIP LOCKED and settled by lease token.
+  worker:
+    image: tomato:local
+    command: ["worker"]
+    environment:
+      <<: *app-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    stop_grace_period: 40s
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 256M
     restart: unless-stopped
 
 volumes:

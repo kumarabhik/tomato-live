@@ -1,4 +1,4 @@
-# Route map and contract coverage (P0-01)
+# Route map and contract coverage (P0-01, updated P0-11/P0-12)
 
 **Sources:** docs/EVAL_COMPATIBILITY.md §1 and design §3. The original challenge brief is **not present in this workspace**. The fixed routes, actor hook, offers shape and webhook below are copied from the frozen docs, which restate the brief. No evaluator clarifications have been received, so none are recorded.
 
@@ -6,21 +6,21 @@ The machine-readable contract is `api/openapi.json`, served at `/openapi.json` a
 
 | Method | Path | Fixed by brief? | Auth | Status | Ticket |
 |---|---|---|---|---|---|
-| POST | /api/orders | yes (Idempotency-Key) | customer | 501 FEATURE_NOT_READY after auth | P0-11 |
-| POST | /api/orders/{id}/status | yes | role + ownership | 501 after auth | P0-11 |
+| POST | /api/orders | yes (Idempotency-Key) | customer | **implemented**: transactional create, customer-scoped key, canonical-hash replay, 409 on conflict | P0-11 |
+| POST | /api/orders/{id}/status | yes | role + ownership | **implemented** (ACCEPTED with paid gate, CANCELLED before pickup + refund); READY answers `501 DISPATCH_NOT_READY` without changing the order until P1 | P0-11 / P1-07 |
 | POST | /api/riders/{id}/location | yes | same rider | 501 after auth + ownership | P1-05 |
 | POST | /api/riders/{id}/offers/{offerId}/accept | yes | same rider | 501 after auth + ownership | P1-11 |
 | GET | /api/riders/{id}/offers | yes, exact `{"offers":[{"offer_id","order_id"}]}` | same rider | 501 after auth + ownership | P1-09 |
-| GET | /api/orders/{id} | yes, id/status/total | owner/restaurant/rider/admin | 501 after auth | P0-11 |
+| GET | /api/orders/{id} | yes, id/status/total | owner/restaurant/assigned rider/admin; others 404 | **implemented** | P0-11 |
 | GET | /api/orders/{id}/track | yes (SSE is our choice) | customer/admin | 501 after auth | P2-04 |
-| POST | /api/payments/webhook | yes, exact body + X-Signature | HMAC (no JWT) | 501 | P0-12 |
+| POST | /api/payments/webhook | yes, exact body + X-Signature | HMAC (no JWT) | **implemented**: raw-body HMAC, freshness, durable dedup, receipts, mock refunds | P0-12 |
 | POST | /api/support/ask | yes | customer/admin | 501 after auth | P2-07 |
 | POST | /api/eval/actors | yes, exact request/response | none; only registered when EVAL_MODE=true | **implemented** | P0-07 |
 | GET | /docs, /openapi.json | yes (/docs) | public | **implemented** | P0-04 |
 | POST | /api/auth/login | optional | public (provisioned actors) | **implemented** | P0-06 |
 | GET | /health/live, /health/ready | optional | public | **implemented** | P0-03 |
 
-Unimplemented contract routes never report success. They authenticate, check role and (for rider routes) ownership, then return `501 FEATURE_NOT_READY` with `details.roadmap_ticket`.
+Unimplemented contract routes (location, offers, accept, track, support) never report success. They authenticate, check role and (for rider routes) ownership, then return `501 FEATURE_NOT_READY` with `details.roadmap_ticket`.
 
 ## Implementation notes on unspecified details (consistent with the frozen design)
 
@@ -29,3 +29,7 @@ Unimplemented contract routes never report success. They authenticate, check rol
 - **Redis key layout:** `geo:{scope}:riders`, `presence:{scope}:last_seen` and `loc:<rider_id>` (24 h retention). `scope` is `c:<cohort_uuid>` for eval cohorts.
 - **Order totals in normal mode:** no trusted catalogue exists in scope, so the total must equal the sum of priced items. In eval mode, a valid supplied total is authoritative (A08).
 - **OpenAPI file:** the spec is kept as `api/openapi.json` rather than the `api/openapi.yaml` named in the design layout. It is served byte-for-byte without a YAML dependency.
+- **Order status codes (P0-11):** `PAYMENT_REQUIRED` 409 (accept before payment), `ORDER_TERMINAL` 409, `CANCEL_AFTER_PICKUP` 409, `ILLEGAL_TRANSITION` 409, `NO_ACTIVE_ASSIGNMENT` 409, `FORBIDDEN` 403 (role may not request that target), `NOT_FOUND` 404 (not visible), `INVALID_STATUS` 400, `DISPATCH_NOT_READY` 501 (READY before P1). A same-state retry by an authorized actor is 200 with no effects.
+- **Unknown restaurant on create:** `422 UNKNOWN_RESTAURANT` (a body field that references nothing is a semantic error, not a missing route resource).
+- **Webhook codes (P0-12):** 200 `{received,event_id,outcome,duplicate}`; 401 `INVALID_SIGNATURE` / `STALE_SIGNATURE` (checked before anything else, never audited); 409 `EVENT_ID_CONFLICT`; 404 `ORDER_NOT_FOUND`, 422 `AMOUNT_MISMATCH` / `INVALID_AMOUNT` / `UNSUPPORTED_EVENT_TYPE`, 400 malformed body — these authenticated rejections are written to `payment_rejections` and do not consume the event id; 413 above 64 KiB.
+- **Create replay:** a replayed create returns the stored 201 body byte-for-byte with header `Idempotent-Replayed: true`.

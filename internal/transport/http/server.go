@@ -11,6 +11,8 @@ import (
 	"tomatolive/internal/application/apperr"
 	"tomatolive/internal/application/auth"
 	"tomatolive/internal/application/eval"
+	"tomatolive/internal/application/orders"
+	"tomatolive/internal/application/payments"
 )
 
 // Pinger is a dependency health probe.
@@ -29,6 +31,9 @@ type Deps struct {
 	Log            *slog.Logger
 	Auth           *auth.Service
 	Eval           *eval.Service // nil unless EVAL_MODE=true
+	Orders         *orders.Service
+	Payments       *payments.Service
+	CORSOrigins    []string // exact-match allowlist; empty disables CORS
 	EvalMode       bool
 	Postgres       Pinger
 	Redis          Pinger
@@ -43,6 +48,8 @@ type Server struct {
 	auth     Authenticator
 	authSvc  *auth.Service
 	eval     *eval.Service
+	orders   *orders.Service
+	payments *payments.Service
 	evalMode bool
 	pg       Pinger
 	redis    Pinger
@@ -68,6 +75,7 @@ var (
 // New builds the HTTP handler with all middleware applied.
 func New(d Deps) (http.Handler, *Server) {
 	s := &Server{log: d.Log, auth: d.Auth, authSvc: d.Auth, eval: d.Eval, evalMode: d.EvalMode,
+		orders: d.Orders, payments: d.Payments,
 		pg: d.Postgres, redis: d.Redis, openapi: d.OpenAPI, mux: http.NewServeMux()}
 
 	s.handle("GET", "/health/live", true, s.live)
@@ -80,23 +88,25 @@ func New(d Deps) (http.Handler, *Server) {
 		s.handle("POST", "/api/eval/actors", true, s.evalActors)
 	}
 
-	// Mandatory routes whose behaviour lands in later tickets. They enforce
-	// authentication, role and (where possible) ownership, then answer 501
-	// FEATURE_NOT_READY. They never fabricate success.
-	s.handle("POST", "/api/orders", false, s.requireAuth(customerOnly, s.notReady("P0-11")))
-	s.handle("GET", "/api/orders/{id}", false, s.requireAuth(everyRole, s.withPathUUID("id", s.notReady("P0-11"))))
-	s.handle("POST", "/api/orders/{id}/status", false, s.requireAuth(everyRole, s.withPathUUID("id", s.notReady("P0-11"))))
+	// Order and payment routes (P0-11/P0-12). The remaining mandatory routes
+	// land in later tickets: they enforce authentication, role and (where
+	// possible) ownership, then answer 501 FEATURE_NOT_READY. They never
+	// fabricate success.
+	s.handle("POST", "/api/orders", true, s.requireAuth(customerOnly, s.createOrder))
+	s.handle("GET", "/api/orders/{id}", true, s.requireAuth(everyRole, s.withPathUUID("id", s.getOrder)))
+	s.handle("POST", "/api/orders/{id}/status", true, s.requireAuth(everyRole, s.withPathUUID("id", s.postOrderStatus)))
 	s.handle("GET", "/api/orders/{id}/track", false, s.requireAuth(customerAdmin, s.withPathUUID("id", s.notReady("P2-04"))))
 	s.handle("POST", "/api/riders/{id}/location", false, s.requireAuth(riderOnly, s.riderScoped(s.notReady("P1-05"))))
 	s.handle("GET", "/api/riders/{id}/offers", false, s.requireAuth(riderOnly, s.riderScoped(s.notReady("P1-09"))))
 	s.handle("POST", "/api/riders/{id}/offers/{offerId}/accept", false, s.requireAuth(riderOnly, s.riderScoped(s.withPathUUID("offerId", s.notReady("P1-11")))))
-	s.handle("POST", "/api/payments/webhook", false, s.notReady("P0-12"))
+	s.handle("POST", "/api/payments/webhook", true, s.paymentWebhook) // signature-authenticated, no JWT
 	s.handle("POST", "/api/support/ask", false, s.requireAuth(customerAdmin, s.notReady("P2-07")))
 
 	var h http.Handler = http.HandlerFunc(s.dispatch)
 	h = withLimits(d.MaxBodyBytes, d.RequestTimeout, h)
 	h = withLogging(d.Log, h)
 	h = withRecover(d.Log, h)
+	h = withCORS(d.CORSOrigins, h)
 	h = withSecurityHeaders(h)
 	h = withRequestID(h)
 	return h, s

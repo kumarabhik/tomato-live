@@ -7,7 +7,7 @@ TEST_DATABASE_URL ?= postgres://tomato:$(shell grep -E '^POSTGRES_PASSWORD=' dep
 TEST_REDIS_URL    ?= redis://127.0.0.1:$(REDIS_PORT)/1
 export TEST_DATABASE_URL TEST_REDIS_URL
 
-.PHONY: build test integration race lint fmt-check vet image up deps down migrate
+.PHONY: build test integration race concurrency lint fmt-check vet image up deps down migrate smoke invariants
 
 build:
 	CGO_ENABLED=0 go build -trimpath -o bin/tomato ./cmd/tomato
@@ -22,6 +22,18 @@ integration:
 
 race:
 	go test -race -tags integration -count=1 ./...
+
+# Race suites repeated with the race detector (barrier-synchronized).
+concurrency:
+	go test -race -tags integration -count=5 -run 'TestConcurrent|TestDeterministic|TestRefund' ./tests/integration/
+
+# End-to-end smoke against the local compose stack (needs EVAL_MODE=true).
+smoke:
+	bash scripts/smoke_local.sh
+
+# Independent invariant SQL against the local compose database.
+invariants:
+	$(COMPOSE) exec -T postgres psql -U tomato -d tomato -v ON_ERROR_STOP=1 < tests/sql/p0_invariants.sql
 
 fmt-check:
 	@out=$$(gofmt -l .); if [ -n "$$out" ]; then echo "gofmt needed:"; echo "$$out"; exit 1; fi
@@ -39,7 +51,7 @@ image:
 deps:
 	$(COMPOSE) up -d --wait postgres redis
 
-# Full local stack: postgres, redis, migrate, api.
+# Full local stack: postgres, redis, migrate, api, worker.
 up:
 	$(COMPOSE) up -d --build --wait
 

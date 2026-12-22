@@ -114,3 +114,12 @@ All IDs UUID strings, error one format. Restaurant ownership via token, customer
 9. Run independent SQL checker and record results, not just successful HTTP.
 
 Any mismatch: capture sanitized request/response, expected brief behavior, classify fixed vs assumption, reproduce in integration, minimally adjust adapter/config, document DECISIONS entry and test. Never remove validation/invariants merely to turn 4xx into 2xx.
+
+## 5. Source availability and P0 implementation notes (batch 2)
+
+- **The original challenge brief is not in this workspace.** Everything here restates the brief as captured in the frozen design. No evaluator fixtures or clarifications have been received. Exact wire details the brief may fix but this document does not (HTTP status for a replayed create, webhook acknowledgement body, unknown-restaurant status) are our documented choices below, not evaluator facts. **Request:** please supply the original brief, or the relevant excerpt, before the public evaluator deployment so these can be checked; no requirement has been invented to fill the gap.
+- Replayed create: the stored `201` body byte-for-byte plus `Idempotent-Replayed: true` (A21).
+- Webhook acknowledgement: `200 {"received":true,"event_id","outcome","duplicate"}`; outcomes `APPLIED`, `EXTRA_PAYMENT`, `LATE_PAYMENT_CANCELLED` (A15/A16).
+- Unknown restaurant on create: `422 UNKNOWN_RESTAURANT`. Unknown order on webhook: `404 ORDER_NOT_FOUND`, audited, id not consumed.
+- READY before P1: `501 DISPATCH_NOT_READY`, order unchanged, no job written.
+- Status aliases `new_status`/`newStatus` are accepted only in EVAL_MODE (A11). Outside EVAL_MODE unknown status-body fields are rejected.

@@ -21,13 +21,26 @@ import (
 	"tomatolive/api"
 	"tomatolive/internal/application/auth"
 	"tomatolive/internal/application/eval"
+	"tomatolive/internal/application/orders"
+	"tomatolive/internal/application/payments"
+	"tomatolive/internal/domain/eta"
+	"tomatolive/internal/infrastructure/jobs"
 	"tomatolive/internal/infrastructure/postgres"
 	redisx "tomatolive/internal/infrastructure/redis"
 	"tomatolive/internal/testutil"
 	httpapi "tomatolive/internal/transport/http"
+	"tomatolive/internal/worker"
 )
 
 var jwtKey = []byte("integration-test-jwt-key-0123456789abcdef")
+
+// webhookSecret is a test-only secret (the eval secret is reserved for the
+// isolated eval deployment).
+var webhookSecret = []byte("integration-test-webhook-secret")
+
+// testETA uses the deployed design defaults (no shortened timings).
+var testETA = eta.Params{PrepEstimate: 900 * time.Second, DispatchAllowance: 120 * time.Second, PickupDwell: 60 * time.Second,
+	PromiseBuffer: 300 * time.Second, RoadFactor: 1.3, SpeedMPS: 5}
 
 type stack struct {
 	srv    *httptest.Server
@@ -35,11 +48,21 @@ type stack struct {
 	rdb    *redis.Client
 	tokens *auth.Tokens
 	auth   *auth.Service
+
+	orders   *orders.Service
+	payments *payments.Service
+	refunder *payments.Refunder
+	queue    *jobs.Queue
+	worker   *jobs.Worker
 }
 
 type stackOpts struct {
 	evalMode bool
 	presence eval.Presence // override (failure injection); default real Redis
+	// Auto-cancel delays; zero disables the policy (eval default).
+	autoCancelUnpaid, autoCancelUnaccepted time.Duration
+	provider                               payments.Provider // override (failure injection)
+	cors                                   []string
 }
 
 func newStack(t *testing.T, o stackOpts) *stack {
@@ -60,8 +83,22 @@ func newStack(t *testing.T, o stackOpts) *stack {
 		}
 		es = &eval.Service{Store: &postgres.EvalStore{Pool: pool}, Presence: pres, Tokens: tokens, TokenTTL: time.Hour, Log: log}
 	}
+	orderSvc := &orders.Service{Store: &postgres.OrderStore{Pool: pool}, Log: log,
+		Cfg: orders.Config{EvalMode: o.evalMode, ETA: testETA, AutoCancelUnpaidAfter: o.autoCancelUnpaid}}
+	payStore := &postgres.PaymentStore{Pool: pool}
+	paySvc := &payments.Service{Store: payStore, Log: log, Cfg: payments.Config{Secret: webhookSecret,
+		MaxAge: 300 * time.Second, FutureSkew: 30 * time.Second, AutoCancelUnacceptedAfter: o.autoCancelUnaccepted}}
+	prov := o.provider
+	if prov == nil {
+		prov = &postgres.MockProvider{Pool: pool}
+	}
+	refunder := &payments.Refunder{Store: payStore, Provider: prov}
+	queue := &jobs.Queue{Pool: pool}
+	wk := &jobs.Worker{Queue: queue, Handlers: worker.Handlers(orderSvc, refunder), Concurrency: 4, Lease: 30 * time.Second, Log: log,
+		Backoff: func(int) time.Duration { return 0 }}
 	h, _ := httpapi.New(httpapi.Deps{
 		Log: log, Auth: authSvc, Eval: es, EvalMode: o.evalMode,
+		Orders: orderSvc, Payments: paySvc, CORSOrigins: o.cors,
 		Postgres:       httpapi.PingFunc(pool.Ping),
 		Redis:          httpapi.PingFunc(func(ctx context.Context) error { return rdb.Ping(ctx).Err() }),
 		OpenAPI:        api.OpenAPI,
@@ -70,7 +107,26 @@ func newStack(t *testing.T, o stackOpts) *stack {
 	})
 	srv := httptest.NewServer(h)
 	t.Cleanup(srv.Close)
-	return &stack{srv: srv, pool: pool, rdb: rdb, tokens: tokens, auth: authSvc}
+	return &stack{srv: srv, pool: pool, rdb: rdb, tokens: tokens, auth: authSvc,
+		orders: orderSvc, payments: paySvc, refunder: refunder, queue: queue, worker: wk}
+}
+
+// drainJobs runs the worker until no due job remains (bounded).
+func (s *stack) drainJobs(t *testing.T) int {
+	t.Helper()
+	total := 0
+	for i := 0; i < 50; i++ {
+		n, err := s.worker.RunOnce(context.Background())
+		if err != nil {
+			t.Fatalf("worker: %v", err)
+		}
+		if n == 0 {
+			return total
+		}
+		total += n
+	}
+	t.Fatal("jobs did not drain in 50 rounds")
+	return total
 }
 
 type resp struct {
@@ -80,6 +136,12 @@ type resp struct {
 }
 
 func (s *stack) call(t *testing.T, method, path, token string, body any) resp {
+	t.Helper()
+	return s.callH(t, method, path, token, body, nil)
+}
+
+// callH is call with extra request headers.
+func (s *stack) callH(t *testing.T, method, path, token string, body any, hdr map[string]string) resp {
 	t.Helper()
 	var rd io.Reader
 	switch b := body.(type) {
@@ -100,6 +162,9 @@ func (s *stack) call(t *testing.T, method, path, token string, body any) resp {
 		req.Header.Set("Authorization", "Bearer "+token)
 	}
 	req.Header.Set("Content-Type", "application/json")
+	for k, v := range hdr {
+		req.Header.Set(k, v)
+	}
 	res, err := http.DefaultClient.Do(req)
 	if err != nil {
 		t.Fatal(err)
