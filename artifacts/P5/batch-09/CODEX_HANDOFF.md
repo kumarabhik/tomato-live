@@ -66,4 +66,8 @@ Claude wrote this on branch `p5-batch-09`, which was created from `integration/p
 
 ## 5. Integration
 
-Filled in at merge time; see `artifacts/P5/batch-09/README.md` §Integration.
+- `integration/p1` @ `2886b32` merges `p5-batch-09` @ `5824bc7`.
+- `4cc00b3` then merges `codex/batch-08` @ `78e1a18` unchanged, apart from the `docs/RESEARCH_REFERENCES.md` add/add conflict described in §1.
+- The combined regression passed: `artifacts/P5/batch-09/combined/README.md` (vet, unit 38, integration 39, smoke 124/0, invariants 0).
+- **Please run CODEX-82 at `4cc00b3`.**
+- `codex/batch-06` stays unmerged: its evidence is preserved, and its simulator change is superseded.

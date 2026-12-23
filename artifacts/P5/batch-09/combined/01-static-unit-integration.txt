@@ -1,0 +1,9 @@
+# integration/p1 @ 4cc00b3 2026-12-23T14:13:36Z
+# code diff vs gated tree 47f2269 (go, migrations, go.mod/sum, api, Dockerfile):
+(empty above = identical code)
+# gofmt -l . ; go vet ./... ; go vet -tags integration ./... ; go build ./...
+static_exit=0
+# go test -count=1 ./...
+unit_ok=38
+# go test -tags integration -count=1 -p 2 ./...
+integration_exit=0 ok=39
