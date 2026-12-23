@@ -68,6 +68,9 @@ type ReserveInput struct {
 	Fallback   bool // zero-rider cohort fallback: rider cohort is not required to match
 	TTL        time.Duration
 	Evidence   map[string]any // audit payload for the offer_created event
+	// Proposal is the optional batching plan (FEATURE_BATCHING); nil in the
+	// baseline. Reserve stores it only if the rider's route is unchanged.
+	Proposal *Proposal
 }
 
 // Outcome of a reservation attempt.
@@ -178,6 +181,10 @@ type Service struct {
 	// Surge is the optional surge-aware ordering (FEATURE_SURGE, P4-03).
 	// nil — the default and the evaluator baseline — keeps strict nearest.
 	Surge *SurgePolicy
+	// Batching is the optional route-aware batching (FEATURE_BATCHING, P5).
+	// nil — the default and the evaluator baseline — keeps strict nearest
+	// with the FIFO stop plan. When both are on, batching orders last.
+	Batching *BatchPolicy
 }
 
 func (s *Service) ttl() time.Duration {
@@ -344,6 +351,14 @@ func (s *Service) Dispatch(ctx context.Context, orderID uuid.UUID, generation in
 	if s.Surge != nil {
 		order, choice, surgeEv = s.Surge.rerank(ctx, oc, order)
 	}
+	var bchoice map[uuid.UUID]batchChoice
+	var batchEv map[string]any
+	if s.Batching != nil {
+		order, bchoice, batchEv = s.Batching.rerank(ctx, oc, orderID, order)
+		if n, ok := batchEv["rejected"].(int); ok && n > 0 {
+			counts[dom.ReasonRouteInfeasible] += n
+		}
+	}
 	for i, c := range order {
 		// Recheck freshness immediately before the short transaction.
 		smp, now, err := s.Locator.Samples(ctx, []uuid.UUID{c.RiderID})
@@ -369,9 +384,21 @@ func (s *Service) Dispatch(ctx context.Context, orderID uuid.UUID, generation in
 			}
 			evidence["surge"] = sv
 		}
+		var prop *Proposal
+		if batchEv != nil { // only with FEATURE_BATCHING: baseline evidence is unchanged
+			bv := make(map[string]any, len(batchEv)+2)
+			for k, v := range batchEv {
+				bv[k] = v
+			}
+			if ch, ok := bchoice[c.RiderID]; ok {
+				bv["baseline_rank"], bv["rider"] = ch.BaselineRank, ch.Ev
+				prop = ch.Proposal
+			}
+			evidence["batch"] = bv
+		}
 		res, err := s.Store.Reserve(ctx, ReserveInput{
 			OrderID: orderID, Generation: generation, RiderID: c.RiderID, Fallback: pol.Fallback, TTL: s.ttl(),
-			Evidence: evidence,
+			Evidence: evidence, Proposal: prop,
 		})
 		if err != nil {
 			return fmt.Errorf("reserve: %w", err)

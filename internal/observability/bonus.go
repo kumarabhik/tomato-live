@@ -111,3 +111,26 @@ func SetSurgeSnapshot(zones []SurgeZone, demand, free int, sk SurgeSkipped, at t
 	surgeSkipped.WithLabelValues("stale_position").Set(float64(sk.StalePosition))
 	surgeSnapshotAt.Set(float64(at.Unix()))
 }
+
+// Optional batching metrics (P5, ADR D38). Labels come from fixed sets.
+var (
+	batchPolicy = prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: ns, Name: "dispatch_batch_policy_total",
+		Help: "Batching ordering results per dispatch (reordered, unchanged, age_guard, degraded)."}, []string{"result"})
+	batchStage = prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: ns, Name: "batch_planner_total",
+		Help: "Batching planner stage results: matrix (osrm, heuristic, heuristic_fallback) and engine (exact, vroom, infeasible, fallback_error, fallback_timeout, fallback_invalid)."},
+		[]string{"stage", "result"})
+	batchStageSeconds = prometheus.NewHistogramVec(prometheus.HistogramOpts{Namespace: ns, Name: "batch_planner_seconds",
+		Help:    "Batching planner stage latency.",
+		Buckets: []float64{0.0001, 0.0005, 0.001, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1}}, []string{"stage"})
+)
+
+func init() { Registry.MustRegister(batchPolicy, batchStage, batchStageSeconds) }
+
+// DispatchBatchPolicy counts one batching ordering result.
+func DispatchBatchPolicy(result string) { batchPolicy.WithLabelValues(result).Inc() }
+
+// BatchPlanner records one planner stage result and its latency.
+func BatchPlanner(stage, result string, d time.Duration) {
+	batchStage.WithLabelValues(stage, result).Inc()
+	batchStageSeconds.WithLabelValues(stage).Observe(d.Seconds())
+}

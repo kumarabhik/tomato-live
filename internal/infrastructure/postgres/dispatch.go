@@ -146,6 +146,21 @@ func (s *DispatchStore) Reserve(ctx context.Context, in dispatch.ReserveInput) (
 			res = dispatch.ReserveResult{Outcome: dispatch.Unavailable, Reason: dom.ReasonIneligible}
 			return nil
 		}
+		if in.Proposal != nil {
+			// Optional batching: the proposal was planned on this rider's
+			// route at BaseRouteVersion outside any lock. Under the rider
+			// lock, a different version means another order's stops changed
+			// meanwhile: do not reserve on a stale plan (the job retries
+			// with a fresh plan; the rider is skipped for this attempt).
+			v, err := riderRouteVersion(ctx, tx, in.RiderID)
+			if err != nil {
+				return err
+			}
+			if v != in.Proposal.BaseRouteVersion {
+				res = dispatch.ReserveResult{Outcome: dispatch.Unavailable, Reason: dom.ReasonRouteChanged}
+				return nil
+			}
+		}
 		slot, ok, err := lockFreeSlot(ctx, tx, in.RiderID)
 		if err != nil {
 			return err
@@ -181,6 +196,11 @@ func (s *DispatchStore) Reserve(ctx context.Context, in dispatch.ReserveInput) (
 		payload["slot_no"], payload["expires_at"] = slot, expires.UTC().Format(time.RFC3339Nano)
 		if err := appendEvent(ctx, tx, in.OrderID, false, "offer_created", payload); err != nil {
 			return err
+		}
+		if in.Proposal != nil {
+			if err := insertProposal(ctx, tx, offerID, in.OrderID, in.RiderID, in.Proposal); err != nil {
+				return fmt.Errorf("insert proposal: %w", err)
+			}
 		}
 		oid, gen := in.OrderID, in.Generation
 		if _, err := jobs.Enqueue(ctx, tx, jobs.NewJob{DedupKey: "expire:" + offerID.String(), Type: jobs.TypeExpireOffer,
@@ -433,13 +453,21 @@ func (s *DispatchStore) Accept(ctx context.Context, riderID, offerID uuid.UUID) 
 				Scan(&pickup.Lat, &pickup.Lng, &dropoff.Lat, &dropoff.Lng); err != nil {
 				return err
 			}
-			if err := appendStops(ctx, tx, riderID, h.OrderID, lo.Claim.ID, pickup, dropoff); err != nil {
+			plan, err := placeAssignmentStops(ctx, tx, riderID, h.OrderID, lo.Claim.ID, offerID, pickup, dropoff)
+			if err != nil {
 				return err
 			}
 			if err := appendEvent(ctx, tx, h.OrderID, true, "assignment_confirmed", map[string]any{
 				"offer_id": offerID.String(), "assignment_id": lo.Claim.ID.String(), "rider_id": riderID.String(),
 				"attempt_no": lo.Attempt, "generation": lo.Generation}); err != nil {
 				return err
+			}
+			if plan.Outcome != "BASELINE" { // optional batching only: a non-public audit record
+				if err := appendEvent(ctx, tx, h.OrderID, false, "route_plan_decided", map[string]any{
+					"offer_id": offerID.String(), "outcome": plan.Outcome, "engine": plan.Engine,
+					"stops_before": plan.StopsBefore}); err != nil {
+					return err
+				}
 			}
 			res.Outcome = dispatch.AcceptNew
 		default:

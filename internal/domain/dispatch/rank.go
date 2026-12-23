@@ -24,6 +24,11 @@ const (
 	ReasonIneligible    Reason = "INELIGIBLE"     // disabled, other cohort, revoked for this order, not genuine (fallback)
 	ReasonCooldown      Reason = "COOLDOWN"       // tried for this order moments ago
 	ReasonContended     Reason = "CONTENDED"      // lost a lock/constraint race in the reservation transaction
+	// Optional batching only (FEATURE_BATCHING, P5): the rider's current
+	// route cannot absorb the order within its bounds, or the rider's route
+	// changed between planning and the reservation transaction.
+	ReasonRouteInfeasible Reason = "ROUTE_INFEASIBLE"
+	ReasonRouteChanged    Reason = "ROUTE_CHANGED"
 )
 
 // PresenceReason maps a presence rejection to its dispatch evidence bucket.

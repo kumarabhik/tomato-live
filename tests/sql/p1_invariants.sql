@@ -153,7 +153,16 @@ SELECT 'W04 riders with more than one unfinished RECONNECT wake (index cross-che
   GROUP BY rider_id HAVING count(*) > 1) x
 UNION ALL
 SELECT 'W05 finished wakes without an outcome reason', count(*) FROM wake_events
-  WHERE state IN ('CONSUMED','NO_ELIGIBLE_WORK','OBSOLETE','DEAD') AND outcome_reason IS NULL;
+  WHERE state IN ('CONSUMED','NO_ELIGIBLE_WORK','OBSOLETE','DEAD') AND outcome_reason IS NULL
+UNION ALL
+SELECT 'P5 route proposals whose order or rider differs from their offer', count(*) FROM route_proposals p
+  JOIN offers o ON o.id = p.offer_id WHERE p.order_id <> o.order_id OR p.rider_id <> o.rider_id
+UNION ALL
+SELECT 'P5 decided route proposals whose offer was never accepted', count(*) FROM route_proposals p
+  JOIN offers o ON o.id = p.offer_id WHERE p.outcome IS NOT NULL AND o.accepted_at IS NULL
+UNION ALL
+SELECT 'P5 accepted offers with an undecided route proposal', count(*) FROM route_proposals p
+  JOIN offers o ON o.id = p.offer_id WHERE p.outcome IS NULL AND o.accepted_at IS NOT NULL;
 
 \echo '== P1 population (context, not violations) =='
 SELECT 'offers' AS what, state, count(*) FROM offers GROUP BY state
@@ -162,4 +171,5 @@ UNION ALL SELECT 'wake_events', state || ':' || release_reason, count(*) FROM wa
 UNION ALL SELECT 'route_stops', CASE WHEN active THEN 'ACTIVE:' || type ELSE 'ENDED:' || end_reason END, count(*) FROM route_stops GROUP BY 2
 UNION ALL SELECT 'orders', status, count(*) FROM orders GROUP BY status
 UNION ALL SELECT 'dispatch_jobs', type || ':' || state, count(*) FROM dispatch_jobs WHERE type IN ('DISPATCH_ORDER','EXPIRE_OFFER') GROUP BY 2
+UNION ALL SELECT 'route_proposals', engine || ':' || coalesce(outcome, 'UNDECIDED'), count(*) FROM route_proposals GROUP BY 2
 ORDER BY 1, 2;

@@ -24,6 +24,7 @@ import (
 
 	"tomatolive/api"
 	"tomatolive/internal/application/auth"
+	"tomatolive/internal/application/batching"
 	"tomatolive/internal/application/dispatch"
 	"tomatolive/internal/application/eval"
 	"tomatolive/internal/application/location"
@@ -37,6 +38,7 @@ import (
 	"tomatolive/internal/application/tracking"
 	"tomatolive/internal/application/wake"
 	"tomatolive/internal/config"
+	"tomatolive/internal/domain/batch"
 	"tomatolive/internal/domain/eta"
 	"tomatolive/internal/domain/surge"
 	anthropicx "tomatolive/internal/infrastructure/anthropic"
@@ -44,6 +46,7 @@ import (
 	"tomatolive/internal/infrastructure/osrm"
 	"tomatolive/internal/infrastructure/postgres"
 	redisx "tomatolive/internal/infrastructure/redis"
+	"tomatolive/internal/infrastructure/vroom"
 	"tomatolive/internal/observability"
 	httpapi "tomatolive/internal/transport/http"
 	"tomatolive/internal/worker"
@@ -235,6 +238,25 @@ func services(cfg config.Config, pool *pgxpool.Pool, rdb *redis.Client, tokens *
 		sp.WindowM, sp.AgeGuard = cfg.SurgeWindowM, cfg.SurgeAgeGuard
 		dispSvc.Surge = &dispatch.SurgePolicy{Zones: surgeSvc, Workload: &postgres.DispatchStore{Pool: pool},
 			Params: sp, Resolution: cfg.SurgeResolution, Observe: observability.DispatchSurgePolicy}
+	}
+	if cfg.FeatureBatching {
+		// Optional route-aware batching (P5, ADR D38). Off = strict nearest
+		// with the FIFO stop plan. Matrix: self-hosted OSRM Table when
+		// configured, else the deterministic heuristic; engine: exact pure-Go
+		// enumeration, or VROOM with exact as validator and fallback.
+		bp := batch.DefaultParams()
+		bp.MaxDetour, bp.DetourFraction = cfg.BatchingMaxDetour, cfg.BatchingDetourFrac
+		planner := &batching.Policy{Params: bp, RoadFactor: cfg.RoadFactor, SpeedMPS: cfg.CitySpeedMPS,
+			SolveTimeout: cfg.BatchingSolverTimeout, Observe: observability.BatchPlanner}
+		if cfg.RoutingProvider == "osrm" {
+			planner.Matrix = &osrm.Client{BaseURL: cfg.OSRMURL, Timeout: cfg.OSRMTimeout}
+		}
+		if cfg.BatchingEngine == "vroom" {
+			planner.Engine = &vroom.Client{BaseURL: cfg.VROOMURL}
+		}
+		dispSvc.Batching = &dispatch.BatchPolicy{Reader: &postgres.DispatchStore{Pool: pool}, Planner: planner,
+			WindowM: cfg.BatchingWindowM, AgeGuard: cfg.BatchingAgeGuard, CustomerWeight: cfg.BatchingCustomerW,
+			PickupDwell: cfg.PickupDwell, DropoffDwell: cfg.DropoffDwell, Observe: observability.DispatchBatchPolicy}
 	}
 	return app{orders: orderSvc, payments: paySvc, refunder: refunder, location: locSvc, dispatch: dispSvc, locCache: loc,
 		wake: wakeSvc, recovery: recSvc, tracking: trackSvc, relay: relaySvc, support: supSvc, surge: surgeSvc}

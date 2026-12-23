@@ -103,6 +103,19 @@ type Config struct {
 	SurgeAlpha          float64
 	SurgeWindowM        float64
 	SurgeAgeGuard       time.Duration
+
+	// Optional route-aware batching (P5, ADR D38), default off; off wires
+	// nothing. BatchingEngine "exact" (pure Go enumeration) or "vroom" (a
+	// self-hosted VROOM via vroom-express; any failure falls back to exact).
+	FeatureBatching       bool
+	BatchingEngine        string
+	VROOMURL              string
+	BatchingSolverTimeout time.Duration
+	BatchingMaxDetour     time.Duration
+	BatchingDetourFrac    float64
+	BatchingWindowM       float64
+	BatchingAgeGuard      time.Duration
+	BatchingCustomerW     float64
 }
 
 // Load reads configuration from the process environment.
@@ -300,6 +313,35 @@ func LoadFrom(getenv func(string) string) (Config, error) {
 	}
 	c.SurgeAgeGuard = secs("SURGE_AGE_GUARD_SECONDS", 90, 1)
 
+	c.FeatureBatching = boolVar("FEATURE_BATCHING", false)
+	c.BatchingEngine = strings.ToLower(get("BATCHING_ENGINE", "exact"))
+	c.VROOMURL = strings.TrimSpace(get("VROOM_URL", ""))
+	switch c.BatchingEngine {
+	case "exact":
+	case "vroom":
+		if u, err := url.Parse(c.VROOMURL); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+			errs = append(errs, errors.New("VROOM_URL: required http(s) URL of a self-hosted vroom-express when BATCHING_ENGINE=vroom"))
+		}
+	default:
+		errs = append(errs, errors.New("BATCHING_ENGINE: one of exact, vroom"))
+	}
+	if ms, err := strconv.Atoi(get("BATCHING_SOLVER_TIMEOUT_MS", "250")); err != nil || ms < 10 || ms > 5000 {
+		errs = append(errs, errors.New("BATCHING_SOLVER_TIMEOUT_MS: integer 10..5000"))
+	} else {
+		c.BatchingSolverTimeout = time.Duration(ms) * time.Millisecond
+	}
+	c.BatchingMaxDetour = secs("BATCHING_MAX_DETOUR_SECONDS", 180, 1)
+	if c.BatchingDetourFrac = floatVar("BATCHING_DETOUR_FRACTION", 0.2); c.BatchingDetourFrac > 1 {
+		errs = append(errs, errors.New("BATCHING_DETOUR_FRACTION: must be in (0, 1]"))
+	}
+	if c.BatchingWindowM = floatVar("BATCHING_WINDOW_M", 2000); c.BatchingWindowM > 20000 {
+		errs = append(errs, errors.New("BATCHING_WINDOW_M: metres in (0, 20000]"))
+	}
+	c.BatchingAgeGuard = secs("BATCHING_AGE_GUARD_SECONDS", 90, 1)
+	if c.BatchingCustomerW = floatVar("BATCHING_CUSTOMER_WEIGHT", 0.5); c.BatchingCustomerW > 10 {
+		errs = append(errs, errors.New("BATCHING_CUSTOMER_WEIGHT: must be in (0, 10]"))
+	}
+
 	if c.DatabaseURL == "" {
 		errs = append(errs, errors.New("DATABASE_URL: required"))
 	}
@@ -331,8 +373,8 @@ func LoadFrom(getenv func(string) string) (Config, error) {
 
 // String renders non-secret configuration for startup logs.
 func (c Config) String() string {
-	return fmt.Sprintf("addr=%s metrics_addr=%s eval_mode=%t offer_ttl=%s rider_offline=%s revoke_grace=%s auto_cancel_unpaid=%t auto_cancel_unaccepted=%t cors_origins=%d jwt_issuer=%s jwt_audience=%s routing=%s support=%s feature_rate_limit=%t feature_surge=%t feature_surge_heatmap=%t surge_h3_res=%d secrets=redacted",
+	return fmt.Sprintf("addr=%s metrics_addr=%s eval_mode=%t offer_ttl=%s rider_offline=%s revoke_grace=%s auto_cancel_unpaid=%t auto_cancel_unaccepted=%t cors_origins=%d jwt_issuer=%s jwt_audience=%s routing=%s support=%s feature_rate_limit=%t feature_surge=%t feature_surge_heatmap=%t surge_h3_res=%d feature_batching=%t batching_engine=%s secrets=redacted",
 		c.HTTPAddr, c.MetricsAddr, c.EvalMode, c.OfferTTL, c.RiderOffline, c.OfflineRevokeGrace,
 		c.AutoCancelUnpaid, c.AutoCancelUnaccepted, len(c.CORSAllowedOrigins), c.JWTIssuer, c.JWTAudience, c.RoutingProvider, c.SupportProvider,
-		c.FeatureRateLimit, c.FeatureSurge, c.FeatureSurgeHeatmap, c.SurgeResolution)
+		c.FeatureRateLimit, c.FeatureSurge, c.FeatureSurgeHeatmap, c.SurgeResolution, c.FeatureBatching, c.BatchingEngine)
 }
