@@ -61,7 +61,7 @@ Header X-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256(secret, "<t>.<raw body>
 | A21 | Cancellation/idempotent HTTP | create same canonical key returns stored 201 body, status repeated returns 200 if authorized, same key diff payload 409 | evaluator may check ID not code; document |
 | A22 | Capacity/load | 100*2=200 simultaneously occupied slots, 300 orders need releases/backlog | with and without delivery runs |
 | A23 | Promise/ETA | configurable heuristic, stable promised_at, stop-aware second order, nullable unknown | no external routing dependency |
-| A24 | Bonus flags | baseline nearest / no bonuses forced in eval; expose working bonus separately; no C# etc dependency | rerun flags-off M suite |
+| A24 | Bonus flags | baseline nearest / no bonuses forced in eval; expose working bonus separately; no C# etc dependency. Batch 9: `FEATURE_BATCHING` (route-aware batching, ADR D38) defaults to `false` and must stay off for the evaluator; with it off no batching code runs and no VROOM/OSRM-table call is made | rerun flags-off M suite |
 | A25 | Deployment | repo after unlock, public TLS endpoint and docs, credentials separate, isolated eval DB/Redis; verify actual URL | P0 smoke |
 | A26 | Admin login | provision controlled admin via login/setup, no admin from hook; credentials not published in repo | walkthrough role |
 

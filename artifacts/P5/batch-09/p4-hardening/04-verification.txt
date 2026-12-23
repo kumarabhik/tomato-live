@@ -1,0 +1,18 @@
+# P4 hardening verification 2026-12-23T13:07:46Z base ec5a6e0+wip
+$ go test -count=1 -v -run TestLoginBcryptBound ./internal/application/auth
+--- PASS: TestLoginBcryptBound (0.30s)
+ok  	tomatolive/internal/application/auth	1.562s
+$ go test -count=1 -tags integration -v -run "Login|Auth|RateLimit|SharedEvaluatorIP" ./tests/integration/
+--- PASS: TestAdminProvisionAndLogin (2.87s)
+--- PASS: TestGetOrderAuthorization (0.79s)
+--- PASS: TestRateLimitGCRAOnRealRedis (0.23s)
+--- PASS: TestRateLimitIsGlobalAcrossInstancesUnderConcurrency (0.30s)
+--- PASS: TestRateLimitRedisOutageUsesBoundedFallbackThenRecovers (0.31s)
+--- PASS: TestSharedEvaluatorIPIsNotRateLimited (7.10s)
+--- PASS: TestRateLimitOnPreservesOrderPaymentDispatchFlow (1.47s)
+--- PASS: TestRateLimitColdBurstStaysBounded (1.17s)
+--- PASS: TestRateLimitFallbackDoesNotGrantFreshBurstAfterRedisUse (0.04s)
+--- PASS: TestTrackAuthorizationAndMultipleSubscribers (1.19s)
+--- PASS: TestTrackStreamEndsOnAuthorizationRevocation (1.93s)
+ok  	tomatolive/tests/integration	17.952s
+exit=0

@@ -1,0 +1,3 @@
+backend_sha=47f2269 image=sha256:7afd87ae0595
+smoke_exit=0
+batching_demo_exit=0

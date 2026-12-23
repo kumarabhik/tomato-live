@@ -178,7 +178,8 @@ func TestRateLimitRedisOutageUsesBoundedFallbackThenRecovers(t *testing.T) {
 		}
 	}
 	// Outage: the per-process fallback decides, and still limits (bounded,
-	// never an unlimited bypass): a fresh local bucket allows burst=3.
+	// never an unlimited bypass). Since batch 9 it continues from the last
+	// Redis state (1 of 3 tokens left) instead of a fresh burst of 3.
 	proxy.setDown(true)
 	var local, allowed int
 	for i := 0; i < 10; i++ {
@@ -190,8 +191,8 @@ func TestRateLimitRedisOutageUsesBoundedFallbackThenRecovers(t *testing.T) {
 			allowed++
 		}
 	}
-	if local != 10 || allowed != 3 {
-		t.Fatalf("outage: local=%d allowed=%d, want 10 local decisions and 3 allowed", local, allowed)
+	if local != 10 || allowed != 1 {
+		t.Fatalf("outage: local=%d allowed=%d, want 10 local decisions and 1 allowed (the token left in Redis)", local, allowed)
 	}
 	if l.LocalKeys() != 1 {
 		t.Fatalf("fallback keys %d", l.LocalKeys())
@@ -386,5 +387,38 @@ func TestRateLimitColdBurstStaysBounded(t *testing.T) {
 	time.Sleep(1100 * time.Millisecond)
 	if d := l.Allow(context.Background(), k, budget); d.Backend != "redis" {
 		t.Fatalf("still local after the burst: %+v", d)
+	}
+}
+
+// Batch 9 (P4 hardening): a key that exhausted its burst in Redis must not get
+// a fresh local burst when the breaker switches to the per-process fallback.
+// Before the fix the fallback started every key with a full bucket, so one
+// client in ONE process got burst (Redis) + burst (local).
+func TestRateLimitFallbackDoesNotGrantFreshBurstAfterRedisUse(t *testing.T) {
+	c, proxy := proxiedRedis(t)
+	l := redisx.NewRateLimiter(c, 1000)
+	l.Cooldown = time.Minute
+	b := ratelimit.Budget{Rate: 1, Period: time.Hour, Burst: 5}
+	k := rlKey(ratelimit.OfferPoll)
+	ctx := context.Background()
+	for i := 0; i < 5; i++ {
+		if d := l.Allow(ctx, k, b); !d.Allowed || d.Backend != "redis" {
+			t.Fatalf("healthy %d: %+v", i, d)
+		}
+	}
+	if d := l.Allow(ctx, k, b); d.Allowed {
+		t.Fatal("burst not exhausted in Redis")
+	}
+	proxy.setDown(true)
+	allowed := 0
+	for i := 0; i < 20; i++ {
+		d := l.Allow(ctx, k, b)
+		if d.Allowed {
+			allowed++
+		}
+	}
+	t.Logf("after a Redis-exhausted burst of %d, the local fallback admitted %d of 20 immediate requests", b.Burst, allowed)
+	if allowed != 0 {
+		t.Fatalf("fallback granted %d extra requests in a single process (want 0: the burst was already spent in Redis)", allowed)
 	}
 }

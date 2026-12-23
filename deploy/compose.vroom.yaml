@@ -1,0 +1,27 @@
+# Optional VROOM engine overlay (P5, ADR D38). Use with the base file:
+#   FEATURE_BATCHING=true BATCHING_ENGINE=vroom \
+#   docker compose -f deploy/compose.yaml -f deploy/compose.vroom.yaml --env-file deploy/.env up -d
+# Unmodified upstream VROOM v1.15.0 + vroom-express (BSD-2-Clause), digest
+# pinned. Reachable only on the compose network (no published port). The
+# worker calls it outside every database transaction; any failure falls back
+# to the in-process exact planner. Not part of the production compose file.
+services:
+  # Both processes validate the same configuration (BATCHING_ENGINE=vroom
+  # requires VROOM_URL); only the worker dispatches and calls the engine.
+  api:
+    environment:
+      VROOM_URL: http://vroom:3000
+  worker:
+    environment:
+      VROOM_URL: http://vroom:3000
+    depends_on:
+      vroom:
+        condition: service_started
+  vroom:
+    image: ghcr.io/vroom-project/vroom-docker:v1.15.0@sha256:247d5683d6745c755d718a156d16b16aac80baccc276a003a68b986c13883b08
+    # Upstream defaults (vroom-express config in the image). Requests carry
+    # custom duration/distance matrices, so no routing engine is contacted.
+    deploy:
+      resources:
+        limits: {cpus: "1", memory: 256M}
+    restart: unless-stopped

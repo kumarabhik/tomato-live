@@ -4,11 +4,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"runtime"
 	"strings"
 	"time"
 
 	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
+
+	"tomatolive/internal/application/apperr"
 )
 
 // Principal is the authenticated caller of a request.
@@ -55,6 +58,15 @@ const bcryptCost = 12
 
 // dummyHash equalises login timing for unknown usernames.
 var dummyHash, _ = bcrypt.GenerateFromPassword([]byte("tomato-live-dummy-password"), bcryptCost)
+
+// bcryptSlots bounds concurrent password comparisons to GOMAXPROCS-1 (at
+// least 1). Measured in batch 9 (artifacts/P5/batch-09/p4-hardening): with 2
+// CPUs, 60 concurrent failed logins delayed an unrelated short task by p99
+// 36 ms unbounded (and with a bound of 2) but < 1 ms with a bound of 1.
+var bcryptSlots = make(chan struct{}, max(1, runtime.GOMAXPROCS(0)-1))
+
+// ErrLoginBusy: the login waited for a bcrypt slot until its request ended.
+var ErrLoginBusy = apperr.New(apperr.KindUnavailable, "LOGIN_BUSY", "Too many concurrent logins; retry shortly.")
 
 // Service resolves principals and performs login and provisioning.
 type Service struct {
@@ -128,7 +140,17 @@ func (s *Service) Login(ctx context.Context, username, password string) (LoginRe
 	if err == nil && a.PasswordHash != "" {
 		hash = []byte(a.PasswordHash)
 	}
+	// Bounded bcrypt (batch 9 P4 hardening, ADR D39): at most
+	// GOMAXPROCS-1 comparisons run at once, so a login flood cannot occupy
+	// every CPU and starve location pings, dispatch and the rate limiter's
+	// Redis deadline. A waiting login that outlives its request gets 503.
+	select {
+	case bcryptSlots <- struct{}{}:
+	case <-ctx.Done():
+		return LoginResult{}, ErrLoginBusy
+	}
 	cmpErr := bcrypt.CompareHashAndPassword(hash, []byte(password))
+	<-bcryptSlots
 	if err != nil || a.PasswordHash == "" || cmpErr != nil || !a.Enabled {
 		return LoginResult{}, ErrBadCredentials
 	}

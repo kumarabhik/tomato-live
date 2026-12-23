@@ -498,3 +498,71 @@ Status: accepted. Every item below is either additive (observability, tooling) o
   - Local smoke: 124/124.
 - **Not verified:** rendering in a real browser. No browser automation was available in this environment, so the DOM wiring in `app.mjs` is syntax-checked and exercised only through its modules.
 
+
+### D38: Batch 9 — optional route-aware two-order batching with an optional VROOM engine (P5-01 … P5-03, P5-05)
+
+- **Status:** ACCEPTED, behind a flag (`FEATURE_BATCHING=false` by default and in the evaluator baseline, A25). Local verification only; the public demonstration is BLOCKED with the deployment.
+- **Affected design:** §P5 batching; invariants I01–I18 unchanged. A new table `route_proposals` (migration `0009_batching.sql`, additive, `IF NOT EXISTS`) stores proposals and their outcome, audit only. The authoritative state is still `slot_claims`, `offers` and the rider-owned `route_stops`.
+- **Components:**
+  - `internal/domain/batch`: pure planner.
+    - Enumerates every precedence-feasible sequence up to 6 stops (6 sequences for two orders, 90 for three). Above that, insertion only.
+    - Loaded capacity is checked at every step: pickup does not release capacity.
+    - Completed stops are never planned.
+    - The objective is route time + 0.25 × food wait + 2 × lateness, with a deterministic lexicographic tie-break.
+  - **Bounds (reasons `ErrDetour`, `ErrPromise`, `ErrNewLate`):**
+    - An existing order may move later by at most min(`BATCHING_MAX_DETOUR_SECONDS`=180, `BATCHING_DETOUR_FRACTION`=0.2 × its remaining planned time).
+    - An existing order is never pushed past max(its promise, its baseline arrival).
+    - The new order must arrive by max(its promise, direct service + max detour).
+  - `internal/application/batching.Policy`:
+    - Builds the matrix: OSRM `/table` when `ROUTING_PROVIDER=osrm`, otherwise the heuristic; OSRM errors fall back to the heuristic.
+    - Runs the engine: exact (default) or VROOM (`BATCHING_ENGINE=vroom`, `VROOM_URL`, `BATCHING_SOLVER_TIMEOUT_MS`=250).
+    - If VROOM is down, times out, or returns invalid output (wrong stop set, precedence, capacity or bounds as re-checked by `domain/batch`), the exact planner runs instead. A VROOM "unassigned" result is treated as infeasible.
+  - `internal/application/dispatch.BatchPolicy` runs after the baseline ranking and surge:
+    - It considers riders within `BATCHING_WINDOW_M`=2000 of the nearest, at most 8.
+    - It plans the order into each rider's current route and ranks by marginal route seconds + `BATCHING_CUSTOMER_WEIGHT`=0.5 × the new order's planned delivery seconds. Untried riders stay ahead of tried ones.
+    - Riders whose route cannot absorb the order are dropped for this attempt (`ROUTE_INFEASIBLE` in the skip counts).
+    - Orders older than `BATCHING_AGE_GUARD_SECONDS`=90 since READY use strict nearest + FIFO (starvation guard).
+    - Every failure returns the baseline ranking ("degraded"). The optional policy never blocks a dispatch.
+- **Deviation from the design text (evidence-driven):**
+  - **What the design says:** design §P5-02 says to lock all affected orders in sorted order before applying a plan.
+  - **What we do instead:** a `riders.route_version` fence.
+    - The proposal stores `base_route_version`.
+    - Reserve refuses a proposal whose version is stale (`ROUTE_CHANGED`, no slot taken).
+    - Accept applies the proposal only if the version still matches under the rider lock. Otherwise it appends the baseline FIFO stops (`STALE_FIFO`).
+    - A malformed or no-longer-valid proposal also becomes `INVALID_FIFO`.
+  - **Why this is sufficient:** every mutation of a rider's stops already happens under that rider's row lock and bumps `route_version`. This covers pickup, delivery, cancel `releaseOrderClaims`, revoke and accept. A stale proposal therefore can never overwrite a newer plan.
+  - **Why the design's form was rejected:** taking other orders' locks after the rider lock would violate the universal lock order (§3.2, "never acquire another order after rider lock"). Taking them before it would require knowing the plan before reading it.
+  - **Regression tests:** `TestBatchingStaleProposalAtAcceptUsesFIFO`, `TestBatchingCancelBeforeAcceptUsesFIFO`, `TestBatchingStaleProposalAtReserveIsRefused`, `TestBatchingAcceptRacesPickup` (6 barrier rounds; outcomes APPLIED 4, STALE_FIFO 2, invariants clean).
+- **No network under locks:** OSRM and VROOM are called only in the unlocked ranking step. Reserve and accept read the stored proposal JSON only.
+- **Privacy:** offer evidence and `route_plan_decided` (a non-public event) carry stop kinds only (`this_PICKUP`, `other_DROPOFF`). No other customer's coordinates are exposed. SSE exposes `stops_before` and the recomputed ETA (`TestBatchingSSEReflectsRouteChange`).
+- **Default engine choice:** exact.
+  - On 200 seeded problems VROOM agreed on feasibility 200/200 and was never shorter in duration with a better objective. Its p50 is about 41–54 ms (1 CPU) against under 1 ms for exact.
+  - In the offline benchmark it produced per-order results identical to exact.
+  - VROOM is kept as an optional engine for larger plans.
+- **Measured effect (offline, synthetic; `artifacts/P5/batch-09/benchmark/`):**
+  - dense: mean click-to-door −11% versus nearest + FIFO.
+  - sparse: −15% (p95 −28%).
+  - **Saturated: neutral to slightly worse** (p95 +1.6 min, max assignment wait +459 s).
+  - No live A/B claim is made: the HTTP simulator uses a fixed delivery duration.
+- **Other tests:** `internal/domain/batch` (determinism and optimality on 300 random cases, capacity, detour, promise); `internal/application/batching` (fallbacks); `internal/infrastructure/vroom` (mapping, failures, the real-engine agreement test); and `tests/integration/batching_test.go`, 13 tests on real PostgreSQL and Redis covering the flag off, compatible batching, excessive detour, age guard, third-order capacity, solver unavailable, real VROOM and duplicate jobs.
+- **P5-04 (backlog matching):** not implemented; benchmark and documented future work (see `docs/RESEARCH_REFERENCES.md`).
+
+### D39: Batch 9 — targeted P4 hardening (rate-limit fallback seeding, bounded bcrypt)
+
+- **Status:** ACCEPTED (local verification).
+- **Defect 1 (reproduced):** the per-process fallback limiter started every key with a fresh full burst.
+  - A client that had already exhausted its budget in Redis got a second full burst as soon as Redis failed.
+  - Repro `artifacts/P5/batch-09/p4-hardening/01-repro-before-fix.txt`: 5 of 20 admitted after a Redis-exhausted burst of 5.
+  - **Fix:** each Redis decision seeds the local entry with Redis's `Remaining` and time. The local limiter is rebuilt from that seed, so the fallback continues the same budget (0 of 20 admitted, `02-after-fix.txt`).
+  - The existing outage test's expectation tightened from 3 to 1 local admissions, which is the remaining budget.
+  - **Regression:** `TestRateLimitFallbackDoesNotGrantFreshBurstAfterRedisUse`.
+  - The fallback is still per-process and not global (D35).
+- **Defect 2 (measured):** unbounded concurrent bcrypt.
+  - On 2 CPUs, 60 concurrent failed logins delayed an unrelated short task by p99 36 ms. That was enough to miss the rate limiter's 50 ms Redis deadline (D35 observation).
+  - **Fix:** at most GOMAXPROCS−1 (minimum 1) comparisons run at once. A login still waiting when its request context ends returns 503 `LOGIN_BUSY`, never a credential verdict.
+  - Probe `03-bcrypt-probe.txt`: bound 1 gives p99 under 1 ms for the unrelated task. The login burst takes 15.6 s instead of 8.2 s on 2 CPUs.
+  - **Cost:** login throughput halves on a 2-CPU host, and unknown usernames still pay one comparison.
+  - The evaluator uses hook-issued tokens, not login.
+  - **Regression:** `TestLoginBcryptBound`.
+  - The probe was measured on the Windows host, not in the Linux container.
+- **Not changed:** GPS limiter latency (D35: location p50 29–36 → 99–127 ms with `FEATURE_RATE_LIMIT=true`). It was measured under scenario-B load (batch 8) and is the cost of one extra Redis script call per budgeted ping while the API is CPU-bound. No functional defect was reproduced and no low-risk fix was demonstrated, so nothing was changed. The flag stays off in the evaluator baseline.

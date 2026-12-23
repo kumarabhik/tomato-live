@@ -1,0 +1,32 @@
+# sha=47f2269 EVAL_MODE=true docker compose -f deploy/compose.yaml --env-file deploy/.env up -d --build --wait  (no -v; flags off)
+ Container tomato-worker-1 Recreated 
+ Container tomato-postgres-1 Waiting 
+ Container tomato-postgres-1 Healthy 
+ Container tomato-migrate-1 Starting 
+ Container tomato-migrate-1 Started 
+ Container tomato-migrate-1 Waiting 
+ Container tomato-redis-1 Waiting 
+ Container tomato-migrate-1 Waiting 
+ Container tomato-redis-1 Healthy 
+ Container tomato-migrate-1 Exited 
+ Container tomato-api-1 Starting 
+ Container tomato-migrate-1 Exited 
+ Container tomato-worker-1 Starting 
+ Container tomato-worker-1 Started 
+ Container tomato-api-1 Started 
+ Container tomato-api-1 Waiting 
+ Container tomato-worker-1 Waiting 
+ Container tomato-postgres-1 Waiting 
+ Container tomato-redis-1 Waiting 
+ Container tomato-migrate-1 Waiting 
+ Container tomato-postgres-1 Healthy 
+ Container tomato-worker-1 Healthy 
+ Container tomato-redis-1 Healthy 
+ Container tomato-migrate-1 Exited 
+ Container tomato-api-1 Healthy 
+exit=0
+# migrate log
+migrations applied: [9]
+# image sha256:7afd87ae0595
+# effective config
+"config":"addr=:8080 metrics_addr=:9090 eval_mode=true offer_ttl=30s rider_offline=1m0s revoke_grace=10m0s auto_cancel_unpaid=false auto_cancel_unaccepted=false cors_origins=0 jwt_issuer=tomato-live jwt_audience=tomato-live-api routing=none support=none feature_rate_limit=false feature_surge=false feature_surge_heatmap=false surge_h3_res=8 feature_batching=false batching_engine=exact secrets=redacted"

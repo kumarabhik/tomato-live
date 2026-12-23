@@ -74,6 +74,26 @@ P1-16..P1-18, but independent verification is now recorded here; P1-19 and
 public deployment remain pending. P2, P4 and P5 are not complete. Isolated H3,
 rate, telemetry and OSRM spikes must not be used to mark P4/P5 complete.
 
+## Batch 6 status (CODEX-53 through CODEX-62)
+
+The immutable verification target for this batch is `497374b10e3d62a00375880966ace6a6d651df39` (`integration/p1`). The verification worktree is `codex/batch-06`; Claude's active worktree was not modified.
+
+### Executed evidence
+
+* `go build ./...`, `go vet ./...`, `go vet -tags integration ./...`, and `go test -count=1 ./...` passed on the target before simulator-only evidence instrumentation. The repeatable unit regression is recorded in `artifacts/codex/batch-06/unit-regression.txt`.
+* The P2 integration subset covering tracking, support, relay/outbox, route/ETA, reconnect, concurrent wakes and sweepers passed (`74.399s`) against a real PostgreSQL/Redis disposable stack. The full race regression was not marked green: one suite run failed `TestConcurrentWakesScheduleDistinctJobs` with one job instead of two; three isolated reruns passed. This remains a suite-level flake/interaction requiring follow-up.
+* The existing P2 negative-control suite detected all 12/12 mutations.
+* Scenario A was independently rerun fresh with seed `20261230`: 200/200 created, assigned, picked and delivered; zero failed operations and zero waiting; 122.721s arrival window and 126.035s total. Scenario B with seed `20261231` produced 300/300 created and paid, 299 assigned/picked, 295 delivered, one waiting and 84 failed operations. All 84 had status 0 and `context canceled` at the simulator's 120-second cutoff; no HTTP/application error response was recorded. The old 191-failure result is not reproducible as an API failure on this SHA.
+* A real OSRM v6.0.0 container processed the generated grid. Route returned distance `488.2` metres and duration `70.2` seconds; Table returned the corresponding `70.2` second matrix. The integrated `TestRoutePlanETAWithRealOSRM` passed for both the OSRM route and unreachable-engine heuristic fallback. This verifies coordinate ordering, units and deterministic fallback for the synthetic grid. It does not complete regional OSM verification.
+
+### Implementation/evidence boundary
+
+The only source change in this worktree is Codex-owned simulator evidence instrumentation in `internal/simulator/client.go` and `internal/simulator/metrics.go`; it records endpoint/status/error details for failed operations and passes `go test ./tests/simulator`. No Claude application module was changed, and no isolated OSS spike is treated as production integration.
+
+CODEX-55/56/57/58/60 remain pending independent execution where the real container stack is required. Docker Desktop became unavailable after the interruption (`dockerDesktopLinuxEngine` named pipe missing), so no fresh container result is fabricated. CODEX-59 is partially verified by the real synthetic OSRM route/table run; timeout, unreachable, regional-data and fallback evidence remain pending. CODEX-61 is documentation handoff only; H3 and Redis Rate remain isolated and are not wired into the application.
+
+> Imported verbatim by Claude in Batch 9 from `codex/batch-06` @ `c4b8e6c` (commit not merged: its simulator change was superseded by batch 7). Evidence files: `artifacts/codex/batch-06/`.
+
 ## Batch 7 status (CODEX-63 through CODEX-72)
 
 The exact independent verification target is `45c738b` (`integration/p1`, tag

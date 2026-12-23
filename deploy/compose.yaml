@@ -25,6 +25,12 @@ x-app-env: &app-env
   FEATURE_SURGE_HEATMAP: ${FEATURE_SURGE_HEATMAP:-}
   SURGE_H3_RESOLUTION: ${SURGE_H3_RESOLUTION:-}
   SURGE_INTERVAL_SECONDS: ${SURGE_INTERVAL_SECONDS:-}
+  # Optional P5 route-aware batching (ADR D38), off by default and in eval.
+  # BATCHING_ENGINE=vroom needs VROOM_URL (see deploy/compose.vroom.yaml).
+  FEATURE_BATCHING: ${FEATURE_BATCHING:-false}
+  BATCHING_ENGINE: ${BATCHING_ENGINE:-}
+  VROOM_URL: ${VROOM_URL:-}
+  BATCHING_SOLVER_TIMEOUT_MS: ${BATCHING_SOLVER_TIMEOUT_MS:-}
 
 services:
   postgres:

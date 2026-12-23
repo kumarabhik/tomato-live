@@ -1,0 +1,5 @@
+=== RUN   TestRealVROOMAgreesWithExactPlanner
+    client_test.go:173: VROOM v1.15.0 vs exact on 200 random problems: both feasible 143 (equal duration 138, VROOM longer 0, VROOM shorter but worse objective 5), both infeasible 57, exact-only feasible 0, VROOM-only 0; latency p50 41.0369ms p95 96.0108ms max 133.7229ms
+--- PASS: TestRealVROOMAgreesWithExactPlanner (9.14s)
+PASS
+ok  	tomatolive/internal/infrastructure/vroom	11.606s

@@ -1,0 +1,1 @@
+api: VROOM_URL missing -> config validation exit (overlay set it on worker only)
