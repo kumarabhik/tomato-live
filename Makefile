@@ -7,7 +7,7 @@ TEST_DATABASE_URL ?= postgres://tomato:$(shell grep -E '^POSTGRES_PASSWORD=' dep
 TEST_REDIS_URL    ?= redis://127.0.0.1:$(REDIS_PORT)/1
 export TEST_DATABASE_URL TEST_REDIS_URL
 
-.PHONY: build test integration race concurrency lint fmt-check vet image up deps down migrate smoke invariants
+.PHONY: build test integration race concurrency lint fmt-check vet image up deps down migrate smoke invariants web-test web-e2e
 
 build:
 	CGO_ENABLED=0 go build -trimpath -o bin/tomato ./cmd/tomato
@@ -61,3 +61,11 @@ migrate:
 
 down:
 	$(COMPOSE) down
+
+# Tracker page (internal/transport/http/web): JS unit tests (Node >= 20).
+web-test:
+	node --test tests/web/tracker.test.mjs
+
+# Tracker client against the running local stack (real order lifecycle).
+web-e2e:
+	WEBHOOK_SECRET="$$(grep '^PAYMENT_WEBHOOK_SECRET=' deploy/.env | cut -d= -f2- | tr -d '\r')" node tests/web/e2e_tracker.mjs http://127.0.0.1:8080

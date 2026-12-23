@@ -122,6 +122,16 @@ curl -s -X POST localhost:8080/api/support/ask -H "Authorization: Bearer $CUSTOM
 - **ETA.** Deterministic: distance × road factor at the configured speed through every remaining stop of the rider's plan, plus pickup and dropoff service times. With no reliable recent position (older than 60 s, offline, or Redis unavailable) the ETA is `null` with a reason; it is never guessed. `promised_at` never changes. An optional self-hosted OSRM engine can supply road-aware legs (`ROUTING_PROVIDER=osrm`), with the heuristic as the fallback.
 - **Support.** The server resolves and authorizes the order first; the read-only tools cannot select another order. Answers are built from tool results by fixed templates. They state what is known as of a timestamp, reject false premises ("I have no information about any accident and cannot confirm one."), and never invent traffic, weather or accidents. `mode` says whether an optional model provider (`SUPPORT_PROVIDER=anthropic`) chose the intent, or the deterministic path answered (`deterministic`, or `deterministic_fallback` with `fallback_reason`).
 
+### Order tracker page (optional)
+
+Open `http://127.0.0.1:8080/track`, or `/track#order=<order-id>` to prefill the order. Paste the order ID and the bearer token of the order's customer or an admin; operators can also sign in on the page.
+
+- **What it shows:** the order's progress, total, payment status and promised time. While a rider is assigned it adds the rider's latest position (marked stale when old), and the ETA with its range, method and confidence. When there is no reliable estimate, it shows the server's reason instead of guessing.
+- **Data source:** only the real API. It reads `GET /api/orders/{id}` once, then follows the SSE stream `GET /api/orders/{id}/track`. It reconnects with backoff and `Last-Event-ID` (missed versions are replayed), and stops after DELIVERED/CANCELLED or when the token expires or is revoked.
+- **Token handling:** the token is kept in the tab's memory and sent only in the `Authorization` header. It is never put in the URL, storage or cookies. The page uses `fetch` streaming because `EventSource` cannot send that header.
+- **Implementation:** plain HTML/CSS/JS modules embedded in the binary (`internal/transport/http/web/`), served same-origin with a strict CSP (no inline code, no third-party origins). The position view is schematic, straight-line coordinates and not a road map.
+- **Tests:** `node --test tests/web/tracker.test.mjs` (parser and state rules). `WEBHOOK_SECRET=… node tests/web/e2e_tracker.mjs http://127.0.0.1:8080` drives a real order end to end with the page's modules (`make web-test` / `make web-e2e`).
+
 ### Admin (operator-provisioned, never via HTTP)
 
 ```sh

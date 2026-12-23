@@ -1,0 +1,10 @@
+T1 inline script in the page: DETECTED
+T2 token persisted in localStorage: DETECTED
+T3 CSP allows inline scripts: DETECTED
+T4 asset allowlist bypassed: DETECTED
+T5 older order_status overwrites newer: DETECTED
+T6 stale frame keeps the old ETA: DETECTED
+T7 reconnect after token expiry: DETECTED
+T8 parser mishandles CRLF split across chunks: NOT DETECTED
+
+negative control: 7/8 detected

@@ -1,0 +1,32 @@
+# node tests/web/e2e_tracker.mjs http://127.0.0.1:8080 (dev stack, image built from 9bcf39a + working tree)
+PASS GET /track serves the page
+PASS page CSP is same-origin only
+PASS GET /track/app.mjs
+PASS GET /track/sse.mjs
+PASS GET /track/state.mjs
+PASS GET /track/style.css
+PASS eval actors created -> 201
+PASS order created -> 201
+PASS order paid
+PASS restaurant accepts
+PASS stream without a token is refused -> 401
+PASS stream with the rider's token is refused -> 403
+PASS stream opens as text/event-stream
+PASS first frame is the canonical order_status
+PASS restaurant marks READY
+PASS rider receives the offer
+PASS rider accepts -> 200
+PASS tracker shows the assigned rider's position
+PASS tracker received an ETA (or an explicit stale reason)
+PASS rider picks up
+PASS tracker shows PICKED_UP
+PASS Last-Event-ID reconnect replays missed versions -> 3 replayed after v3
+PASS rider delivers
+PASS tracker shows DELIVERED
+PASS server closed the stream after delivery
+PASS tracker will not reconnect after delivery
+PASS order_status versions strictly increase -> 3,5,6,7
+PASS statuses seen in order -> ACCEPTED>READY>PICKED_UP>DELIVERED
+frames by event: {"order_status":4,"eta_update":9,"rider_location":7,"tracking_stale":1}
+# tracker e2e done: passed=28 failed=0
+exit=0

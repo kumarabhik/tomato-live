@@ -117,6 +117,9 @@ func New(d Deps) (http.Handler, *Server) {
 	s.handle("GET", "/health/ready", true, s.ready)
 	s.handle("GET", "/docs", true, s.docs)
 	s.handle("GET", "/openapi.json", true, s.openapiJSON)
+	// Optional customer tracker page (static, same origin; P2-09).
+	s.handle("GET", "/track", true, s.trackerPage)
+	s.handle("GET", "/track/{file}", true, s.trackerAsset)
 	s.handle("POST", "/api/auth/login", true, rl(ratelimit.Login, s.login))
 	if d.EvalMode && d.Eval != nil {
 		// Registered only in EVAL_MODE; otherwise the path is an ordinary 404.

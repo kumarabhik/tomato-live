@@ -482,3 +482,19 @@ Status: accepted. Every item below is either additive (observability, tooling) o
   - The smoke now edits the first signature character.
   - Possible hardening, not done here (an auth change outside P4): parse JWTs with strict base64 decoding (`jwt.WithStrictDecoding()`).
 
+### D37: Minimal customer tracker page (P2-09 optional item)
+
+- **Status:** ACCEPTED (local verification; public URL BLOCKED with the deployment). The user asked for it explicitly on 2026-12-23, after batch 8.
+- **Affected design:** AGENTS.md §4 "optional web uses plain JS/HTML/CSS, accessible status/ETA, actual API; no fake tracking". No invariant, API contract or data change: two read-only static routes, `GET /track` and `GET /track/{file}` (a fixed allowlist).
+- **Decisions:**
+  1. **Static files embedded in the binary** and served same-origin. No build step, framework or CDN, so the CSP can be `default-src 'none'` with `'self'` for scripts, styles and fetches, and `form-action 'none'`. If the script ever failed to load, the form still could not submit the token in a URL.
+  2. **`fetch` streaming instead of `EventSource`.** The tracking endpoint authenticates with a bearer header only (query tokens are refused by design), and `EventSource` cannot set headers. A small WHATWG-compatible parser handles any chunking and CRLF.
+  3. **Token handling:** kept in module memory only (no storage, cookie or URL), sent only to this origin's API. Rendering uses `textContent` and SVG DOM only, with no HTML strings.
+  4. **The client follows the server contract:** versions are monotone; `Last-Event-ID` is sent on reconnect; an old assignment's position is never shown after reassignment; `tracking_stale` clears the ETA and its reason is shown. There is no reconnect after a terminal status or after `stream_end` for token expiry or revocation.
+- **Verification (`artifacts/P2/tracker/`):**
+  - Go tests: CSP and headers, allowlist and traversal, every referenced asset served, no inline code; the shipped JS has no storage, HTML sinks or token-in-URL.
+  - JS unit tests: 10/10.
+  - End-to-end: 28/28 against the real stack, using the page's own modules over a full order lifecycle, with auth refusals and Last-Event-ID replay.
+  - Local smoke: 124/124.
+- **Not verified:** rendering in a real browser. No browser automation was available in this environment, so the DOM wiring in `app.mjs` is syntax-checked and exercised only through its modules.
+

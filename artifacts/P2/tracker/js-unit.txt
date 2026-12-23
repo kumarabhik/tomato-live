@@ -1,0 +1,20 @@
+# node v24.5.0 --test tests/web/tracker.test.mjs
+✔ parses the server's frame format with ids, events and comments (3.921ms)
+✔ is independent of chunk boundaries, including CRLF split across chunks (2.2616ms)
+✔ an incomplete trailing event is not dispatched (0.6266ms)
+✔ order_status versions are monotone: older or equal versions never overwrite (1.5059ms)
+✔ tracking_stale clears the ETA (unknown, never guessed) and eta_update clears stale (2.1873ms)
+✔ a position for another assignment is ignored, and reassignment drops the old position (0.9597ms)
+✔ terminal statuses stop reconnecting and clear the ETA (1.4112ms)
+✔ stream_end: reconnect after server shutdown, not after token expiry or revocation (1.0293ms)
+✔ unreadable or unknown frames are logged and ignored; the log is bounded (1.4046ms)
+✔ progress steps and age text (1.0367ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 263.3034
+exit=0

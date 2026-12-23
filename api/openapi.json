@@ -42,6 +42,10 @@
     {
       "name": "admin",
       "description": "Operator views (admin role)."
+    },
+    {
+      "name": "web",
+      "description": "Optional customer tracker page (static, same origin)."
     }
   ],
   "paths": {
@@ -149,6 +153,102 @@
               "application/json": {
                 "schema": {
                   "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/track": {
+      "get": {
+        "tags": [
+          "web"
+        ],
+        "operationId": "trackerPage",
+        "summary": "Minimal order tracker page (HTML)",
+        "description": "Plain HTML/CSS/JS page that tracks one order from the real API: it reads GET /api/orders/{id} and the SSE stream GET /api/orders/{id}/track with a bearer token typed by the user, kept in memory only and sent only in the Authorization header. Nothing is simulated. Operators may obtain a token through POST /api/auth/login on the same page.",
+        "x-ticket": "P2-09",
+        "x-implementation-status": "implemented",
+        "responses": {
+          "200": {
+            "description": "HTML page",
+            "headers": {
+              "Content-Security-Policy": {
+                "description": "Same-origin only: no inline script or style, no third-party origins, no framing.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/track/{file}": {
+      "get": {
+        "tags": [
+          "web"
+        ],
+        "operationId": "trackerAsset",
+        "summary": "Tracker page asset (fixed allowlist)",
+        "x-ticket": "P2-09",
+        "x-implementation-status": "implemented",
+        "parameters": [
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "app.mjs",
+                "sse.mjs",
+                "state.mjs",
+                "style.css"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JavaScript module or stylesheet",
+            "headers": {
+              "Content-Security-Policy": {
+                "description": "Same-origin only: no inline script or style, no third-party origins, no framing.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/javascript": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/css": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not one of the tracker's files",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
             }
