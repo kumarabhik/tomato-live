@@ -545,3 +545,40 @@ func TestTrackServerShutdownEndsStreams(t *testing.T) {
 	c.closed(t, 2*time.Second)
 	waitZeroStreams(t, s)
 }
+
+// P2 gap (batch 7): revoking access while a stream is open ends it with
+// stream_end AUTHORIZATION_REVOKED at the next refresh (within Reconcile),
+// not at token expiry; a reconnect with the same token is refused. Covers
+// both revocation paths: actor disabled and token-version bump.
+func TestTrackStreamEndsOnAuthorizationRevocation(t *testing.T) {
+	s := newStack(t, stackOpts{})
+	for _, tc := range []struct {
+		name, sql string
+	}{
+		{"actor disabled", `UPDATE actors SET enabled = false WHERE id = $1`},
+		{"token version bumped", `UPDATE actors SET token_version = token_version + 1 WHERE id = $1`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			w := newWorld(t, s)
+			id := s.readyOrder(t, w)
+			c := s.openTrack(t, w.Customer.Token, id, "")
+			c.next(t, "order_status", 3*time.Second)
+			if _, err := s.pool.Exec(context.Background(), tc.sql, w.Customer.ID); err != nil {
+				t.Fatal(err)
+			}
+			revokedAt := time.Now()
+			end := decode(t, c.next(t, "stream_end", 3*time.Second))
+			if end["reason"] != "AUTHORIZATION_REVOKED" {
+				t.Fatalf("stream_end %v", end)
+			}
+			if took := time.Since(revokedAt); took > 2*testTrack.Reconcile+time.Second {
+				t.Fatalf("revocation took %s (reconcile %s)", took, testTrack.Reconcile)
+			}
+			c.closed(t, 2*time.Second)
+			if r := s.openTrack(t, w.Customer.Token, id, ""); r.status != 401 {
+				t.Fatalf("revoked token reconnect: %d", r.status)
+			}
+			waitZeroStreams(t, s)
+		})
+	}
+}

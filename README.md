@@ -117,7 +117,7 @@ curl -s -X POST localhost:8080/api/support/ask -H "Authorization: Bearer $CUSTOM
 #     "evidence":[…],"tool_calls":[{"name":"get_order","caller":"server","outcome":"ok",…},…],"mode":"deterministic",…}
 ```
 
-- **Stream frames.** The first frame is always the canonical `order_status`; its `id` is the public order version. `rider_location`, `eta_update` and `tracking_stale` have no id and are sent only when they change. A `: keepalive` comment arrives every 15 s. The stream ends after `DELIVERED`/`CANCELLED`, on token expiry or on server shutdown (`stream_end`). Limits: 20 streams per actor, 2000 per process (`429 TOO_MANY_STREAMS`).
+- **Stream frames.** The first frame is always the canonical `order_status`; its `id` is the public order version. `rider_location`, `eta_update` and `tracking_stale` have no id and are sent only when they change. A `: keepalive` comment arrives every 15 s. The stream ends after `DELIVERED`/`CANCELLED`, on token expiry, on server shutdown, or when the actor is disabled or its tokens are revoked (`stream_end` with reason `AUTHORIZATION_REVOKED`, detected within the 5 s reconcile interval). Limits: 20 streams per actor, 2000 per process (`429 TOO_MANY_STREAMS`).
 - **Privacy.** A rider position is shown only for the order's *current* assignment, re-checked against the rider's live route plan on every update. A revoked or replaced rider's position is never sent.
 - **ETA.** Deterministic: distance × road factor at the configured speed through every remaining stop of the rider's plan, plus pickup and dropoff service times. With no reliable recent position (older than 60 s, offline, or Redis unavailable) the ETA is `null` with a reason; it is never guessed. `promised_at` never changes. An optional self-hosted OSRM engine can supply road-aware legs (`ROUTING_PROVIDER=osrm`), with the heuristic as the fallback.
 - **Support.** The server resolves and authorizes the order first; the read-only tools cannot select another order. Answers are built from tool results by fixed templates. They state what is known as of a timestamp, reject false premises ("I have no information about any accident and cannot confirm one."), and never invent traffic, weather or accidents. `mode` says whether an optional model provider (`SUPPORT_PROVIDER=anthropic`) chose the intent, or the deterministic path answered (`deterministic`, or `deterministic_fallback` with `fallback_reason`).
@@ -146,9 +146,27 @@ curl -s -X POST localhost:8080/api/auth/login -d '{"username":"ops-admin","passw
 
 `TEST_DATABASE_URL` must point at a server where the test user can `CREATE DATABASE`. Each test gets a fresh database, migrated from scratch.
 
+## Observability, scenarios and operations (P3)
+
+- **Metrics and traces.** Each process serves `/metrics` on the internal `METRICS_ADDR` (never the public port). An optional local Prometheus and OTel collector overlay is in `deploy/compose.observability.yaml`. The metric catalogue, label policy and PromQL are in [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md).
+- **Simulator scenarios.** These run on a fresh, isolated compose project with its own volumes and ports. Afterwards they record DB accounting, invariants, resource and queue samples, Postgres wait events and a final metrics scrape, then remove only that project:
+
+  ```sh
+  bash scripts/p3/run_scenario.sh a artifacts/P3/<run>/a --seed 20261226 --riders 100 --orders 200 \
+    --duration 120s --delivery-duration 30s --drain-timeout 180s
+  bash scripts/p3/run_scenario.sh c artifacts/P3/<run>/c --seed 20261228 --riders 100 --orders 300 \
+    --duration 120s --no-delivery --accept-rate 1 --decline-rate 0 --timeout-rate 0
+  P3_CHAOS=scripts/p3/chaos_events.sh bash scripts/p3/run_scenario.sh chaos artifacts/P3/<run>/chaos ...  # process faults
+  ```
+
+  Simulator flags are listed by `go run ./cmd/simulator -h`. `failed_operations` carries a per-reason, per-endpoint breakdown, and requests cancelled when the harness stops are reported separately.
+- **Performance.** `scripts/p3/run_perf.sh <outdir>` runs stepped, open-loop k6 phases (orders, GPS, offer polls, order reads, support) plus an SSE stream test on a fresh project. Set the rate lists with `PERF_*_RATES`; an empty list skips that phase. The script checks the Docker engine before every step, and a phase stops at its first missed rate. Defaults are deliberately conservative for a shared Docker Desktop VM. Measured results and their limits are in [docs/P3_RESULTS.md](docs/P3_RESULTS.md).
+- **Recovery.** [docs/RECOVERY_MATRIX.md](docs/RECOVERY_MATRIX.md) lists the deterministic test and process-level evidence for each failure mode.
+- **Operations.** [docs/RUNBOOK.md](docs/RUNBOOK.md) covers alerts, recovery procedures and safe restarts. [docs/INVARIANT_MAP.md](docs/INVARIANT_MAP.md) maps I01–I18 to SQL, API and behavioural checks.
+
 ## Configuration
 
-All configuration is validated at startup, and invalid values stop the process. The main variables are `DATABASE_URL`, `REDIS_URL`, `JWT_SIGNING_KEY` (≥32 bytes, independent of the webhook secret), `PAYMENT_WEBHOOK_SECRET`, `EVAL_MODE` (default `false`), `OFFER_TTL_SECONDS` and `RIDER_OFFLINE_SECONDS` (contract-fixed: any value other than 30 and 60 is rejected), `DISPATCH_RADII_KM=2,5,10` (strictly ascending), `OFFLINE_REVOKE_GRACE_SECONDS=600`, `AUTO_CANCEL_UNPAID`/`AUTO_CANCEL_UNACCEPTED` (default on in normal mode, off in eval) with `AUTO_CANCEL_UNPAID_SECONDS=900`/`AUTO_CANCEL_UNACCEPTED_SECONDS=600`, `CORS_ALLOWED_ORIGINS` (exact origins, comma-separated; wildcards rejected; empty disables CORS), `WORKER_CONCURRENCY=8`, `WEBHOOK_MAX_AGE_SECONDS=300`/`WEBHOOK_FUTURE_SKEW_SECONDS=30`, `DROPOFF_DWELL_SECONDS=60`, `ETA_PREDICTIONS=true`, `ROUTING_PROVIDER=none|osrm` with `OSRM_URL` (self-hosted only; public demo hosts are rejected) and `OSRM_TIMEOUT_MS=300`, and `SUPPORT_PROVIDER=none|anthropic` with `ANTHROPIC_API_KEY` (secret), `SUPPORT_MODEL=claude-opus-5-5` and `SUPPORT_TIMEOUT_MS=8000`. See `internal/config/config.go`.
+All configuration is validated at startup, and invalid values stop the process. The main variables are `DATABASE_URL`, `REDIS_URL`, `JWT_SIGNING_KEY` (≥32 bytes, independent of the webhook secret), `PAYMENT_WEBHOOK_SECRET`, `EVAL_MODE` (default `false`), `OFFER_TTL_SECONDS` and `RIDER_OFFLINE_SECONDS` (contract-fixed: any value other than 30 and 60 is rejected), `DISPATCH_RADII_KM=2,5,10` (strictly ascending), `OFFLINE_REVOKE_GRACE_SECONDS=600`, `AUTO_CANCEL_UNPAID`/`AUTO_CANCEL_UNACCEPTED` (default on in normal mode, off in eval) with `AUTO_CANCEL_UNPAID_SECONDS=900`/`AUTO_CANCEL_UNACCEPTED_SECONDS=600`, `CORS_ALLOWED_ORIGINS` (exact origins, comma-separated; wildcards rejected; empty disables CORS), `WORKER_CONCURRENCY=8`, `WEBHOOK_MAX_AGE_SECONDS=300`/`WEBHOOK_FUTURE_SKEW_SECONDS=30`, `DROPOFF_DWELL_SECONDS=60`, `ETA_PREDICTIONS=true`, `ROUTING_PROVIDER=none|osrm` with `OSRM_URL` (self-hosted only; public demo hosts are rejected) and `OSRM_TIMEOUT_MS=300`, and `SUPPORT_PROVIDER=none|anthropic` with `ANTHROPIC_API_KEY` (secret), `SUPPORT_MODEL=claude-opus-5-5` and `SUPPORT_TIMEOUT_MS=8000`, `METRICS_ADDR=:9090` (internal Prometheus listener, `off` to disable; must differ from `HTTP_ADDR`), and the standard `OTEL_EXPORTER_OTLP_ENDPOINT` (tracing is off unless set). `DATABASE_URL` may set `pool_max_conns` (default 20 per process; keep the sum over all API and worker processes below PostgreSQL `max_connections`). See `internal/config/config.go`.
 
 `/docs` loads a pinned Swagger UI from unpkg with Subresource Integrity. If the CDN is unreachable, the page falls back to a plain same-origin listing of `/openapi.json`.
 
@@ -164,12 +182,14 @@ Tomato Live implements the challenge API, the order state machine, transactional
 | [google/uuid](https://github.com/google/uuid) | v1.6.0 | imported module: UUIDs | BSD-3-Clause |
 | [golang.org/x/crypto](https://cs.opensource.google/go/x/crypto) | v0.40.0 | imported module: bcrypt | BSD-3-Clause |
 | [anthropics/anthropic-sdk-go](https://github.com/anthropics/anthropic-sdk-go) | v2.26.0 | imported module: optional support provider (Messages API tool use) | Apache-2.0 |
+| [prometheus/client_golang](https://github.com/prometheus/client_golang) | v1.20.5 | imported module: metrics registry and exposition | Apache-2.0 |
+| [OpenTelemetry Go](https://github.com/open-telemetry/opentelemetry-go) (`otel`, `sdk`, `otlptracehttp`) | v1.34.0 | imported module: opt-in OTLP/HTTP tracing | Apache-2.0 |
 | [OSRM](https://github.com/Project-OSRM/osrm-backend) engine | v6.0.0 image, digest-pinned | optional self-hosted routing service over HTTP (not linked); verified on a synthetic grid only | BSD-2-Clause |
 | PostgreSQL 17.2, Redis 7.4.2 | digest-pinned images | unchanged services | PostgreSQL License; RSALv2/SSPLv1 |
 
 No upstream source code has been copied or adapted into this repository. Indirect modules, upstream copyright lines and full license texts are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [LICENSES/third-party/](LICENSES/third-party/).
 
-Architectural references (not integrated source): [Traccar](https://github.com/traccar/traccar), for separating heartbeat freshness from position freshness (ADR D29); [Fleetbase Fleet-Ops](https://github.com/fleetbase/fleetops) (AGPL-3.0, no code used), for recording per-reason skip counts on each dispatch decision. The OSRM client follows Codex's `spikes/osrm` proof of concept, and SSE tests use Codex's independent parser (`internal/verification/sse.go`). VROOM, H3, redis_rate, OpenTelemetry instrumentation and Prometheus are planned for P3–P5 and are not integrated yet; per-component decisions, pins and inspected source files are in [docs/OSS_INTEGRATION_MATRIX.md](docs/OSS_INTEGRATION_MATRIX.md).
+Architectural references (not integrated source): [Traccar](https://github.com/traccar/traccar), for separating heartbeat freshness from position freshness (ADR D29); [Fleetbase Fleet-Ops](https://github.com/fleetbase/fleetops) (AGPL-3.0, no code used), for recording per-reason skip counts on each dispatch decision. The OSRM client follows Codex's `spikes/osrm` proof of concept, and SSE tests use Codex's independent parser (`internal/verification/sse.go`). Prometheus metrics and OpenTelemetry tracing are integrated (P3-07, [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md)); Codex's `spikes/observability` supplied the metric vocabulary, and its `otelhttp` wrapper was not adopted because it records raw paths, client addresses and user agents (ADR D34). VROOM, H3 and redis_rate are planned for P4–P5 and are not integrated; per-component decisions, pins and inspected source files are in [docs/OSS_INTEGRATION_MATRIX.md](docs/OSS_INTEGRATION_MATRIX.md).
 
 ## Errors
 
@@ -181,4 +201,4 @@ Every error uses one envelope:
 
 ## Documents
 
-[AGENTS.md](AGENTS.md) · [SYSTEM.md](SYSTEM.md) · [ROADMAP.md](ROADMAP.md) · [docs/design_doc_v1.1.md](docs/design_doc_v1.1.md) · [docs/DECISIONS.md](docs/DECISIONS.md) · [docs/EVAL_COMPATIBILITY.md](docs/EVAL_COMPATIBILITY.md) · [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+[AGENTS.md](AGENTS.md) · [SYSTEM.md](SYSTEM.md) · [ROADMAP.md](ROADMAP.md) · [docs/design_doc_v1.1.md](docs/design_doc_v1.1.md) · [docs/DECISIONS.md](docs/DECISIONS.md) · [docs/EVAL_COMPATIBILITY.md](docs/EVAL_COMPATIBILITY.md) · [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) · [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md) · [docs/RUNBOOK.md](docs/RUNBOOK.md) · [docs/INVARIANT_MAP.md](docs/INVARIANT_MAP.md) · [docs/P3_RESULTS.md](docs/P3_RESULTS.md) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)

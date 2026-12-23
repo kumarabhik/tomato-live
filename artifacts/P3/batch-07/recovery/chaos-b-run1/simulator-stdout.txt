@@ -1,0 +1,201 @@
+{
+  "accept_conflicts": 0,
+  "assigned_not_delivered_orders": 32,
+  "assignments": 300,
+  "cancelled_orders": 0,
+  "config": {
+    "accept_rate": 0.75,
+    "base_url": "http://api:8080",
+    "burst": 1,
+    "capacity": 2,
+    "customers": 200,
+    "decline_rate": 0.1,
+    "delivery_duration": 10000000000,
+    "drain_timeout": 240000000000,
+    "duplicate_retries": 0,
+    "duration": 120000000000,
+    "geo_clusters": 1,
+    "http_timeout": 10000000000,
+    "location_interval": 5000000000,
+    "no_delivery": false,
+    "offline_rate": 0.05,
+    "orders": 300,
+    "restaurants": 10,
+    "riders": 100,
+    "seed": 20261401,
+    "timeout_rate": 0.1
+  },
+  "delivered_orders": 268,
+  "duration_seconds": 360.100879125,
+  "endpoints": {
+    "GET /api/riders/{id}/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 77.815926,
+        "p95": 380.809993,
+        "p99": 776.041691
+      },
+      "requests": 35489,
+      "statuses": {
+        "200": 35489
+      },
+      "successes": 35489
+    },
+    "POST /api/eval/actors": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 141.855735,
+        "p95": 141.855735,
+        "p99": 141.855735
+      },
+      "requests": 1,
+      "statuses": {
+        "201": 1
+      },
+      "successes": 1
+    },
+    "POST /api/orders": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 28.935996,
+        "p95": 499.292173,
+        "p99": 1640.654912
+      },
+      "requests": 300,
+      "statuses": {
+        "201": 300
+      },
+      "successes": 300
+    },
+    "POST /api/orders/{id}/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 35.745037,
+        "p95": 303.79628,
+        "p99": 901.940144
+      },
+      "requests": 1168,
+      "statuses": {
+        "200": 1168
+      },
+      "successes": 1168
+    },
+    "POST /api/payments/webhook": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 22.681171,
+        "p95": 214.161224,
+        "p99": 653.953996
+      },
+      "requests": 300,
+      "statuses": {
+        "200": 300
+      },
+      "successes": 300
+    },
+    "POST /api/riders/{id}/location": {
+      "failures": 81,
+      "latency_ms": {
+        "p50": 105.843407,
+        "p95": 716.390162,
+        "p99": 3067.908621
+      },
+      "requests": 4096,
+      "statuses": {
+        "200": 4015,
+        "503": 81
+      },
+      "successes": 4015
+    },
+    "POST /api/riders/{id}/offers/{id}/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 104.430442,
+        "p95": 616.746722,
+        "p99": 1290.403759
+      },
+      "requests": 300,
+      "statuses": {
+        "200": 300
+      },
+      "successes": 300
+    },
+    "POST /api/riders/{id}/offers/{id}/decline": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 86.924466,
+        "p95": 394.087521,
+        "p99": 715.175544
+      },
+      "requests": 41,
+      "statuses": {
+        "200": 41
+      },
+      "successes": 41
+    }
+  },
+  "expired_offers": 52,
+  "failed_operations": 379,
+  "failure_breakdown": {
+    "client_timeout": {
+      "by_endpoint": {
+        "POST /api/riders/{id}/location": 19
+      },
+      "sample": "Post \"http://api:8080/api/riders/{id}/location\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)",
+      "total": 19
+    },
+    "connection_refused": {
+      "by_endpoint": {
+        "GET /api/riders/{id}/offers": 100,
+        "POST /api/riders/{id}/location": 47
+      },
+      "sample": "Get \"http://api:8080/api/riders/{id}/offers\": dial tcp 172.23.0.5:8080: connect: connection refused",
+      "total": 147
+    },
+    "http_503": {
+      "by_endpoint": {
+        "POST /api/riders/{id}/location": 81
+      },
+      "sample": "POST /api/riders/{id}/location: HTTP 503: {\"error\":{\"code\":\"LOCATION_UNAVAILABLE\",\"message\":\"The location could not be recorded right now; retry.\",\"request_id\":\"{id}\",\"details\":{}}}",
+      "total": 81
+    },
+    "transport_other": {
+      "by_endpoint": {
+        "GET /api/riders/{id}/offers": 100,
+        "POST /api/orders/{id}/status": 32
+      },
+      "sample": "Post \"http://api:8080/api/orders/{id}/status\": dial tcp: lookup api on 127.0.0.11:53: no such host",
+      "total": 132
+    }
+  },
+  "finished_at": "2026-12-22T21:42:40.697692477Z",
+  "offered_orders": 300,
+  "offers_declined_by_simulator": 41,
+  "offers_ignored_by_simulator": 73,
+  "offers_observed": 2466,
+  "order_arrival_window_seconds": 119.97647378,
+  "orders_accepted": 300,
+  "orders_created": 300,
+  "paid_orders": 300,
+  "picked_up_orders": 300,
+  "ready_orders": 300,
+  "ready_to_first_assignment_latency_ms": {
+    "p50": 1767.005313,
+    "p95": 45420.714475,
+    "p99": 72705.035449
+  },
+  "ready_to_first_offer_latency_ms": {
+    "p50": 898.453612,
+    "p95": 13171.711749,
+    "p99": 16792.375278
+  },
+  "requested_orders": 300,
+  "requests_canceled_at_shutdown": {
+    "by_endpoint": {},
+    "total": 0
+  },
+  "requests_inflight_at_shutdown": 0,
+  "seed": 20261401,
+  "started_at": "2026-12-22T21:36:40.596813352Z",
+  "waiting_orders": 0
+}

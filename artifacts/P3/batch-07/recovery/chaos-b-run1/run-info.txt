@@ -1,0 +1,32 @@
+backend_sha=00982ba dirty=0
+project=tomato-p3-chaos api=127.0.0.1:18180 started=2026-12-22T21:35:40Z
+docker_ncpu=6 docker_mem_bytes=10431332352 os=Docker Desktop (containerized)
+image=sha256:2732c48fd6be
+limits: api 2 CPU/512M, worker 1 CPU/256M (deploy/compose.yaml)
+simulator flags: --seed 20261401 --riders 100 --orders 300 --duration 120s --delivery-duration 10s --drain-timeout 240s
+other running containers at start:
+tomato-p3-osrm-monaco Up 3 seconds
+tomato-p3-chaos-api-1 Up 9 seconds (healthy)
+tomato-p3-chaos-worker-1 Up 9 seconds
+tomato-p3-chaos-postgres-1 Up 19 seconds (healthy)
+tomato-p3-chaos-redis-1 Up 19 seconds (healthy)
+codex-batch06a-api-1 Up About an hour (healthy)
+codex-batch06a-worker-1 Up About an hour
+codex-batch06a-redis-1 Up About an hour (healthy)
+codex-batch06a-postgres-1 Up About an hour (healthy)
+codex-batch06-worker-1 Up About an hour
+codex-batch06-api-1 Up About an hour (healthy)
+codex-batch06-postgres-1 Up About an hour (healthy)
+codex-batch06-redis-1 Up About an hour (healthy)
+tomato-worker-1 Up About an hour
+tomato-api-1 Up About an hour (healthy)
+codex-batch03-api-1 Up About an hour (healthy)
+codex-batch03-worker-1 Up About an hour
+codex-batch03-postgres-1 Up About an hour (healthy)
+codex-batch03-redis-1 Up About an hour (healthy)
+tomato-postgres-1 Up About an hour (healthy)
+tomato-redis-1 Up About an hour (healthy)
+pg diagnostics: log_checkpoints, log_lock_waits, log_min_duration_statement=500ms, log_autovacuum_min_duration=1s
+simulator_mode=docker
+chaos_schedule=scripts/p3/chaos_events.sh
+simulator_exit=0 finished=2026-12-22T21:42:41Z

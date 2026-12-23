@@ -1,0 +1,7 @@
+backend_sha=497374b dirty=3
+project=tomato-p3-a-repro2 api=127.0.0.1:18180 started=2026-12-22T19:31:04Z
+docker_ncpu=6 docker_mem_bytes=10431340544 os=Docker Desktop (containerized)
+image=sha256:4802a30c638a
+limits: api 2 CPU/512M, worker 1 CPU/256M (deploy/compose.yaml)
+simulator flags: --seed 20261226 --riders 100 --orders 200 --duration 120s --delivery-duration 1s
+simulator_exit=0 finished=2026-12-22T19:33:21Z

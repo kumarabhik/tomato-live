@@ -1,0 +1,824 @@
+=== RUN   TestConcurrentAcceptsSameOffer
+--- PASS: TestConcurrentAcceptsSameOffer (4.63s)
+=== RUN   TestAcceptVersusExpiryAtDeadline
+    assignment_concurrency_test.go:112: boundary races: 6 accepted, 4 expired
+--- PASS: TestAcceptVersusExpiryAtDeadline (6.56s)
+=== RUN   TestAcceptAcquiringLocksAfterDeadlineIsExpired
+--- PASS: TestAcceptAcquiringLocksAfterDeadlineIsExpired (1.80s)
+=== RUN   TestConcurrentOldAndNewOfferAccepts
+--- PASS: TestConcurrentOldAndNewOfferAccepts (1.82s)
+=== RUN   TestCancelVersusAccept
+    assignment_concurrency_test.go:225: cancel vs accept: accept first in 1/10
+--- PASS: TestCancelVersusAccept (2.53s)
+=== RUN   TestPickupVersusRevoke
+    assignment_concurrency_test.go:269: pickup vs revoke: pickup won 3/10
+--- PASS: TestPickupVersusRevoke (2.14s)
+=== RUN   TestCancelVersusPickup
+--- PASS: TestCancelVersusPickup (2.56s)
+=== RUN   TestConcurrentDuplicateDelivery
+--- PASS: TestConcurrentDuplicateDelivery (3.61s)
+=== RUN   TestPickupKeepsCapacityUntilDelivery
+--- PASS: TestPickupKeepsCapacityUntilDelivery (4.51s)
+=== RUN   TestCohortIsolationGhostRiders
+--- PASS: TestCohortIsolationGhostRiders (1.64s)
+=== RUN   TestConcurrentSameKeyCreates
+    concurrency_test.go:92: same-key creates: requests=100 all_201=100 distinct_orders=1 orders=1 idempotency=1 events=1 outbox=1
+--- PASS: TestConcurrentSameKeyCreates (1.38s)
+=== RUN   TestConcurrentSameKeyDifferentPayloads
+    concurrency_test.go:129: mixed payloads: winner_201=30 loser_409=30 orders=1
+--- PASS: TestConcurrentSameKeyDifferentPayloads (1.17s)
+=== RUN   TestConcurrentEquivalentPayloads
+--- PASS: TestConcurrentEquivalentPayloads (0.87s)
+=== RUN   TestConcurrentDistinctCreates
+--- PASS: TestConcurrentDistinctCreates (1.29s)
+=== RUN   TestConcurrentDuplicateWebhooks
+    concurrency_test.go:210: duplicate webhooks: requests=50 fresh=1 duplicate=49 events=1 receipts=1
+--- PASS: TestConcurrentDuplicateWebhooks (1.03s)
+=== RUN   TestConcurrentDistinctPaymentEvents
+    concurrency_test.go:243: distinct events: requests=20 applied=1 extra=19 refunds_completed=19 net=499.00
+--- PASS: TestConcurrentDistinctPaymentEvents (1.75s)
+=== RUN   TestConcurrentPaymentVersusCancel
+    concurrency_test.go:288: payment vs cancel: rounds=25 pay_first=19 cancel_first=6 net_nonzero=0
+--- PASS: TestConcurrentPaymentVersusCancel (2.43s)
+=== RUN   TestConcurrentAcceptVersusPayment
+    concurrency_test.go:327: accept vs payment: rounds=25 accepted=21 payment_required=4 unpaid_accepted=0
+--- PASS: TestConcurrentAcceptVersusPayment (1.99s)
+=== RUN   TestConcurrentCancelsRefundOnce
+--- PASS: TestConcurrentCancelsRefundOnce (1.70s)
+=== RUN   TestDeterministicPaymentRaceOrderings
+=== RUN   TestDeterministicPaymentRaceOrderings/accept_then_payment:_accept_rejected,_payment_applies
+=== RUN   TestDeterministicPaymentRaceOrderings/payment_then_accept:_both_succeed
+=== RUN   TestDeterministicPaymentRaceOrderings/cancel_then_payment:_late_payment_refunded,_no_resurrection
+=== RUN   TestDeterministicPaymentRaceOrderings/payment_then_cancel:_applied_receipt_refunded
+--- PASS: TestDeterministicPaymentRaceOrderings (1.02s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/accept_then_payment:_accept_rejected,_payment_applies (0.17s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/payment_then_accept:_both_succeed (0.09s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/cancel_then_payment:_late_payment_refunded,_no_resurrection (0.06s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/payment_then_cancel:_applied_receipt_refunded (0.07s)
+=== RUN   TestConcurrentDispatchJobsSameOrder
+--- PASS: TestConcurrentDispatchJobsSameOrder (1.16s)
+=== RUN   TestOrdersCompeteForRiderCapacity
+--- PASS: TestOrdersCompeteForRiderCapacity (4.18s)
+=== RUN   TestConcurrentReservationsLastFreeSlot
+--- PASS: TestConcurrentReservationsLastFreeSlot (2.31s)
+=== RUN   TestReservationLockWaitFallsThroughToNextRider
+--- PASS: TestReservationLockWaitFallsThroughToNextRider (1.47s)
+=== RUN   TestWorkerCrashBeforeReservationCommit
+--- PASS: TestWorkerCrashBeforeReservationCommit (0.78s)
+=== RUN   TestWorkerCrashAfterReservationCommitBeforeAck
+--- PASS: TestWorkerCrashAfterReservationCommitBeforeAck (0.77s)
+=== RUN   TestOfferExpiryRedispatchesUntriedThenReuses
+--- PASS: TestOfferExpiryRedispatchesUntriedThenReuses (3.79s)
+=== RUN   TestEvalCohortIsolationAndGlobalCoordinates
+--- PASS: TestEvalCohortIsolationAndGlobalCoordinates (0.92s)
+=== RUN   TestRotateHydrateInterleaving
+    location_test.go:150: round 4: rotation failed (epoch 0)
+--- FAIL: TestRotateHydrateInterleaving (8.99s)
+=== RUN   TestRedisFlushAndRecovery
+--- PASS: TestRedisFlushAndRecovery (1.00s)
+=== RUN   TestSweeperCountsActualRemovalsBeyondBatch
+--- PASS: TestSweeperCountsActualRemovalsBeyondBatch (0.92s)
+=== RUN   TestSessionSequenceStateNotResurrected
+--- PASS: TestSessionSequenceStateNotResurrected (0.73s)
+=== RUN   TestColdHydrateUnderLockContentionFailsClosed
+--- PASS: TestColdHydrateUnderLockContentionFailsClosed (2.88s)
+=== RUN   TestRefundRetriesAfterProviderFailure
+--- PASS: TestRefundRetriesAfterProviderFailure (0.74s)
+=== RUN   TestRefundRecoversFromWorkerInterruption
+--- PASS: TestRefundRecoversFromWorkerInterruption (0.65s)
+=== RUN   TestRefundDuplicateJobsAreIdempotent
+--- PASS: TestRefundDuplicateJobsAreIdempotent (0.83s)
+=== RUN   TestReconcilerRestoresMissingAndDeadDispatchJobs
+--- PASS: TestReconcilerRestoresMissingAndDeadDispatchJobs (0.91s)
+=== RUN   TestReconcilerRepairsMissingAndOverdueExpiry
+--- PASS: TestReconcilerRepairsMissingAndOverdueExpiry (1.67s)
+=== RUN   TestReconcilerRestoresMissingWakeAndRefundWork
+--- PASS: TestReconcilerRestoresMissingWakeAndRefundWork (1.16s)
+=== RUN   TestOutboxRelayAtLeastOnceCrashAndRetry
+--- PASS: TestOutboxRelayAtLeastOnceCrashAndRetry (2.52s)
+=== RUN   TestOutboxConcurrentRelaysNeverDoubleLease
+--- PASS: TestOutboxConcurrentRelaysNeverDoubleLease (1.14s)
+=== RUN   TestTrackLifecycleSnapshotLiveStatusTerminal
+--- PASS: TestTrackLifecycleSnapshotLiveStatusTerminal (1.56s)
+=== RUN   TestTrackReplayAndDuplicatePublication
+--- PASS: TestTrackReplayAndDuplicatePublication (2.00s)
+=== RUN   TestTrackAuthorizationAndMultipleSubscribers
+--- PASS: TestTrackAuthorizationAndMultipleSubscribers (0.70s)
+=== RUN   TestTrackNeverLeaksRevokedOrSupersededRider
+--- PASS: TestTrackNeverLeaksRevokedOrSupersededRider (3.45s)
+=== RUN   TestTrackRedisOutage
+--- PASS: TestTrackRedisOutage (1.34s)
+=== RUN   TestTrackBoundsAndTokenExpiry
+--- PASS: TestTrackBoundsAndTokenExpiry (2.91s)
+=== RUN   TestTrackServerShutdownEndsStreams
+--- PASS: TestTrackServerShutdownEndsStreams (0.74s)
+=== RUN   TestTrackStreamEndsOnAuthorizationRevocation
+=== RUN   TestTrackStreamEndsOnAuthorizationRevocation/actor_disabled
+=== RUN   TestTrackStreamEndsOnAuthorizationRevocation/token_version_bumped
+--- PASS: TestTrackStreamEndsOnAuthorizationRevocation (1.58s)
+    --- PASS: TestTrackStreamEndsOnAuthorizationRevocation/actor_disabled (0.52s)
+    --- PASS: TestTrackStreamEndsOnAuthorizationRevocation/token_version_bumped (0.48s)
+=== RUN   TestConcurrentWakeSchedulesNeverShareAJob
+--- PASS: TestConcurrentWakeSchedulesNeverShareAJob (4.61s)
+=== RUN   TestWakeSchedulesOldestEligibleWithinRadius
+--- PASS: TestWakeSchedulesOldestEligibleWithinRadius (1.17s)
+=== RUN   TestWakeRetriesWhileCandidateRunningOrLocked
+--- PASS: TestWakeRetriesWhileCandidateRunningOrLocked (1.24s)
+=== RUN   TestConcurrentDeliveriesRefillFromWaitingBacklog
+    wake_test.go:282: distinct jobs scheduled by 19 consumed wakes: 19
+    wake_test.go:287: fast path (wakes only): 19/20 slots refilled; 19 wakes consumed
+    wake_test.go:299: delivery wakes CONSUMED:SCHEDULED = 19
+    wake_test.go:299: delivery wakes OBSOLETE:RIDER_FULL = 1
+--- PASS: TestConcurrentDeliveriesRefillFromWaitingBacklog (9.10s)
+=== RUN   TestReconnectEmitsCoalescedWakeHint
+--- PASS: TestReconnectEmitsCoalescedWakeHint (0.88s)
+=== RUN   TestWakeFailureRetryDeadAndLeaseExpiry
+--- PASS: TestWakeFailureRetryDeadAndLeaseExpiry (1.20s)
+=== RUN   TestConcurrentWakesScheduleDistinctJobs
+--- PASS: TestConcurrentWakesScheduleDistinctJobs (1.48s)
+=== RUN   TestConcurrentAcceptsSameOffer
+--- PASS: TestConcurrentAcceptsSameOffer (2.95s)
+=== RUN   TestAcceptVersusExpiryAtDeadline
+    assignment_concurrency_test.go:112: boundary races: 6 accepted, 4 expired
+--- PASS: TestAcceptVersusExpiryAtDeadline (6.06s)
+=== RUN   TestAcceptAcquiringLocksAfterDeadlineIsExpired
+--- PASS: TestAcceptAcquiringLocksAfterDeadlineIsExpired (1.62s)
+=== RUN   TestConcurrentOldAndNewOfferAccepts
+--- PASS: TestConcurrentOldAndNewOfferAccepts (1.84s)
+=== RUN   TestCancelVersusAccept
+    assignment_concurrency_test.go:225: cancel vs accept: accept first in 1/10
+--- PASS: TestCancelVersusAccept (2.30s)
+=== RUN   TestPickupVersusRevoke
+    assignment_concurrency_test.go:269: pickup vs revoke: pickup won 3/10
+--- PASS: TestPickupVersusRevoke (2.10s)
+=== RUN   TestCancelVersusPickup
+--- PASS: TestCancelVersusPickup (2.11s)
+=== RUN   TestConcurrentDuplicateDelivery
+--- PASS: TestConcurrentDuplicateDelivery (1.14s)
+=== RUN   TestPickupKeepsCapacityUntilDelivery
+--- PASS: TestPickupKeepsCapacityUntilDelivery (1.44s)
+=== RUN   TestCohortIsolationGhostRiders
+--- PASS: TestCohortIsolationGhostRiders (1.27s)
+=== RUN   TestConcurrentSameKeyCreates
+    concurrency_test.go:92: same-key creates: requests=100 all_201=100 distinct_orders=1 orders=1 idempotency=1 events=1 outbox=1
+--- PASS: TestConcurrentSameKeyCreates (1.07s)
+=== RUN   TestConcurrentSameKeyDifferentPayloads
+    concurrency_test.go:129: mixed payloads: winner_201=30 loser_409=30 orders=1
+--- PASS: TestConcurrentSameKeyDifferentPayloads (1.12s)
+=== RUN   TestConcurrentEquivalentPayloads
+--- PASS: TestConcurrentEquivalentPayloads (0.82s)
+=== RUN   TestConcurrentDistinctCreates
+--- PASS: TestConcurrentDistinctCreates (1.56s)
+=== RUN   TestConcurrentDuplicateWebhooks
+    concurrency_test.go:210: duplicate webhooks: requests=50 fresh=1 duplicate=49 events=1 receipts=1
+--- PASS: TestConcurrentDuplicateWebhooks (1.04s)
+=== RUN   TestConcurrentDistinctPaymentEvents
+    concurrency_test.go:243: distinct events: requests=20 applied=1 extra=19 refunds_completed=19 net=499.00
+--- PASS: TestConcurrentDistinctPaymentEvents (1.54s)
+=== RUN   TestConcurrentPaymentVersusCancel
+    concurrency_test.go:288: payment vs cancel: rounds=25 pay_first=23 cancel_first=2 net_nonzero=0
+--- PASS: TestConcurrentPaymentVersusCancel (2.69s)
+=== RUN   TestConcurrentAcceptVersusPayment
+    concurrency_test.go:327: accept vs payment: rounds=25 accepted=22 payment_required=3 unpaid_accepted=0
+--- PASS: TestConcurrentAcceptVersusPayment (1.85s)
+=== RUN   TestConcurrentCancelsRefundOnce
+--- PASS: TestConcurrentCancelsRefundOnce (1.12s)
+=== RUN   TestDeterministicPaymentRaceOrderings
+=== RUN   TestDeterministicPaymentRaceOrderings/accept_then_payment:_accept_rejected,_payment_applies
+=== RUN   TestDeterministicPaymentRaceOrderings/payment_then_accept:_both_succeed
+=== RUN   TestDeterministicPaymentRaceOrderings/cancel_then_payment:_late_payment_refunded,_no_resurrection
+=== RUN   TestDeterministicPaymentRaceOrderings/payment_then_cancel:_applied_receipt_refunded
+--- PASS: TestDeterministicPaymentRaceOrderings (1.04s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/accept_then_payment:_accept_rejected,_payment_applies (0.15s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/payment_then_accept:_both_succeed (0.10s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/cancel_then_payment:_late_payment_refunded,_no_resurrection (0.07s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/payment_then_cancel:_applied_receipt_refunded (0.07s)
+=== RUN   TestConcurrentDispatchJobsSameOrder
+--- PASS: TestConcurrentDispatchJobsSameOrder (1.26s)
+=== RUN   TestOrdersCompeteForRiderCapacity
+--- PASS: TestOrdersCompeteForRiderCapacity (4.01s)
+=== RUN   TestConcurrentReservationsLastFreeSlot
+--- PASS: TestConcurrentReservationsLastFreeSlot (2.66s)
+=== RUN   TestReservationLockWaitFallsThroughToNextRider
+--- PASS: TestReservationLockWaitFallsThroughToNextRider (1.38s)
+=== RUN   TestWorkerCrashBeforeReservationCommit
+--- PASS: TestWorkerCrashBeforeReservationCommit (0.79s)
+=== RUN   TestWorkerCrashAfterReservationCommitBeforeAck
+--- PASS: TestWorkerCrashAfterReservationCommitBeforeAck (0.73s)
+=== RUN   TestOfferExpiryRedispatchesUntriedThenReuses
+--- PASS: TestOfferExpiryRedispatchesUntriedThenReuses (3.99s)
+=== RUN   TestEvalCohortIsolationAndGlobalCoordinates
+--- PASS: TestEvalCohortIsolationAndGlobalCoordinates (1.06s)
+=== RUN   TestRotateHydrateInterleaving
+==================
+WARNING: DATA RACE
+Write at 0x000003e29b70 by goroutine 90092:
+  tomatolive/internal/application/apperr.(*Error).WithCause()
+      /src/internal/application/apperr/apperr.go:49 +0x5f0
+  tomatolive/internal/application/location.(*Service).Ingest()
+      /src/internal/application/location/location.go:275 +0x5cb
+  tomatolive/internal/transport/http.(*Server).riderLocation()
+      /src/internal/transport/http/riders.go:28 +0x3ea
+  tomatolive/internal/transport/http.(*Server).riderLocation-fm()
+      <autogenerated>:1 +0x48
+  tomatolive/internal/transport/http.New.(*Server).riderScoped.func11()
+      /src/internal/transport/http/server.go:202 +0xae
+  tomatolive/internal/transport/http.New.(*Server).requireAuth.func12()
+      /src/internal/transport/http/middleware.go:182 +0x49d
+  net/http.HandlerFunc.ServeHTTP()
+      /usr/local/go/src/net/http/server.go:2286 +0x47
+  net/http.(*ServeMux).ServeHTTP()
+      /usr/local/go/src/net/http/server.go:2828 +0x242
+  tomatolive/internal/transport/http.(*Server).dispatch()
+      /src/internal/transport/http/server.go:163 +0x4f0
+  tomatolive/internal/transport/http.(*Server).dispatch-fm()
+      <autogenerated>:1 +0x48
+  net/http.HandlerFunc.ServeHTTP()
+      /usr/local/go/src/net/http/server.go:2286 +0x47
+  tomatolive/internal/transport/http.New.withLimits.func26()
+      /src/internal/transport/http/middleware.go:122 +0x1cf
+  net/http.HandlerFunc.ServeHTTP()
+      /usr/local/go/src/net/http/server.go:2286 +0x47
+  tomatolive/internal/transport/http.New.withLogging.func27()
+      /src/internal/transport/http/middleware.go:79 +0x15a
+  net/http.HandlerFunc.ServeHTTP()
+      /usr/local/go/src/net/http/server.go:2286 +0x47
+  tomatolive/internal/transport/http.New.withMetrics.func28()
+      /src/internal/transport/http/metrics.go:37 +0x2a5
+  net/http.HandlerFunc.ServeHTTP()
+      /usr/local/go/src/net/http/server.go:2286 +0x47
+  tomatolive/internal/transport/http.New.withRecover.func29()
+      /src/internal/transport/http/middleware.go:107 +0x11a
+  net/http.HandlerFunc.ServeHTTP()
+      /usr/local/go/src/net/http/server.go:2286 +0x47
+  tomatolive/internal/transport/http.New.withSecurityHeaders.func31()
+      /src/internal/transport/http/middleware.go:69 +0x144
+  net/http.HandlerFunc.ServeHTTP()
+      /usr/local/go/src/net/http/server.go:2286 +0x47
+  tomatolive/internal/transport/http.New.withRequestID.func32()
+      /src/internal/transport/http/middleware.go:55 +0xfe
+  net/http.HandlerFunc.ServeHTTP()
+      /usr/local/go/src/net/http/server.go:2286 +0x47
+  net/http.serverHandler.ServeHTTP()
+      /usr/local/go/src/net/http/server.go:3311 +0x2a1
+  net/http.(*conn).serve()
+      /usr/local/go/src/net/http/server.go:2073 +0xda4
+  net/http.(*Server).Serve.gowrap3()
+      /usr/local/go/src/net/http/server.go:3464 +0x46
+
+Previous read at 0x000003e29b70 by goroutine 90087:
+  tomatolive/internal/transport/http.writeError()
+      /src/internal/transport/http/errors.go:99 +0x224
+  tomatolive/internal/transport/http.(*Server).riderLocation()
+      /src/internal/transport/http/riders.go:31 +0x569
+  tomatolive/internal/transport/http.(*Server).riderLocation-fm()
+      <autogenerated>:1 +0x48
+  tomatolive/internal/transport/http.New.(*Server).riderScoped.func11()
+      /src/internal/transport/http/server.go:202 +0xae
+  tomatolive/internal/transport/http.New.(*Server).requireAuth.func12()
+      /src/internal/transport/http/middleware.go:182 +0x49d
+  net/http.HandlerFunc.ServeHTTP()
+      /usr/local/go/src/net/http/server.go:2286 +0x47
+  net/http.(*ServeMux).ServeHTTP()
+      /usr/local/go/src/net/http/server.go:2828 +0x242
+  tomatolive/internal/transport/http.(*Server).dispatch()
+      /src/internal/transport/http/server.go:163 +0x4f0
+  tomatolive/internal/transport/http.(*Server).dispatch-fm()
+      <autogenerated>:1 +0x48
+  net/http.HandlerFunc.ServeHTTP()
+      /usr/local/go/src/net/http/server.go:2286 +0x47
+  tomatolive/internal/transport/http.New.withLimits.func26()
+      /src/internal/transport/http/middleware.go:122 +0x1cf
+  net/http.HandlerFunc.ServeHTTP()
+      /usr/local/go/src/net/http/server.go:2286 +0x47
+  tomatolive/internal/transport/http.New.withLogging.func27()
+      /src/internal/transport/http/middleware.go:79 +0x15a
+  net/http.HandlerFunc.ServeHTTP()
+      /usr/local/go/src/net/http/server.go:2286 +0x47
+  tomatolive/internal/transport/http.New.withMetrics.func28()
+      /src/internal/transport/http/metrics.go:37 +0x2a5
+  net/http.HandlerFunc.ServeHTTP()
+      /usr/local/go/src/net/http/server.go:2286 +0x47
+  tomatolive/internal/transport/http.New.withRecover.func29()
+      /src/internal/transport/http/middleware.go:107 +0x11a
+  net/http.HandlerFunc.ServeHTTP()
+      /usr/local/go/src/net/http/server.go:2286 +0x47
+  tomatolive/internal/transport/http.New.withSecurityHeaders.func31()
+      /src/internal/transport/http/middleware.go:69 +0x144
+  net/http.HandlerFunc.ServeHTTP()
+      /usr/local/go/src/net/http/server.go:2286 +0x47
+  tomatolive/internal/transport/http.New.withRequestID.func32()
+      /src/internal/transport/http/middleware.go:55 +0xfe
+  net/http.HandlerFunc.ServeHTTP()
+      /usr/local/go/src/net/http/server.go:2286 +0x47
+  net/http.serverHandler.ServeHTTP()
+      /usr/local/go/src/net/http/server.go:3311 +0x2a1
+  net/http.(*conn).serve()
+      /usr/local/go/src/net/http/server.go:2073 +0xda4
+  net/http.(*Server).Serve.gowrap3()
+      /usr/local/go/src/net/http/server.go:3464 +0x46
+
+Goroutine 90092 (running) created at:
+  net/http.(*Server).Serve()
+      /usr/local/go/src/net/http/server.go:3464 +0x889
+  net/http/httptest.(*Server).goServe.func1()
+      /usr/local/go/src/net/http/httptest/server.go:341 +0xb2
+
+Goroutine 90087 (running) created at:
+  net/http.(*Server).Serve()
+      /usr/local/go/src/net/http/server.go:3464 +0x889
+  net/http/httptest.(*Server).goServe.func1()
+      /usr/local/go/src/net/http/httptest/server.go:341 +0xb2
+==================
+    testing.go:1712: race detected during execution of test
+--- FAIL: TestRotateHydrateInterleaving (8.77s)
+=== RUN   TestRedisFlushAndRecovery
+--- PASS: TestRedisFlushAndRecovery (1.10s)
+=== RUN   TestSweeperCountsActualRemovalsBeyondBatch
+--- PASS: TestSweeperCountsActualRemovalsBeyondBatch (0.73s)
+=== RUN   TestSessionSequenceStateNotResurrected
+--- PASS: TestSessionSequenceStateNotResurrected (0.71s)
+=== RUN   TestColdHydrateUnderLockContentionFailsClosed
+--- PASS: TestColdHydrateUnderLockContentionFailsClosed (2.76s)
+=== RUN   TestRefundRetriesAfterProviderFailure
+--- PASS: TestRefundRetriesAfterProviderFailure (0.66s)
+=== RUN   TestRefundRecoversFromWorkerInterruption
+--- PASS: TestRefundRecoversFromWorkerInterruption (0.65s)
+=== RUN   TestRefundDuplicateJobsAreIdempotent
+--- PASS: TestRefundDuplicateJobsAreIdempotent (1.03s)
+=== RUN   TestReconcilerRestoresMissingAndDeadDispatchJobs
+--- PASS: TestReconcilerRestoresMissingAndDeadDispatchJobs (1.02s)
+=== RUN   TestReconcilerRepairsMissingAndOverdueExpiry
+--- PASS: TestReconcilerRepairsMissingAndOverdueExpiry (1.70s)
+=== RUN   TestReconcilerRestoresMissingWakeAndRefundWork
+--- PASS: TestReconcilerRestoresMissingWakeAndRefundWork (1.18s)
+=== RUN   TestOutboxRelayAtLeastOnceCrashAndRetry
+--- PASS: TestOutboxRelayAtLeastOnceCrashAndRetry (2.40s)
+=== RUN   TestOutboxConcurrentRelaysNeverDoubleLease
+--- PASS: TestOutboxConcurrentRelaysNeverDoubleLease (1.21s)
+=== RUN   TestTrackLifecycleSnapshotLiveStatusTerminal
+--- PASS: TestTrackLifecycleSnapshotLiveStatusTerminal (1.53s)
+=== RUN   TestTrackReplayAndDuplicatePublication
+--- PASS: TestTrackReplayAndDuplicatePublication (2.02s)
+=== RUN   TestTrackAuthorizationAndMultipleSubscribers
+--- PASS: TestTrackAuthorizationAndMultipleSubscribers (0.87s)
+=== RUN   TestTrackNeverLeaksRevokedOrSupersededRider
+--- PASS: TestTrackNeverLeaksRevokedOrSupersededRider (3.49s)
+=== RUN   TestTrackRedisOutage
+--- PASS: TestTrackRedisOutage (1.28s)
+=== RUN   TestTrackBoundsAndTokenExpiry
+--- PASS: TestTrackBoundsAndTokenExpiry (3.18s)
+=== RUN   TestTrackServerShutdownEndsStreams
+--- PASS: TestTrackServerShutdownEndsStreams (0.67s)
+=== RUN   TestTrackStreamEndsOnAuthorizationRevocation
+=== RUN   TestTrackStreamEndsOnAuthorizationRevocation/actor_disabled
+=== RUN   TestTrackStreamEndsOnAuthorizationRevocation/token_version_bumped
+--- PASS: TestTrackStreamEndsOnAuthorizationRevocation (1.56s)
+    --- PASS: TestTrackStreamEndsOnAuthorizationRevocation/actor_disabled (0.50s)
+    --- PASS: TestTrackStreamEndsOnAuthorizationRevocation/token_version_bumped (0.50s)
+=== RUN   TestConcurrentWakeSchedulesNeverShareAJob
+--- PASS: TestConcurrentWakeSchedulesNeverShareAJob (4.08s)
+=== RUN   TestWakeSchedulesOldestEligibleWithinRadius
+--- PASS: TestWakeSchedulesOldestEligibleWithinRadius (1.20s)
+=== RUN   TestWakeRetriesWhileCandidateRunningOrLocked
+--- PASS: TestWakeRetriesWhileCandidateRunningOrLocked (1.19s)
+=== RUN   TestConcurrentDeliveriesRefillFromWaitingBacklog
+    wake_test.go:282: distinct jobs scheduled by 19 consumed wakes: 19
+    wake_test.go:287: fast path (wakes only): 19/20 slots refilled; 19 wakes consumed
+    wake_test.go:299: delivery wakes CONSUMED:SCHEDULED = 19
+    wake_test.go:299: delivery wakes OBSOLETE:RIDER_FULL = 1
+--- PASS: TestConcurrentDeliveriesRefillFromWaitingBacklog (9.78s)
+=== RUN   TestReconnectEmitsCoalescedWakeHint
+--- PASS: TestReconnectEmitsCoalescedWakeHint (0.92s)
+=== RUN   TestWakeFailureRetryDeadAndLeaseExpiry
+--- PASS: TestWakeFailureRetryDeadAndLeaseExpiry (1.19s)
+=== RUN   TestConcurrentWakesScheduleDistinctJobs
+--- PASS: TestConcurrentWakesScheduleDistinctJobs (1.61s)
+=== RUN   TestConcurrentAcceptsSameOffer
+--- PASS: TestConcurrentAcceptsSameOffer (3.07s)
+=== RUN   TestAcceptVersusExpiryAtDeadline
+    assignment_concurrency_test.go:112: boundary races: 7 accepted, 3 expired
+--- PASS: TestAcceptVersusExpiryAtDeadline (6.00s)
+=== RUN   TestAcceptAcquiringLocksAfterDeadlineIsExpired
+--- PASS: TestAcceptAcquiringLocksAfterDeadlineIsExpired (1.67s)
+=== RUN   TestConcurrentOldAndNewOfferAccepts
+--- PASS: TestConcurrentOldAndNewOfferAccepts (1.94s)
+=== RUN   TestCancelVersusAccept
+    assignment_concurrency_test.go:225: cancel vs accept: accept first in 1/10
+--- PASS: TestCancelVersusAccept (2.15s)
+=== RUN   TestPickupVersusRevoke
+    assignment_concurrency_test.go:269: pickup vs revoke: pickup won 2/10
+--- PASS: TestPickupVersusRevoke (2.14s)
+=== RUN   TestCancelVersusPickup
+--- PASS: TestCancelVersusPickup (2.20s)
+=== RUN   TestConcurrentDuplicateDelivery
+--- PASS: TestConcurrentDuplicateDelivery (1.33s)
+=== RUN   TestPickupKeepsCapacityUntilDelivery
+--- PASS: TestPickupKeepsCapacityUntilDelivery (1.43s)
+=== RUN   TestCohortIsolationGhostRiders
+--- PASS: TestCohortIsolationGhostRiders (0.93s)
+=== RUN   TestConcurrentSameKeyCreates
+    concurrency_test.go:92: same-key creates: requests=100 all_201=100 distinct_orders=1 orders=1 idempotency=1 events=1 outbox=1
+--- PASS: TestConcurrentSameKeyCreates (1.43s)
+=== RUN   TestConcurrentSameKeyDifferentPayloads
+    concurrency_test.go:129: mixed payloads: winner_201=30 loser_409=30 orders=1
+--- PASS: TestConcurrentSameKeyDifferentPayloads (0.91s)
+=== RUN   TestConcurrentEquivalentPayloads
+--- PASS: TestConcurrentEquivalentPayloads (0.89s)
+=== RUN   TestConcurrentDistinctCreates
+--- PASS: TestConcurrentDistinctCreates (1.21s)
+=== RUN   TestConcurrentDuplicateWebhooks
+    concurrency_test.go:210: duplicate webhooks: requests=50 fresh=1 duplicate=49 events=1 receipts=1
+--- PASS: TestConcurrentDuplicateWebhooks (1.24s)
+=== RUN   TestConcurrentDistinctPaymentEvents
+    concurrency_test.go:243: distinct events: requests=20 applied=1 extra=19 refunds_completed=19 net=499.00
+--- PASS: TestConcurrentDistinctPaymentEvents (2.00s)
+=== RUN   TestConcurrentPaymentVersusCancel
+    concurrency_test.go:288: payment vs cancel: rounds=25 pay_first=21 cancel_first=4 net_nonzero=0
+--- PASS: TestConcurrentPaymentVersusCancel (2.49s)
+=== RUN   TestConcurrentAcceptVersusPayment
+    concurrency_test.go:327: accept vs payment: rounds=25 accepted=22 payment_required=3 unpaid_accepted=0
+--- PASS: TestConcurrentAcceptVersusPayment (1.71s)
+=== RUN   TestConcurrentCancelsRefundOnce
+--- PASS: TestConcurrentCancelsRefundOnce (1.11s)
+=== RUN   TestDeterministicPaymentRaceOrderings
+=== RUN   TestDeterministicPaymentRaceOrderings/accept_then_payment:_accept_rejected,_payment_applies
+=== RUN   TestDeterministicPaymentRaceOrderings/payment_then_accept:_both_succeed
+=== RUN   TestDeterministicPaymentRaceOrderings/cancel_then_payment:_late_payment_refunded,_no_resurrection
+=== RUN   TestDeterministicPaymentRaceOrderings/payment_then_cancel:_applied_receipt_refunded
+--- PASS: TestDeterministicPaymentRaceOrderings (0.97s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/accept_then_payment:_accept_rejected,_payment_applies (0.14s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/payment_then_accept:_both_succeed (0.08s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/cancel_then_payment:_late_payment_refunded,_no_resurrection (0.06s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/payment_then_cancel:_applied_receipt_refunded (0.08s)
+=== RUN   TestConcurrentDispatchJobsSameOrder
+--- PASS: TestConcurrentDispatchJobsSameOrder (1.12s)
+=== RUN   TestOrdersCompeteForRiderCapacity
+--- PASS: TestOrdersCompeteForRiderCapacity (4.95s)
+=== RUN   TestConcurrentReservationsLastFreeSlot
+--- PASS: TestConcurrentReservationsLastFreeSlot (1.62s)
+=== RUN   TestReservationLockWaitFallsThroughToNextRider
+--- PASS: TestReservationLockWaitFallsThroughToNextRider (1.29s)
+=== RUN   TestWorkerCrashBeforeReservationCommit
+--- PASS: TestWorkerCrashBeforeReservationCommit (0.74s)
+=== RUN   TestWorkerCrashAfterReservationCommitBeforeAck
+--- PASS: TestWorkerCrashAfterReservationCommitBeforeAck (0.79s)
+=== RUN   TestOfferExpiryRedispatchesUntriedThenReuses
+--- PASS: TestOfferExpiryRedispatchesUntriedThenReuses (3.94s)
+=== RUN   TestEvalCohortIsolationAndGlobalCoordinates
+--- PASS: TestEvalCohortIsolationAndGlobalCoordinates (0.68s)
+=== RUN   TestRotateHydrateInterleaving
+--- PASS: TestRotateHydrateInterleaving (9.64s)
+=== RUN   TestRedisFlushAndRecovery
+--- PASS: TestRedisFlushAndRecovery (1.26s)
+=== RUN   TestSweeperCountsActualRemovalsBeyondBatch
+--- PASS: TestSweeperCountsActualRemovalsBeyondBatch (0.97s)
+=== RUN   TestSessionSequenceStateNotResurrected
+--- PASS: TestSessionSequenceStateNotResurrected (0.69s)
+=== RUN   TestColdHydrateUnderLockContentionFailsClosed
+--- PASS: TestColdHydrateUnderLockContentionFailsClosed (2.60s)
+=== RUN   TestRefundRetriesAfterProviderFailure
+--- PASS: TestRefundRetriesAfterProviderFailure (0.74s)
+=== RUN   TestRefundRecoversFromWorkerInterruption
+--- PASS: TestRefundRecoversFromWorkerInterruption (0.73s)
+=== RUN   TestRefundDuplicateJobsAreIdempotent
+--- PASS: TestRefundDuplicateJobsAreIdempotent (0.87s)
+=== RUN   TestReconcilerRestoresMissingAndDeadDispatchJobs
+--- PASS: TestReconcilerRestoresMissingAndDeadDispatchJobs (1.24s)
+=== RUN   TestReconcilerRepairsMissingAndOverdueExpiry
+--- PASS: TestReconcilerRepairsMissingAndOverdueExpiry (1.86s)
+=== RUN   TestReconcilerRestoresMissingWakeAndRefundWork
+--- PASS: TestReconcilerRestoresMissingWakeAndRefundWork (1.09s)
+=== RUN   TestOutboxRelayAtLeastOnceCrashAndRetry
+--- PASS: TestOutboxRelayAtLeastOnceCrashAndRetry (2.37s)
+=== RUN   TestOutboxConcurrentRelaysNeverDoubleLease
+--- PASS: TestOutboxConcurrentRelaysNeverDoubleLease (1.51s)
+=== RUN   TestTrackLifecycleSnapshotLiveStatusTerminal
+--- PASS: TestTrackLifecycleSnapshotLiveStatusTerminal (1.51s)
+=== RUN   TestTrackReplayAndDuplicatePublication
+--- PASS: TestTrackReplayAndDuplicatePublication (2.34s)
+=== RUN   TestTrackAuthorizationAndMultipleSubscribers
+--- PASS: TestTrackAuthorizationAndMultipleSubscribers (0.79s)
+=== RUN   TestTrackNeverLeaksRevokedOrSupersededRider
+--- PASS: TestTrackNeverLeaksRevokedOrSupersededRider (3.69s)
+=== RUN   TestTrackRedisOutage
+--- PASS: TestTrackRedisOutage (1.32s)
+=== RUN   TestTrackBoundsAndTokenExpiry
+--- PASS: TestTrackBoundsAndTokenExpiry (3.56s)
+=== RUN   TestTrackServerShutdownEndsStreams
+--- PASS: TestTrackServerShutdownEndsStreams (0.88s)
+=== RUN   TestTrackStreamEndsOnAuthorizationRevocation
+=== RUN   TestTrackStreamEndsOnAuthorizationRevocation/actor_disabled
+=== RUN   TestTrackStreamEndsOnAuthorizationRevocation/token_version_bumped
+--- PASS: TestTrackStreamEndsOnAuthorizationRevocation (1.69s)
+    --- PASS: TestTrackStreamEndsOnAuthorizationRevocation/actor_disabled (0.57s)
+    --- PASS: TestTrackStreamEndsOnAuthorizationRevocation/token_version_bumped (0.52s)
+=== RUN   TestConcurrentWakeSchedulesNeverShareAJob
+--- PASS: TestConcurrentWakeSchedulesNeverShareAJob (3.40s)
+=== RUN   TestWakeSchedulesOldestEligibleWithinRadius
+--- PASS: TestWakeSchedulesOldestEligibleWithinRadius (1.23s)
+=== RUN   TestWakeRetriesWhileCandidateRunningOrLocked
+--- PASS: TestWakeRetriesWhileCandidateRunningOrLocked (1.19s)
+=== RUN   TestConcurrentDeliveriesRefillFromWaitingBacklog
+    wake_test.go:282: distinct jobs scheduled by 20 consumed wakes: 20
+    wake_test.go:287: fast path (wakes only): 20/20 slots refilled; 20 wakes consumed
+    wake_test.go:299: delivery wakes CONSUMED:SCHEDULED = 20
+--- PASS: TestConcurrentDeliveriesRefillFromWaitingBacklog (8.38s)
+=== RUN   TestReconnectEmitsCoalescedWakeHint
+--- PASS: TestReconnectEmitsCoalescedWakeHint (0.86s)
+=== RUN   TestWakeFailureRetryDeadAndLeaseExpiry
+--- PASS: TestWakeFailureRetryDeadAndLeaseExpiry (1.41s)
+=== RUN   TestConcurrentWakesScheduleDistinctJobs
+--- PASS: TestConcurrentWakesScheduleDistinctJobs (1.91s)
+=== RUN   TestConcurrentAcceptsSameOffer
+--- PASS: TestConcurrentAcceptsSameOffer (3.13s)
+=== RUN   TestAcceptVersusExpiryAtDeadline
+    assignment_concurrency_test.go:112: boundary races: 6 accepted, 4 expired
+--- PASS: TestAcceptVersusExpiryAtDeadline (6.62s)
+=== RUN   TestAcceptAcquiringLocksAfterDeadlineIsExpired
+--- PASS: TestAcceptAcquiringLocksAfterDeadlineIsExpired (1.90s)
+=== RUN   TestConcurrentOldAndNewOfferAccepts
+--- PASS: TestConcurrentOldAndNewOfferAccepts (1.60s)
+=== RUN   TestCancelVersusAccept
+    assignment_concurrency_test.go:225: cancel vs accept: accept first in 1/10
+--- PASS: TestCancelVersusAccept (2.02s)
+=== RUN   TestPickupVersusRevoke
+    assignment_concurrency_test.go:269: pickup vs revoke: pickup won 4/10
+--- PASS: TestPickupVersusRevoke (2.02s)
+=== RUN   TestCancelVersusPickup
+--- PASS: TestCancelVersusPickup (3.04s)
+=== RUN   TestConcurrentDuplicateDelivery
+--- PASS: TestConcurrentDuplicateDelivery (1.77s)
+=== RUN   TestPickupKeepsCapacityUntilDelivery
+--- PASS: TestPickupKeepsCapacityUntilDelivery (1.33s)
+=== RUN   TestCohortIsolationGhostRiders
+--- PASS: TestCohortIsolationGhostRiders (0.71s)
+=== RUN   TestConcurrentSameKeyCreates
+    concurrency_test.go:92: same-key creates: requests=100 all_201=100 distinct_orders=1 orders=1 idempotency=1 events=1 outbox=1
+--- PASS: TestConcurrentSameKeyCreates (0.99s)
+=== RUN   TestConcurrentSameKeyDifferentPayloads
+    concurrency_test.go:129: mixed payloads: winner_201=30 loser_409=30 orders=1
+--- PASS: TestConcurrentSameKeyDifferentPayloads (0.88s)
+=== RUN   TestConcurrentEquivalentPayloads
+--- PASS: TestConcurrentEquivalentPayloads (0.87s)
+=== RUN   TestConcurrentDistinctCreates
+--- PASS: TestConcurrentDistinctCreates (1.71s)
+=== RUN   TestConcurrentDuplicateWebhooks
+    concurrency_test.go:210: duplicate webhooks: requests=50 fresh=1 duplicate=49 events=1 receipts=1
+--- PASS: TestConcurrentDuplicateWebhooks (1.40s)
+=== RUN   TestConcurrentDistinctPaymentEvents
+    concurrency_test.go:243: distinct events: requests=20 applied=1 extra=19 refunds_completed=19 net=499.00
+--- PASS: TestConcurrentDistinctPaymentEvents (2.14s)
+=== RUN   TestConcurrentPaymentVersusCancel
+    concurrency_test.go:288: payment vs cancel: rounds=25 pay_first=24 cancel_first=1 net_nonzero=0
+--- PASS: TestConcurrentPaymentVersusCancel (2.06s)
+=== RUN   TestConcurrentAcceptVersusPayment
+    concurrency_test.go:327: accept vs payment: rounds=25 accepted=22 payment_required=3 unpaid_accepted=0
+--- PASS: TestConcurrentAcceptVersusPayment (1.72s)
+=== RUN   TestConcurrentCancelsRefundOnce
+--- PASS: TestConcurrentCancelsRefundOnce (1.15s)
+=== RUN   TestDeterministicPaymentRaceOrderings
+=== RUN   TestDeterministicPaymentRaceOrderings/accept_then_payment:_accept_rejected,_payment_applies
+=== RUN   TestDeterministicPaymentRaceOrderings/payment_then_accept:_both_succeed
+=== RUN   TestDeterministicPaymentRaceOrderings/cancel_then_payment:_late_payment_refunded,_no_resurrection
+=== RUN   TestDeterministicPaymentRaceOrderings/payment_then_cancel:_applied_receipt_refunded
+--- PASS: TestDeterministicPaymentRaceOrderings (1.19s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/accept_then_payment:_accept_rejected,_payment_applies (0.16s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/payment_then_accept:_both_succeed (0.11s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/cancel_then_payment:_late_payment_refunded,_no_resurrection (0.09s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/payment_then_cancel:_applied_receipt_refunded (0.11s)
+=== RUN   TestConcurrentDispatchJobsSameOrder
+--- PASS: TestConcurrentDispatchJobsSameOrder (1.69s)
+=== RUN   TestOrdersCompeteForRiderCapacity
+--- PASS: TestOrdersCompeteForRiderCapacity (4.35s)
+=== RUN   TestConcurrentReservationsLastFreeSlot
+--- PASS: TestConcurrentReservationsLastFreeSlot (1.51s)
+=== RUN   TestReservationLockWaitFallsThroughToNextRider
+--- PASS: TestReservationLockWaitFallsThroughToNextRider (1.31s)
+=== RUN   TestWorkerCrashBeforeReservationCommit
+--- PASS: TestWorkerCrashBeforeReservationCommit (0.85s)
+=== RUN   TestWorkerCrashAfterReservationCommitBeforeAck
+--- PASS: TestWorkerCrashAfterReservationCommitBeforeAck (0.84s)
+=== RUN   TestOfferExpiryRedispatchesUntriedThenReuses
+--- PASS: TestOfferExpiryRedispatchesUntriedThenReuses (4.12s)
+=== RUN   TestEvalCohortIsolationAndGlobalCoordinates
+--- PASS: TestEvalCohortIsolationAndGlobalCoordinates (0.68s)
+=== RUN   TestRotateHydrateInterleaving
+--- PASS: TestRotateHydrateInterleaving (8.37s)
+=== RUN   TestRedisFlushAndRecovery
+--- PASS: TestRedisFlushAndRecovery (0.87s)
+=== RUN   TestSweeperCountsActualRemovalsBeyondBatch
+--- PASS: TestSweeperCountsActualRemovalsBeyondBatch (0.69s)
+=== RUN   TestSessionSequenceStateNotResurrected
+--- PASS: TestSessionSequenceStateNotResurrected (0.72s)
+=== RUN   TestColdHydrateUnderLockContentionFailsClosed
+--- PASS: TestColdHydrateUnderLockContentionFailsClosed (2.65s)
+=== RUN   TestRefundRetriesAfterProviderFailure
+--- PASS: TestRefundRetriesAfterProviderFailure (0.75s)
+=== RUN   TestRefundRecoversFromWorkerInterruption
+--- PASS: TestRefundRecoversFromWorkerInterruption (0.88s)
+=== RUN   TestRefundDuplicateJobsAreIdempotent
+--- PASS: TestRefundDuplicateJobsAreIdempotent (1.22s)
+=== RUN   TestReconcilerRestoresMissingAndDeadDispatchJobs
+--- PASS: TestReconcilerRestoresMissingAndDeadDispatchJobs (1.11s)
+=== RUN   TestReconcilerRepairsMissingAndOverdueExpiry
+--- PASS: TestReconcilerRepairsMissingAndOverdueExpiry (1.66s)
+=== RUN   TestReconcilerRestoresMissingWakeAndRefundWork
+--- PASS: TestReconcilerRestoresMissingWakeAndRefundWork (0.94s)
+=== RUN   TestOutboxRelayAtLeastOnceCrashAndRetry
+--- PASS: TestOutboxRelayAtLeastOnceCrashAndRetry (2.33s)
+=== RUN   TestOutboxConcurrentRelaysNeverDoubleLease
+--- PASS: TestOutboxConcurrentRelaysNeverDoubleLease (1.19s)
+=== RUN   TestTrackLifecycleSnapshotLiveStatusTerminal
+--- PASS: TestTrackLifecycleSnapshotLiveStatusTerminal (1.53s)
+=== RUN   TestTrackReplayAndDuplicatePublication
+--- PASS: TestTrackReplayAndDuplicatePublication (2.26s)
+=== RUN   TestTrackAuthorizationAndMultipleSubscribers
+--- PASS: TestTrackAuthorizationAndMultipleSubscribers (0.95s)
+=== RUN   TestTrackNeverLeaksRevokedOrSupersededRider
+--- PASS: TestTrackNeverLeaksRevokedOrSupersededRider (3.18s)
+=== RUN   TestTrackRedisOutage
+--- PASS: TestTrackRedisOutage (1.26s)
+=== RUN   TestTrackBoundsAndTokenExpiry
+--- PASS: TestTrackBoundsAndTokenExpiry (3.68s)
+=== RUN   TestTrackServerShutdownEndsStreams
+--- PASS: TestTrackServerShutdownEndsStreams (0.67s)
+=== RUN   TestTrackStreamEndsOnAuthorizationRevocation
+=== RUN   TestTrackStreamEndsOnAuthorizationRevocation/actor_disabled
+=== RUN   TestTrackStreamEndsOnAuthorizationRevocation/token_version_bumped
+--- PASS: TestTrackStreamEndsOnAuthorizationRevocation (1.74s)
+    --- PASS: TestTrackStreamEndsOnAuthorizationRevocation/actor_disabled (0.59s)
+    --- PASS: TestTrackStreamEndsOnAuthorizationRevocation/token_version_bumped (0.48s)
+=== RUN   TestConcurrentWakeSchedulesNeverShareAJob
+--- PASS: TestConcurrentWakeSchedulesNeverShareAJob (3.48s)
+=== RUN   TestWakeSchedulesOldestEligibleWithinRadius
+--- PASS: TestWakeSchedulesOldestEligibleWithinRadius (1.15s)
+=== RUN   TestWakeRetriesWhileCandidateRunningOrLocked
+--- PASS: TestWakeRetriesWhileCandidateRunningOrLocked (1.41s)
+=== RUN   TestConcurrentDeliveriesRefillFromWaitingBacklog
+    wake_test.go:282: distinct jobs scheduled by 20 consumed wakes: 20
+    wake_test.go:287: fast path (wakes only): 20/20 slots refilled; 20 wakes consumed
+    wake_test.go:299: delivery wakes CONSUMED:SCHEDULED = 20
+--- PASS: TestConcurrentDeliveriesRefillFromWaitingBacklog (8.13s)
+=== RUN   TestReconnectEmitsCoalescedWakeHint
+--- PASS: TestReconnectEmitsCoalescedWakeHint (0.85s)
+=== RUN   TestWakeFailureRetryDeadAndLeaseExpiry
+--- PASS: TestWakeFailureRetryDeadAndLeaseExpiry (1.36s)
+=== RUN   TestConcurrentWakesScheduleDistinctJobs
+--- PASS: TestConcurrentWakesScheduleDistinctJobs (1.74s)
+=== RUN   TestConcurrentAcceptsSameOffer
+--- PASS: TestConcurrentAcceptsSameOffer (2.53s)
+=== RUN   TestAcceptVersusExpiryAtDeadline
+    assignment_concurrency_test.go:112: boundary races: 7 accepted, 3 expired
+--- PASS: TestAcceptVersusExpiryAtDeadline (5.95s)
+=== RUN   TestAcceptAcquiringLocksAfterDeadlineIsExpired
+--- PASS: TestAcceptAcquiringLocksAfterDeadlineIsExpired (1.96s)
+=== RUN   TestConcurrentOldAndNewOfferAccepts
+--- PASS: TestConcurrentOldAndNewOfferAccepts (1.99s)
+=== RUN   TestCancelVersusAccept
+    assignment_concurrency_test.go:225: cancel vs accept: accept first in 2/10
+--- PASS: TestCancelVersusAccept (2.01s)
+=== RUN   TestPickupVersusRevoke
+    assignment_concurrency_test.go:269: pickup vs revoke: pickup won 3/10
+--- PASS: TestPickupVersusRevoke (2.55s)
+=== RUN   TestCancelVersusPickup
+--- PASS: TestCancelVersusPickup (3.85s)
+=== RUN   TestConcurrentDuplicateDelivery
+--- PASS: TestConcurrentDuplicateDelivery (1.47s)
+=== RUN   TestPickupKeepsCapacityUntilDelivery
+--- PASS: TestPickupKeepsCapacityUntilDelivery (1.66s)
+=== RUN   TestCohortIsolationGhostRiders
+--- PASS: TestCohortIsolationGhostRiders (0.80s)
+=== RUN   TestConcurrentSameKeyCreates
+    concurrency_test.go:92: same-key creates: requests=100 all_201=100 distinct_orders=1 orders=1 idempotency=1 events=1 outbox=1
+--- PASS: TestConcurrentSameKeyCreates (0.97s)
+=== RUN   TestConcurrentSameKeyDifferentPayloads
+    concurrency_test.go:129: mixed payloads: winner_201=30 loser_409=30 orders=1
+--- PASS: TestConcurrentSameKeyDifferentPayloads (0.90s)
+=== RUN   TestConcurrentEquivalentPayloads
+--- PASS: TestConcurrentEquivalentPayloads (1.04s)
+=== RUN   TestConcurrentDistinctCreates
+--- PASS: TestConcurrentDistinctCreates (1.69s)
+=== RUN   TestConcurrentDuplicateWebhooks
+    concurrency_test.go:210: duplicate webhooks: requests=50 fresh=1 duplicate=49 events=1 receipts=1
+--- PASS: TestConcurrentDuplicateWebhooks (1.39s)
+=== RUN   TestConcurrentDistinctPaymentEvents
+    concurrency_test.go:243: distinct events: requests=20 applied=1 extra=19 refunds_completed=19 net=499.00
+--- PASS: TestConcurrentDistinctPaymentEvents (1.64s)
+=== RUN   TestConcurrentPaymentVersusCancel
+    concurrency_test.go:288: payment vs cancel: rounds=25 pay_first=23 cancel_first=2 net_nonzero=0
+--- PASS: TestConcurrentPaymentVersusCancel (2.41s)
+=== RUN   TestConcurrentAcceptVersusPayment
+    concurrency_test.go:327: accept vs payment: rounds=25 accepted=24 payment_required=1 unpaid_accepted=0
+--- PASS: TestConcurrentAcceptVersusPayment (1.79s)
+=== RUN   TestConcurrentCancelsRefundOnce
+--- PASS: TestConcurrentCancelsRefundOnce (1.32s)
+=== RUN   TestDeterministicPaymentRaceOrderings
+=== RUN   TestDeterministicPaymentRaceOrderings/accept_then_payment:_accept_rejected,_payment_applies
+=== RUN   TestDeterministicPaymentRaceOrderings/payment_then_accept:_both_succeed
+=== RUN   TestDeterministicPaymentRaceOrderings/cancel_then_payment:_late_payment_refunded,_no_resurrection
+=== RUN   TestDeterministicPaymentRaceOrderings/payment_then_cancel:_applied_receipt_refunded
+--- PASS: TestDeterministicPaymentRaceOrderings (1.22s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/accept_then_payment:_accept_rejected,_payment_applies (0.18s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/payment_then_accept:_both_succeed (0.10s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/cancel_then_payment:_late_payment_refunded,_no_resurrection (0.10s)
+    --- PASS: TestDeterministicPaymentRaceOrderings/payment_then_cancel:_applied_receipt_refunded (0.15s)
+=== RUN   TestConcurrentDispatchJobsSameOrder
+--- PASS: TestConcurrentDispatchJobsSameOrder (1.17s)
+=== RUN   TestOrdersCompeteForRiderCapacity
+--- PASS: TestOrdersCompeteForRiderCapacity (3.74s)
+=== RUN   TestConcurrentReservationsLastFreeSlot
+--- PASS: TestConcurrentReservationsLastFreeSlot (1.87s)
+=== RUN   TestReservationLockWaitFallsThroughToNextRider
+--- PASS: TestReservationLockWaitFallsThroughToNextRider (1.54s)
+=== RUN   TestWorkerCrashBeforeReservationCommit
+--- PASS: TestWorkerCrashBeforeReservationCommit (1.31s)
+=== RUN   TestWorkerCrashAfterReservationCommitBeforeAck
+--- PASS: TestWorkerCrashAfterReservationCommitBeforeAck (0.98s)
+=== RUN   TestOfferExpiryRedispatchesUntriedThenReuses
+--- PASS: TestOfferExpiryRedispatchesUntriedThenReuses (4.04s)
+=== RUN   TestEvalCohortIsolationAndGlobalCoordinates
+--- PASS: TestEvalCohortIsolationAndGlobalCoordinates (0.64s)
+=== RUN   TestRotateHydrateInterleaving
+--- PASS: TestRotateHydrateInterleaving (8.54s)
+=== RUN   TestRedisFlushAndRecovery
+--- PASS: TestRedisFlushAndRecovery (0.79s)
+=== RUN   TestSweeperCountsActualRemovalsBeyondBatch
+--- PASS: TestSweeperCountsActualRemovalsBeyondBatch (0.77s)
+=== RUN   TestSessionSequenceStateNotResurrected
+--- PASS: TestSessionSequenceStateNotResurrected (0.62s)
+=== RUN   TestColdHydrateUnderLockContentionFailsClosed
+--- PASS: TestColdHydrateUnderLockContentionFailsClosed (2.68s)
+=== RUN   TestRefundRetriesAfterProviderFailure
+--- PASS: TestRefundRetriesAfterProviderFailure (0.86s)
+=== RUN   TestRefundRecoversFromWorkerInterruption
+--- PASS: TestRefundRecoversFromWorkerInterruption (0.88s)
+=== RUN   TestRefundDuplicateJobsAreIdempotent
+--- PASS: TestRefundDuplicateJobsAreIdempotent (1.01s)
+=== RUN   TestReconcilerRestoresMissingAndDeadDispatchJobs
+--- PASS: TestReconcilerRestoresMissingAndDeadDispatchJobs (1.06s)
+=== RUN   TestReconcilerRepairsMissingAndOverdueExpiry
+--- PASS: TestReconcilerRepairsMissingAndOverdueExpiry (1.56s)
+=== RUN   TestReconcilerRestoresMissingWakeAndRefundWork
+--- PASS: TestReconcilerRestoresMissingWakeAndRefundWork (0.92s)
+=== RUN   TestOutboxRelayAtLeastOnceCrashAndRetry
+--- PASS: TestOutboxRelayAtLeastOnceCrashAndRetry (2.28s)
+=== RUN   TestOutboxConcurrentRelaysNeverDoubleLease
+--- PASS: TestOutboxConcurrentRelaysNeverDoubleLease (1.39s)
+=== RUN   TestTrackLifecycleSnapshotLiveStatusTerminal
+--- PASS: TestTrackLifecycleSnapshotLiveStatusTerminal (1.82s)
+=== RUN   TestTrackReplayAndDuplicatePublication
+--- PASS: TestTrackReplayAndDuplicatePublication (2.18s)
+=== RUN   TestTrackAuthorizationAndMultipleSubscribers
+--- PASS: TestTrackAuthorizationAndMultipleSubscribers (0.78s)
+=== RUN   TestTrackNeverLeaksRevokedOrSupersededRider
+--- PASS: TestTrackNeverLeaksRevokedOrSupersededRider (3.31s)
+=== RUN   TestTrackRedisOutage
+--- PASS: TestTrackRedisOutage (1.45s)
+=== RUN   TestTrackBoundsAndTokenExpiry
+--- PASS: TestTrackBoundsAndTokenExpiry (3.05s)
+=== RUN   TestTrackServerShutdownEndsStreams
+--- PASS: TestTrackServerShutdownEndsStreams (0.83s)
+=== RUN   TestTrackStreamEndsOnAuthorizationRevocation
+=== RUN   TestTrackStreamEndsOnAuthorizationRevocation/actor_disabled
+=== RUN   TestTrackStreamEndsOnAuthorizationRevocation/token_version_bumped
+--- PASS: TestTrackStreamEndsOnAuthorizationRevocation (1.51s)
+    --- PASS: TestTrackStreamEndsOnAuthorizationRevocation/actor_disabled (0.51s)
+    --- PASS: TestTrackStreamEndsOnAuthorizationRevocation/token_version_bumped (0.47s)
+=== RUN   TestConcurrentWakeSchedulesNeverShareAJob
+--- PASS: TestConcurrentWakeSchedulesNeverShareAJob (3.32s)
+=== RUN   TestWakeSchedulesOldestEligibleWithinRadius
+--- PASS: TestWakeSchedulesOldestEligibleWithinRadius (1.19s)
+=== RUN   TestWakeRetriesWhileCandidateRunningOrLocked
+--- PASS: TestWakeRetriesWhileCandidateRunningOrLocked (1.49s)
+=== RUN   TestConcurrentDeliveriesRefillFromWaitingBacklog
+    wake_test.go:282: distinct jobs scheduled by 20 consumed wakes: 20
+    wake_test.go:287: fast path (wakes only): 20/20 slots refilled; 20 wakes consumed
+    wake_test.go:299: delivery wakes CONSUMED:SCHEDULED = 20
+--- PASS: TestConcurrentDeliveriesRefillFromWaitingBacklog (7.98s)
+=== RUN   TestReconnectEmitsCoalescedWakeHint
+--- PASS: TestReconnectEmitsCoalescedWakeHint (0.94s)
+=== RUN   TestWakeFailureRetryDeadAndLeaseExpiry
+--- PASS: TestWakeFailureRetryDeadAndLeaseExpiry (1.61s)
+=== RUN   TestConcurrentWakesScheduleDistinctJobs
+--- PASS: TestConcurrentWakesScheduleDistinctJobs (1.66s)
+FAIL
+FAIL	tomatolive/tests/integration	568.029s
+=== RUN   TestWorkerShutdownDrainsInFlightJobs
+2026/12/22 22:55:24 INFO job done job_id=df618e21-f36c-4d76-be74-3f9a70bade2f type=AUTO_CANCEL_UNPAID attempt=1
+--- PASS: TestWorkerShutdownDrainsInFlightJobs (2.19s)
+=== RUN   TestWorkerShutdownDrainsInFlightJobs
+2026/12/22 22:55:26 INFO job done job_id=97ec2f2b-305e-40db-a712-c70c5213afcd type=AUTO_CANCEL_UNPAID attempt=1
+--- PASS: TestWorkerShutdownDrainsInFlightJobs (1.13s)
+=== RUN   TestWorkerShutdownDrainsInFlightJobs
+2026/12/22 22:55:27 INFO job done job_id=25837c2b-0dd7-43c3-9166-7c53e4f782b3 type=AUTO_CANCEL_UNPAID attempt=1
+--- PASS: TestWorkerShutdownDrainsInFlightJobs (1.17s)
+=== RUN   TestWorkerShutdownDrainsInFlightJobs
+2026/12/22 22:55:28 INFO job done job_id=3821af2f-b7c8-4d79-a748-2b31f985cc13 type=AUTO_CANCEL_UNPAID attempt=1
+--- PASS: TestWorkerShutdownDrainsInFlightJobs (1.64s)
+=== RUN   TestWorkerShutdownDrainsInFlightJobs
+2026/12/22 22:55:30 INFO job done job_id=2c8fb539-9cdd-4ceb-bf5f-6f33fde0de6a type=AUTO_CANCEL_UNPAID attempt=1
+--- PASS: TestWorkerShutdownDrainsInFlightJobs (1.04s)
+PASS
+ok  	tomatolive/internal/infrastructure/postgres	11.747s
+FAIL

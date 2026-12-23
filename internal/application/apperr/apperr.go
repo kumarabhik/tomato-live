@@ -45,11 +45,22 @@ func (e *Error) Unwrap() error { return e.Cause }
 // New builds an Error.
 func New(k Kind, code, msg string) *Error { return &Error{Kind: k, Code: code, Message: msg} }
 
-// WithCause returns e wrapping cause (for logs; never shown to clients).
-func (e *Error) WithCause(cause error) *Error { e.Cause = cause; return e }
+// WithCause returns a copy of e wrapping cause (for logs; never shown to
+// clients). e itself is never modified: package-level sentinels are shared
+// by concurrent requests, and mutating one was a data race that could also
+// attach one request's cause to another request's error.
+func (e *Error) WithCause(cause error) *Error { c := *e; c.Cause = cause; return &c }
 
-// WithDetails returns e with details attached.
-func (e *Error) WithDetails(d map[string]any) *Error { e.Details = d; return e }
+// WithDetails returns a copy of e with details attached (e is not modified).
+func (e *Error) WithDetails(d map[string]any) *Error { c := *e; c.Details = d; return &c }
+
+// Is reports whether target is the same classified error (kind, code and
+// message), so errors.Is(err, Sentinel) still matches the copies returned
+// by WithCause and WithDetails.
+func (e *Error) Is(target error) bool {
+	t, ok := target.(*Error)
+	return ok && t.Kind == e.Kind && t.Code == e.Code && t.Message == e.Message
+}
 
 // Invalid is a 400 INVALID_REQUEST with a field detail.
 func Invalid(field, msg string) *Error {

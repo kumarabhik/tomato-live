@@ -1,0 +1,17 @@
+postgres-1  | 2026-12-22 21:16:46.059 UTC [47] LOG:  checkpoint starting: shutdown immediate
+postgres-1  | 2026-12-22 21:16:46.461 UTC [47] LOG:  checkpoint complete: wrote 924 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.079 s, sync=0.288 s, total=0.413 s; sync files=301, longest=0.007 s, average=0.001 s; distance=4250 kB, estimate=4250 kB; lsn=0/1911658, redo lsn=0/1911658
+postgres-1  | 2026-12-22 21:16:59.081 UTC [1] LOG:  parameter "log_lock_waits" changed to "on"
+postgres-1  | 2026-12-22 21:18:01.812 UTC [290] LOG:  duration: 586.417 ms  parse stmtcache_088e652dee4febcd662175a6558b8aa349c1192c9e5c2b52: 
+postgres-1  | 			  (SELECT count(*) FROM dispatch_jobs WHERE state = 'QUEUED' AND run_at < clock_timestamp() - make_interval(secs => $1)),
+postgres-1  | 			  coalesce((SELECT extract(epoch FROM clock_timestamp() - min(run_at)) FROM dispatch_jobs WHERE state = 'QUEUED' AND run_at <= clock_timestamp()), 0),
+postgres-1  | 			  (SELECT count(*) FROM dispatch_jobs WHERE state = 'RUNNING' AND lease_until < clock_timestamp()),
+postgres-1  | 			  (SELECT count(*) FROM wake_events WHERE state = 'QUEUED' AND run_at < clock_timestamp() - make_interval(secs => $1)),
+postgres-1  | 			  (SELECT count(*) FROM wake_events WHERE state = 'RUNNING' AND lease_until < clock_timestamp()),
+postgres-1  | 			  (SELECT count(*) FROM offers WHERE state = 'PENDING' AND expires_at < clock_timestamp() - make_interval(secs => $1))
+postgres-1  | 2026-12-22 21:18:03.353 UTC [290] LOG:  duration: 1266.266 ms  bind stmtcache_088e652dee4febcd662175a6558b8aa349c1192c9e5c2b52: 
+postgres-1  | 			  (SELECT count(*) FROM dispatch_jobs WHERE state = 'QUEUED' AND run_at < clock_timestamp() - make_interval(secs => $1)),
+postgres-1  | 			  coalesce((SELECT extract(epoch FROM clock_timestamp() - min(run_at)) FROM dispatch_jobs WHERE state = 'QUEUED' AND run_at <= clock_timestamp()), 0),
+postgres-1  | 			  (SELECT count(*) FROM dispatch_jobs WHERE state = 'RUNNING' AND lease_until < clock_timestamp()),
+postgres-1  | 			  (SELECT count(*) FROM wake_events WHERE state = 'QUEUED' AND run_at < clock_timestamp() - make_interval(secs => $1)),
+postgres-1  | 			  (SELECT count(*) FROM wake_events WHERE state = 'RUNNING' AND lease_until < clock_timestamp()),
+postgres-1  | 			  (SELECT count(*) FROM offers WHERE state = 'PENDING' AND expires_at < clock_timestamp() - make_interval(secs => $1))

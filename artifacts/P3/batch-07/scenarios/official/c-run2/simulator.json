@@ -1,0 +1,156 @@
+{
+  "accept_conflicts": 0,
+  "assigned_not_delivered_orders": 200,
+  "assignments": 200,
+  "cancelled_orders": 0,
+  "config": {
+    "base_url": "http://api:8080",
+    "seed": 20261328,
+    "riders": 100,
+    "restaurants": 10,
+    "customers": 200,
+    "orders": 300,
+    "capacity": 2,
+    "duration": 120000000000,
+    "location_interval": 5000000000,
+    "accept_rate": 1,
+    "decline_rate": 0,
+    "timeout_rate": 0,
+    "offline_rate": 0.05,
+    "delivery_duration": 30000000000,
+    "burst": 1,
+    "geo_clusters": 1,
+    "no_delivery": true,
+    "duplicate_retries": 0,
+    "http_timeout": 10000000000,
+    "drain_timeout": 0
+  },
+  "delivered_orders": 0,
+  "duration_seconds": 152.498539961,
+  "endpoints": {
+    "GET /api/riders/{id}/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 61.186761,
+        "p95": 260.199948,
+        "p99": 441.604636
+      },
+      "requests": 11899,
+      "statuses": {
+        "200": 11899
+      },
+      "successes": 11899
+    },
+    "POST /api/eval/actors": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 247.204139,
+        "p95": 247.204139,
+        "p99": 247.204139
+      },
+      "requests": 1,
+      "statuses": {
+        "201": 1
+      },
+      "successes": 1
+    },
+    "POST /api/orders": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 21.92564,
+        "p95": 125.588506,
+        "p99": 1745.722894
+      },
+      "requests": 300,
+      "statuses": {
+        "201": 300
+      },
+      "successes": 300
+    },
+    "POST /api/orders/{id}/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 17.156021,
+        "p95": 74.270935,
+        "p99": 174.12916
+      },
+      "requests": 600,
+      "statuses": {
+        "200": 600
+      },
+      "successes": 600
+    },
+    "POST /api/payments/webhook": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 16.786634,
+        "p95": 97.287792,
+        "p99": 264.911087
+      },
+      "requests": 300,
+      "statuses": {
+        "200": 300
+      },
+      "successes": 300
+    },
+    "POST /api/riders/{id}/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 78.51603,
+        "p95": 297.724747,
+        "p99": 362.4449
+      },
+      "requests": 1662,
+      "statuses": {
+        "200": 1662
+      },
+      "successes": 1662
+    },
+    "POST /api/riders/{id}/offers/{id}/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 44.001424,
+        "p95": 170.028905,
+        "p99": 288.310803
+      },
+      "requests": 200,
+      "statuses": {
+        "200": 200
+      },
+      "successes": 200
+    }
+  },
+  "expired_offers": 0,
+  "failed_operations": 0,
+  "failure_breakdown": {},
+  "finished_at": "2026-12-22T21:28:19.759063784Z",
+  "offered_orders": 200,
+  "offers_declined_by_simulator": 0,
+  "offers_ignored_by_simulator": 0,
+  "offers_observed": 200,
+  "order_arrival_window_seconds": 120.241513789,
+  "orders_accepted": 300,
+  "orders_created": 300,
+  "paid_orders": 300,
+  "picked_up_orders": 0,
+  "ready_orders": 300,
+  "ready_to_first_assignment_latency_ms": {
+    "p50": 742.283642,
+    "p95": 1480.768501,
+    "p99": 4396.782611
+  },
+  "ready_to_first_offer_latency_ms": {
+    "p50": 679.506524,
+    "p95": 1413.975616,
+    "p99": 3693.502077
+  },
+  "requested_orders": 300,
+  "requests_canceled_at_shutdown": {
+    "by_endpoint": {},
+    "total": 0
+  },
+  "requests_inflight_at_shutdown": 0,
+  "seed": 20261328,
+  "started_at": "2026-12-22T21:25:47.260523823Z",
+  "waiting_orders": 100
+}

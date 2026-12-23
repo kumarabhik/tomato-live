@@ -1,0 +1,11 @@
+-> service.name: Str(tomato-api)
+Trace ID       : 8339059419d99fb7790ef6c824883dae
+Name           : GET /docs
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /docs)
+-> http.response.status_code: Int(200)
+Trace ID       : 2fc88ad2363c924948a2ab99e8e90785
+Name           : GET /api/orders/{id}
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/orders/{id})
+-> http.response.status_code: Int(401)

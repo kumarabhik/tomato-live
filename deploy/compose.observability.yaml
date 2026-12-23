@@ -1,0 +1,27 @@
+# Optional local observability overlay (P3-07). Use with the base file:
+#   docker compose -f deploy/compose.yaml -f deploy/compose.observability.yaml --env-file deploy/.env up -d
+# Prometheus scrapes the internal metrics listeners (api:9090, worker:9090 on
+# the compose network; never published). The OTel collector receives OTLP/HTTP
+# traces from the API and prints them to its log (docker logs <collector>)
+# for local inspection. Both UIs bind
+# to 127.0.0.1 only. Not part of the production compose file.
+services:
+  api:
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      OTEL_SERVICE_NAME: tomato-api
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.116.1
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./observability/otel-collector.yaml:/etc/otelcol/config.yaml:ro
+    restart: unless-stopped
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=2d"]
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/rules.yml:/etc/prometheus/rules.yml:ro
+    ports:
+      - "127.0.0.1:${PROM_PORT:-9095}:9090"
+    restart: unless-stopped

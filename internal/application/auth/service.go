@@ -87,6 +87,25 @@ func (s *Service) Authenticate(ctx context.Context, bearer string) (Principal, e
 	return Principal{ID: id, Role: a.Role, CohortID: a.CohortID, SessionEpoch: c.SessionEpoch, TokenVersion: c.TokenVersion, ExpiresAt: exp}, nil
 }
 
+// Revalidate re-checks an already authenticated principal against the
+// current actor record (enabled, role, token version), for long-lived
+// requests such as tracking streams: a disabled actor or a token-version bump
+// revokes access without waiting for token expiry. It returns ErrInvalidToken
+// when access is revoked and a wrapped error when the store is unavailable.
+func (s *Service) Revalidate(ctx context.Context, p Principal) error {
+	a, err := s.Store.GetActor(ctx, p.ID)
+	if errors.Is(err, ErrNotFound) {
+		return ErrInvalidToken
+	}
+	if err != nil {
+		return fmt.Errorf("load actor: %w", err)
+	}
+	if !a.Enabled || a.Role != p.Role || a.TokenVersion != p.TokenVersion {
+		return ErrInvalidToken
+	}
+	return nil
+}
+
 // LoginResult is returned by Login.
 type LoginResult struct {
 	Token     string

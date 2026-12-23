@@ -52,6 +52,7 @@ type OrderContext struct {
 	CohortID        *uuid.UUID
 	CohortHasRiders bool
 	HasLiveClaim    bool
+	ReadyAt         *time.Time // observability only (READY -> offer latency)
 }
 
 // Dispatchable reports whether the snapshot still needs an offer for gen.
@@ -170,6 +171,10 @@ type Service struct {
 	RetryMin, RetryMax time.Duration
 	// InitialLimit/MaxLimit bound GEO hits fetched per radius step.
 	InitialLimit, MaxLimit int
+	// Observe, when set, receives every Dispatch outcome (reserved, obsolete,
+	// not_dispatchable, no_candidate, not_found, error) and, for reserved,
+	// the READY -> offer delay (else negative). Observability port only.
+	Observe func(outcome string, readyToOffer time.Duration)
 }
 
 func (s *Service) ttl() time.Duration {
@@ -301,15 +306,23 @@ func countsString(c map[dom.Reason]int) string {
 // nil when an offer was reserved or the job is obsolete, a *jobresult.DeferError
 // for normal backlog (no eligible rider yet), or an error for dependency
 // failures (bounded exponential backoff by the worker).
-func (s *Service) Dispatch(ctx context.Context, orderID uuid.UUID, generation int64) error {
+func (s *Service) Dispatch(ctx context.Context, orderID uuid.UUID, generation int64) (err error) {
+	outcome, offered := "error", time.Duration(-1)
+	defer func() {
+		if s.Observe != nil {
+			s.Observe(outcome, offered)
+		}
+	}()
 	oc, err := s.Store.DispatchContext(ctx, orderID)
 	if errors.Is(err, ErrOrderNotFound) {
+		outcome = "not_found"
 		return &jobresult.PermanentError{Err: err}
 	}
 	if err != nil {
 		return err
 	}
 	if !oc.Dispatchable(generation) {
+		outcome = "not_dispatchable"
 		return nil // obsolete generation, already claimed, or no longer READY: idempotent no-op
 	}
 	pol := dom.Policy{OrderCohort: oc.CohortID, ReuseAfter: s.reuseAfter()}
@@ -344,12 +357,20 @@ func (s *Service) Dispatch(ctx context.Context, orderID uuid.UUID, generation in
 			return fmt.Errorf("reserve: %w", err)
 		}
 		switch res.Outcome {
-		case Reserved, Obsolete:
+		case Reserved:
+			outcome = "reserved"
+			if oc.ReadyAt != nil {
+				offered = time.Since(*oc.ReadyAt)
+			}
+			return nil
+		case Obsolete:
+			outcome = "obsolete"
 			return nil
 		default:
 			counts[res.Reason]++
 		}
 	}
+	outcome = "no_candidate"
 	return &jobresult.DeferError{Delay: s.retryDelay(ranked.Wait), Reason: "NO_CANDIDATE " + countsString(counts)}
 }
 

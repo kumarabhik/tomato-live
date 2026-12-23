@@ -1,0 +1,5 @@
+--- FAIL: TestRotateHydrateInterleaving (17.17s)
+    location_test.go:154: round 4: rotation failed (epoch 0): status 503 err <nil> body {"error":{"code":"DEPENDENCY_UNAVAILABLE","message":"Authentication backend unavailable; retry.","request_id":"f266ae55-edf7-4c89-94d0-7458c5f3244b","details":{}}}
+FAIL
+FAIL	tomatolive/tests/integration	100.083s
+FAIL

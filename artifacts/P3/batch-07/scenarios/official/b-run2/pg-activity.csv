@@ -1,0 +1,59 @@
+time,wait_event_type,wait_event,state,sessions,max_query_age_s
+21:21:43,CPU,-,active,1,0.02
+21:21:46,CPU,-,active,1,0.02
+21:21:52,CPU,-,active,1,0.02
+21:22:04,CPU,-,idle in transaction,1,0.00
+21:22:08,CPU,-,active,1,0.00
+21:22:08,Client,ClientRead,active,2,0.00
+21:22:10,CPU,-,active,3,0.00
+21:22:10,Client,ClientRead,idle in transaction,1,0.00
+21:22:17,CPU,-,active,4,0.01
+21:22:17,Client,ClientRead,idle in transaction,2,0.01
+21:22:20,Client,ClientRead,idle in transaction,1,0.00
+21:22:20,IO,WalSync,active,1,0.01
+21:22:23,CPU,-,idle in transaction,2,0.00
+21:22:23,Client,ClientRead,idle in transaction,1,0.00
+21:22:29,Client,ClientRead,idle in transaction,2,0.01
+21:22:29,IO,WalSync,active,1,0.00
+21:22:32,Client,ClientRead,active,1,0.00
+21:22:35,Client,ClientRead,idle in transaction,1,0.00
+21:22:43,CPU,-,active,1,0.00
+21:22:43,Client,ClientRead,idle in transaction,3,0.01
+21:22:50,Client,ClientRead,idle in transaction,1,0.00
+21:22:50,IO,WalSync,active,1,0.01
+21:22:50,LWLock,WALWriteLock,active,2,0.01
+21:22:52,CPU,-,active,3,0.00
+21:22:52,Client,ClientRead,idle in transaction,1,0.00
+21:22:56,CPU,-,active,1,0.00
+21:22:56,Client,ClientRead,idle in transaction,2,0.00
+21:22:56,IO,WalSync,active,1,0.00
+21:22:56,LWLock,WALWriteLock,active,1,0.01
+21:22:56,Lock,transactionid,active,1,0.00
+21:22:58,Client,ClientRead,idle in transaction,1,0.00
+21:22:58,IO,WalSync,active,1,0.00
+21:22:58,LWLock,WALWriteLock,active,1,0.00
+21:23:01,CPU,-,active,3,0.00
+21:23:04,CPU,-,active,2,0.00
+21:23:07,CPU,-,active,1,0.00
+21:23:07,CPU,-,idle in transaction,1,0.00
+21:23:13,Client,ClientRead,idle in transaction,1,0.00
+21:23:17,CPU,-,active,1,0.01
+21:23:17,Client,ClientRead,idle in transaction,2,0.02
+21:23:19,CPU,-,idle in transaction,1,0.00
+21:23:19,IO,WalSync,active,1,0.00
+21:23:31,CPU,-,idle in transaction,1,0.00
+21:23:37,IO,WalSync,active,1,0.01
+21:23:37,LWLock,WALWriteLock,active,2,0.01
+21:23:55,CPU,-,active,2,0.00
+21:23:55,CPU,-,idle in transaction,1,0.00
+21:24:01,CPU,-,active,4,0.01
+21:24:01,CPU,-,idle in transaction,1,0.00
+21:24:01,Client,ClientRead,idle in transaction,1,0.00
+21:24:01,IO,WalSync,active,1,0.00
+21:24:01,Lock,transactionid,active,1,0.02
+21:24:03,IO,WalSync,active,1,0.00
+21:24:03,LWLock,WALWriteLock,active,2,0.01
+21:24:06,CPU,-,active,1,0.00
+21:24:06,Client,ClientRead,idle in transaction,3,0.03
+21:24:18,CPU,-,active,1,0.00
+21:24:21,CPU,-,active,2,0.01

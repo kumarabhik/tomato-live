@@ -6,6 +6,7 @@ import (
 	"time"
 
 	redisx "tomatolive/internal/infrastructure/redis"
+	"tomatolive/internal/observability"
 )
 
 // RunSweeper periodically removes riders whose heartbeat is >= 60s old from
@@ -29,6 +30,7 @@ func RunSweeper(ctx context.Context, loc *redisx.Location, every time.Duration, 
 			}
 			continue
 		}
+		observability.PresenceSwept(int(res.GeoRemoved), int(res.Expired))
 		if res.GeoRemoved > 0 || res.Expired > 0 {
 			log.Info("presence sweep", "scopes", res.Scopes, "geo_removed", res.GeoRemoved, "presence_expired", res.Expired)
 		}

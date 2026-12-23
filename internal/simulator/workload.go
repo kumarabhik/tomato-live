@@ -2,8 +2,10 @@ package simulator
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"math/rand"
+	"net/http"
 	"sync"
 	"time"
 )
@@ -92,17 +94,47 @@ func (r *Runner) Run(ctx context.Context) error {
 	orderWG.Wait()
 	r.Metrics.FinishOrderArrival()
 	if r.Config.NoDelivery {
+		r.Metrics.MarkShutdown()
 		cancel()
 	}
-	select {
-	case <-ctx.Done():
-		cancel()
-	case <-time.After(r.Config.DeliveryDuration + 2*time.Second):
-		cancel()
+	if !r.Config.NoDelivery && r.Config.DrainTimeout > 0 {
+		r.drain(ctx)
+	} else {
+		select {
+		case <-ctx.Done():
+		case <-time.After(r.Config.DeliveryDuration + 2*time.Second):
+		}
 	}
+	r.Metrics.MarkShutdown()
+	cancel()
 	wg.Wait()
 	r.Metrics.Finish()
 	return nil
+}
+
+// drain waits until every created order has been delivered (simulator view)
+// or the drain timeout passes. It never treats a timeout as success: orders
+// still open are reported as waiting / assigned_not_delivered.
+func (r *Runner) drain(ctx context.Context) {
+	deadline := time.NewTimer(r.Config.DrainTimeout)
+	defer deadline.Stop()
+	tick := time.NewTicker(500 * time.Millisecond)
+	defer tick.Stop()
+	for {
+		r.Metrics.mu.Lock()
+		done := r.Metrics.OrdersCreated > 0 && r.Metrics.DeliveredOrders+r.Metrics.CancelledOrders >= r.Metrics.OrdersCreated
+		r.Metrics.mu.Unlock()
+		if done {
+			return
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-deadline.C:
+			return
+		case <-tick.C:
+		}
+	}
 }
 
 func (r *Runner) generateOrders(ctx context.Context, wg, orderWG *sync.WaitGroup) {
@@ -188,9 +220,18 @@ func (r *Runner) moveRider(ctx context.Context, i int) {
 		}
 	}
 }
+
+// pollRider polls one rider's offers every second. Each distinct offer gets
+// exactly one simulated decision (ignore / decline / accept), made from the
+// freshest poll: an ignored offer is never revisited, so it really expires,
+// and a delivery runs in its own goroutine so the rider keeps polling (a
+// capacity-2 rider can hold a second order while delivering the first).
 func (r *Runner) pollRider(ctx context.Context, i int) {
 	t := time.NewTicker(time.Second)
 	defer t.Stop()
+	seen := map[string]bool{}
+	var deliveries sync.WaitGroup
+	defer deliveries.Wait()
 	for {
 		select {
 		case <-ctx.Done():
@@ -201,43 +242,65 @@ func (r *Runner) pollRider(ctx context.Context, i int) {
 				continue
 			}
 			for _, offer := range offers {
-				r.Metrics.RecordOffered(offer.OrderID, time.Now().UTC())
-				r.Metrics.RecordOfferObserved(offer.OrderID, time.Now().UTC())
+				now := time.Now().UTC()
+				r.Metrics.RecordOffered(offer.OrderID, now)
+				r.Metrics.RecordOfferObserved(offer.OrderID, now)
+				if seen[offer.OfferID] {
+					continue
+				}
+				seen[offer.OfferID] = true
 				p := r.random()
 				if p < r.Config.TimeoutRate {
 					r.Metrics.mu.Lock()
 					r.Metrics.ExpiredOffers++
 					r.Metrics.mu.Unlock()
+					r.Metrics.RecordOfferDecision("ignored")
 					continue
 				}
 				if p < r.Config.TimeoutRate+r.Config.DeclineRate {
+					if r.Client.Decline(ctx, r.riders[i].actor, offer) == nil {
+						r.Metrics.RecordOfferDecision("declined")
+					}
 					continue
 				}
 				if p > r.Config.TimeoutRate+r.Config.DeclineRate+r.Config.AcceptRate {
+					r.Metrics.RecordOfferDecision("ignored")
 					continue
 				}
 				if err := r.Client.Accept(ctx, r.riders[i].actor, offer); err != nil {
+					var he *HTTPError
+					if errors.As(err, &he) && he.Status == http.StatusConflict {
+						r.Metrics.RecordOfferDecision("accept_conflict")
+					}
 					continue
 				}
 				r.Metrics.RecordAssigned(offer.OrderID, time.Now().UTC())
 				if r.Config.NoDelivery {
 					continue
 				}
-				if err = r.Client.Status(ctx, offer.OrderID, "PICKED_UP", r.riders[i].actor.Token); err != nil {
-					continue
-				}
-				r.Metrics.RecordPickedUp(offer.OrderID, time.Now().UTC())
-				timer := time.NewTimer(r.Config.DeliveryDuration)
-				select {
-				case <-ctx.Done():
-					timer.Stop()
-					return
-				case <-timer.C:
-				}
-				if err = r.Client.Status(ctx, offer.OrderID, "DELIVERED", r.riders[i].actor.Token); err == nil {
-					r.Metrics.RecordDelivered(offer.OrderID, time.Now().UTC())
-				}
+				deliveries.Add(1)
+				go func(orderID string) {
+					defer deliveries.Done()
+					r.deliver(ctx, i, orderID)
+				}(offer.OrderID)
 			}
 		}
+	}
+}
+
+func (r *Runner) deliver(ctx context.Context, i int, orderID string) {
+	if err := r.Client.Status(ctx, orderID, "PICKED_UP", r.riders[i].actor.Token); err != nil {
+		return
+	}
+	r.Metrics.RecordPickedUp(orderID, time.Now().UTC())
+	timer := time.NewTimer(r.Config.DeliveryDuration)
+	select {
+	case <-ctx.Done():
+		timer.Stop()
+		return
+	case <-timer.C:
+	}
+	if err := r.Client.Status(ctx, orderID, "DELIVERED", r.riders[i].actor.Token); err == nil {
+		r.Metrics.RecordDelivered(orderID, time.Now().UTC())
 	}
 }

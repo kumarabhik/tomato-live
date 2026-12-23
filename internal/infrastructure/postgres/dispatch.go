@@ -48,10 +48,11 @@ func (s *DispatchStore) DispatchContext(ctx context.Context, orderID uuid.UUID) 
 	err := s.Pool.QueryRow(ctx, `
 		SELECT o.status, o.payment_status, o.dispatch_generation, o.pickup_lat, o.pickup_lng, ra.cohort_id,
 		       ra.cohort_id IS NOT NULL AND EXISTS (SELECT 1 FROM actors x WHERE x.cohort_id = ra.cohort_id AND x.role = 'rider'),
-		       EXISTS (SELECT 1 FROM slot_claims c WHERE c.order_id = o.id AND c.state IN ('RESERVED','ASSIGNED'))
+		       EXISTS (SELECT 1 FROM slot_claims c WHERE c.order_id = o.id AND c.state IN ('RESERVED','ASSIGNED')),
+		       o.ready_at
 		FROM orders o JOIN actors ra ON ra.id = o.restaurant_id
 		WHERE o.id = $1`, orderID).Scan(&oc.Status, &oc.PaymentStatus, &oc.Generation, &oc.Pickup.Lat, &oc.Pickup.Lng,
-		&oc.CohortID, &oc.CohortHasRiders, &oc.HasLiveClaim)
+		&oc.CohortID, &oc.CohortHasRiders, &oc.HasLiveClaim, &oc.ReadyAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return oc, dispatch.ErrOrderNotFound
 	}

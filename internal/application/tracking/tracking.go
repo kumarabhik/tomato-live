@@ -146,6 +146,10 @@ type OrderStatus struct {
 	Assignment    *AssignmentID `json:"assignment"`
 	PromisedAt    time.Time     `json:"promised_at"`
 	ServerTime    time.Time     `json:"server_time"`
+	// ChangedAt is the DB time of the latest public change visible in the
+	// view (status timestamps, assignment); never serialized (observability:
+	// live-frame delivery lag).
+	ChangedAt *time.Time `json:"-"`
 }
 
 // AssignmentID is the current assignment's public identity.
@@ -200,6 +204,7 @@ func (s *Service) Snapshot(ctx context.Context, p orders.Principal, id uuid.UUID
 	if v.Assignment != nil {
 		snap.Order.Assignment = &AssignmentID{AssignmentID: v.Assignment.AssignmentID, RiderID: v.Assignment.RiderID, Active: v.Assignment.Active}
 	}
+	snap.Order.ChangedAt = latestChange(v)
 	in := eta.Input{OrderID: v.ID, Status: v.Status, Now: snap.Order.ServerTime, PromisedAt: v.PromisedAt, PrepDueAt: v.PrepDueAt,
 		Pickup: geo.Point{Lat: v.Pickup.Lat, Lng: v.Pickup.Lng}, Dropoff: geo.Point{Lat: v.Dropoff.Lat, Lng: v.Dropoff.Lng},
 		Location: eta.LocationUnknown}
@@ -281,4 +286,19 @@ type Watcher interface {
 	// Follow switches the followed rider (nil: none).
 	Follow(rider *uuid.UUID)
 	Close()
+}
+
+// latestChange is the newest status or assignment timestamp of the view.
+func latestChange(v orders.View) *time.Time {
+	latest := v.CreatedAt
+	for _, t := range []*time.Time{v.PaidAt, v.AcceptedAt, v.ReadyAt, v.PickedUpAt, v.DeliveredAt, v.CancelledAt} {
+		if t != nil && t.After(latest) {
+			latest = *t
+		}
+	}
+	if v.Assignment != nil && v.Assignment.AssignedAt.After(latest) {
+		latest = v.Assignment.AssignedAt
+	}
+	latest = latest.UTC()
+	return &latest
 }

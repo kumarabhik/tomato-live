@@ -1,0 +1,8 @@
+--- PASS: TestWorkerShutdownDrainsInFlightJobs (1.15s)
+--- PASS: TestWorkerShutdownDrainsInFlightJobs (0.92s)
+--- PASS: TestWorkerShutdownDrainsInFlightJobs (0.84s)
+PASS
+ok  	tomatolive/internal/infrastructure/postgres	3.365s
+ok  	tomatolive/internal/infrastructure/jobs	0.278s
+?   	tomatolive/internal/worker	[no test files]
+ok  	tomatolive/internal/infrastructure/postgres	16.099s

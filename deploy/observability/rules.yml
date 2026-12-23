@@ -1,0 +1,36 @@
+# Recording and alert rules for docs/OBSERVABILITY.md. Thresholds are
+# starting points for a local baseline, not tuned production SLOs.
+groups:
+  - name: tomato-recording
+    rules:
+      - record: tomato:http_request_p95_seconds:5m
+        expr: histogram_quantile(0.95, sum by (le, route) (rate(tomato_http_request_duration_seconds_bucket[5m])))
+      - record: tomato:http_5xx_ratio:5m
+        expr: sum(rate(tomato_http_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(tomato_http_requests_total[5m])), 1e-9)
+      - record: tomato:ready_to_assignment_p95_seconds:5m
+        expr: histogram_quantile(0.95, sum by (le) (rate(tomato_dispatch_ready_to_assignment_seconds_bucket[5m])))
+  - name: tomato-alerts
+    rules:
+      - alert: TomatoQueueStuck
+        expr: max(tomato_queue_oldest_due_age_seconds) > 30
+        for: 2m
+        annotations: {summary: "A due durable job has waited > 30 s (worker down or saturated)."}
+      - alert: TomatoOutboxBacklog
+        expr: tomato_outbox_oldest_unpublished_age_seconds > 30
+        for: 2m
+        annotations: {summary: "Outbox relay is not publishing (SSE updates delayed)."}
+      - alert: TomatoDeadJobs
+        expr: sum(tomato_queue_jobs{state="DEAD"}) > 0
+        annotations: {summary: "A durable job exhausted its retries; inspect and replay."}
+      - alert: TomatoHigh5xx
+        expr: tomato:http_5xx_ratio:5m > 0.01
+        for: 5m
+        annotations: {summary: "More than 1% of requests return 5xx."}
+      - alert: TomatoDBPoolSaturated
+        expr: rate(tomato_db_pool_acquire_wait_seconds_total[5m]) > 0.5
+        for: 5m
+        annotations: {summary: "Requests spend > 0.5 s/s waiting for a DB connection."}
+      - alert: TomatoRedisFailures
+        expr: sum(rate(tomato_redis_commands_total{result="error"}[5m])) > 0
+        for: 2m
+        annotations: {summary: "Redis commands are failing (presence/tracking degrade to UNKNOWN)."}

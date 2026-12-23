@@ -28,6 +28,7 @@ import (
 	"time"
 
 	"tomatolive/internal/domain/geo"
+	"tomatolive/internal/observability"
 )
 
 // MaxWaypoints bounds one request (rider position plus plan stops).
@@ -43,10 +44,20 @@ type Client struct {
 	// entries). Keys are coordinates rounded to 1e-4 degrees (~11 m).
 	CacheTTL  time.Duration
 	CacheSize int
+	// SnapRadiusMeters bounds how far OSRM may move each input point to the
+	// nearest road (OSRM "radiuses"; default 1000 m). Without it OSRM snaps
+	// any coordinate, even one outside the loaded extract, to its nearest
+	// road and returns a plausible-looking but invented route; with it such
+	// a request fails (NoSegment) and the caller falls back to the labelled
+	// heuristic.
+	SnapRadiusMeters float64
 
 	mu    sync.Mutex
 	cache map[string]cacheEntry
 }
+
+// DefaultSnapRadiusMeters is the default per-point snap radius.
+const DefaultSnapRadiusMeters = 1000
 
 type cacheEntry struct {
 	legs []int64
@@ -65,8 +76,25 @@ type routeResponse struct {
 // Name labels estimates produced from this provider.
 func (c *Client) Name() string { return "osrm" }
 
-// Legs returns travel seconds for each consecutive pair of points.
+// Legs returns travel seconds for each consecutive pair of points and records
+// the provider outcome (ok, cache_hit, timeout, error).
 func (c *Client) Legs(ctx context.Context, points []geo.Point) ([]int64, error) {
+	var hit bool
+	legs, err := c.fetch(ctx, points, &hit)
+	switch {
+	case err == nil && hit:
+		observability.ETAProvider("osrm", "cache_hit")
+	case err == nil:
+		observability.ETAProvider("osrm", "ok")
+	case errors.Is(err, context.DeadlineExceeded):
+		observability.ETAProvider("osrm", "timeout")
+	default:
+		observability.ETAProvider("osrm", "error")
+	}
+	return legs, err
+}
+
+func (c *Client) fetch(ctx context.Context, points []geo.Point, hit *bool) ([]int64, error) {
 	if len(points) < 2 {
 		return nil, errors.New("osrm: need at least two points")
 	}
@@ -75,6 +103,7 @@ func (c *Client) Legs(ctx context.Context, points []geo.Point) ([]int64, error) 
 	}
 	key := cacheKey(points)
 	if legs, ok := c.cached(key); ok {
+		*hit = true
 		return legs, nil
 	}
 	timeout := c.Timeout
@@ -88,7 +117,8 @@ func (c *Client) Legs(ctx context.Context, points []geo.Point) ([]int64, error) 
 		profile = "driving"
 	}
 	u := strings.TrimRight(c.BaseURL, "/") + "/route/v1/" + url.PathEscape(profile) + "/" +
-		url.PathEscape(coordinatePath(points)) + "?overview=false&steps=false"
+		url.PathEscape(coordinatePath(points)) + "?overview=false&steps=false&radiuses=" +
+		url.QueryEscape(radiuses(len(points), c.SnapRadiusMeters))
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
 	if err != nil {
 		return nil, err
@@ -131,6 +161,15 @@ func coordinatePath(points []geo.Point) string {
 		v[i] = strconv.FormatFloat(p.Lng, 'f', 6, 64) + "," + strconv.FormatFloat(p.Lat, 'f', 6, 64)
 	}
 	return strings.Join(v, ";")
+}
+
+// radiuses is "r;r;..." with one snap radius per point.
+func radiuses(n int, r float64) string {
+	if r <= 0 {
+		r = DefaultSnapRadiusMeters
+	}
+	v := strconv.FormatFloat(r, 'f', 0, 64)
+	return strings.TrimSuffix(strings.Repeat(v+";", n), ";")
 }
 
 func cacheKey(points []geo.Point) string {

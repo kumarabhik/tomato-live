@@ -1,0 +1,169 @@
+{
+  "accept_conflicts": 0,
+  "assigned_not_delivered_orders": 197,
+  "assignments": 197,
+  "cancelled_orders": 0,
+  "config": {
+    "base_url": "http://api:8080",
+    "seed": 20261228,
+    "riders": 100,
+    "restaurants": 10,
+    "customers": 200,
+    "orders": 300,
+    "capacity": 2,
+    "duration": 120000000000,
+    "location_interval": 5000000000,
+    "accept_rate": 1,
+    "decline_rate": 0,
+    "timeout_rate": 0,
+    "offline_rate": 0.05,
+    "delivery_duration": 30000000000,
+    "burst": 1,
+    "geo_clusters": 1,
+    "no_delivery": true,
+    "duplicate_retries": 0,
+    "http_timeout": 10000000000,
+    "drain_timeout": 0
+  },
+  "delivered_orders": 0,
+  "duration_seconds": 161.273498801,
+  "endpoints": {
+    "GET /api/riders/{id}/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 1844.911259,
+        "p95": 4809.66742,
+        "p99": 7862.356349
+      },
+      "requests": 5376,
+      "statuses": {
+        "200": 5376
+      },
+      "successes": 5376
+    },
+    "POST /api/eval/actors": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 535.409149,
+        "p95": 535.409149,
+        "p99": 535.409149
+      },
+      "requests": 1,
+      "statuses": {
+        "201": 1
+      },
+      "successes": 1
+    },
+    "POST /api/orders": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 4173.392891,
+        "p95": 8378.679138,
+        "p99": 9791.540107
+      },
+      "requests": 261,
+      "statuses": {
+        "201": 261
+      },
+      "successes": 261
+    },
+    "POST /api/orders/{id}/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 2120.389361,
+        "p95": 7421.233902,
+        "p99": 8872.52326
+      },
+      "requests": 522,
+      "statuses": {
+        "200": 522
+      },
+      "successes": 522
+    },
+    "POST /api/payments/webhook": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 1229.025532,
+        "p95": 3147.89048,
+        "p99": 5097.835143
+      },
+      "requests": 261,
+      "statuses": {
+        "200": 261
+      },
+      "successes": 261
+    },
+    "POST /api/riders/{id}/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 1541.549016,
+        "p95": 4449.421853,
+        "p99": 4686.619075
+      },
+      "requests": 1763,
+      "statuses": {
+        "200": 1763
+      },
+      "successes": 1763
+    },
+    "POST /api/riders/{id}/offers/{id}/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 3191.443664,
+        "p95": 6902.62894,
+        "p99": 9446.051888
+      },
+      "requests": 197,
+      "statuses": {
+        "200": 197
+      },
+      "successes": 197
+    }
+  },
+  "expired_offers": 0,
+  "failed_operations": 130,
+  "failure_breakdown": {
+    "client_canceled": {
+      "by_endpoint": {
+        "GET /api/riders/{id}/offers": 77,
+        "POST /api/riders/{id}/offers/{id}/accept": 1
+      },
+      "sample": "Get \"http://api:8080/api/riders/{id}/offers\": context canceled",
+      "total": 78
+    },
+    "client_timeout": {
+      "by_endpoint": {
+        "POST /api/orders": 39,
+        "POST /api/riders/{id}/offers/{id}/accept": 13
+      },
+      "sample": "Post \"http://api:8080/api/orders\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)",
+      "total": 52
+    }
+  },
+  "finished_at": "2026-12-22T19:57:25.5506966Z",
+  "offered_orders": 198,
+  "offers_declined_by_simulator": 0,
+  "offers_ignored_by_simulator": 0,
+  "offers_observed": 256,
+  "order_arrival_window_seconds": 128.71834457,
+  "orders_accepted": 261,
+  "orders_created": 261,
+  "paid_orders": 261,
+  "picked_up_orders": 0,
+  "ready_orders": 261,
+  "ready_to_first_assignment_latency_ms": {
+    "p50": 7391.502289,
+    "p95": 36114.618574,
+    "p99": 40587.250625
+  },
+  "ready_to_first_offer_latency_ms": {
+    "p50": 3900.261977,
+    "p95": 13612.956362,
+    "p99": 17033.883973
+  },
+  "requested_orders": 300,
+  "requests_inflight_at_shutdown": 0,
+  "seed": 20261228,
+  "started_at": "2026-12-22T19:54:44.277197799Z",
+  "waiting_orders": 64
+}

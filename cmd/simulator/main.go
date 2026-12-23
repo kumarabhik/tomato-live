@@ -23,6 +23,7 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	m := simulator.NewMetrics(cfg.Seed)
+	m.SetConfig(cfg)
 	client := simulator.NewClient(cfg.BaseURL, cfg.HTTPTimeout, m)
 	runner := simulator.NewRunner(cfg, client, m)
 	if err := runner.Run(ctx); err != nil {

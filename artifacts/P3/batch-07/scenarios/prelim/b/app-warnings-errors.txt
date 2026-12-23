@@ -1,0 +1,200 @@
+api-1     | {"time":"2026-12-22T19:44:13.043204652Z","level":"WARN","msg":"EVAL_MODE=true: evaluator actor hook is enabled; use only in an isolated environment"}
+api-1     | {"time":"2026-12-22T19:48:05.619357585Z","level":"ERROR","msg":"internal error","request_id":"69bd0aaa-5f1e-4ed0-9e01-9091666ae9b2","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:06.100772038Z","level":"ERROR","msg":"internal error","request_id":"5e261265-92e8-4469-9799-1625f0db2ebd","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:06.39297147Z","level":"ERROR","msg":"internal error","request_id":"c1701d26-8f40-4dd2-81dd-962036389b42","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:06.819192462Z","level":"ERROR","msg":"internal error","request_id":"b7c1e633-0716-406d-a806-0857b6224c83","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:06.884651472Z","level":"WARN","msg":"dependency error","request_id":"d6e22e0a-cea6-4aaf-908f-da86290c8227","code":"LOCATION_UNAVAILABLE","err":"acquire session connection: context deadline exceeded"}
+api-1     | {"time":"2026-12-22T19:48:06.927823928Z","level":"ERROR","msg":"internal error","request_id":"91597727-dd42-4daa-9e73-acc346b187f3","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:06.968838295Z","level":"ERROR","msg":"internal error","request_id":"e0508b6b-2c00-4a31-b476-dda8440307b9","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:07.086223024Z","level":"ERROR","msg":"internal error","request_id":"4eff36b4-8b9d-44f7-ac8e-3f4300f93a47","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:07.10617506Z","level":"ERROR","msg":"internal error","request_id":"28096856-f830-424e-8c99-0303dc33506b","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:07.182281037Z","level":"ERROR","msg":"internal error","request_id":"98f09811-44f9-4cf7-9f91-47ac674bfeda","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:07.529554494Z","level":"ERROR","msg":"internal error","request_id":"4c1dfa83-6acd-4ff6-89ca-29c345442260","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:07.580669326Z","level":"ERROR","msg":"internal error","request_id":"fca424f3-3a80-4304-bcc8-4f98e6a65431","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:07.591743211Z","level":"ERROR","msg":"internal error","request_id":"4cee0c72-0d76-43ff-940d-0c3cd2a47822","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:07.652839963Z","level":"ERROR","msg":"internal error","request_id":"566b2287-e3eb-4f0b-a2c8-cf5d240268f7","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:07.714159981Z","level":"ERROR","msg":"internal error","request_id":"59aedc7d-b63d-4ad0-8396-9799842f3d3b","err":"insert wake event: context canceled"}
+api-1     | {"time":"2026-12-22T19:48:07.865286378Z","level":"ERROR","msg":"internal error","request_id":"7536b14b-0a0b-4ec7-ba10-a0ec649ff980","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:07.875201011Z","level":"ERROR","msg":"internal error","request_id":"644dee86-851f-40ed-892b-d4952e162d82","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:07.875283602Z","level":"ERROR","msg":"internal error","request_id":"71203799-91a8-405f-a3bf-2df43ff40407","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:07.875307882Z","level":"ERROR","msg":"internal error","request_id":"634850de-357f-470a-a7d4-152e0b382709","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:07.880392012Z","level":"ERROR","msg":"internal error","request_id":"416f6f1d-da19-46a7-9088-a17f14a7e50b","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:07.887672929Z","level":"ERROR","msg":"internal error","request_id":"c9b3ff5c-a11c-4f0f-bdb9-0988f8a14217","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:07.90524629Z","level":"ERROR","msg":"internal error","request_id":"5a11a787-9d31-47f1-927b-d8c388a4bc82","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:07.905301674Z","level":"ERROR","msg":"internal error","request_id":"ee328a71-f8bb-4417-87e5-2ad9bf2f7b46","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:07.905329532Z","level":"ERROR","msg":"internal error","request_id":"4c66f7f9-6a00-4dd2-84a4-706dae4651f0","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:07.949783354Z","level":"ERROR","msg":"internal error","request_id":"89681fc4-b244-4e07-aa55-0d219067f9f8","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:07.954785186Z","level":"ERROR","msg":"internal error","request_id":"5bde4d1e-519d-4bbf-bd72-625eb4b1218b","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:07.954885263Z","level":"ERROR","msg":"internal error","request_id":"a8005518-0831-411f-aede-ca4472ddd2ef","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:07.955285659Z","level":"ERROR","msg":"internal error","request_id":"a141be01-fd48-4664-bee2-917f2d04af0e","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:07.993310976Z","level":"ERROR","msg":"internal error","request_id":"9d374a97-364f-45ea-8333-73d6fc10bbb9","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:07.994032205Z","level":"ERROR","msg":"internal error","request_id":"a47088b6-169c-40e9-9e7d-8cb1b6edecaa","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:07.995742415Z","level":"ERROR","msg":"internal error","request_id":"28d3fc48-9376-4139-a9cb-e35e7c52ba81","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:07.996591217Z","level":"ERROR","msg":"internal error","request_id":"af3d4043-cdbe-459f-899d-bfa0c5b06dec","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:08.052149316Z","level":"ERROR","msg":"internal error","request_id":"aada9df3-8e2a-4cda-a68f-0518e24bde2c","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:08.068786934Z","level":"ERROR","msg":"internal error","request_id":"caf32a54-61f1-40ae-ac55-81ffdd2bf52d","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:08.142366705Z","level":"ERROR","msg":"internal error","request_id":"a8baa76a-1ef0-4bdb-ade2-70341fc84c5b","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:08.144370328Z","level":"ERROR","msg":"internal error","request_id":"c9d9ba56-7db3-4b14-80b8-d2110709d82c","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:08.179926566Z","level":"ERROR","msg":"internal error","request_id":"702f8143-76af-4c5f-a27e-9a8f432efd05","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:08.188486485Z","level":"ERROR","msg":"internal error","request_id":"f7845c98-95a0-476c-a8f1-4af5a328bbde","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:08.224392952Z","level":"ERROR","msg":"internal error","request_id":"56d32b3a-fea7-40e8-b0d7-0e21ab6ce417","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:08.227855266Z","level":"ERROR","msg":"internal error","request_id":"776be35d-89c8-4502-ba50-5e141c26062d","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:08.229643827Z","level":"ERROR","msg":"internal error","request_id":"78d86b44-e8f1-49f8-b417-deb2256a33db","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:08.239874132Z","level":"ERROR","msg":"internal error","request_id":"49675227-cc3a-4f77-9fe7-cadfda494a7a","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:08.241999939Z","level":"ERROR","msg":"internal error","request_id":"8572be40-ec34-4701-8747-d525aaa55d5b","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:08.291166008Z","level":"ERROR","msg":"internal error","request_id":"a3924504-a7d1-406f-a4e4-080693f69a5a","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:08.180837585Z","level":"ERROR","msg":"internal error","request_id":"a3e70490-f606-47d7-8a01-922b4a8b562c","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:08.402904066Z","level":"ERROR","msg":"internal error","request_id":"a3bb6ff3-9816-49e9-932a-4667777f0a14","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:08.40359396Z","level":"ERROR","msg":"internal error","request_id":"36a46b2a-b750-4e49-88ac-82b1e903710a","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:08.459345909Z","level":"ERROR","msg":"internal error","request_id":"75ad586d-845b-462f-9963-46fe1cae9623","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:08.521967159Z","level":"ERROR","msg":"internal error","request_id":"930dd657-612a-46ad-bc35-ea794f0dc65a","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:08.600077455Z","level":"ERROR","msg":"internal error","request_id":"5859ab9f-1052-4a18-bd0d-2920dc5e79c4","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:08.609209954Z","level":"ERROR","msg":"internal error","request_id":"d25eb636-cde4-4326-82ea-1ea70d578456","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:08.651700652Z","level":"ERROR","msg":"internal error","request_id":"47d41d50-5865-488f-9853-7781e2e5c615","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:08.652583915Z","level":"ERROR","msg":"internal error","request_id":"63583acb-4784-4447-8584-a11256450923","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:08.700335924Z","level":"ERROR","msg":"internal error","request_id":"d818723e-ef07-420f-b6cd-037189e08373","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:08.704068374Z","level":"ERROR","msg":"internal error","request_id":"e31d2cf6-d935-49a0-9ff6-aa5287341a89","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:08.709744583Z","level":"ERROR","msg":"internal error","request_id":"4ba9708a-6f0b-4044-a618-c3020380424e","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:08.710020062Z","level":"ERROR","msg":"internal error","request_id":"69a38d29-f22f-45c1-bcf1-10a9d3d02411","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:08.732375258Z","level":"ERROR","msg":"internal error","request_id":"8a342827-dc9e-4960-9b00-5734c8ada153","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:08.732563456Z","level":"ERROR","msg":"internal error","request_id":"61a20836-f5ee-4b5a-bfe9-57b97732aef8","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:08.739043841Z","level":"ERROR","msg":"internal error","request_id":"9d98e022-3afe-46ea-8ba6-a5cb0fdb6915","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:08.803055079Z","level":"ERROR","msg":"internal error","request_id":"604d006c-23dc-4504-9bbc-a4b36f0e3adc","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:08.935554279Z","level":"ERROR","msg":"internal error","request_id":"d832a3ba-3522-44d5-8caa-b65da85d3243","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:08.981196953Z","level":"ERROR","msg":"internal error","request_id":"88bfac8b-be0c-4955-a867-4cb27217df17","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:09.112115854Z","level":"ERROR","msg":"internal error","request_id":"cc34f9c1-cab0-472a-8346-cfd0ccec1ea4","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:09.230642063Z","level":"ERROR","msg":"internal error","request_id":"59358053-bbe9-4f00-b2a8-95a8263c343d","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:09.232399851Z","level":"ERROR","msg":"internal error","request_id":"f7930712-3746-4e67-9c1f-1780d2c924a0","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:09.266277214Z","level":"ERROR","msg":"internal error","request_id":"9406fef3-599c-4d23-ac00-76d2a35a151b","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:09.269464961Z","level":"ERROR","msg":"internal error","request_id":"75782b22-0b21-4933-b996-d4fede162c75","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:09.268515343Z","level":"ERROR","msg":"internal error","request_id":"fbb57b94-38c3-4914-8a07-5b44607d4989","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:09.399257532Z","level":"ERROR","msg":"internal error","request_id":"c589d8fd-51ba-48a9-91a4-99ff59b152e1","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:09.597388776Z","level":"ERROR","msg":"internal error","request_id":"33212eec-8af0-45d4-9c28-45b1ad982bfc","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:09.620867354Z","level":"ERROR","msg":"internal error","request_id":"b756ade9-667e-48ad-bd00-707bdab10a19","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:09.693834774Z","level":"ERROR","msg":"internal error","request_id":"e337f0d2-33c8-443f-884b-3c39442042f6","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:09.724942231Z","level":"ERROR","msg":"internal error","request_id":"aa8a7d48-cd0d-409f-81b8-07e41ba84995","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:09.776367916Z","level":"ERROR","msg":"internal error","request_id":"25282124-7381-4b43-8604-ca77cfbb7b1f","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:09.776465819Z","level":"ERROR","msg":"internal error","request_id":"c4f831a7-5898-47d4-9d6b-831844e71a84","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:09.776507815Z","level":"ERROR","msg":"internal error","request_id":"5fdb6f2a-87e9-4613-9873-1085abc95309","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:09.776538659Z","level":"ERROR","msg":"internal error","request_id":"39e85b7a-38b1-473c-b665-191a28eaf1a4","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:09.776582078Z","level":"ERROR","msg":"internal error","request_id":"d735e227-d063-42ce-9c57-add03336b7e1","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:09.77661181Z","level":"ERROR","msg":"internal error","request_id":"2b850986-e851-42d0-a120-b58d30f0f453","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:09.77664093Z","level":"ERROR","msg":"internal error","request_id":"216f2995-43f4-4c1e-b760-c9ac291a43e6","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:09.776680602Z","level":"ERROR","msg":"internal error","request_id":"cfc936e8-0eea-4655-b719-b31d1c1ebb69","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:09.89684113Z","level":"ERROR","msg":"internal error","request_id":"4f914f3b-a42f-4bc6-9594-e6099df71a61","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:09.89687173Z","level":"ERROR","msg":"internal error","request_id":"83f0d504-7f3d-4580-88a6-4c77b54d5faa","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:09.8985266Z","level":"ERROR","msg":"internal error","request_id":"5d84769f-3900-483c-b37d-3d4a7c0fd66e","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:09.896841139Z","level":"ERROR","msg":"internal error","request_id":"b06950b8-d90a-4a69-9c0c-5d9260cbadfc","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:09.9095244Z","level":"ERROR","msg":"internal error","request_id":"7508d7b7-ef0d-4d77-84da-519b49a1718c","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:09.910543226Z","level":"ERROR","msg":"internal error","request_id":"d4b99f7a-b41f-4d7f-ae82-172383b95e3b","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:09.962981971Z","level":"ERROR","msg":"internal error","request_id":"c9bbd35b-cf3a-4fe7-aa24-c9bfbc899b00","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:10.042651916Z","level":"ERROR","msg":"internal error","request_id":"d60a17ab-edd7-4323-80c4-f96c4b9f7803","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:10.100890233Z","level":"ERROR","msg":"internal error","request_id":"d4f27d9a-43e3-4299-86b5-ec0bab137c61","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:10.102629667Z","level":"ERROR","msg":"internal error","request_id":"90b038c2-7832-4748-b79c-72859d14e3f0","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:10.192097527Z","level":"ERROR","msg":"internal error","request_id":"b3633d09-3011-420d-9b7a-4cafce06382c","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:10.496804896Z","level":"ERROR","msg":"internal error","request_id":"31f0f0b7-3aaa-4da5-980c-f9a4c4221ca9","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:10.915743665Z","level":"ERROR","msg":"internal error","request_id":"732a606a-0a45-47d9-83ef-ad569bab36fb","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:11.259439553Z","level":"ERROR","msg":"internal error","request_id":"ba6bfad4-4645-426f-850e-a4bee81f09db","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:11.301210748Z","level":"ERROR","msg":"internal error","request_id":"2bff7c0e-20c6-473f-849e-dd60d2c3a710","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:11.472060641Z","level":"ERROR","msg":"internal error","request_id":"3d732f37-bd69-4e31-ba01-659122e1a85a","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:11.707736165Z","level":"ERROR","msg":"internal error","request_id":"e5c9fa87-1827-407d-88c8-286ed7fb9db1","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:11.890628339Z","level":"ERROR","msg":"internal error","request_id":"3c0432cb-bcff-4422-aba8-37c4976af0d2","err":"lock rider: context canceled"}
+api-1     | {"time":"2026-12-22T19:48:11.897235169Z","level":"ERROR","msg":"internal error","request_id":"f81c62b2-722f-446b-ac80-d32cad41853c","err":"read assignment: context canceled"}
+api-1     | {"time":"2026-12-22T19:48:12.128955928Z","level":"ERROR","msg":"internal error","request_id":"2a19372f-087d-4d83-9292-26e9f4683b06","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:12.559668506Z","level":"ERROR","msg":"internal error","request_id":"703931b3-b2ee-4b9e-918e-99f6867906d7","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:12.962018748Z","level":"ERROR","msg":"internal error","request_id":"fb7f7ae4-d0fb-4ca9-a767-0cb1c04e3242","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:13.362433002Z","level":"ERROR","msg":"internal error","request_id":"1ad59c51-2c93-4576-b9c7-a0547bdb5667","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:13.763872421Z","level":"ERROR","msg":"internal error","request_id":"ab21f112-a167-4415-8200-b98b4ebc3355","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:14.213569443Z","level":"ERROR","msg":"internal error","request_id":"589b9a31-e8e6-4cf7-bc7e-3148dfaf76a3","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:14.618090038Z","level":"ERROR","msg":"internal error","request_id":"7e0e6dd7-865a-4a50-82ee-9c3a856af177","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:14.965505529Z","level":"ERROR","msg":"internal error","request_id":"6c106ff9-a1e4-4f63-95c3-3fd0563e137c","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:15.375274504Z","level":"ERROR","msg":"internal error","request_id":"390e7f99-f669-439c-913c-14e5231ecb11","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:15.831769572Z","level":"ERROR","msg":"internal error","request_id":"6e543b07-8fde-4276-8e45-468ca4c532af","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:16.287336204Z","level":"ERROR","msg":"internal error","request_id":"8707416b-1788-43f5-aac7-a10eba64298f","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:16.613526208Z","level":"ERROR","msg":"internal error","request_id":"543d8434-c818-479c-b5a9-155c51c4936a","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:48:17.014862773Z","level":"ERROR","msg":"internal error","request_id":"d179b139-49a0-46b0-8c05-8a187b587e63","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.171077982Z","level":"ERROR","msg":"internal error","request_id":"22c7b38d-e244-4af3-a1b8-51283af368c5","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.1713187Z","level":"WARN","msg":"dependency error","request_id":"5fec1f2b-9522-4476-a9e0-658dd19561bd","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.171597357Z","level":"WARN","msg":"dependency error","request_id":"906fc782-3158-41d1-bb45-37ece6090f27","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.171785701Z","level":"WARN","msg":"dependency error","request_id":"b9bfbef9-16ec-431b-b129-939e1f851ea9","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.173218191Z","level":"WARN","msg":"dependency error","request_id":"d9391b5d-5f9a-4b39-b60d-c9c033e11f3b","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.173609095Z","level":"WARN","msg":"dependency error","request_id":"6ceb7965-e23f-4e48-886e-81c94453ec2d","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.17379328Z","level":"WARN","msg":"dependency error","request_id":"ba1c0d62-edca-4287-a9a7-48e7ab01ff55","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.173945536Z","level":"ERROR","msg":"internal error","request_id":"f260580e-480b-45a8-8075-5b55a971814c","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.17517023Z","level":"WARN","msg":"dependency error","request_id":"a38f1d8f-6150-4ed2-9395-3ea84af8d00f","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.176675416Z","level":"WARN","msg":"dependency error","request_id":"bd943af6-5490-4bd4-9acf-74d6ee57a270","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.177285893Z","level":"ERROR","msg":"internal error","request_id":"126fd076-2333-43dc-99e0-8a23e61556f9","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.178187716Z","level":"WARN","msg":"dependency error","request_id":"db4a1f86-df43-4194-ae6b-c81acec15e57","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.17910607Z","level":"WARN","msg":"dependency error","request_id":"e33e6d79-2c6e-4860-ba90-522dbb640eb8","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.179821473Z","level":"WARN","msg":"dependency error","request_id":"92b256ec-4a15-477f-ac71-98eb1b053a24","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.180244127Z","level":"WARN","msg":"dependency error","request_id":"84f4ca6f-21e5-4e42-acad-96246563e13f","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.180979527Z","level":"WARN","msg":"dependency error","request_id":"f0f25df3-8da6-4e0a-a2d1-bdfa1bf34a82","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.181595855Z","level":"WARN","msg":"dependency error","request_id":"874f5c20-730a-4c42-ae9a-031ef500fa81","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.182246396Z","level":"WARN","msg":"dependency error","request_id":"f7998968-8584-4b72-9a15-7cb330b3ea17","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.184218328Z","level":"WARN","msg":"dependency error","request_id":"139d7eea-09b0-4b9f-81bb-d84cd8adb9c7","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.184479772Z","level":"ERROR","msg":"internal error","request_id":"e4d68fd4-7074-49de-b80d-8e1e79933af6","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.184804041Z","level":"WARN","msg":"dependency error","request_id":"defb1008-06d4-4186-88a4-a1a1073b1a40","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.184973228Z","level":"WARN","msg":"dependency error","request_id":"f2ecc29e-25d8-4e4d-b298-4a60325d822a","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.185040021Z","level":"WARN","msg":"dependency error","request_id":"38d0d3d4-d6bd-4e3c-bbf7-869f2bcedd35","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.18509136Z","level":"WARN","msg":"dependency error","request_id":"01ac2ba9-3a32-4d26-b6c6-fb656828af53","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.185253535Z","level":"WARN","msg":"dependency error","request_id":"2aa4bdc3-1bd1-40b9-be5d-b713df1ebdf0","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.185390452Z","level":"WARN","msg":"dependency error","request_id":"ea2509ec-4ee9-4983-bb7e-04750e8b6616","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.184967585Z","level":"WARN","msg":"dependency error","request_id":"35016dca-fa64-429f-b36c-8079824c6f44","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.185664466Z","level":"ERROR","msg":"internal error","request_id":"8bc6cb31-7056-480b-bb7e-f5443f59de9f","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.18585283Z","level":"WARN","msg":"dependency error","request_id":"e2dd69fa-1e0b-400a-b645-0f55c31a0dec","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.185861052Z","level":"WARN","msg":"dependency error","request_id":"a51d701a-c1a8-4ce3-b2fd-6d9739561ed5","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.185983966Z","level":"WARN","msg":"dependency error","request_id":"eac079ec-8183-4e69-9367-c736cf65554c","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.186054285Z","level":"WARN","msg":"dependency error","request_id":"5e6dc24e-0af5-403a-b5f1-779eb2bebb56","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.186110734Z","level":"WARN","msg":"dependency error","request_id":"8a80d33f-0c95-4348-a513-7412a4e4e9f9","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.186290729Z","level":"WARN","msg":"dependency error","request_id":"1f7681f9-e008-4f2f-9058-62bb6ac10d3c","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.186330847Z","level":"WARN","msg":"dependency error","request_id":"171f5c98-a466-45ec-a0c7-514b6d56a4fa","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.186731887Z","level":"WARN","msg":"dependency error","request_id":"a60c2393-1a7f-4b77-aaac-8b1e80663461","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.186815377Z","level":"WARN","msg":"dependency error","request_id":"8a97e53f-db85-424d-bd73-661265123e02","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.187041461Z","level":"WARN","msg":"dependency error","request_id":"6d97a28f-a73b-4a45-a629-93b82e26f404","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.18718475Z","level":"WARN","msg":"dependency error","request_id":"b60e3139-6b56-48f1-8ea4-76f8a4092d65","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.186772266Z","level":"WARN","msg":"dependency error","request_id":"98c00297-5283-4c27-9cee-4ff99e164c0f","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.187364999Z","level":"WARN","msg":"dependency error","request_id":"d8818d41-20c9-4755-87cf-072dea722fe9","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.186797022Z","level":"WARN","msg":"dependency error","request_id":"9e8d6f4c-d7b2-4671-a1be-851313fb0445","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.187481134Z","level":"WARN","msg":"dependency error","request_id":"9cf1cea3-68ed-449b-bfea-93922a7113a5","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.187509237Z","level":"WARN","msg":"dependency error","request_id":"c4851c0d-4345-4a52-b3c4-67c3fd719bdf","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.187600719Z","level":"WARN","msg":"dependency error","request_id":"021030f2-3b05-4ff9-8777-48e1691da21c","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.187637277Z","level":"WARN","msg":"dependency error","request_id":"099713cc-62ce-4d5e-a3ae-872787f44bb2","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.187664759Z","level":"WARN","msg":"dependency error","request_id":"3b83e3a3-97a7-438e-a23d-715292f2195c","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.187689836Z","level":"WARN","msg":"dependency error","request_id":"85213aba-66f5-45ec-942b-eb5f40fa677f","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.187714031Z","level":"WARN","msg":"dependency error","request_id":"9eba4a51-b77b-44ea-8630-cafb3180b101","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.187737024Z","level":"WARN","msg":"dependency error","request_id":"6c767379-bb94-402c-9fe7-fabeb4bc39ff","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.18775591Z","level":"WARN","msg":"dependency error","request_id":"f8652122-10dd-450f-8da7-1e48b9874b7f","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.18797982Z","level":"WARN","msg":"dependency error","request_id":"9c0de89f-b228-4b9b-99f6-02d0ef798a1b","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.188171981Z","level":"WARN","msg":"dependency error","request_id":"23a1ad86-80b4-4b89-a3eb-f1e7713f95a9","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.188260167Z","level":"WARN","msg":"dependency error","request_id":"2eca4f0a-c5d1-420e-babb-80632b9ca689","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.188339926Z","level":"WARN","msg":"dependency error","request_id":"d96c5dcb-cbaa-4a4e-9d12-7ad9e1dea27c","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.188404668Z","level":"WARN","msg":"dependency error","request_id":"b96f5a54-a0d2-4bf9-9b44-7a3633a5d277","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.188553477Z","level":"WARN","msg":"dependency error","request_id":"65ac3c28-0068-48ed-ad28-36be14f6c741","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.188839595Z","level":"WARN","msg":"dependency error","request_id":"f7210a71-89a0-4285-9b75-ac0b9325d22b","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.188871024Z","level":"WARN","msg":"dependency error","request_id":"d20a13d8-3661-42c3-ac0e-69a972431d9d","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.188905408Z","level":"WARN","msg":"dependency error","request_id":"9b528ac9-5877-4984-b02d-04a06fc8e980","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.188950703Z","level":"WARN","msg":"dependency error","request_id":"dc900ca1-3ebf-48b1-9991-51e27c689f9c","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.188977954Z","level":"WARN","msg":"dependency error","request_id":"ea352835-e8a7-4fdf-8f9c-a0d6c178c691","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.189004624Z","level":"WARN","msg":"dependency error","request_id":"ac7c365c-80f7-4a58-88f8-0b610e7dc581","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.194109278Z","level":"WARN","msg":"dependency error","request_id":"89835334-aeb4-474e-86c0-c3e21e9b30f9","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.198927133Z","level":"WARN","msg":"dependency error","request_id":"93076dfb-ebfd-4491-b516-49f9b58e19bf","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.198953623Z","level":"WARN","msg":"dependency error","request_id":"48af993d-7e5e-4599-8bcd-1fd12619ef30","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.198982397Z","level":"WARN","msg":"dependency error","request_id":"3bf935d6-6d84-4cde-9fa0-7d802610d894","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.199008837Z","level":"WARN","msg":"dependency error","request_id":"ef4b1701-4e8c-4660-b5e3-d2a28993ef6f","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.199031048Z","level":"WARN","msg":"dependency error","request_id":"8e67b7dc-d64b-4067-8e20-1c9df8000c23","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.199043321Z","level":"WARN","msg":"dependency error","request_id":"b235e76d-b531-418e-ac7d-d19221986c33","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.199089809Z","level":"WARN","msg":"dependency error","request_id":"cfbfeb39-109e-46fb-8386-c375888219b7","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.19911195Z","level":"WARN","msg":"dependency error","request_id":"e842474e-c1c0-4a1c-818b-ff30c367280d","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.199142668Z","level":"WARN","msg":"dependency error","request_id":"230ee514-d9bb-497b-9255-2c59bdb7622b","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.1991595Z","level":"WARN","msg":"dependency error","request_id":"1a3fb755-b4b1-4464-aa13-8eea05c86140","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.199176842Z","level":"WARN","msg":"dependency error","request_id":"f6c8514e-9172-4e3a-a486-46efa76afd6d","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.199195878Z","level":"WARN","msg":"dependency error","request_id":"c1f61288-ebb4-4598-a3c3-4e4dda4f6a1d","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.199213631Z","level":"WARN","msg":"dependency error","request_id":"9c13aed4-cc71-491d-b696-9dde9057cb27","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.199243607Z","level":"WARN","msg":"dependency error","request_id":"610e8c74-54db-44dd-aca3-a68426e6bfd6","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.199267052Z","level":"WARN","msg":"dependency error","request_id":"3fe21264-1cc1-4b1d-9ad5-e6f2221b1080","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.201805929Z","level":"WARN","msg":"dependency error","request_id":"95237a48-467f-4836-b169-e5684f71a031","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.20184366Z","level":"ERROR","msg":"internal error","request_id":"3f446ab8-5670-4a1b-bb16-8870bb99e75c","err":"context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.201872214Z","level":"WARN","msg":"dependency error","request_id":"59e016c2-4212-4090-8ecb-e81203d6e0de","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.202086376Z","level":"WARN","msg":"dependency error","request_id":"88c201e2-377a-4a4c-8541-9e32fb816f65","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.202116302Z","level":"WARN","msg":"dependency error","request_id":"0408e956-48e8-40a2-af6c-dad24b7e2157","code":"DEPENDENCY_UNAVAILABLE","err":"load actor: context canceled"}
+api-1     | {"time":"2026-12-22T19:51:26.202354508Z","level":"ERROR","msg":"internal error","request_id":"6ace25ad-da9a-4f2f-a60e-98612f5049ad","err":"timeout: context already done: context canceled"}
