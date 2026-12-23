@@ -1,0 +1,16 @@
+[WebServer] [plugin @tailwindcss/vite:generate:build] [SOURCEMAP_BROKEN] Sourcemap is likely to be incorrect: a plugin (@tailwindcss/vite:generate:build) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help: https://rolldown.rs/guide/troubleshooting#warning-sourcemap-is-likely-to-be-incorrect
+[WebServer] 
+
+Running 6 tests using 1 worker
+
+  ok 1 [chromium] › tests\e2e\admin.spec.js:6:1 › wrong password is refused with the server's error (2.6s)
+  ok 2 [chromium] › tests\e2e\admin.spec.js:14:1 › admin signs in, looks up a customer's order, follows it live, and signs out (7.1s)
+[WebServer] 9:14:28 pm [vite] http proxy error: /api/orders/9a4a3953-5034-4d55-8fe9-e06f6dc691e9/track
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+  ok 3 [chromium] › tests\e2e\journey.spec.js:10:1 › customer journey from basket to delivered, with live tracking (15.7s)
+  ok 4 [chromium] › tests\e2e\journey.spec.js:137:1 › paid order cancelled by the customer is refunded by the backend (5.4s)
+  ok 5 [chromium] › tests\e2e\journey.spec.js:157:1 › a second payment click is a no-op duplicate, never a second charge (3.4s)
+  ok 6 [chromium] › tests\e2e\visual.spec.js:29:1 › capture key screens at 1440/1024/390 (56.5s)
+
+  6 passed (1.7m)

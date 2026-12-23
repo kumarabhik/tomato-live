@@ -1,0 +1,25 @@
+[36mvite v8.4.5 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 2467 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                 1.12 kB │ gzip:   0.60 kB
+dist/assets/inter-vietnamese-wght-normal-DhWuCktV.woff2        10.30 kB
+dist/assets/inter-greek-ext-wght-normal-B3KD7d9_.woff2         11.33 kB
+dist/assets/fraunces-vietnamese-wght-normal-C9DpIQ5T.woff2     11.67 kB
+dist/assets/inter-cyrillic-wght-normal-2agz58b6.woff2          18.78 kB
+dist/assets/inter-greek-wght-normal-Cya7PFu9.woff2             18.90 kB
+dist/assets/inter-cyrillic-ext-wght-normal-msQlbvh4.woff2      25.98 kB
+dist/assets/fraunces-latin-ext-wght-normal-BEz0SrGU.woff2      33.50 kB
+dist/assets/fraunces-latin-wght-normal-rT_7SC_4.woff2          36.44 kB
+dist/assets/inter-latin-wght-normal-B-_oQOMI.woff2             48.36 kB
+dist/assets/inter-latin-ext-wght-normal-D1UEuuI2.woff2         85.16 kB
+dist/assets/maplibre-gl-worker-CLgqgpg1.mjs                   506.83 kB
+dist/assets/index-6V_UFQrw.css                                102.04 kB │ gzip:  17.73 kB
+dist/assets/maplibre-gl-worker-C-3zf4aV.js                      0.12 kB │ gzip:   0.12 kB │ map:     0.30 kB
+dist/assets/index-NTzmGHry.js                                 527.22 kB │ gzip: 164.91 kB │ map: 2,510.14 kB
+dist/assets/maplibre-gl-Ct7yHBG6.js                         1,035.79 kB │ gzip: 272.94 kB │ map: 2,125.49 kB
+
+[33m[plugin @tailwindcss/vite:generate:build] [SOURCEMAP_BROKEN] Sourcemap is likely to be incorrect: a plugin (@tailwindcss/vite:generate:build) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help: https://rolldown.rs/guide/troubleshooting#warning-sourcemap-is-likely-to-be-incorrect
+[39m
+[32m✓ built in 2.65s[39m
