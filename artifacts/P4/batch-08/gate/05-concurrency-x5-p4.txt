@@ -1,0 +1,8 @@
+# cmd: go test -race -tags integration -count=5 -p 2 -run '^(TestRateLimit.*|TestSharedEvaluatorIPIsNotRateLimited|TestSurge.*)$|^(TestFallback.*|TestBreaker.*|TestClientCancellation.*|TestIsolatedFailures.*|TestAdapterFalls.*|TestRerank.*|TestRunReports.*)$' ./tests/integration/ ./internal/infrastructure/redis/ ./internal/domain/surge/ ./internal/application/surge/ ./internal/application/dispatch/ ./internal/transport/http/ (container golang:1.26.3-bookworm, network tomato_default, TEST_DATABASE_URL pw redacted); tree=493ddc6 + uncommitted test file
+ok  	tomatolive/tests/integration	92.745s
+ok  	tomatolive/internal/infrastructure/redis	4.861s
+ok  	tomatolive/internal/domain/surge	1.366s
+ok  	tomatolive/internal/application/surge	1.143s
+ok  	tomatolive/internal/application/dispatch	5.051s
+ok  	tomatolive/internal/transport/http	4.696s
+exit=0

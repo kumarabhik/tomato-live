@@ -1,0 +1,5 @@
+GET /api/admin/surge without token -> 401
+GET /api/admin/surge as admin:
+{"enabled":true,"assignment_policy":"surge","resolution":8,"fresh":true,"as_of":"2026-12-23T03:16:51.819Z","age_seconds":6.965528343,"demand_orders_counted":0,"free_slots_counted":2,"skipped":{"demand_not_waiting":0,"supply_full":0,"supply_unknown":0,"supply_offline":100,"supply_stale_position":0},"truncated":false,"limits":{"demand_limit":5000,"supply_limit":5000,"demand_capped":false,"supply_capped":false},"zones":[{"scope":"c:88676918-8dbe-4cc8-af0e-505ace8c6ec6","cell":"8861892513fffff","center":{"lat":12.933452538750457,"lng":77.63176943519346},"demand":0,"free_slots":1,"ratio":0,"smoothed_ratio":0,"level":0,"zero_supply":false},{"scope":"c:88676918-8dbe-4cc8-af0e-505ace8c6ec6","cell":"88618925c5fffff","center":{"lat":12.93348414332722,"lng":77.62334254233174},"demand":0,"free_slots":1,"ratio":0,"smoothed_ratio":0,"level":0,"zero_supply":false}]}
+
+status=200

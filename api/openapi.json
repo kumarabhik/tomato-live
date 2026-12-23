@@ -1160,16 +1160,6 @@
           }
         }
       },
-      "TooManyStreams": {
-        "description": "Too many open tracking streams (TOO_MANY_STREAMS)",
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/ErrorEnvelope"
-            }
-          }
-        }
-      },
       "TooManyRequests": {
         "description": "Rate limited (RATE_LIMITED). Only when FEATURE_RATE_LIMIT=true. details.category names the budget; retry after Retry-After seconds.",
         "headers": {

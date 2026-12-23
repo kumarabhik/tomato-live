@@ -1,0 +1,5 @@
+api-1     | {"time":"2026-12-23T03:57:49.15207612Z","level":"WARN","msg":"EVAL_MODE=true: evaluator actor hook is enabled; use only in an isolated environment"}
+worker-1  | {"time":"2026-12-23T03:57:49.056699499Z","level":"WARN","msg":"FEATURE_SURGE=true: surge-aware candidate ordering replaces strict nearest within a bounded window"}
+api-1     | {"time":"2026-12-23T03:57:49.152553405Z","level":"WARN","msg":"FEATURE_SURGE=true: surge-aware candidate ordering replaces strict nearest within a bounded window"}
+api-1     | {"time":"2026-12-23T03:57:49.152560589Z","level":"WARN","msg":"FEATURE_SURGE with EVAL_MODE: bonus demonstration only; the evaluator baseline is FEATURE_SURGE=false"}
+worker-1  | {"time":"2026-12-23T03:57:49.056702064Z","level":"WARN","msg":"FEATURE_SURGE with EVAL_MODE: bonus demonstration only; the evaluator baseline is FEATURE_SURGE=false"}

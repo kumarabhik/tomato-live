@@ -1,0 +1,32 @@
+spans parsed: 244; spans with status 429: 48; admin surge spans: 1
+distinct span attribute keys: ['-> http.request.method', '-> http.response.status_code', '-> http.route', '-> service.name']
+Trace ID       : d00f328fa4eddb7064b1695cbcc14014
+Name           : GET /api/riders/{id}/offers
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Trace ID       : b9ed7d7c9f78e8d515ca40712ce332d2
+Name           : GET /api/riders/{id}/offers
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Trace ID       : 0deba14cb7705e4764e70542672b1d26
+Name           : GET /api/riders/{id}/offers
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Trace ID       : 00a881903bb88061d07fa54028e4a141
+Name           : GET /api/riders/{id}/offers
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Trace ID       : 209de5db55564d996e67443841ec4418
+Name           : GET /api/riders/{id}/offers
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Trace ID       : f49d5849b87bcf1e0695ce80d8470c0a
+Name           : GET /api/riders/{id}/offers
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)

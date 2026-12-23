@@ -82,7 +82,13 @@ check "rider A own offers" 200 "$(req GET "/api/riders/$RA/offers" "$TA" "")"
 check "offers exact empty shape" '{"offers":[]}' "$(js 'json.dumps(d,separators=(",",":"))')"
 check "restaurant cannot create orders" 403 "$(req POST /api/orders "$TR" "$(body '{}' e.json)" -H 'Idempotency-Key: x')"
 check "no token" 401 "$(req POST /api/orders "" "$(body '{}' e.json)")"
-check "forged token" 401 "$(req GET "/api/riders/$RA/offers" "${TA%?}x" "")"
+# Forge by changing the FIRST signature character: all 6 of its bits are
+# significant. (Changing the last character of an unpadded base64url HMAC can
+# decode to the same bytes, e.g. w->x, so that "forgery" was sometimes the
+# genuine token: a flaky check, not an auth bypass.)
+SIG="${TA##*.}"; FIRST="${SIG:0:1}"; if [ "$FIRST" = "A" ]; then NEWF="B"; else NEWF="A"; fi
+FORGED="${TA%.*}.${NEWF}${SIG:1}"
+check "forged token" 401 "$(req GET "/api/riders/$RA/offers" "$FORGED" "")"
 
 # --- orders + idempotency ---
 KEY="smoke-$(date +%s)-$RANDOM"

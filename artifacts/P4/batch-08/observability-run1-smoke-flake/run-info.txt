@@ -1,0 +1,4 @@
+backend_sha=493ddc6 image=sha256:d54b9922d1dd
+smoke_exit=1 # smoke done: passed=121 failed=1
+poll burst: 13 x 200, 47 x 429
+admin surge -> 200

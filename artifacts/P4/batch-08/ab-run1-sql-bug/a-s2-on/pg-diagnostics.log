@@ -1,0 +1,11 @@
+postgres-1  | 2026-12-23 03:36:20.948 UTC [49] LOG:  checkpoint starting: shutdown immediate
+postgres-1  | 2026-12-23 03:36:21.196 UTC [49] LOG:  checkpoint complete: wrote 924 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.079 s, sync=0.129 s, total=0.256 s; sync files=301, longest=0.008 s, average=0.001 s; distance=4250 kB, estimate=4250 kB; lsn=0/1911658, redo lsn=0/1911658
+postgres-1  | 2026-12-23 03:36:31.812 UTC [1] LOG:  parameter "log_lock_waits" changed to "on"
+postgres-1  | 2026-12-23 03:40:08.615 UTC [76] LOG:  duration: 516.234 ms  execute stmtcache_1ce3ff884771629569ad134a6250585594fd751d15044dbf: 
+postgres-1  | 			SELECT a.id, a.role, a.enabled AND (c.id IS NULL OR c.status = 'READY'), a.token_version, a.password_hash, a.cohort_id
+postgres-1  | 			FROM actors a LEFT JOIN eval_cohorts c ON c.id = a.cohort_id
+postgres-1  | 			WHERE a.id = $1
+postgres-1  | 2026-12-23 03:40:09.780 UTC [431] LOG:  duration: 565.646 ms  bind stmtcache_b2a5177c3f0c5044e10ef60094f4cedafa1e4c680c8b0921: 
+postgres-1  | 			SELECT c.id, c.order_id, c.rider_id FROM slot_claims c JOIN orders o ON o.id = c.order_id
+postgres-1  | 			WHERE c.state = 'ASSIGNED' AND o.status = 'READY' AND c.assigned_at <= clock_timestamp() - make_interval(secs => $1)
+postgres-1  | 			ORDER BY c.assigned_at LIMIT $2

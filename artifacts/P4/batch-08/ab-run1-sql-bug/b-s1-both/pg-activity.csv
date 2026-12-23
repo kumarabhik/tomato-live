@@ -1,0 +1,52 @@
+time,wait_event_type,wait_event,state,sessions,max_query_age_s
+03:58:21,CPU,-,active,1,0.00
+03:58:27,IO,WalSync,active,1,0.00
+03:58:29,Client,ClientRead,idle in transaction,1,0.00
+03:58:32,IO,WalSync,active,1,0.00
+03:58:35,IO,WalSync,active,1,0.01
+03:58:35,LWLock,WALWriteLock,active,2,0.00
+03:58:38,CPU,-,idle in transaction,1,0.00
+03:58:38,Client,ClientRead,idle in transaction,1,0.00
+03:58:38,IO,WalSync,active,1,0.00
+03:58:38,LWLock,WALWriteLock,active,1,0.01
+03:58:44,CPU,-,active,1,0.00
+03:58:44,CPU,-,idle in transaction,1,0.00
+03:58:49,CPU,-,idle in transaction,1,0.00
+03:58:53,IO,WalSync,active,1,0.01
+03:58:53,LWLock,WALWriteLock,active,1,0.00
+03:58:56,CPU,-,active,1,0.00
+03:58:56,Client,ClientRead,idle in transaction,2,0.00
+03:59:02,IO,WalSync,active,1,0.00
+03:59:05,CPU,-,active,2,0.00
+03:59:05,Client,ClientRead,idle in transaction,1,0.00
+03:59:08,CPU,-,active,1,0.00
+03:59:08,CPU,-,idle in transaction,1,0.00
+03:59:08,Client,ClientRead,idle in transaction,2,0.00
+03:59:11,Client,ClientRead,idle in transaction,1,0.01
+03:59:17,IO,WalSync,active,1,0.00
+03:59:20,CPU,-,idle in transaction,2,0.00
+03:59:20,IO,WalSync,active,1,0.01
+03:59:34,CPU,-,idle in transaction,1,0.00
+03:59:34,IO,WalSync,active,1,0.00
+03:59:37,CPU,-,active,1,0.01
+03:59:40,CPU,-,active,2,0.00
+03:59:43,IO,WalSync,active,1,0.01
+03:59:51,CPU,-,active,1,0.01
+03:59:54,CPU,-,active,1,0.01
+03:59:57,IO,WalSync,active,1,0.00
+03:59:57,LWLock,WALWriteLock,active,2,0.01
+03:59:57,Lock,transactionid,active,1,0.01
+04:00:00,CPU,-,active,2,0.01
+04:00:00,CPU,-,idle in transaction,2,0.01
+04:00:00,IO,WalSync,active,1,0.00
+04:00:06,IO,WalWrite,active,1,0.00
+04:00:09,CPU,-,active,1,0.00
+04:00:14,CPU,-,active,1,0.01
+04:00:20,Client,ClientRead,idle in transaction,1,0.00
+04:00:20,IO,WalSync,active,1,0.01
+04:00:28,Client,ClientRead,idle in transaction,1,0.00
+04:00:31,CPU,-,active,1,0.01
+04:00:40,CPU,-,active,1,0.00
+04:00:46,CPU,-,active,2,0.00
+04:00:46,Client,ClientRead,active,1,0.00
+04:01:04,Client,ClientRead,idle in transaction,1,0.00

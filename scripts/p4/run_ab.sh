@@ -23,6 +23,13 @@ proj="tomato-p3-${name}"
 api="${P3_API_PORT:-18180}"; pg="${P3_PG_PORT:-55480}"; rd="${P3_REDIS_PORT:-56480}"
 compose() { EVAL_MODE=true API_PORT="$api" PG_PORT="$pg" REDIS_PORT="$rd" docker compose -p "$proj" -f deploy/compose.yaml --env-file deploy/.env "$@"; }
 compose exec -T postgres psql -U tomato -d tomato -v ON_ERROR_STOP=1 <scripts/p4/ab_metrics.sql >"$out/ab-metrics.json" 2>"$out/ab-metrics.err" || true
+# The DB-side metrics are the A/B result: if they did not parse, keep the
+# project for inspection instead of destroying the data (batch-8 run 1 lost
+# them to a SQL type error).
+if ! python -I -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$out/ab-metrics.json" 2>>"$out/ab-metrics.err"; then
+  echo "ab metrics invalid; project $proj KEPT for inspection" | tee -a "$out/ab-metrics.err" >&2
+  exit 4
+fi
 # Effective flags as the running processes logged them (no secrets: config
 # String() redacts them).
 compose logs --no-color api worker 2>&1 | grep -o '"config":"[^"]*"' | sort -u >"$out/effective-config.txt" || true

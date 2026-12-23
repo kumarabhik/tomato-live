@@ -70,6 +70,8 @@ No order, rider or customer ID, raw path, token or free text is ever used as a l
 | | `tomato_surge_zone_smoothed_ratio` | cell: H3 cell id, **at most 20 series** (top zones of the latest snapshot; the vector is reset every snapshot) |
 | Surge ordering (P4-03, only with `FEATURE_SURGE`) | `tomato_dispatch_surge_policy_total` | result: reordered, unchanged, degraded |
 
+The surge snapshot gauges are set by the worker that wins each tick. Every other worker keeps the values from the last tick it won, and the API process leaves them at 0. With several workers, read the instance whose `tomato_surge_snapshot_timestamp_seconds` is newest. `GET /api/admin/surge` is the authoritative current view. `tomato_dispatch_surge_policy_total` is counted where dispatch runs, in the worker.
+
 ## Operations delay aggregation
 
 Every 30 s the worker classifies up to 1000 active orders. It uses the same evidence path as the support "why is it late" answer: snapshot, timeline, dispatch evidence and `delay.Classify`, with a system principal and no provider, and it records no ETA predictions. The resulting counts per (reason, assessment) replace the `tomato_orders_delay` gauges.

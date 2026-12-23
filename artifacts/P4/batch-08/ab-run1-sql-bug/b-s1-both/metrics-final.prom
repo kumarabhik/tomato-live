@@ -1,0 +1,721 @@
+tomato_db_pool_acquire_wait_seconds_total{role="api"} 609.974272083
+tomato_db_pool_canceled_acquire_total{role="api"} 0
+tomato_db_pool_connections{role="api",state="acquired"} 0
+tomato_db_pool_connections{role="api",state="idle"} 20
+tomato_db_pool_connections{role="api",state="total"} 20
+tomato_db_pool_empty_acquire_total{role="api"} 30560
+tomato_db_pool_max_connections{role="api"} 20
+tomato_dispatch_ready_to_assignment_seconds_bucket{le="0.05"} 0
+tomato_dispatch_ready_to_assignment_seconds_bucket{le="0.1"} 0
+tomato_dispatch_ready_to_assignment_seconds_bucket{le="0.25"} 6
+tomato_dispatch_ready_to_assignment_seconds_bucket{le="0.5"} 51
+tomato_dispatch_ready_to_assignment_seconds_bucket{le="1"} 171
+tomato_dispatch_ready_to_assignment_seconds_bucket{le="2"} 238
+tomato_dispatch_ready_to_assignment_seconds_bucket{le="5"} 245
+tomato_dispatch_ready_to_assignment_seconds_bucket{le="10"} 245
+tomato_dispatch_ready_to_assignment_seconds_bucket{le="20"} 245
+tomato_dispatch_ready_to_assignment_seconds_bucket{le="30"} 245
+tomato_dispatch_ready_to_assignment_seconds_bucket{le="60"} 293
+tomato_dispatch_ready_to_assignment_seconds_bucket{le="120"} 300
+tomato_dispatch_ready_to_assignment_seconds_bucket{le="300"} 300
+tomato_dispatch_ready_to_assignment_seconds_bucket{le="+Inf"} 300
+tomato_dispatch_ready_to_assignment_seconds_sum 2123.0132680419993
+tomato_dispatch_ready_to_assignment_seconds_count 300
+tomato_dispatch_ready_to_offer_seconds_bucket{le="0.05"} 0
+tomato_dispatch_ready_to_offer_seconds_bucket{le="0.1"} 0
+tomato_dispatch_ready_to_offer_seconds_bucket{le="0.25"} 0
+tomato_dispatch_ready_to_offer_seconds_bucket{le="0.5"} 0
+tomato_dispatch_ready_to_offer_seconds_bucket{le="1"} 0
+tomato_dispatch_ready_to_offer_seconds_bucket{le="2"} 0
+tomato_dispatch_ready_to_offer_seconds_bucket{le="5"} 0
+tomato_dispatch_ready_to_offer_seconds_bucket{le="10"} 0
+tomato_dispatch_ready_to_offer_seconds_bucket{le="20"} 0
+tomato_dispatch_ready_to_offer_seconds_bucket{le="30"} 0
+tomato_dispatch_ready_to_offer_seconds_bucket{le="60"} 0
+tomato_dispatch_ready_to_offer_seconds_bucket{le="120"} 0
+tomato_dispatch_ready_to_offer_seconds_bucket{le="300"} 0
+tomato_dispatch_ready_to_offer_seconds_bucket{le="+Inf"} 0
+tomato_dispatch_ready_to_offer_seconds_sum 0
+tomato_dispatch_ready_to_offer_seconds_count 0
+tomato_gps_ingestions_total{result="good"} 2026
+tomato_http_inflight_requests 0
+tomato_http_request_duration_seconds_bucket{method="GET",route="GET /api/riders/{id}/offers",le="0.001"} 0
+tomato_http_request_duration_seconds_bucket{method="GET",route="GET /api/riders/{id}/offers",le="0.0025"} 6
+tomato_http_request_duration_seconds_bucket{method="GET",route="GET /api/riders/{id}/offers",le="0.005"} 64
+tomato_http_request_duration_seconds_bucket{method="GET",route="GET /api/riders/{id}/offers",le="0.01"} 276
+tomato_http_request_duration_seconds_bucket{method="GET",route="GET /api/riders/{id}/offers",le="0.025"} 3588
+tomato_http_request_duration_seconds_bucket{method="GET",route="GET /api/riders/{id}/offers",le="0.05"} 8971
+tomato_http_request_duration_seconds_bucket{method="GET",route="GET /api/riders/{id}/offers",le="0.1"} 14259
+tomato_http_request_duration_seconds_bucket{method="GET",route="GET /api/riders/{id}/offers",le="0.25"} 16407
+tomato_http_request_duration_seconds_bucket{method="GET",route="GET /api/riders/{id}/offers",le="0.5"} 16500
+tomato_http_request_duration_seconds_bucket{method="GET",route="GET /api/riders/{id}/offers",le="1"} 16500
+tomato_http_request_duration_seconds_bucket{method="GET",route="GET /api/riders/{id}/offers",le="2.5"} 16500
+tomato_http_request_duration_seconds_bucket{method="GET",route="GET /api/riders/{id}/offers",le="5"} 16500
+tomato_http_request_duration_seconds_bucket{method="GET",route="GET /api/riders/{id}/offers",le="10"} 16500
+tomato_http_request_duration_seconds_bucket{method="GET",route="GET /api/riders/{id}/offers",le="+Inf"} 16500
+tomato_http_request_duration_seconds_sum{method="GET",route="GET /api/riders/{id}/offers"} 962.1398977000006
+tomato_http_request_duration_seconds_count{method="GET",route="GET /api/riders/{id}/offers"} 16500
+tomato_http_request_duration_seconds_bucket{method="GET",route="GET /health/live",le="0.001"} 35
+tomato_http_request_duration_seconds_bucket{method="GET",route="GET /health/live",le="0.0025"} 36
+tomato_http_request_duration_seconds_bucket{method="GET",route="GET /health/live",le="0.005"} 36
+tomato_http_request_duration_seconds_bucket{method="GET",route="GET /health/live",le="0.01"} 36
+tomato_http_request_duration_seconds_bucket{method="GET",route="GET /health/live",le="0.025"} 36
+tomato_http_request_duration_seconds_bucket{method="GET",route="GET /health/live",le="0.05"} 36
+tomato_http_request_duration_seconds_bucket{method="GET",route="GET /health/live",le="0.1"} 36
+tomato_http_request_duration_seconds_bucket{method="GET",route="GET /health/live",le="0.25"} 36
+tomato_http_request_duration_seconds_bucket{method="GET",route="GET /health/live",le="0.5"} 36
+tomato_http_request_duration_seconds_bucket{method="GET",route="GET /health/live",le="1"} 36
+tomato_http_request_duration_seconds_bucket{method="GET",route="GET /health/live",le="2.5"} 36
+tomato_http_request_duration_seconds_bucket{method="GET",route="GET /health/live",le="5"} 36
+tomato_http_request_duration_seconds_bucket{method="GET",route="GET /health/live",le="10"} 36
+tomato_http_request_duration_seconds_bucket{method="GET",route="GET /health/live",le="+Inf"} 36
+tomato_http_request_duration_seconds_sum{method="GET",route="GET /health/live"} 0.008443092000000001
+tomato_http_request_duration_seconds_count{method="GET",route="GET /health/live"} 36
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/eval/actors",le="0.001"} 0
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/eval/actors",le="0.0025"} 0
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/eval/actors",le="0.005"} 0
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/eval/actors",le="0.01"} 0
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/eval/actors",le="0.025"} 0
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/eval/actors",le="0.05"} 0
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/eval/actors",le="0.1"} 0
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/eval/actors",le="0.25"} 1
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/eval/actors",le="0.5"} 1
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/eval/actors",le="1"} 1
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/eval/actors",le="2.5"} 1
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/eval/actors",le="5"} 1
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/eval/actors",le="10"} 1
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/eval/actors",le="+Inf"} 1
+tomato_http_request_duration_seconds_sum{method="POST",route="POST /api/eval/actors"} 0.128733221
+tomato_http_request_duration_seconds_count{method="POST",route="POST /api/eval/actors"} 1
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/orders",le="0.001"} 0
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/orders",le="0.0025"} 0
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/orders",le="0.005"} 0
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/orders",le="0.01"} 29
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/orders",le="0.025"} 230
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/orders",le="0.05"} 275
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/orders",le="0.1"} 294
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/orders",le="0.25"} 300
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/orders",le="0.5"} 300
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/orders",le="1"} 300
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/orders",le="2.5"} 300
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/orders",le="5"} 300
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/orders",le="10"} 300
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/orders",le="+Inf"} 300
+tomato_http_request_duration_seconds_sum{method="POST",route="POST /api/orders"} 7.283722960000001
+tomato_http_request_duration_seconds_count{method="POST",route="POST /api/orders"} 300
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/orders/{id}/status",le="0.001"} 0
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/orders/{id}/status",le="0.0025"} 0
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/orders/{id}/status",le="0.005"} 0
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/orders/{id}/status",le="0.01"} 95
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/orders/{id}/status",le="0.025"} 799
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/orders/{id}/status",le="0.05"} 1039
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/orders/{id}/status",le="0.1"} 1157
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/orders/{id}/status",le="0.25"} 1197
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/orders/{id}/status",le="0.5"} 1200
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/orders/{id}/status",le="1"} 1200
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/orders/{id}/status",le="2.5"} 1200
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/orders/{id}/status",le="5"} 1200
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/orders/{id}/status",le="10"} 1200
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/orders/{id}/status",le="+Inf"} 1200
+tomato_http_request_duration_seconds_sum{method="POST",route="POST /api/orders/{id}/status"} 35.621881679000005
+tomato_http_request_duration_seconds_count{method="POST",route="POST /api/orders/{id}/status"} 1200
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/payments/webhook",le="0.001"} 0
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/payments/webhook",le="0.0025"} 0
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/payments/webhook",le="0.005"} 0
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/payments/webhook",le="0.01"} 69
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/payments/webhook",le="0.025"} 255
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/payments/webhook",le="0.05"} 286
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/payments/webhook",le="0.1"} 296
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/payments/webhook",le="0.25"} 300
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/payments/webhook",le="0.5"} 300
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/payments/webhook",le="1"} 300
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/payments/webhook",le="2.5"} 300
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/payments/webhook",le="5"} 300
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/payments/webhook",le="10"} 300
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/payments/webhook",le="+Inf"} 300
+tomato_http_request_duration_seconds_sum{method="POST",route="POST /api/payments/webhook"} 5.732219671000001
+tomato_http_request_duration_seconds_count{method="POST",route="POST /api/payments/webhook"} 300
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/location",le="0.001"} 0
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/location",le="0.0025"} 1
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/location",le="0.005"} 17
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/location",le="0.01"} 46
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/location",le="0.025"} 238
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/location",le="0.05"} 679
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/location",le="0.1"} 1551
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/location",le="0.25"} 1983
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/location",le="0.5"} 2026
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/location",le="1"} 2026
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/location",le="2.5"} 2026
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/location",le="5"} 2026
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/location",le="10"} 2026
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/location",le="+Inf"} 2026
+tomato_http_request_duration_seconds_sum{method="POST",route="POST /api/riders/{id}/location"} 159.35431507699974
+tomato_http_request_duration_seconds_count{method="POST",route="POST /api/riders/{id}/location"} 2026
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/offers/{offerId}/accept",le="0.001"} 0
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/offers/{offerId}/accept",le="0.0025"} 0
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/offers/{offerId}/accept",le="0.005"} 0
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/offers/{offerId}/accept",le="0.01"} 0
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/offers/{offerId}/accept",le="0.025"} 62
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/offers/{offerId}/accept",le="0.05"} 190
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/offers/{offerId}/accept",le="0.1"} 267
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/offers/{offerId}/accept",le="0.25"} 300
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/offers/{offerId}/accept",le="0.5"} 300
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/offers/{offerId}/accept",le="1"} 300
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/offers/{offerId}/accept",le="2.5"} 300
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/offers/{offerId}/accept",le="5"} 300
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/offers/{offerId}/accept",le="10"} 300
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/offers/{offerId}/accept",le="+Inf"} 300
+tomato_http_request_duration_seconds_sum{method="POST",route="POST /api/riders/{id}/offers/{offerId}/accept"} 16.01077927700001
+tomato_http_request_duration_seconds_count{method="POST",route="POST /api/riders/{id}/offers/{offerId}/accept"} 300
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/offers/{offerId}/decline",le="0.001"} 0
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/offers/{offerId}/decline",le="0.0025"} 0
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/offers/{offerId}/decline",le="0.005"} 0
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/offers/{offerId}/decline",le="0.01"} 0
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/offers/{offerId}/decline",le="0.025"} 8
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/offers/{offerId}/decline",le="0.05"} 28
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/offers/{offerId}/decline",le="0.1"} 38
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/offers/{offerId}/decline",le="0.25"} 41
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/offers/{offerId}/decline",le="0.5"} 41
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/offers/{offerId}/decline",le="1"} 41
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/offers/{offerId}/decline",le="2.5"} 41
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/offers/{offerId}/decline",le="5"} 41
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/offers/{offerId}/decline",le="10"} 41
+tomato_http_request_duration_seconds_bucket{method="POST",route="POST /api/riders/{id}/offers/{offerId}/decline",le="+Inf"} 41
+tomato_http_request_duration_seconds_sum{method="POST",route="POST /api/riders/{id}/offers/{offerId}/decline"} 1.9616432560000003
+tomato_http_request_duration_seconds_count{method="POST",route="POST /api/riders/{id}/offers/{offerId}/decline"} 41
+tomato_http_requests_total{method="GET",route="GET /api/riders/{id}/offers",status="200"} 16500
+tomato_http_requests_total{method="GET",route="GET /health/live",status="200"} 36
+tomato_http_requests_total{method="POST",route="POST /api/eval/actors",status="201"} 1
+tomato_http_requests_total{method="POST",route="POST /api/orders",status="201"} 300
+tomato_http_requests_total{method="POST",route="POST /api/orders/{id}/status",status="200"} 1200
+tomato_http_requests_total{method="POST",route="POST /api/payments/webhook",status="200"} 300
+tomato_http_requests_total{method="POST",route="POST /api/riders/{id}/location",status="200"} 2026
+tomato_http_requests_total{method="POST",route="POST /api/riders/{id}/offers/{offerId}/accept",status="200"} 300
+tomato_http_requests_total{method="POST",route="POST /api/riders/{id}/offers/{offerId}/decline",status="200"} 41
+tomato_offer_outcomes_total{outcome="accepted"} 300
+tomato_offer_outcomes_total{outcome="decline_DECLINED"} 41
+tomato_orders_delay_aggregated_timestamp_seconds 0
+tomato_payment_webhooks_total{outcome="APPLIED"} 300
+tomato_rate_limit_decisions_total{backend="local",category="offer_poll",result="allowed"} 50
+tomato_rate_limit_decisions_total{backend="local",category="order_status",result="allowed"} 1
+tomato_rate_limit_decisions_total{backend="redis",category="eval_hook",result="allowed"} 1
+tomato_rate_limit_decisions_total{backend="redis",category="offer_action",result="allowed"} 341
+tomato_rate_limit_decisions_total{backend="redis",category="offer_poll",result="allowed"} 16450
+tomato_rate_limit_decisions_total{backend="redis",category="order_create",result="allowed"} 300
+tomato_rate_limit_decisions_total{backend="redis",category="order_status",result="allowed"} 1199
+tomato_rate_limit_decisions_total{backend="redis",category="rider_location",result="allowed"} 2026
+tomato_rate_limit_decisions_total{backend="redis",category="webhook",result="allowed"} 300
+tomato_redis_command_duration_seconds_bucket{command="eval",le="0.001"} 0
+tomato_redis_command_duration_seconds_bucket{command="eval",le="0.0025"} 1
+tomato_redis_command_duration_seconds_bucket{command="eval",le="0.005"} 2
+tomato_redis_command_duration_seconds_bucket{command="eval",le="0.01"} 3
+tomato_redis_command_duration_seconds_bucket{command="eval",le="0.025"} 6
+tomato_redis_command_duration_seconds_bucket{command="eval",le="0.05"} 6
+tomato_redis_command_duration_seconds_bucket{command="eval",le="0.1"} 6
+tomato_redis_command_duration_seconds_bucket{command="eval",le="0.25"} 6
+tomato_redis_command_duration_seconds_bucket{command="eval",le="0.5"} 6
+tomato_redis_command_duration_seconds_bucket{command="eval",le="1"} 6
+tomato_redis_command_duration_seconds_bucket{command="eval",le="2.5"} 6
+tomato_redis_command_duration_seconds_bucket{command="eval",le="5"} 6
+tomato_redis_command_duration_seconds_bucket{command="eval",le="10"} 6
+tomato_redis_command_duration_seconds_bucket{command="eval",le="+Inf"} 6
+tomato_redis_command_duration_seconds_sum{command="eval"} 0.06866033
+tomato_redis_command_duration_seconds_count{command="eval"} 6
+tomato_redis_command_duration_seconds_bucket{command="evalsha",le="0.001"} 3384
+tomato_redis_command_duration_seconds_bucket{command="evalsha",le="0.0025"} 5955
+tomato_redis_command_duration_seconds_bucket{command="evalsha",le="0.005"} 9615
+tomato_redis_command_duration_seconds_bucket{command="evalsha",le="0.01"} 14339
+tomato_redis_command_duration_seconds_bucket{command="evalsha",le="0.025"} 20832
+tomato_redis_command_duration_seconds_bucket{command="evalsha",le="0.05"} 22630
+tomato_redis_command_duration_seconds_bucket{command="evalsha",le="0.1"} 22864
+tomato_redis_command_duration_seconds_bucket{command="evalsha",le="0.25"} 22888
+tomato_redis_command_duration_seconds_bucket{command="evalsha",le="0.5"} 22888
+tomato_redis_command_duration_seconds_bucket{command="evalsha",le="1"} 22888
+tomato_redis_command_duration_seconds_bucket{command="evalsha",le="2.5"} 22888
+tomato_redis_command_duration_seconds_bucket{command="evalsha",le="5"} 22888
+tomato_redis_command_duration_seconds_bucket{command="evalsha",le="10"} 22888
+tomato_redis_command_duration_seconds_bucket{command="evalsha",le="+Inf"} 22888
+tomato_redis_command_duration_seconds_sum{command="evalsha"} 232.5911385870015
+tomato_redis_command_duration_seconds_count{command="evalsha"} 22888
+tomato_redis_command_duration_seconds_bucket{command="ping",le="0.001"} 0
+tomato_redis_command_duration_seconds_bucket{command="ping",le="0.0025"} 0
+tomato_redis_command_duration_seconds_bucket{command="ping",le="0.005"} 1
+tomato_redis_command_duration_seconds_bucket{command="ping",le="0.01"} 1
+tomato_redis_command_duration_seconds_bucket{command="ping",le="0.025"} 1
+tomato_redis_command_duration_seconds_bucket{command="ping",le="0.05"} 1
+tomato_redis_command_duration_seconds_bucket{command="ping",le="0.1"} 1
+tomato_redis_command_duration_seconds_bucket{command="ping",le="0.25"} 1
+tomato_redis_command_duration_seconds_bucket{command="ping",le="0.5"} 1
+tomato_redis_command_duration_seconds_bucket{command="ping",le="1"} 1
+tomato_redis_command_duration_seconds_bucket{command="ping",le="2.5"} 1
+tomato_redis_command_duration_seconds_bucket{command="ping",le="5"} 1
+tomato_redis_command_duration_seconds_bucket{command="ping",le="10"} 1
+tomato_redis_command_duration_seconds_bucket{command="ping",le="+Inf"} 1
+tomato_redis_command_duration_seconds_sum{command="ping"} 0.004078936
+tomato_redis_command_duration_seconds_count{command="ping"} 1
+tomato_redis_command_duration_seconds_bucket{command="pipeline",le="0.001"} 0
+tomato_redis_command_duration_seconds_bucket{command="pipeline",le="0.0025"} 0
+tomato_redis_command_duration_seconds_bucket{command="pipeline",le="0.005"} 1
+tomato_redis_command_duration_seconds_bucket{command="pipeline",le="0.01"} 1
+tomato_redis_command_duration_seconds_bucket{command="pipeline",le="0.025"} 1
+tomato_redis_command_duration_seconds_bucket{command="pipeline",le="0.05"} 1
+tomato_redis_command_duration_seconds_bucket{command="pipeline",le="0.1"} 1
+tomato_redis_command_duration_seconds_bucket{command="pipeline",le="0.25"} 1
+tomato_redis_command_duration_seconds_bucket{command="pipeline",le="0.5"} 1
+tomato_redis_command_duration_seconds_bucket{command="pipeline",le="1"} 1
+tomato_redis_command_duration_seconds_bucket{command="pipeline",le="2.5"} 1
+tomato_redis_command_duration_seconds_bucket{command="pipeline",le="5"} 1
+tomato_redis_command_duration_seconds_bucket{command="pipeline",le="10"} 1
+tomato_redis_command_duration_seconds_bucket{command="pipeline",le="+Inf"} 1
+tomato_redis_command_duration_seconds_sum{command="pipeline"} 0.004979201
+tomato_redis_command_duration_seconds_count{command="pipeline"} 1
+tomato_redis_command_duration_seconds_bucket{command="script",le="0.001"} 1
+tomato_redis_command_duration_seconds_bucket{command="script",le="0.0025"} 1
+tomato_redis_command_duration_seconds_bucket{command="script",le="0.005"} 1
+tomato_redis_command_duration_seconds_bucket{command="script",le="0.01"} 1
+tomato_redis_command_duration_seconds_bucket{command="script",le="0.025"} 1
+tomato_redis_command_duration_seconds_bucket{command="script",le="0.05"} 1
+tomato_redis_command_duration_seconds_bucket{command="script",le="0.1"} 1
+tomato_redis_command_duration_seconds_bucket{command="script",le="0.25"} 1
+tomato_redis_command_duration_seconds_bucket{command="script",le="0.5"} 1
+tomato_redis_command_duration_seconds_bucket{command="script",le="1"} 1
+tomato_redis_command_duration_seconds_bucket{command="script",le="2.5"} 1
+tomato_redis_command_duration_seconds_bucket{command="script",le="5"} 1
+tomato_redis_command_duration_seconds_bucket{command="script",le="10"} 1
+tomato_redis_command_duration_seconds_bucket{command="script",le="+Inf"} 1
+tomato_redis_command_duration_seconds_sum{command="script"} 0.000779792
+tomato_redis_command_duration_seconds_count{command="script"} 1
+tomato_redis_commands_total{command="eval",result="ok"} 6
+tomato_redis_commands_total{command="evalsha",result="error"} 53
+tomato_redis_commands_total{command="evalsha",result="ok"} 22835
+tomato_redis_commands_total{command="ping",result="ok"} 1
+tomato_redis_commands_total{command="pipeline",result="ok"} 1
+tomato_redis_commands_total{command="script",result="ok"} 1
+tomato_redis_failures_total{operation="evalsha"} 53
+tomato_sse_connections 0
+tomato_sse_event_lag_seconds_bucket{le="0.001"} 0
+tomato_sse_event_lag_seconds_bucket{le="0.0025"} 0
+tomato_sse_event_lag_seconds_bucket{le="0.005"} 0
+tomato_sse_event_lag_seconds_bucket{le="0.01"} 0
+tomato_sse_event_lag_seconds_bucket{le="0.025"} 0
+tomato_sse_event_lag_seconds_bucket{le="0.05"} 0
+tomato_sse_event_lag_seconds_bucket{le="0.1"} 0
+tomato_sse_event_lag_seconds_bucket{le="0.25"} 0
+tomato_sse_event_lag_seconds_bucket{le="0.5"} 0
+tomato_sse_event_lag_seconds_bucket{le="1"} 0
+tomato_sse_event_lag_seconds_bucket{le="2.5"} 0
+tomato_sse_event_lag_seconds_bucket{le="5"} 0
+tomato_sse_event_lag_seconds_bucket{le="10"} 0
+tomato_sse_event_lag_seconds_bucket{le="+Inf"} 0
+tomato_sse_event_lag_seconds_sum 0
+tomato_sse_event_lag_seconds_count 0
+tomato_surge_demand_orders 0
+tomato_surge_free_slots 0
+tomato_surge_max_smoothed_ratio 0
+tomato_surge_snapshot_timestamp_seconds 0
+tomato_surge_zero_supply_zones 0
+tomato_tracking_snapshot_duration_seconds_bucket{le="0.001"} 0
+tomato_tracking_snapshot_duration_seconds_bucket{le="0.0025"} 0
+tomato_tracking_snapshot_duration_seconds_bucket{le="0.005"} 0
+tomato_tracking_snapshot_duration_seconds_bucket{le="0.01"} 0
+tomato_tracking_snapshot_duration_seconds_bucket{le="0.025"} 0
+tomato_tracking_snapshot_duration_seconds_bucket{le="0.05"} 0
+tomato_tracking_snapshot_duration_seconds_bucket{le="0.1"} 0
+tomato_tracking_snapshot_duration_seconds_bucket{le="0.25"} 0
+tomato_tracking_snapshot_duration_seconds_bucket{le="0.5"} 0
+tomato_tracking_snapshot_duration_seconds_bucket{le="1"} 0
+tomato_tracking_snapshot_duration_seconds_bucket{le="2.5"} 0
+tomato_tracking_snapshot_duration_seconds_bucket{le="5"} 0
+tomato_tracking_snapshot_duration_seconds_bucket{le="10"} 0
+tomato_tracking_snapshot_duration_seconds_bucket{le="+Inf"} 0
+tomato_tracking_snapshot_duration_seconds_sum 0
+tomato_tracking_snapshot_duration_seconds_count 0
+# ---- worker
+tomato_db_deadlocks 0
+tomato_db_lock_waiters 0
+tomato_db_pool_acquire_wait_seconds_total{role="worker"} 0.277512515
+tomato_db_pool_canceled_acquire_total{role="worker"} 0
+tomato_db_pool_connections{role="worker",state="acquired"} 1
+tomato_db_pool_connections{role="worker",state="idle"} 11
+tomato_db_pool_connections{role="worker",state="total"} 12
+tomato_db_pool_empty_acquire_total{role="worker"} 12
+tomato_db_pool_max_connections{role="worker"} 20
+tomato_dispatch_attempts_total{outcome="reserved"} 403
+tomato_dispatch_queue_lag_seconds_bucket{job_type="DISPATCH_ORDER",le="0.001"} 0
+tomato_dispatch_queue_lag_seconds_bucket{job_type="DISPATCH_ORDER",le="0.0025"} 0
+tomato_dispatch_queue_lag_seconds_bucket{job_type="DISPATCH_ORDER",le="0.005"} 0
+tomato_dispatch_queue_lag_seconds_bucket{job_type="DISPATCH_ORDER",le="0.01"} 1
+tomato_dispatch_queue_lag_seconds_bucket{job_type="DISPATCH_ORDER",le="0.025"} 76
+tomato_dispatch_queue_lag_seconds_bucket{job_type="DISPATCH_ORDER",le="0.05"} 146
+tomato_dispatch_queue_lag_seconds_bucket{job_type="DISPATCH_ORDER",le="0.1"} 225
+tomato_dispatch_queue_lag_seconds_bucket{job_type="DISPATCH_ORDER",le="0.25"} 399
+tomato_dispatch_queue_lag_seconds_bucket{job_type="DISPATCH_ORDER",le="0.5"} 403
+tomato_dispatch_queue_lag_seconds_bucket{job_type="DISPATCH_ORDER",le="1"} 403
+tomato_dispatch_queue_lag_seconds_bucket{job_type="DISPATCH_ORDER",le="2.5"} 403
+tomato_dispatch_queue_lag_seconds_bucket{job_type="DISPATCH_ORDER",le="5"} 403
+tomato_dispatch_queue_lag_seconds_bucket{job_type="DISPATCH_ORDER",le="10"} 403
+tomato_dispatch_queue_lag_seconds_bucket{job_type="DISPATCH_ORDER",le="+Inf"} 403
+tomato_dispatch_queue_lag_seconds_sum{job_type="DISPATCH_ORDER"} 38.048217988999994
+tomato_dispatch_queue_lag_seconds_count{job_type="DISPATCH_ORDER"} 403
+tomato_dispatch_queue_lag_seconds_bucket{job_type="EXPIRE_OFFER",le="0.001"} 0
+tomato_dispatch_queue_lag_seconds_bucket{job_type="EXPIRE_OFFER",le="0.0025"} 4
+tomato_dispatch_queue_lag_seconds_bucket{job_type="EXPIRE_OFFER",le="0.005"} 16
+tomato_dispatch_queue_lag_seconds_bucket{job_type="EXPIRE_OFFER",le="0.01"} 34
+tomato_dispatch_queue_lag_seconds_bucket{job_type="EXPIRE_OFFER",le="0.025"} 85
+tomato_dispatch_queue_lag_seconds_bucket{job_type="EXPIRE_OFFER",le="0.05"} 149
+tomato_dispatch_queue_lag_seconds_bucket{job_type="EXPIRE_OFFER",le="0.1"} 224
+tomato_dispatch_queue_lag_seconds_bucket{job_type="EXPIRE_OFFER",le="0.25"} 399
+tomato_dispatch_queue_lag_seconds_bucket{job_type="EXPIRE_OFFER",le="0.5"} 399
+tomato_dispatch_queue_lag_seconds_bucket{job_type="EXPIRE_OFFER",le="1"} 399
+tomato_dispatch_queue_lag_seconds_bucket{job_type="EXPIRE_OFFER",le="2.5"} 399
+tomato_dispatch_queue_lag_seconds_bucket{job_type="EXPIRE_OFFER",le="5"} 399
+tomato_dispatch_queue_lag_seconds_bucket{job_type="EXPIRE_OFFER",le="10"} 399
+tomato_dispatch_queue_lag_seconds_bucket{job_type="EXPIRE_OFFER",le="+Inf"} 399
+tomato_dispatch_queue_lag_seconds_sum{job_type="EXPIRE_OFFER"} 36.124942989000004
+tomato_dispatch_queue_lag_seconds_count{job_type="EXPIRE_OFFER"} 399
+tomato_dispatch_ready_to_assignment_seconds_bucket{le="0.05"} 0
+tomato_dispatch_ready_to_assignment_seconds_bucket{le="0.1"} 0
+tomato_dispatch_ready_to_assignment_seconds_bucket{le="0.25"} 0
+tomato_dispatch_ready_to_assignment_seconds_bucket{le="0.5"} 0
+tomato_dispatch_ready_to_assignment_seconds_bucket{le="1"} 0
+tomato_dispatch_ready_to_assignment_seconds_bucket{le="2"} 0
+tomato_dispatch_ready_to_assignment_seconds_bucket{le="5"} 0
+tomato_dispatch_ready_to_assignment_seconds_bucket{le="10"} 0
+tomato_dispatch_ready_to_assignment_seconds_bucket{le="20"} 0
+tomato_dispatch_ready_to_assignment_seconds_bucket{le="30"} 0
+tomato_dispatch_ready_to_assignment_seconds_bucket{le="60"} 0
+tomato_dispatch_ready_to_assignment_seconds_bucket{le="120"} 0
+tomato_dispatch_ready_to_assignment_seconds_bucket{le="300"} 0
+tomato_dispatch_ready_to_assignment_seconds_bucket{le="+Inf"} 0
+tomato_dispatch_ready_to_assignment_seconds_sum 0
+tomato_dispatch_ready_to_assignment_seconds_count 0
+tomato_dispatch_ready_to_offer_seconds_bucket{le="0.05"} 16
+tomato_dispatch_ready_to_offer_seconds_bucket{le="0.1"} 87
+tomato_dispatch_ready_to_offer_seconds_bucket{le="0.25"} 287
+tomato_dispatch_ready_to_offer_seconds_bucket{le="0.5"} 307
+tomato_dispatch_ready_to_offer_seconds_bucket{le="1"} 324
+tomato_dispatch_ready_to_offer_seconds_bucket{le="2"} 337
+tomato_dispatch_ready_to_offer_seconds_bucket{le="5"} 337
+tomato_dispatch_ready_to_offer_seconds_bucket{le="10"} 337
+tomato_dispatch_ready_to_offer_seconds_bucket{le="20"} 337
+tomato_dispatch_ready_to_offer_seconds_bucket{le="30"} 337
+tomato_dispatch_ready_to_offer_seconds_bucket{le="60"} 396
+tomato_dispatch_ready_to_offer_seconds_bucket{le="120"} 403
+tomato_dispatch_ready_to_offer_seconds_bucket{le="300"} 403
+tomato_dispatch_ready_to_offer_seconds_bucket{le="+Inf"} 403
+tomato_dispatch_ready_to_offer_seconds_sum 2297.022175641999
+tomato_dispatch_ready_to_offer_seconds_count 403
+tomato_dispatch_surge_policy_total{result="reordered"} 402
+tomato_dispatch_surge_policy_total{result="unchanged"} 1
+tomato_http_inflight_requests 0
+tomato_live_claims{state="ASSIGNED"} 0
+tomato_live_claims{state="RESERVED"} 0
+tomato_metrics_collect_errors 0
+tomato_orders_delay{assessment="ON_TRACK",reason="NONE"} 3
+tomato_orders_delay{assessment="ON_TRACK",reason="OFFER_TIMEOUT"} 1
+tomato_orders_delay_aggregated_timestamp_seconds 1.797998449e+09
+tomato_orders_ready_unclaimed 0
+tomato_orders_ready_unclaimed_oldest_age_seconds 0
+tomato_outbox_oldest_unpublished_age_seconds 0
+tomato_outbox_unpublished 0
+tomato_presence_sweep_removed_total{kind="geo_removed"} 44
+tomato_presence_sweep_removed_total{kind="presence_expired"} 0
+tomato_queue_due_jobs{job_type="EXPIRE_OFFER"} 0
+tomato_queue_jobs{job_type="EXPIRE_OFFER",state="DEAD"} 0
+tomato_queue_jobs{job_type="EXPIRE_OFFER",state="QUEUED"} 4
+tomato_queue_jobs{job_type="EXPIRE_OFFER",state="RUNNING"} 0
+tomato_queue_oldest_due_age_seconds{job_type="EXPIRE_OFFER"} 0
+tomato_redis_command_duration_seconds_bucket{command="eval",le="0.001"} 1
+tomato_redis_command_duration_seconds_bucket{command="eval",le="0.0025"} 1
+tomato_redis_command_duration_seconds_bucket{command="eval",le="0.005"} 1
+tomato_redis_command_duration_seconds_bucket{command="eval",le="0.01"} 1
+tomato_redis_command_duration_seconds_bucket{command="eval",le="0.025"} 1
+tomato_redis_command_duration_seconds_bucket{command="eval",le="0.05"} 1
+tomato_redis_command_duration_seconds_bucket{command="eval",le="0.1"} 1
+tomato_redis_command_duration_seconds_bucket{command="eval",le="0.25"} 1
+tomato_redis_command_duration_seconds_bucket{command="eval",le="0.5"} 1
+tomato_redis_command_duration_seconds_bucket{command="eval",le="1"} 1
+tomato_redis_command_duration_seconds_bucket{command="eval",le="2.5"} 1
+tomato_redis_command_duration_seconds_bucket{command="eval",le="5"} 1
+tomato_redis_command_duration_seconds_bucket{command="eval",le="10"} 1
+tomato_redis_command_duration_seconds_bucket{command="eval",le="+Inf"} 1
+tomato_redis_command_duration_seconds_sum{command="eval"} 0.000496135
+tomato_redis_command_duration_seconds_count{command="eval"} 1
+tomato_redis_command_duration_seconds_bucket{command="evalsha",le="0.001"} 39
+tomato_redis_command_duration_seconds_bucket{command="evalsha",le="0.0025"} 43
+tomato_redis_command_duration_seconds_bucket{command="evalsha",le="0.005"} 44
+tomato_redis_command_duration_seconds_bucket{command="evalsha",le="0.01"} 44
+tomato_redis_command_duration_seconds_bucket{command="evalsha",le="0.025"} 44
+tomato_redis_command_duration_seconds_bucket{command="evalsha",le="0.05"} 44
+tomato_redis_command_duration_seconds_bucket{command="evalsha",le="0.1"} 44
+tomato_redis_command_duration_seconds_bucket{command="evalsha",le="0.25"} 44
+tomato_redis_command_duration_seconds_bucket{command="evalsha",le="0.5"} 44
+tomato_redis_command_duration_seconds_bucket{command="evalsha",le="1"} 44
+tomato_redis_command_duration_seconds_bucket{command="evalsha",le="2.5"} 44
+tomato_redis_command_duration_seconds_bucket{command="evalsha",le="5"} 44
+tomato_redis_command_duration_seconds_bucket{command="evalsha",le="10"} 44
+tomato_redis_command_duration_seconds_bucket{command="evalsha",le="+Inf"} 44
+tomato_redis_command_duration_seconds_sum{command="evalsha"} 0.022406035999999994
+tomato_redis_command_duration_seconds_count{command="evalsha"} 44
+tomato_redis_command_duration_seconds_bucket{command="geosearch",le="0.001"} 342
+tomato_redis_command_duration_seconds_bucket{command="geosearch",le="0.0025"} 384
+tomato_redis_command_duration_seconds_bucket{command="geosearch",le="0.005"} 398
+tomato_redis_command_duration_seconds_bucket{command="geosearch",le="0.01"} 402
+tomato_redis_command_duration_seconds_bucket{command="geosearch",le="0.025"} 403
+tomato_redis_command_duration_seconds_bucket{command="geosearch",le="0.05"} 403
+tomato_redis_command_duration_seconds_bucket{command="geosearch",le="0.1"} 403
+tomato_redis_command_duration_seconds_bucket{command="geosearch",le="0.25"} 403
+tomato_redis_command_duration_seconds_bucket{command="geosearch",le="0.5"} 403
+tomato_redis_command_duration_seconds_bucket{command="geosearch",le="1"} 403
+tomato_redis_command_duration_seconds_bucket{command="geosearch",le="2.5"} 403
+tomato_redis_command_duration_seconds_bucket{command="geosearch",le="5"} 403
+tomato_redis_command_duration_seconds_bucket{command="geosearch",le="10"} 403
+tomato_redis_command_duration_seconds_bucket{command="geosearch",le="+Inf"} 403
+tomato_redis_command_duration_seconds_sum{command="geosearch"} 0.3186729050000002
+tomato_redis_command_duration_seconds_count{command="geosearch"} 403
+tomato_redis_command_duration_seconds_bucket{command="get",le="0.001"} 120
+tomato_redis_command_duration_seconds_bucket{command="get",le="0.0025"} 133
+tomato_redis_command_duration_seconds_bucket{command="get",le="0.005"} 138
+tomato_redis_command_duration_seconds_bucket{command="get",le="0.01"} 139
+tomato_redis_command_duration_seconds_bucket{command="get",le="0.025"} 139
+tomato_redis_command_duration_seconds_bucket{command="get",le="0.05"} 139
+tomato_redis_command_duration_seconds_bucket{command="get",le="0.1"} 139
+tomato_redis_command_duration_seconds_bucket{command="get",le="0.25"} 139
+tomato_redis_command_duration_seconds_bucket{command="get",le="0.5"} 139
+tomato_redis_command_duration_seconds_bucket{command="get",le="1"} 139
+tomato_redis_command_duration_seconds_bucket{command="get",le="2.5"} 139
+tomato_redis_command_duration_seconds_bucket{command="get",le="5"} 139
+tomato_redis_command_duration_seconds_bucket{command="get",le="10"} 139
+tomato_redis_command_duration_seconds_bucket{command="get",le="+Inf"} 139
+tomato_redis_command_duration_seconds_sum{command="get"} 0.08913953199999998
+tomato_redis_command_duration_seconds_count{command="get"} 139
+tomato_redis_command_duration_seconds_bucket{command="pipeline",le="0.001"} 1150
+tomato_redis_command_duration_seconds_bucket{command="pipeline",le="0.0025"} 1366
+tomato_redis_command_duration_seconds_bucket{command="pipeline",le="0.005"} 1434
+tomato_redis_command_duration_seconds_bucket{command="pipeline",le="0.01"} 1450
+tomato_redis_command_duration_seconds_bucket{command="pipeline",le="0.025"} 1452
+tomato_redis_command_duration_seconds_bucket{command="pipeline",le="0.05"} 1452
+tomato_redis_command_duration_seconds_bucket{command="pipeline",le="0.1"} 1452
+tomato_redis_command_duration_seconds_bucket{command="pipeline",le="0.25"} 1452
+tomato_redis_command_duration_seconds_bucket{command="pipeline",le="0.5"} 1452
+tomato_redis_command_duration_seconds_bucket{command="pipeline",le="1"} 1452
+tomato_redis_command_duration_seconds_bucket{command="pipeline",le="2.5"} 1452
+tomato_redis_command_duration_seconds_bucket{command="pipeline",le="5"} 1452
+tomato_redis_command_duration_seconds_bucket{command="pipeline",le="10"} 1452
+tomato_redis_command_duration_seconds_bucket{command="pipeline",le="+Inf"} 1452
+tomato_redis_command_duration_seconds_sum{command="pipeline"} 1.1681091159999997
+tomato_redis_command_duration_seconds_count{command="pipeline"} 1452
+tomato_redis_command_duration_seconds_bucket{command="publish",le="0.001"} 1986
+tomato_redis_command_duration_seconds_bucket{command="publish",le="0.0025"} 2452
+tomato_redis_command_duration_seconds_bucket{command="publish",le="0.005"} 2576
+tomato_redis_command_duration_seconds_bucket{command="publish",le="0.01"} 2598
+tomato_redis_command_duration_seconds_bucket{command="publish",le="0.025"} 2606
+tomato_redis_command_duration_seconds_bucket{command="publish",le="0.05"} 2606
+tomato_redis_command_duration_seconds_bucket{command="publish",le="0.1"} 2606
+tomato_redis_command_duration_seconds_bucket{command="publish",le="0.25"} 2606
+tomato_redis_command_duration_seconds_bucket{command="publish",le="0.5"} 2606
+tomato_redis_command_duration_seconds_bucket{command="publish",le="1"} 2606
+tomato_redis_command_duration_seconds_bucket{command="publish",le="2.5"} 2606
+tomato_redis_command_duration_seconds_bucket{command="publish",le="5"} 2606
+tomato_redis_command_duration_seconds_bucket{command="publish",le="10"} 2606
+tomato_redis_command_duration_seconds_bucket{command="publish",le="+Inf"} 2606
+tomato_redis_command_duration_seconds_sum{command="publish"} 2.273667719999995
+tomato_redis_command_duration_seconds_count{command="publish"} 2606
+tomato_redis_command_duration_seconds_bucket{command="scan",le="0.001"} 125
+tomato_redis_command_duration_seconds_bucket{command="scan",le="0.0025"} 135
+tomato_redis_command_duration_seconds_bucket{command="scan",le="0.005"} 138
+tomato_redis_command_duration_seconds_bucket{command="scan",le="0.01"} 139
+tomato_redis_command_duration_seconds_bucket{command="scan",le="0.025"} 139
+tomato_redis_command_duration_seconds_bucket{command="scan",le="0.05"} 139
+tomato_redis_command_duration_seconds_bucket{command="scan",le="0.1"} 139
+tomato_redis_command_duration_seconds_bucket{command="scan",le="0.25"} 139
+tomato_redis_command_duration_seconds_bucket{command="scan",le="0.5"} 139
+tomato_redis_command_duration_seconds_bucket{command="scan",le="1"} 139
+tomato_redis_command_duration_seconds_bucket{command="scan",le="2.5"} 139
+tomato_redis_command_duration_seconds_bucket{command="scan",le="5"} 139
+tomato_redis_command_duration_seconds_bucket{command="scan",le="10"} 139
+tomato_redis_command_duration_seconds_bucket{command="scan",le="+Inf"} 139
+tomato_redis_command_duration_seconds_sum{command="scan"} 0.06440214999999996
+tomato_redis_command_duration_seconds_count{command="scan"} 139
+tomato_redis_command_duration_seconds_bucket{command="set",le="0.001"} 33
+tomato_redis_command_duration_seconds_bucket{command="set",le="0.0025"} 38
+tomato_redis_command_duration_seconds_bucket{command="set",le="0.005"} 40
+tomato_redis_command_duration_seconds_bucket{command="set",le="0.01"} 41
+tomato_redis_command_duration_seconds_bucket{command="set",le="0.025"} 42
+tomato_redis_command_duration_seconds_bucket{command="set",le="0.05"} 42
+tomato_redis_command_duration_seconds_bucket{command="set",le="0.1"} 42
+tomato_redis_command_duration_seconds_bucket{command="set",le="0.25"} 42
+tomato_redis_command_duration_seconds_bucket{command="set",le="0.5"} 42
+tomato_redis_command_duration_seconds_bucket{command="set",le="1"} 42
+tomato_redis_command_duration_seconds_bucket{command="set",le="2.5"} 42
+tomato_redis_command_duration_seconds_bucket{command="set",le="5"} 42
+tomato_redis_command_duration_seconds_bucket{command="set",le="10"} 42
+tomato_redis_command_duration_seconds_bucket{command="set",le="+Inf"} 42
+tomato_redis_command_duration_seconds_sum{command="set"} 0.050579628000000015
+tomato_redis_command_duration_seconds_count{command="set"} 42
+tomato_redis_command_duration_seconds_bucket{command="time",le="0.001"} 31
+tomato_redis_command_duration_seconds_bucket{command="time",le="0.0025"} 39
+tomato_redis_command_duration_seconds_bucket{command="time",le="0.005"} 39
+tomato_redis_command_duration_seconds_bucket{command="time",le="0.01"} 40
+tomato_redis_command_duration_seconds_bucket{command="time",le="0.025"} 40
+tomato_redis_command_duration_seconds_bucket{command="time",le="0.05"} 40
+tomato_redis_command_duration_seconds_bucket{command="time",le="0.1"} 40
+tomato_redis_command_duration_seconds_bucket{command="time",le="0.25"} 40
+tomato_redis_command_duration_seconds_bucket{command="time",le="0.5"} 40
+tomato_redis_command_duration_seconds_bucket{command="time",le="1"} 40
+tomato_redis_command_duration_seconds_bucket{command="time",le="2.5"} 40
+tomato_redis_command_duration_seconds_bucket{command="time",le="5"} 40
+tomato_redis_command_duration_seconds_bucket{command="time",le="10"} 40
+tomato_redis_command_duration_seconds_bucket{command="time",le="+Inf"} 40
+tomato_redis_command_duration_seconds_sum{command="time"} 0.031408188
+tomato_redis_command_duration_seconds_count{command="time"} 40
+tomato_redis_command_duration_seconds_bucket{command="zmscore",le="0.001"} 27
+tomato_redis_command_duration_seconds_bucket{command="zmscore",le="0.0025"} 32
+tomato_redis_command_duration_seconds_bucket{command="zmscore",le="0.005"} 34
+tomato_redis_command_duration_seconds_bucket{command="zmscore",le="0.01"} 34
+tomato_redis_command_duration_seconds_bucket{command="zmscore",le="0.025"} 34
+tomato_redis_command_duration_seconds_bucket{command="zmscore",le="0.05"} 34
+tomato_redis_command_duration_seconds_bucket{command="zmscore",le="0.1"} 34
+tomato_redis_command_duration_seconds_bucket{command="zmscore",le="0.25"} 34
+tomato_redis_command_duration_seconds_bucket{command="zmscore",le="0.5"} 34
+tomato_redis_command_duration_seconds_bucket{command="zmscore",le="1"} 34
+tomato_redis_command_duration_seconds_bucket{command="zmscore",le="2.5"} 34
+tomato_redis_command_duration_seconds_bucket{command="zmscore",le="5"} 34
+tomato_redis_command_duration_seconds_bucket{command="zmscore",le="10"} 34
+tomato_redis_command_duration_seconds_bucket{command="zmscore",le="+Inf"} 34
+tomato_redis_command_duration_seconds_sum{command="zmscore"} 0.02550614
+tomato_redis_command_duration_seconds_count{command="zmscore"} 34
+tomato_redis_command_duration_seconds_bucket{command="zremrangebyscore",le="0.001"} 32
+tomato_redis_command_duration_seconds_bucket{command="zremrangebyscore",le="0.0025"} 34
+tomato_redis_command_duration_seconds_bucket{command="zremrangebyscore",le="0.005"} 34
+tomato_redis_command_duration_seconds_bucket{command="zremrangebyscore",le="0.01"} 34
+tomato_redis_command_duration_seconds_bucket{command="zremrangebyscore",le="0.025"} 34
+tomato_redis_command_duration_seconds_bucket{command="zremrangebyscore",le="0.05"} 34
+tomato_redis_command_duration_seconds_bucket{command="zremrangebyscore",le="0.1"} 34
+tomato_redis_command_duration_seconds_bucket{command="zremrangebyscore",le="0.25"} 34
+tomato_redis_command_duration_seconds_bucket{command="zremrangebyscore",le="0.5"} 34
+tomato_redis_command_duration_seconds_bucket{command="zremrangebyscore",le="1"} 34
+tomato_redis_command_duration_seconds_bucket{command="zremrangebyscore",le="2.5"} 34
+tomato_redis_command_duration_seconds_bucket{command="zremrangebyscore",le="5"} 34
+tomato_redis_command_duration_seconds_bucket{command="zremrangebyscore",le="10"} 34
+tomato_redis_command_duration_seconds_bucket{command="zremrangebyscore",le="+Inf"} 34
+tomato_redis_command_duration_seconds_sum{command="zremrangebyscore"} 0.013586611
+tomato_redis_command_duration_seconds_count{command="zremrangebyscore"} 34
+tomato_redis_command_duration_seconds_bucket{command="zscan",le="0.001"} 32
+tomato_redis_command_duration_seconds_bucket{command="zscan",le="0.0025"} 33
+tomato_redis_command_duration_seconds_bucket{command="zscan",le="0.005"} 34
+tomato_redis_command_duration_seconds_bucket{command="zscan",le="0.01"} 34
+tomato_redis_command_duration_seconds_bucket{command="zscan",le="0.025"} 34
+tomato_redis_command_duration_seconds_bucket{command="zscan",le="0.05"} 34
+tomato_redis_command_duration_seconds_bucket{command="zscan",le="0.1"} 34
+tomato_redis_command_duration_seconds_bucket{command="zscan",le="0.25"} 34
+tomato_redis_command_duration_seconds_bucket{command="zscan",le="0.5"} 34
+tomato_redis_command_duration_seconds_bucket{command="zscan",le="1"} 34
+tomato_redis_command_duration_seconds_bucket{command="zscan",le="2.5"} 34
+tomato_redis_command_duration_seconds_bucket{command="zscan",le="5"} 34
+tomato_redis_command_duration_seconds_bucket{command="zscan",le="10"} 34
+tomato_redis_command_duration_seconds_bucket{command="zscan",le="+Inf"} 34
+tomato_redis_command_duration_seconds_sum{command="zscan"} 0.019589181999999997
+tomato_redis_command_duration_seconds_count{command="zscan"} 34
+tomato_redis_commands_total{command="eval",result="ok"} 1
+tomato_redis_commands_total{command="evalsha",result="error"} 1
+tomato_redis_commands_total{command="evalsha",result="ok"} 43
+tomato_redis_commands_total{command="geosearch",result="ok"} 403
+tomato_redis_commands_total{command="get",result="nil"} 1
+tomato_redis_commands_total{command="get",result="ok"} 138
+tomato_redis_commands_total{command="pipeline",result="ok"} 1452
+tomato_redis_commands_total{command="publish",result="ok"} 2606
+tomato_redis_commands_total{command="scan",result="ok"} 139
+tomato_redis_commands_total{command="set",result="ok"} 42
+tomato_redis_commands_total{command="time",result="ok"} 40
+tomato_redis_commands_total{command="zmscore",result="ok"} 34
+tomato_redis_commands_total{command="zremrangebyscore",result="ok"} 34
+tomato_redis_commands_total{command="zscan",result="ok"} 34
+tomato_redis_failures_total{operation="evalsha"} 1
+tomato_sse_connections 0
+tomato_sse_event_lag_seconds_bucket{le="0.001"} 0
+tomato_sse_event_lag_seconds_bucket{le="0.0025"} 0
+tomato_sse_event_lag_seconds_bucket{le="0.005"} 0
+tomato_sse_event_lag_seconds_bucket{le="0.01"} 0
+tomato_sse_event_lag_seconds_bucket{le="0.025"} 0
+tomato_sse_event_lag_seconds_bucket{le="0.05"} 0
+tomato_sse_event_lag_seconds_bucket{le="0.1"} 0
+tomato_sse_event_lag_seconds_bucket{le="0.25"} 0
+tomato_sse_event_lag_seconds_bucket{le="0.5"} 0
+tomato_sse_event_lag_seconds_bucket{le="1"} 0
+tomato_sse_event_lag_seconds_bucket{le="2.5"} 0
+tomato_sse_event_lag_seconds_bucket{le="5"} 0
+tomato_sse_event_lag_seconds_bucket{le="10"} 0
+tomato_sse_event_lag_seconds_bucket{le="+Inf"} 0
+tomato_sse_event_lag_seconds_sum 0
+tomato_sse_event_lag_seconds_count 0
+tomato_surge_aggregations_total{result="ok"} 21
+tomato_surge_demand_orders 0
+tomato_surge_free_slots 144
+tomato_surge_max_smoothed_ratio 0
+tomato_surge_snapshot_timestamp_seconds 1.797998469e+09
+tomato_surge_supply_excluded_riders{reason="full"} 0
+tomato_surge_supply_excluded_riders{reason="offline"} 27
+tomato_surge_supply_excluded_riders{reason="stale_position"} 1
+tomato_surge_supply_excluded_riders{reason="unknown"} 0
+tomato_surge_zero_supply_zones 0
+tomato_surge_zone_smoothed_ratio{cell="8860145b45fffff"} 0
+tomato_surge_zone_smoothed_ratio{cell="8860145b4dfffff"} 0
+tomato_surge_zone_smoothed_ratio{cell="88618925a7fffff"} 0
+tomato_surge_zone_smoothed_ratio{cell="8861892e93fffff"} 0
+tomato_surge_zone_smoothed_ratio{cell="8861892e9bfffff"} 0
+tomato_surge_zones{level="0"} 5
+tomato_surge_zones{level="1"} 0
+tomato_surge_zones{level="2"} 0
+tomato_surge_zones{level="3"} 0
+tomato_tracking_snapshot_duration_seconds_bucket{le="0.001"} 0
+tomato_tracking_snapshot_duration_seconds_bucket{le="0.0025"} 0
+tomato_tracking_snapshot_duration_seconds_bucket{le="0.005"} 0
+tomato_tracking_snapshot_duration_seconds_bucket{le="0.01"} 0
+tomato_tracking_snapshot_duration_seconds_bucket{le="0.025"} 0
+tomato_tracking_snapshot_duration_seconds_bucket{le="0.05"} 0
+tomato_tracking_snapshot_duration_seconds_bucket{le="0.1"} 0
+tomato_tracking_snapshot_duration_seconds_bucket{le="0.25"} 0
+tomato_tracking_snapshot_duration_seconds_bucket{le="0.5"} 0
+tomato_tracking_snapshot_duration_seconds_bucket{le="1"} 0
+tomato_tracking_snapshot_duration_seconds_bucket{le="2.5"} 0
+tomato_tracking_snapshot_duration_seconds_bucket{le="5"} 0
+tomato_tracking_snapshot_duration_seconds_bucket{le="10"} 0
+tomato_tracking_snapshot_duration_seconds_bucket{le="+Inf"} 0
+tomato_tracking_snapshot_duration_seconds_sum 0
+tomato_tracking_snapshot_duration_seconds_count 0
+tomato_wake_events_unfinished 0
+tomato_worker_executions_total{job_type="DISPATCH_ORDER",result="done"} 403
+tomato_worker_executions_total{job_type="EXPIRE_OFFER",result="done"} 399
+tomato_worker_job_duration_seconds_bucket{job_type="DISPATCH_ORDER",le="0.001"} 0
+tomato_worker_job_duration_seconds_bucket{job_type="DISPATCH_ORDER",le="0.0025"} 0
+tomato_worker_job_duration_seconds_bucket{job_type="DISPATCH_ORDER",le="0.005"} 0
+tomato_worker_job_duration_seconds_bucket{job_type="DISPATCH_ORDER",le="0.01"} 0
+tomato_worker_job_duration_seconds_bucket{job_type="DISPATCH_ORDER",le="0.025"} 179
+tomato_worker_job_duration_seconds_bucket{job_type="DISPATCH_ORDER",le="0.05"} 352
+tomato_worker_job_duration_seconds_bucket{job_type="DISPATCH_ORDER",le="0.1"} 398
+tomato_worker_job_duration_seconds_bucket{job_type="DISPATCH_ORDER",le="0.25"} 403
+tomato_worker_job_duration_seconds_bucket{job_type="DISPATCH_ORDER",le="0.5"} 403
+tomato_worker_job_duration_seconds_bucket{job_type="DISPATCH_ORDER",le="1"} 403
+tomato_worker_job_duration_seconds_bucket{job_type="DISPATCH_ORDER",le="2.5"} 403
+tomato_worker_job_duration_seconds_bucket{job_type="DISPATCH_ORDER",le="5"} 403
+tomato_worker_job_duration_seconds_bucket{job_type="DISPATCH_ORDER",le="10"} 403
+tomato_worker_job_duration_seconds_bucket{job_type="DISPATCH_ORDER",le="+Inf"} 403
+tomato_worker_job_duration_seconds_sum{job_type="DISPATCH_ORDER"} 12.835523404
+tomato_worker_job_duration_seconds_count{job_type="DISPATCH_ORDER"} 403
+tomato_worker_job_duration_seconds_bucket{job_type="EXPIRE_OFFER",le="0.001"} 0
+tomato_worker_job_duration_seconds_bucket{job_type="EXPIRE_OFFER",le="0.0025"} 0
+tomato_worker_job_duration_seconds_bucket{job_type="EXPIRE_OFFER",le="0.005"} 2
+tomato_worker_job_duration_seconds_bucket{job_type="EXPIRE_OFFER",le="0.01"} 170
+tomato_worker_job_duration_seconds_bucket{job_type="EXPIRE_OFFER",le="0.025"} 345
+tomato_worker_job_duration_seconds_bucket{job_type="EXPIRE_OFFER",le="0.05"} 387
+tomato_worker_job_duration_seconds_bucket{job_type="EXPIRE_OFFER",le="0.1"} 398
+tomato_worker_job_duration_seconds_bucket{job_type="EXPIRE_OFFER",le="0.25"} 399
+tomato_worker_job_duration_seconds_bucket{job_type="EXPIRE_OFFER",le="0.5"} 399
+tomato_worker_job_duration_seconds_bucket{job_type="EXPIRE_OFFER",le="1"} 399
+tomato_worker_job_duration_seconds_bucket{job_type="EXPIRE_OFFER",le="2.5"} 399
+tomato_worker_job_duration_seconds_bucket{job_type="EXPIRE_OFFER",le="5"} 399
+tomato_worker_job_duration_seconds_bucket{job_type="EXPIRE_OFFER",le="10"} 399
+tomato_worker_job_duration_seconds_bucket{job_type="EXPIRE_OFFER",le="+Inf"} 399
+tomato_worker_job_duration_seconds_sum{job_type="EXPIRE_OFFER"} 6.260647248999992
+tomato_worker_job_duration_seconds_count{job_type="EXPIRE_OFFER"} 399

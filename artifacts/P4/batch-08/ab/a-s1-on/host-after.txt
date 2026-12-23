@@ -1,0 +1,14 @@
+tomato-postgres-1 0.00% 129.6MiB / 9.715GiB
+codex-batch06a-api-1 0.02% 3.84MiB / 512MiB
+codex-batch06a-worker-1 1.64% 8.008MiB / 256MiB
+codex-batch06a-redis-1 2.58% 13.58MiB / 9.715GiB
+codex-batch06a-postgres-1 4.11% 39.33MiB / 9.715GiB
+codex-batch06-worker-1 1.10% 6.602MiB / 256MiB
+codex-batch06-api-1 0.00% 4.395MiB / 512MiB
+codex-batch06-postgres-1 0.95% 36.49MiB / 9.715GiB
+codex-batch06-redis-1 2.56% 3.289MiB / 9.715GiB
+codex-batch03-api-1 0.00% 4.742MiB / 512MiB
+codex-batch03-worker-1 33.44% 9.637MiB / 256MiB
+codex-batch03-postgres-1 69.51% 57.96MiB / 9.715GiB
+codex-batch03-redis-1 6.09% 3.402MiB / 9.715GiB
+tomato-redis-1 2.66% 4.742MiB / 9.715GiB

@@ -2,6 +2,7 @@
 -- Read-only. Every value comes from rows in this run's fresh database; the
 -- assigned pickup distance is the dispatch worker's own recorded distance
 -- (offer evidence distance_m) for the offer that was actually accepted.
+\set QUIET on
 \pset format unaligned
 \pset tuples_only on
 WITH
@@ -27,8 +28,8 @@ per_rider AS (
   SELECT r.actor_id, count(a.order_id) AS n FROM riders r LEFT JOIN acc a ON a.rider_id = r.actor_id GROUP BY r.actor_id),
 gini AS (
   SELECT CASE WHEN sum(n) = 0 THEN NULL ELSE
-    (SELECT sum(abs(p.n - q.n)) FROM per_rider p CROSS JOIN per_rider q)::numeric / (2 * count(*)^2 * avg(n)) END AS g,
-    CASE WHEN sum(n * n) = 0 THEN NULL ELSE (sum(n)^2 / (count(*) * sum(n * n)))::numeric END AS jain,
+    (SELECT sum(abs(p.n - q.n)) FROM per_rider p CROSS JOIN per_rider q)::numeric / (2 * count(*)::numeric * count(*) * avg(n)) END AS g,
+    CASE WHEN sum(n * n) = 0 THEN NULL ELSE (sum(n)::numeric * sum(n) / (count(*) * sum(n * n))) END AS jain,
     count(*) AS riders, count(*) FILTER (WHERE n > 0) AS riders_used, max(n) AS max_n,
     round(stddev_pop(n)::numeric, 3) AS sd_n, round(avg(n)::numeric, 3) AS mean_n
   FROM per_rider),

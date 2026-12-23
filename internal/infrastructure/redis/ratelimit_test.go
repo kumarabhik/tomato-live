@@ -40,6 +40,29 @@ func TestFallbackIsActorIsolatedAndBounded(t *testing.T) {
 	}
 }
 
+// A reconfigured budget (RATE_LIMIT_BUDGETS change on restart of one of
+// several processes, or a test) must take effect for keys already cached:
+// the entry starts a fresh bucket at the new rate and burst.
+func TestFallbackAppliesChangedBudgetToCachedKey(t *testing.T) {
+	f := newFallback(10, time.Minute)
+	now := time.Unix(1000, 0)
+	if ok, _ := f.allow("k", oneRPS, now); !ok {
+		t.Fatal("first request denied")
+	}
+	if ok, _ := f.allow("k", oneRPS, now); ok {
+		t.Fatal("old budget (burst 1) not enforced")
+	}
+	wider := ratelimit.Budget{Rate: 1, Period: time.Second, Burst: 3}
+	for i := 0; i < 3; i++ {
+		if ok, _ := f.allow("k", wider, now); !ok {
+			t.Fatalf("request %d under the new burst 3 denied (old bucket kept)", i)
+		}
+	}
+	if ok, _ := f.allow("k", wider, now); ok {
+		t.Fatal("new burst 3 not enforced")
+	}
+}
+
 func TestFallbackRefillsAtBudgetRate(t *testing.T) {
 	f := newFallback(10, time.Minute)
 	b := ratelimit.Budget{Rate: 2, Period: time.Second, Burst: 3}

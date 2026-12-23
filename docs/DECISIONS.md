@@ -418,6 +418,14 @@ Status: accepted. Every item below is either additive (observability, tooling) o
   - The breaker now needs 3 consecutive failures.
   - **Regression:** `TestIsolatedFailuresDoNotOpenBreaker`, `TestBreakerSkipsRedisDuringCooldown`, `TestRateLimitColdBurstStaysBounded`.
 - **Disclosed limitation:** in a cold-pool dial storm, requests whose Redis call times out are decided locally. The measured worst case admitted the global burst plus one local burst (50 of 100 for burst 25). That is bounded, but it is not exact.
+- **Observed in the flags-on smoke (`artifacts/P4/batch-08/flags-on-smoke*`):**
+  - **No limit was reached during the full M1–M7 smoke.** It ran 122/122 with every decision made by the Redis backend.
+  - **One rider, 60 concurrent offer polls:** 15 × 200 and 45 × 429 (`Retry-After: 1`), all decided by Redis.
+  - **60 concurrent failed logins from one IP:** 0 × 429. This is correct: each failed login costs a bcrypt comparison, so the API returns fewer than 10 per second, under the 10/s budget.
+  - **The same login burst sent 33 of 61 (`-run2`), 19 of 61 (`-run3`) and 38 of 61 (final run) decisions to the local fallback; the sequential burst in `-run1` used Redis for all 61.** With the API's 2 CPUs saturated by bcrypt, the 50 ms Redis deadline was missed three times in a row, so the breaker opened.
+  - With one API process this changes nothing. With N processes the bound loosens to N× while the CPU stays saturated.
+  - `RATE_LIMIT_REDIS_TIMEOUT_MS` is the tuning knob. Every such decision is visible as `backend="local"`.
+  - Run 3 is kept as a harness defect (a CR in the token read on Windows gave 400s). It is not a result.
 - **Regression tests and results:**
   - Unit: `internal/application/ratelimit`, `internal/infrastructure/redis/ratelimit_test.go`, `internal/transport/http/ratelimit_test.go`.
   - Integration on real Redis and the full HTTP stack, in `tests/integration/ratelimit_test.go`:
@@ -456,4 +464,21 @@ Status: accepted. Every item below is either additive (observability, tooling) o
   9. **Prices.** No price, charge, fee or payment is read or changed (`TestSurgeOnPrefersIdleRiderAndKeepsInvariants` checks that the order total equals the applied receipt).
   10. **Evidence.** With surge on, the offer evidence gains `surge{policy,result,baseline_rank,score_m,adjustment_m,zones,order_age_s}`. With it off the evidence is byte-identical to the baseline (`TestSurgeOffIsStrictNearestWithBaselineEvidence`).
   11. **Migration 0008** adds one index, `ix_claims_rider_reserved`, used only by the surge workload query. It is additive, and `IF NOT EXISTS` makes it re-runnable.
-- **Defaults** are initial guesses, not calibrated. The A/B outcome on identical seeds is recorded below and in `artifacts/P4/batch-08/ab/`. No improvement is claimed beyond what those runs show.
+- **Defaults** are initial guesses, not calibrated.
+- **A/B outcome** (`artifacts/P4/batch-08/ab/README.md`):
+  - **Setup:** same seeds, the heatmap on in both arms, one sample per arm, rate limiting off except in the "both" pair.
+  - **Delivery scenarios** (A ×2 seeds, B ×1):
+    - 100% completion in both arms; no consistent change in dispatch-wait p50/p95 or throughput.
+    - Assignments to riders already carrying an order fall 55–66%; riders used rise from 34–47 to 74–76; Gini of assignments per rider drops 0.16–0.19.
+    - Mean assigned pickup distance rises 88–108 m (p95 +200–272 m).
+  - **Wait tails:** the p99/max assignment waits moved in different directions per seed (driven by 30 s offer-expiry cycles). **No wait-time improvement is claimed.**
+  - **Saturation scenario C:** identical outcome (196 assigned ≤ 200 slots, 104 waiting).
+  - **Result:** the policy trades pickup distance for workload spread. It is not an efficiency gain, which is why it stays off by default.
+- **Rate limiting under scenario B** (D35):
+  - 0 × 429 out of about 20 700 decisions per run, but every budgeted request adds a Redis round trip.
+  - API Redis script calls ×10; mean script latency ~6.5 → ~11 ms; location-ping p50 29–36 → 99–127 ms in both runs with the limiter.
+- **Smoke test defect found here:** the smoke's "forged token" changed the *last* character of the signature. In unpadded base64url that character carries only 4 significant bits, and Go's non-strict decoder accepts the edited character for about 1 in 16 tokens (measured: 244 of 4096). The "forgery" was then the genuine signature (observability run 1).
+  - Not an auth bypass: the signature bytes are identical.
+  - The smoke now edits the first signature character.
+  - Possible hardening, not done here (an auth change outside P4): parse JWTs with strict base64 decoding (`jwt.WithStrictDecoding()`).
+
