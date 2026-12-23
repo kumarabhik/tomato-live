@@ -1,0 +1,1 @@
+"config":"addr=:8080 metrics_addr=:9090 eval_mode=true offer_ttl=30s rider_offline=1m0s revoke_grace=10m0s auto_cancel_unpaid=false auto_cancel_unaccepted=false cors_origins=0 jwt_issuer=tomato-live jwt_audience=tomato-live-api routing=none support=none feature_rate_limit=false feature_surge=true feature_surge_heatmap=true surge_h3_res=8 secrets=redacted"

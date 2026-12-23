@@ -1,0 +1,38 @@
+                 what                 |  n  
+--------------------------------------+-----
+ orders_total                         | 300
+ idempotency_rows                     | 300
+ orders_paid                          | 300
+ payment_events                       | 300
+ payment_receipts_applied             | 300
+ orders_ever_ready                    | 300
+ offers_total                         | 401
+ orders_ever_offered                  | 300
+ offers_accepted                      | 300
+ offers_expired                       |  59
+ offers_declined                      |  42
+ offers_pending_now                   |   0
+ offers_cancelled                     |   0
+ orders_confirmed_assignment          | 300
+ orders_picked_up                     | 300
+ orders_delivered                     | 300
+ orders_cancelled                     |   0
+ orders_ready_unassigned_now (queued) |   0
+ orders_ready_with_pending_offer_now  |   0
+ orders_assigned_in_progress_now      |   0
+ live_claims_now                      |   0
+ rider_capacity_total                 | 200
+ riders_over_capacity_now             |   0
+ dispatch_jobs_unfinished             |   2
+ dispatch_jobs_dead                   |   0
+ outbox_unpublished                   |   0
+
+  status   | count 
+-----------+-------
+ DELIVERED |   300
+
+         metric          |  n  |  p50  |   p95   |   p99   |   max   
+-------------------------+-----+-------+---------+---------+---------
+ ready_to_first_offer_ms | 300 | 131.8 |   230.2 |   265.5 |   404.3
+ ready_to_assignment_ms  | 300 | 855.3 | 31306.4 | 60587.6 | 91451.4
+

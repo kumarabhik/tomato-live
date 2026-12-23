@@ -1,0 +1,171 @@
+{
+  "accept_conflicts": 0,
+  "all_eligible_delivered_at": "2026-12-23T04:12:22.525553904Z",
+  "assigned_not_delivered_orders": 0,
+  "assignments": 200,
+  "cancelled_orders": 0,
+  "config": {
+    "accept_rate": 0.75,
+    "base_url": "http://api:8080",
+    "burst": 1,
+    "capacity": 2,
+    "customers": 200,
+    "decline_rate": 0.1,
+    "delivery_duration": 30000000000,
+    "drain_timeout": 180000000000,
+    "duplicate_retries": 0,
+    "duration": 120000000000,
+    "geo_clusters": 1,
+    "http_timeout": 10000000000,
+    "location_interval": 5000000000,
+    "no_delivery": false,
+    "offline_rate": 0.05,
+    "orders": 200,
+    "restaurants": 10,
+    "riders": 100,
+    "seed": 20261226,
+    "timeout_rate": 0.1
+  },
+  "delivered_orders": 200,
+  "duration_seconds": 204.630907522,
+  "endpoints": {
+    "GET /api/riders/{id}/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 67.975391,
+        "p95": 219.333498,
+        "p99": 311.255488
+      },
+      "requests": 20400,
+      "statuses": {
+        "200": 20400
+      },
+      "successes": 20400
+    },
+    "POST /api/eval/actors": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 297.772777,
+        "p95": 297.772777,
+        "p99": 297.772777
+      },
+      "requests": 1,
+      "statuses": {
+        "201": 1
+      },
+      "successes": 1
+    },
+    "POST /api/orders": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 24.251306,
+        "p95": 154.830006,
+        "p99": 267.565452
+      },
+      "requests": 200,
+      "statuses": {
+        "201": 200
+      },
+      "successes": 200
+    },
+    "POST /api/orders/{id}/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 28.238912,
+        "p95": 140.462858,
+        "p99": 238.183353
+      },
+      "requests": 800,
+      "statuses": {
+        "200": 800
+      },
+      "successes": 800
+    },
+    "POST /api/payments/webhook": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 20.042137,
+        "p95": 76.08066,
+        "p99": 105.649463
+      },
+      "requests": 200,
+      "statuses": {
+        "200": 200
+      },
+      "successes": 200
+    },
+    "POST /api/riders/{id}/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 59.149559,
+        "p95": 224.267672,
+        "p99": 285.508595
+      },
+      "requests": 2338,
+      "statuses": {
+        "200": 2338
+      },
+      "successes": 2338
+    },
+    "POST /api/riders/{id}/offers/{id}/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 74.237471,
+        "p95": 186.742861,
+        "p99": 312.914431
+      },
+      "requests": 200,
+      "statuses": {
+        "200": 200
+      },
+      "successes": 200
+    },
+    "POST /api/riders/{id}/offers/{id}/decline": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 55.854543,
+        "p95": 162.999494,
+        "p99": 198.078301
+      },
+      "requests": 22,
+      "statuses": {
+        "200": 22
+      },
+      "successes": 22
+    }
+  },
+  "expired_offers": 25,
+  "failed_operations": 0,
+  "failure_breakdown": {},
+  "finished_at": "2026-12-23T04:12:22.604595821Z",
+  "offered_orders": 200,
+  "offers_declined_by_simulator": 22,
+  "offers_ignored_by_simulator": 40,
+  "offers_observed": 1420,
+  "order_arrival_window_seconds": 119.336385142,
+  "orders_accepted": 200,
+  "orders_created": 200,
+  "paid_orders": 200,
+  "picked_up_orders": 200,
+  "ready_orders": 200,
+  "ready_to_first_assignment_latency_ms": {
+    "p50": 913.71172,
+    "p95": 31317.678645,
+    "p99": 61375.336099
+  },
+  "ready_to_first_offer_latency_ms": {
+    "p50": 651.465995,
+    "p95": 1136.1877,
+    "p99": 1231.653185
+  },
+  "requested_orders": 200,
+  "requests_canceled_at_shutdown": {
+    "by_endpoint": {},
+    "total": 0
+  },
+  "requests_inflight_at_shutdown": 0,
+  "seed": 20261226,
+  "started_at": "2026-12-23T04:08:57.973688299Z",
+  "time_until_all_eligible_delivered_seconds": 204.551865605,
+  "waiting_orders": 0
+}

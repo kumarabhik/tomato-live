@@ -11,6 +11,9 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"tomatolive/internal/application/ratelimit"
+	"tomatolive/internal/domain/surge"
 )
 
 // EvalWebhookSecret is the evaluator's documented test secret. It is only
@@ -84,6 +87,22 @@ type Config struct {
 	MaxBodyBytes    int64
 	RequestTimeout  time.Duration
 	ShutdownTimeout time.Duration
+
+	// Optional bonuses (P4), all default off; off wires nothing.
+	// FeatureRateLimit: actor/IP budgets via redis_rate GCRA (P4-01).
+	FeatureRateLimit      bool
+	RateBudgets           map[ratelimit.Category]ratelimit.Budget
+	RateLimitFallbackKeys int
+	RateLimitRedisTimeout time.Duration
+	// FeatureSurge: surge-aware candidate ordering (P4-03); requires the
+	// heatmap. FeatureSurgeHeatmap: H3 zone aggregation + admin view (P4-02).
+	FeatureSurge        bool
+	FeatureSurgeHeatmap bool
+	SurgeResolution     int
+	SurgeInterval       time.Duration
+	SurgeAlpha          float64
+	SurgeWindowM        float64
+	SurgeAgeGuard       time.Duration
 }
 
 // Load reads configuration from the process environment.
@@ -246,6 +265,41 @@ func LoadFrom(getenv func(string) string) (Config, error) {
 	}
 	c.MaxBodyBytes = maxBody
 
+	c.FeatureRateLimit = boolVar("FEATURE_RATE_LIMIT", false)
+	if b, err := ratelimit.ParseBudgets(getenv("RATE_LIMIT_BUDGETS")); err != nil {
+		errs = append(errs, fmt.Errorf("RATE_LIMIT_BUDGETS: %w", err))
+	} else {
+		c.RateBudgets = b
+	}
+	if n, err := strconv.Atoi(get("RATE_LIMIT_FALLBACK_MAX_KEYS", "10000")); err != nil || n < 100 || n > 1000000 {
+		errs = append(errs, errors.New("RATE_LIMIT_FALLBACK_MAX_KEYS: integer 100..1000000"))
+	} else {
+		c.RateLimitFallbackKeys = n
+	}
+	if ms, err := strconv.Atoi(get("RATE_LIMIT_REDIS_TIMEOUT_MS", "50")); err != nil || ms < 5 || ms > 1000 {
+		errs = append(errs, errors.New("RATE_LIMIT_REDIS_TIMEOUT_MS: integer 5..1000"))
+	} else {
+		c.RateLimitRedisTimeout = time.Duration(ms) * time.Millisecond
+	}
+	c.FeatureSurge = boolVar("FEATURE_SURGE", false)
+	c.FeatureSurgeHeatmap = boolVar("FEATURE_SURGE_HEATMAP", c.FeatureSurge)
+	if c.FeatureSurge && !c.FeatureSurgeHeatmap {
+		errs = append(errs, errors.New("FEATURE_SURGE_HEATMAP: the surge policy needs the zone aggregation; it cannot be false when FEATURE_SURGE=true"))
+	}
+	if n, err := strconv.Atoi(get("SURGE_H3_RESOLUTION", strconv.Itoa(surge.DefaultResolution))); err != nil || !surge.ValidResolution(n) {
+		errs = append(errs, errors.New("SURGE_H3_RESOLUTION: integer 5..10"))
+	} else {
+		c.SurgeResolution = n
+	}
+	c.SurgeInterval = secs("SURGE_INTERVAL_SECONDS", 10, 2)
+	if c.SurgeAlpha = floatVar("SURGE_EWMA_ALPHA", 0.5); c.SurgeAlpha > 1 {
+		errs = append(errs, errors.New("SURGE_EWMA_ALPHA: must be in (0, 1]"))
+	}
+	if c.SurgeWindowM = floatVar("SURGE_WINDOW_M", 1500); c.SurgeWindowM > 20000 {
+		errs = append(errs, errors.New("SURGE_WINDOW_M: metres in (0, 20000]"))
+	}
+	c.SurgeAgeGuard = secs("SURGE_AGE_GUARD_SECONDS", 90, 1)
+
 	if c.DatabaseURL == "" {
 		errs = append(errs, errors.New("DATABASE_URL: required"))
 	}
@@ -277,7 +331,8 @@ func LoadFrom(getenv func(string) string) (Config, error) {
 
 // String renders non-secret configuration for startup logs.
 func (c Config) String() string {
-	return fmt.Sprintf("addr=%s metrics_addr=%s eval_mode=%t offer_ttl=%s rider_offline=%s revoke_grace=%s auto_cancel_unpaid=%t auto_cancel_unaccepted=%t cors_origins=%d jwt_issuer=%s jwt_audience=%s routing=%s support=%s secrets=redacted",
+	return fmt.Sprintf("addr=%s metrics_addr=%s eval_mode=%t offer_ttl=%s rider_offline=%s revoke_grace=%s auto_cancel_unpaid=%t auto_cancel_unaccepted=%t cors_origins=%d jwt_issuer=%s jwt_audience=%s routing=%s support=%s feature_rate_limit=%t feature_surge=%t feature_surge_heatmap=%t surge_h3_res=%d secrets=redacted",
 		c.HTTPAddr, c.MetricsAddr, c.EvalMode, c.OfferTTL, c.RiderOffline, c.OfflineRevokeGrace,
-		c.AutoCancelUnpaid, c.AutoCancelUnaccepted, len(c.CORSAllowedOrigins), c.JWTIssuer, c.JWTAudience, c.RoutingProvider, c.SupportProvider)
+		c.AutoCancelUnpaid, c.AutoCancelUnaccepted, len(c.CORSAllowedOrigins), c.JWTIssuer, c.JWTAudience, c.RoutingProvider, c.SupportProvider,
+		c.FeatureRateLimit, c.FeatureSurge, c.FeatureSurgeHeatmap, c.SurgeResolution)
 }

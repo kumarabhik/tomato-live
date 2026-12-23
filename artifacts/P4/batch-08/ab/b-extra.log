@@ -1,0 +1,4 @@
+scenario b-s1-rl done (simulator exit 0); evidence in artifacts/P4/batch-08/ab/b-s1-rl
+ab run b-s1-rl done (simulator exit 0)
+scenario b-s1-off2 done (simulator exit 0); evidence in artifacts/P4/batch-08/ab/b-s1-off2
+ab run b-s1-off2 done (simulator exit 0)

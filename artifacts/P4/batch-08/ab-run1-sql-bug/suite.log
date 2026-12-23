@@ -1,0 +1,33 @@
+03:26:10 start a-s1-off
+scenario a-s1-off done (simulator exit 0); evidence in artifacts/P4/batch-08/ab/a-s1-off
+ab run a-s1-off done (simulator exit 0)
+03:30:52 end a-s1-off exit=0
+03:31:15 start a-s1-on
+scenario a-s1-on done (simulator exit 0); evidence in artifacts/P4/batch-08/ab/a-s1-on
+ab run a-s1-on done (simulator exit 0)
+03:35:49 end a-s1-on exit=0
+03:36:12 start a-s2-on
+scenario a-s2-on done (simulator exit 0); evidence in artifacts/P4/batch-08/ab/a-s2-on
+ab run a-s2-on done (simulator exit 0)
+03:40:29 end a-s2-on exit=0
+03:40:53 start a-s2-off
+scenario a-s2-off done (simulator exit 0); evidence in artifacts/P4/batch-08/ab/a-s2-off
+ab run a-s2-off done (simulator exit 0)
+03:45:09 end a-s2-off exit=0
+03:45:32 start c-s1-off
+scenario c-s1-off done (simulator exit 0); evidence in artifacts/P4/batch-08/ab/c-s1-off
+ab run c-s1-off done (simulator exit 0)
+03:49:07 end c-s1-off exit=0
+03:49:30 start c-s1-on
+scenario c-s1-on done (simulator exit 0); evidence in artifacts/P4/batch-08/ab/c-s1-on
+ab run c-s1-on done (simulator exit 0)
+03:53:04 end c-s1-on exit=0
+03:53:27 start b-s1-off
+scenario b-s1-off done (simulator exit 0); evidence in artifacts/P4/batch-08/ab/b-s1-off
+ab run b-s1-off done (simulator exit 0)
+03:57:10 end b-s1-off exit=0
+03:57:33 start b-s1-both
+scenario b-s1-both done (simulator exit 0); evidence in artifacts/P4/batch-08/ab/b-s1-both
+ab run b-s1-both done (simulator exit 0)
+04:01:21 end b-s1-both exit=0
+04:01:44 suite done

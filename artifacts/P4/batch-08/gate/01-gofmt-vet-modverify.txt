@@ -1,0 +1,5 @@
+# gofmt -l .
+# go vet ./... ; go vet -tags integration ./...
+vet exit=0
+# go mod verify
+all modules verified

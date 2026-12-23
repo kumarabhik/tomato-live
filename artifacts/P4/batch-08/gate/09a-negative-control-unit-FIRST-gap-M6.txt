@@ -1,0 +1,16 @@
+B8-M1 actor budgets keyed by client IP (shared evaluator IP): DETECTED by TestAuthenticatedBudgetsAreKeyedByActorNotSharedIP: ratelimit_test.go:86: keys [rl:offer_poll:actor:192.0.2.1 rl:offer_poll:actor:192.0.2.1]
+B8-M2 Retry-After truncated instead of rounded up: DETECTED by TestRetryAfterSecondsRoundsUp|TestRateLimitedResponseHasRetryAfterAndEnvelope: ratelimit_test.go:71: 1.001s -> 1 want 2
+B8-M3 fallback never evicts (unbounded memory): DETECTED by TestFallbackIsActorIsolatedAndBounded: ratelimit_test.go:34: fallback grew beyond bound: 3
+B8-M4 breaker opens on a single Redis failure (pre-fix): DETECTED by TestIsolatedFailuresDoNotOpenBreaker: ratelimit_test.go:175: breaker opened before the threshold
+B8-M5 idle sweep drops recently used entries: DETECTED by TestFallbackSweepDropsOnlyIdleEntries: ratelimit_test.go:67: swept 2, want 1
+B8-M6 budget change keeps the old bucket: NOT DETECTED (test passed)
+B8-M7 occupied riders counted as supply: DETECTED by TestSupplyExcludesOfflineUnknownStaleAndOccupied: surge_test.go:60: skipped={NotWaiting:0 Full:0 Unknown:1 Offline:1 StalePosition:1}
+B8-M8 offline/unknown/stale riders counted as supply: DETECTED by TestSupplyExcludesOfflineUnknownStaleAndOccupied: surge_test.go:60: skipped={NotWaiting:0 Full:1 Unknown:0 Offline:0 StalePosition:0}
+B8-M9 orders holding a live claim counted as demand: DETECTED by TestOrdersHoldingALiveClaimAreNotDemand: surge_test.go:74: zones=map[{default 887541ad5bfffff}:{2 0}] skipped={NotWaiting:0 Full:0 Unknown:0 Offline:0 StalePosition:0}
+B8-M10 cohorts sharing a cell merged into one zone: DETECTED by TestCohortsSharingACellAreSeparateZones: surge_test.go:84: want 2 zones, got map[{ 88be0e35cbfffff}:{2 2}]
+B8-M13 rerank ignores the distance window: DETECTED by TestRerankNeverJumpsMoreThanWindow: surge_test.go:248: trial 1010: 3484m ahead of 1933m
+B8-M14 age guard disabled (old orders still re-scored): DETECTED by TestRerankAtAgeGuardIsExactlyBaseline: surge_test.go:219: old order not nearest: [{Option:{RiderID:14e53f58-29c3-5b73-946f-8a766a29d351 ExactM:200 Tried:false Capacity:2 FreeSlots:2 Idle:0s Never:true RiderZoneSmoothed:
+B8-M15 tried riders mixed with untried: DETECTED by TestRerankKeepsTriedRidersBehindUntried: surge_test.go:270: tried rider jumped ahead: [{Option:{RiderID:14e53f58-29c3-5b73-946f-8a766a29d351 ExactM:50 Tried:true Capacity:2 FreeSlots:2 Idle:0s Never:true RiderZoneSmoothed
+B8-M16 surge evidence written even with the policy off: DETECTED by TestSurgeOffIsStrictNearestWithBaselineEvidence: surge_test.go:108: surge evidence present with FEATURE_SURGE off
+
+negative control: 13/14 mutations detected

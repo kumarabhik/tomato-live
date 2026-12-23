@@ -1,0 +1,28 @@
+backend_sha=493ddc6 dirty=0
+project=tomato-p3-a-s2-off api=127.0.0.1:18180 started=2026-12-23T03:41:10Z
+docker_ncpu=6 docker_mem_bytes=10431332352 os=Docker Desktop (containerized)
+image=sha256:d54b9922d1dd
+limits: api 2 CPU/512M, worker 1 CPU/256M (deploy/compose.yaml)
+simulator flags: --seed 20261326 --riders 100 --orders 200 --duration 120s --delivery-duration 30s --drain-timeout 180s
+other running containers at start:
+tomato-p3-a-s2-off-api-1 Up 7 seconds (healthy)
+tomato-p3-a-s2-off-worker-1 Up 7 seconds
+tomato-p3-a-s2-off-redis-1 Up 13 seconds (healthy)
+tomato-p3-a-s2-off-postgres-1 Up 13 seconds (healthy)
+tomato-postgres-1 Up 4 hours (healthy)
+codex-batch06a-api-1 Up 5 hours (healthy)
+codex-batch06a-worker-1 Up 5 hours
+codex-batch06a-redis-1 Up 5 hours (healthy)
+codex-batch06a-postgres-1 Up 5 hours (healthy)
+codex-batch06-worker-1 Up 5 hours
+codex-batch06-api-1 Up 5 hours (healthy)
+codex-batch06-postgres-1 Up 5 hours (healthy)
+codex-batch06-redis-1 Up 5 hours (healthy)
+codex-batch03-api-1 Up 5 hours (healthy)
+codex-batch03-worker-1 Up 5 hours
+codex-batch03-postgres-1 Up 5 hours (healthy)
+codex-batch03-redis-1 Up 5 hours (healthy)
+tomato-redis-1 Up 5 hours (healthy)
+pg diagnostics: log_checkpoints, log_lock_waits, log_min_duration_statement=500ms, log_autovacuum_min_duration=1s
+simulator_mode=docker
+simulator_exit=0 finished=2026-12-23T03:44:56Z

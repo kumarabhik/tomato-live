@@ -16,6 +16,7 @@ import (
 	"tomatolive/internal/application/location"
 	"tomatolive/internal/application/orders"
 	"tomatolive/internal/application/payments"
+	"tomatolive/internal/application/ratelimit"
 	"tomatolive/internal/application/tracking"
 )
 
@@ -52,6 +53,12 @@ type Deps struct {
 	Track    TrackConfig
 	// Support (P2-07); nil keeps the route at 501.
 	Support SupportAsker
+	// RateLimiter (P4-01) is nil unless FEATURE_RATE_LIMIT=true; nil wires
+	// no limiting at all. RateBudgets must then hold every category.
+	RateLimiter ratelimit.Limiter
+	RateBudgets map[ratelimit.Category]ratelimit.Budget
+	// Surge (P4-02) serves the admin heatmap; nil keeps it disabled.
+	Surge SurgeReader
 }
 
 // Server holds handler state.
@@ -77,6 +84,9 @@ type Server struct {
 	openapi    []byte
 	mux        *http.ServeMux
 	routes     []Route
+	limiter    ratelimit.Limiter
+	budgets    map[ratelimit.Category]ratelimit.Budget
+	surge      SurgeReader
 }
 
 // Route describes a registered route; used by the OpenAPI contract test.
@@ -91,6 +101,7 @@ var (
 	riderOnly     = []auth.Role{auth.RoleRider}
 	customerOnly  = []auth.Role{auth.RoleCustomer}
 	customerAdmin = []auth.Role{auth.RoleCustomer, auth.RoleAdmin}
+	adminOnly     = []auth.Role{auth.RoleAdmin}
 )
 
 // New builds the HTTP handler with all middleware applied.
@@ -98,42 +109,44 @@ func New(d Deps) (http.Handler, *Server) {
 	s := &Server{log: d.Log, auth: d.Auth, authSvc: d.Auth, eval: d.Eval, evalMode: d.EvalMode,
 		orders: d.Orders, payments: d.Payments, location: d.Location, dispatcher: d.Dispatch,
 		pg: d.Postgres, redis: d.Redis, openapi: d.OpenAPI, mux: http.NewServeMux(),
-		tracking: d.Tracking, bus: d.Bus, trackCfg: d.Track.withDefaults(), support: d.Support, closing: make(chan struct{})}
+		tracking: d.Tracking, bus: d.Bus, trackCfg: d.Track.withDefaults(), support: d.Support, closing: make(chan struct{}),
+		limiter: d.RateLimiter, budgets: d.RateBudgets, surge: d.Surge}
+	rl := s.rateLimited
 
 	s.handle("GET", "/health/live", true, s.live)
 	s.handle("GET", "/health/ready", true, s.ready)
 	s.handle("GET", "/docs", true, s.docs)
 	s.handle("GET", "/openapi.json", true, s.openapiJSON)
-	s.handle("POST", "/api/auth/login", true, s.login)
+	s.handle("POST", "/api/auth/login", true, rl(ratelimit.Login, s.login))
 	if d.EvalMode && d.Eval != nil {
 		// Registered only in EVAL_MODE; otherwise the path is an ordinary 404.
-		s.handle("POST", "/api/eval/actors", true, s.evalActors)
+		s.handle("POST", "/api/eval/actors", true, rl(ratelimit.EvalHook, s.evalActors))
 	}
 
-	// Order, payment (P0-11/P0-12), rider location/session, offer polling,
-	// accept and decline (P1-05..P1-12) routes. The remaining mandatory routes land in later
-	// tickets: they enforce authentication, role and (where
-	// possible) ownership, then answer 501 FEATURE_NOT_READY. They never
-	// fabricate success.
-	s.handle("POST", "/api/orders", true, s.requireAuth(customerOnly, s.createOrder))
-	s.handle("GET", "/api/orders/{id}", true, s.requireAuth(everyRole, s.withPathUUID("id", s.getOrder)))
-	s.handle("POST", "/api/orders/{id}/status", true, s.requireAuth(everyRole, s.withPathUUID("id", s.postOrderStatus)))
+	// Rate limits (FEATURE_RATE_LIMIT, P4-01) wrap handlers inside
+	// requireAuth so actor budgets are keyed by the authenticated actor.
+	s.handle("POST", "/api/orders", true, s.requireAuth(customerOnly, rl(ratelimit.OrderCreate, s.createOrder)))
+	s.handle("GET", "/api/orders/{id}", true, s.requireAuth(everyRole, rl(ratelimit.OrderRead, s.withPathUUID("id", s.getOrder))))
+	s.handle("POST", "/api/orders/{id}/status", true, s.requireAuth(everyRole, rl(ratelimit.OrderStatus, s.withPathUUID("id", s.postOrderStatus))))
 	if d.Tracking != nil {
-		s.handle("GET", "/api/orders/{id}/track", true, s.requireAuth(customerAdmin, s.withPathUUID("id", s.trackOrder)))
+		s.handle("GET", "/api/orders/{id}/track", true, s.requireAuth(customerAdmin, rl(ratelimit.TrackConnect, s.withPathUUID("id", s.trackOrder))))
 	} else {
 		s.handle("GET", "/api/orders/{id}/track", false, s.requireAuth(customerAdmin, s.withPathUUID("id", s.notReady("P2-04"))))
 	}
-	s.handle("POST", "/api/riders/{id}/location", true, s.requireAuth(riderOnly, s.riderScoped(s.riderLocation)))
-	s.handle("GET", "/api/riders/{id}/offers", true, s.requireAuth(riderOnly, s.riderScoped(s.riderOffers)))
-	s.handle("POST", "/api/riders/{id}/session", true, s.requireAuth(riderOnly, s.riderScoped(s.riderSession)))
-	s.handle("POST", "/api/riders/{id}/offers/{offerId}/accept", true, s.requireAuth(riderOnly, s.riderScoped(s.withPathUUID("offerId", s.riderAcceptOffer))))
-	s.handle("POST", "/api/riders/{id}/offers/{offerId}/decline", true, s.requireAuth(riderOnly, s.riderScoped(s.withPathUUID("offerId", s.riderDeclineOffer))))
-	s.handle("POST", "/api/payments/webhook", true, s.paymentWebhook) // signature-authenticated, no JWT
+	s.handle("POST", "/api/riders/{id}/location", true, s.requireAuth(riderOnly, s.riderScoped(rl(ratelimit.RiderPing, s.riderLocation))))
+	s.handle("GET", "/api/riders/{id}/offers", true, s.requireAuth(riderOnly, s.riderScoped(rl(ratelimit.OfferPoll, s.riderOffers))))
+	s.handle("POST", "/api/riders/{id}/session", true, s.requireAuth(riderOnly, s.riderScoped(rl(ratelimit.RiderSession, s.riderSession))))
+	s.handle("POST", "/api/riders/{id}/offers/{offerId}/accept", true, s.requireAuth(riderOnly, s.riderScoped(rl(ratelimit.OfferAction, s.withPathUUID("offerId", s.riderAcceptOffer)))))
+	s.handle("POST", "/api/riders/{id}/offers/{offerId}/decline", true, s.requireAuth(riderOnly, s.riderScoped(rl(ratelimit.OfferAction, s.withPathUUID("offerId", s.riderDeclineOffer)))))
+	s.handle("POST", "/api/payments/webhook", true, rl(ratelimit.Webhook, s.paymentWebhook)) // signature-authenticated, no JWT
 	if d.Support != nil {
-		s.handle("POST", "/api/support/ask", true, s.requireAuth(customerAdmin, s.supportAsk))
+		s.handle("POST", "/api/support/ask", true, s.requireAuth(customerAdmin, rl(ratelimit.Support, s.supportAsk)))
 	} else {
 		s.handle("POST", "/api/support/ask", false, s.requireAuth(customerAdmin, s.notReady("P2-07")))
 	}
+	// Optional surge heatmap (P4-02), admin only. Always registered so the
+	// contract is stable; it reports enabled=false when aggregation is off.
+	s.handle("GET", "/api/admin/surge", true, s.requireAuth(adminOnly, rl(ratelimit.Admin, s.adminSurge)))
 
 	var h http.Handler = http.HandlerFunc(s.dispatch)
 	h = withLimits(d.MaxBodyBytes, d.RequestTimeout, h)

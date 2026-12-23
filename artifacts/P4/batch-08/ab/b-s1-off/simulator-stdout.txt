@@ -1,0 +1,179 @@
+{
+  "accept_conflicts": 0,
+  "all_eligible_delivered_at": "2026-12-23T04:35:14.136007899Z",
+  "assigned_not_delivered_orders": 0,
+  "assignments": 300,
+  "cancelled_orders": 0,
+  "config": {
+    "accept_rate": 0.75,
+    "base_url": "http://api:8080",
+    "burst": 1,
+    "capacity": 2,
+    "customers": 200,
+    "decline_rate": 0.1,
+    "delivery_duration": 10000000000,
+    "drain_timeout": 180000000000,
+    "duplicate_retries": 0,
+    "duration": 120000000000,
+    "geo_clusters": 1,
+    "http_timeout": 10000000000,
+    "location_interval": 5000000000,
+    "no_delivery": false,
+    "offline_rate": 0.05,
+    "orders": 300,
+    "restaurants": 10,
+    "riders": 100,
+    "seed": 20261227,
+    "timeout_rate": 0.1
+  },
+  "delivered_orders": 300,
+  "duration_seconds": 168.589533107,
+  "endpoints": {
+    "GET /api/riders/{id}/offers": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 44.057847,
+        "p95": 132.402741,
+        "p99": 204.241893
+      },
+      "requests": 16800,
+      "statuses": {
+        "200": 16800
+      },
+      "successes": 16800
+    },
+    "POST /api/eval/actors": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 93.26664,
+        "p95": 93.26664,
+        "p99": 93.26664
+      },
+      "requests": 1,
+      "statuses": {
+        "201": 1
+      },
+      "successes": 1
+    },
+    "POST /api/orders": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 15.752881,
+        "p95": 55.169159,
+        "p99": 122.802061
+      },
+      "requests": 300,
+      "statuses": {
+        "201": 300
+      },
+      "successes": 300
+    },
+    "POST /api/orders/{id}/status": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 18.575457,
+        "p95": 71.587001,
+        "p99": 131.760202
+      },
+      "requests": 1200,
+      "statuses": {
+        "200": 1200
+      },
+      "successes": 1200
+    },
+    "POST /api/payments/webhook": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 13.77153,
+        "p95": 38.771773,
+        "p99": 84.84759
+      },
+      "requests": 300,
+      "statuses": {
+        "200": 300
+      },
+      "successes": 300
+    },
+    "POST /api/riders/{id}/location": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 36.020254,
+        "p95": 124.06211,
+        "p99": 167.047015
+      },
+      "requests": 1982,
+      "statuses": {
+        "200": 1982
+      },
+      "successes": 1982
+    },
+    "POST /api/riders/{id}/offers/{id}/accept": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 41.439269,
+        "p95": 126.801755,
+        "p99": 180.358729
+      },
+      "requests": 300,
+      "statuses": {
+        "200": 300
+      },
+      "successes": 300
+    },
+    "POST /api/riders/{id}/offers/{id}/decline": {
+      "failures": 0,
+      "latency_ms": {
+        "p50": 37.756154,
+        "p95": 109.734906,
+        "p99": 240.288879
+      },
+      "requests": 41,
+      "statuses": {
+        "200": 41
+      },
+      "successes": 41
+    }
+  },
+  "expired_offers": 40,
+  "failed_operations": 2,
+  "failure_breakdown": {
+    "connection_reset": {
+      "by_endpoint": {
+        "POST /api/riders/{id}/location": 2
+      },
+      "sample": "Post \"http://api:8080/api/riders/{id}/location\": read tcp 172.26.0.6:54816-\u003e172.26.0.4:8080: read: connection reset by peer",
+      "total": 2
+    }
+  },
+  "finished_at": "2026-12-23T04:35:14.509676413Z",
+  "offered_orders": 300,
+  "offers_declined_by_simulator": 41,
+  "offers_ignored_by_simulator": 61,
+  "offers_observed": 2169,
+  "order_arrival_window_seconds": 119.498979759,
+  "orders_accepted": 300,
+  "orders_created": 300,
+  "paid_orders": 300,
+  "picked_up_orders": 300,
+  "ready_orders": 300,
+  "ready_to_first_assignment_latency_ms": {
+    "p50": 834.306201,
+    "p95": 31466.820715,
+    "p99": 61286.34906
+  },
+  "ready_to_first_offer_latency_ms": {
+    "p50": 646.715837,
+    "p95": 1105.167434,
+    "p99": 1192.503573
+  },
+  "requested_orders": 300,
+  "requests_canceled_at_shutdown": {
+    "by_endpoint": {},
+    "total": 0
+  },
+  "requests_inflight_at_shutdown": 0,
+  "seed": 20261227,
+  "started_at": "2026-12-23T04:32:25.920143306Z",
+  "time_until_all_eligible_delivered_seconds": 168.215864593,
+  "waiting_orders": 0
+}

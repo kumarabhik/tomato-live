@@ -1,0 +1,36 @@
+sum by (category, backend, result) (tomato_rate_limit_decisions_total)
+    {'backend': 'redis', 'category': 'eval_hook', 'result': 'allowed'} 3
+    {'backend': 'redis', 'category': 'offer_poll', 'result': 'allowed'} 50
+    {'backend': 'redis', 'category': 'order_create', 'result': 'allowed'} 9
+    {'backend': 'redis', 'category': 'order_read', 'result': 'allowed'} 8
+    {'backend': 'redis', 'category': 'order_status', 'result': 'allowed'} 18
+    {'backend': 'redis', 'category': 'webhook', 'result': 'allowed'} 13
+    {'backend': 'redis', 'category': 'offer_action', 'result': 'allowed'} 8
+    {'backend': 'redis', 'category': 'rider_location', 'result': 'allowed'} 77
+    {'backend': 'redis', 'category': 'support', 'result': 'allowed'} 5
+    {'backend': 'redis', 'category': 'track_connect', 'result': 'allowed'} 2
+    {'backend': 'redis', 'category': 'offer_poll', 'result': 'limited'} 47
+    {'backend': 'redis', 'category': 'admin', 'result': 'allowed'} 1
+    {'backend': 'redis', 'category': 'login', 'result': 'allowed'} 1
+sum by (route) (tomato_http_requests_total{status="429"})
+    {'route': 'GET /api/riders/{id}/offers'} 47
+sum by (result) (tomato_surge_aggregations_total)
+    {'result': 'ok'} 11
+max(tomato_surge_snapshot_timestamp_seconds)
+    {} 1798002186
+max by (reason) (tomato_surge_supply_excluded_riders{job="tomato-worker"})
+    {'reason': 'full'} 0
+    {'reason': 'offline'} 100
+    {'reason': 'stale_position'} 0
+    {'reason': 'unknown'} 0
+max by (level) (tomato_surge_zones{job="tomato-worker"})
+    {'level': '0'} 3
+    {'level': '1'} 0
+    {'level': '2'} 0
+    {'level': '3'} 0
+max(tomato_surge_free_slots{job="tomato-worker"})
+    {} 4
+sum by (result) (tomato_dispatch_surge_policy_total)
+    {'result': 'unchanged'} 5
+count(tomato_surge_zone_smoothed_ratio)
+    {} 3

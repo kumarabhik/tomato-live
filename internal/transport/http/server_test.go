@@ -113,7 +113,7 @@ func (emptyOffers) Decline(context.Context, uuid.UUID, uuid.UUID) (string, error
 	return "", dispatch.ErrOfferNotFound
 }
 
-func newHarness(t *testing.T, evalMode bool, pgErr, redisErr error) *harness {
+func newHarness(t *testing.T, evalMode bool, pgErr, redisErr error, opts ...func(*httpapi.Deps)) *harness {
 	t.Helper()
 	tk, err := auth.NewTokens(key, "tomato-live", "tomato-live-api")
 	if err != nil {
@@ -126,7 +126,7 @@ func newHarness(t *testing.T, evalMode bool, pgErr, redisErr error) *harness {
 	if evalMode {
 		es = &eval.Service{Store: fe, Presence: fe, Tokens: tk, TokenTTL: time.Hour, Log: log}
 	}
-	h, s := httpapi.New(httpapi.Deps{
+	deps := httpapi.Deps{
 		Log: log, Auth: &auth.Service{Tokens: tk, Store: actors, TTL: time.Hour}, Eval: es, EvalMode: evalMode,
 		Postgres: httpapi.PingFunc(func(context.Context) error { return pgErr }),
 		Redis:    httpapi.PingFunc(func(context.Context) error { return redisErr }),
@@ -145,7 +145,11 @@ func newHarness(t *testing.T, evalMode bool, pgErr, redisErr error) *harness {
 		// stream behaviour is covered against real PostgreSQL/Redis.
 		Tracking: &tracking.Service{Orders: oneOrder{}, Store: noStore{}, Presence: noPresence{}},
 		Support:  echoSupport{},
-	})
+	}
+	for _, o := range opts {
+		o(&deps)
+	}
+	h, s := httpapi.New(deps)
 	return &harness{h: h, srv: s, tokens: tk, actors: actors, fe: fe}
 }
 

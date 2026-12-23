@@ -1,0 +1,18 @@
+postgres-1  | 2026-12-23 03:45:41.348 UTC [49] LOG:  checkpoint starting: shutdown immediate
+postgres-1  | 2026-12-23 03:45:41.623 UTC [49] LOG:  checkpoint complete: wrote 924 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.076 s, sync=0.166 s, total=0.283 s; sync files=301, longest=0.005 s, average=0.001 s; distance=4250 kB, estimate=4250 kB; lsn=0/1911658, redo lsn=0/1911658
+postgres-1  | 2026-12-23 03:45:52.444 UTC [1] LOG:  parameter "log_lock_waits" changed to "on"
+postgres-1  | 2026-12-23 03:47:25.610 UTC [299] LOG:  duration: 877.458 ms  bind stmtcache_088e652dee4febcd662175a6558b8aa349c1192c9e5c2b52: 
+postgres-1  | 			SELECT
+postgres-1  | 			  (SELECT count(*) FROM dispatch_jobs WHERE state = 'QUEUED' AND run_at < clock_timestamp() - make_interval(secs => $1)),
+postgres-1  | 			  coalesce((SELECT extract(epoch FROM clock_timestamp() - min(run_at)) FROM dispatch_jobs WHERE state = 'QUEUED' AND run_at <= clock_timestamp()), 0),
+postgres-1  | 			  (SELECT count(*) FROM dispatch_jobs WHERE state = 'RUNNING' AND lease_until < clock_timestamp()),
+postgres-1  | 			  (SELECT count(*) FROM dispatch_jobs WHERE state = 'DEAD'),
+postgres-1  | 			  (SELECT count(*) FROM wake_events WHERE state = 'QUEUED' AND run_at < clock_timestamp() - make_interval(secs => $1)),
+postgres-1  | 			  (SELECT count(*) FROM wake_events WHERE state = 'RUNNING' AND lease_until < clock_timestamp()),
+postgres-1  | 			  (SELECT count(*) FROM wake_events WHERE state = 'DEAD'),
+postgres-1  | 			  (SELECT count(*) FROM orders o WHERE 
+postgres-1  | 		o.status = 'READY' AND o.payment_status = 'PAID'
+postgres-1  | 		AND NOT EXISTS (SELECT 1 FROM slot_claims c WHERE c.order_id = o.id AND c.state IN ('RESERVED','ASSIGNED'))
+postgres-1  | 		AND NOT EXISTS (SELECT 1 FROM dispatch_jobs j WHERE j.order_id = o.id AND j.type = 'DISPATCH_ORDER'
+postgres-1  | 		                AND j.expected_generation = o.dispatch_generation AND j.state IN ('QUEUED','RUNNING'))),
+postgres-1  | 			  (SELECT count(*) FROM offers WHERE state = 'PENDING' AND expires_at < clock_timestamp() - make_interval(secs => $1))

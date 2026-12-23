@@ -1,0 +1,4 @@
+backend_sha=493ddc6 image=sha256:d54b9922d1dd
+smoke_exit=0
+login burst (60 requests): 60 x 401, 0 x 429
+distinct Retry-After values on 429: 

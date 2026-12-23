@@ -1,0 +1,53 @@
+time,wait_event_type,wait_event,state,sessions,max_query_age_s
+04:36:18,CPU,-,active,1,0.01
+04:36:21,CPU,-,active,1,0.00
+04:36:33,CPU,-,active,1,0.00
+04:36:39,CPU,-,active,1,0.01
+04:36:42,CPU,-,active,1,0.00
+04:36:51,CPU,-,idle in transaction,1,0.00
+04:36:51,Client,ClientRead,idle in transaction,1,0.00
+04:36:56,CPU,-,active,1,0.00
+04:37:02,IO,WalSync,active,1,0.01
+04:37:08,IO,WalSync,active,1,0.00
+04:37:11,CPU,-,active,1,0.01
+04:37:13,CPU,-,active,1,0.00
+04:37:13,Client,ClientRead,idle in transaction,2,0.00
+04:37:13,IO,WalSync,active,1,0.01
+04:37:13,LWLock,WALWriteLock,active,2,0.01
+04:37:16,IO,WalSync,active,1,0.00
+04:37:19,CPU,-,active,3,0.01
+04:37:28,CPU,-,active,1,0.01
+04:37:34,CPU,-,active,3,0.01
+04:37:34,CPU,-,idle in transaction,1,0.00
+04:37:34,Client,ClientRead,idle in transaction,10,0.01
+04:37:34,IO,WalSync,active,2,0.02
+04:37:34,LWLock,WALWriteLock,active,2,0.02
+04:37:37,CPU,-,idle in transaction,1,0.00
+04:37:37,IO,WalSync,active,1,0.01
+04:37:40,CPU,-,active,1,0.00
+04:37:42,CPU,-,active,1,0.00
+04:37:42,IO,WalSync,active,1,0.00
+04:37:57,CPU,-,active,1,0.00
+04:37:59,CPU,-,active,3,0.00
+04:38:05,CPU,-,active,1,0.00
+04:38:05,IO,WalSync,active,1,0.01
+04:38:05,LWLock,WALWriteLock,active,1,0.00
+04:38:08,CPU,-,active,1,0.00
+04:38:08,Client,ClientRead,idle in transaction,1,0.00
+04:38:10,Client,ClientRead,idle in transaction,1,0.00
+04:38:10,IO,WalSync,active,1,0.00
+04:38:25,Client,ClientRead,idle in transaction,1,0.00
+04:38:25,IO,WalSync,active,1,0.00
+04:38:28,CPU,-,active,2,0.00
+04:38:28,CPU,-,idle in transaction,1,0.00
+04:38:28,Client,ClientRead,idle in transaction,1,0.00
+04:38:28,IO,WalSync,active,1,0.00
+04:38:30,CPU,-,active,1,0.00
+04:38:30,CPU,-,idle in transaction,2,0.00
+04:38:30,Client,ClientRead,idle in transaction,1,0.00
+04:38:33,CPU,-,idle in transaction,1,0.00
+04:38:36,IO,WalSync,active,1,0.01
+04:38:47,CPU,-,active,2,0.00
+04:38:53,CPU,-,active,1,0.00
+04:38:53,IO,WalSync,active,1,0.00
+04:39:21,Client,ClientRead,active,1,0.00

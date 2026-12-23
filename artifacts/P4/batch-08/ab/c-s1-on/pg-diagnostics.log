@@ -1,0 +1,3 @@
+postgres-1  | 2026-12-23 04:27:32.210 UTC [48] LOG:  checkpoint starting: shutdown immediate
+postgres-1  | 2026-12-23 04:27:32.481 UTC [48] LOG:  checkpoint complete: wrote 924 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.068 s, sync=0.171 s, total=0.279 s; sync files=301, longest=0.008 s, average=0.001 s; distance=4250 kB, estimate=4250 kB; lsn=0/1911658, redo lsn=0/1911658
+postgres-1  | 2026-12-23 04:27:43.463 UTC [1] LOG:  parameter "log_lock_waits" changed to "on"

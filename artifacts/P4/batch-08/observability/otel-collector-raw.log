@@ -1,0 +1,3751 @@
+2026-12-23T05:04:19.111Z	info	service@v0.116.0/service.go:164	Setting up own telemetry...
+2026-12-23T05:04:19.111Z	info	telemetry/metrics.go:70	Serving metrics	{"address": "localhost:8888", "metrics level": "Normal"}
+2026-12-23T05:04:19.113Z	info	builders/builders.go:26	Development component. May change in the future.	{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:04:19.125Z	info	service@v0.116.0/service.go:230	Starting otelcol-contrib...	{"Version": "0.116.0", "NumCPU": 6}
+2026-12-23T05:04:19.125Z	info	extensions/extensions.go:39	Starting extensions...
+2026-12-23T05:04:19.127Z	warn	internal@v0.116.0/warning.go:40	Using the 0.0.0.0 address exposes this server to every network interface, which may facilitate Denial of Service attacks.	{"kind": "receiver", "name": "otlp", "data_type": "traces", "documentation": "https://github.com/open-telemetry/opentelemetry-collector/blob/main/docs/security-best-practices.md#safeguards-against-denial-of-service-attacks"}
+2026-12-23T05:04:19.127Z	info	otlpreceiver@v0.116.0/otlp.go:169	Starting HTTP server	{"kind": "receiver", "name": "otlp", "data_type": "traces", "endpoint": "0.0.0.0:4318"}
+2026-12-23T05:04:19.127Z	info	service@v0.116.0/service.go:253	Everything is ready. Begin running and processing data.
+2026-12-23T05:04:41.771Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 5}
+2026-12-23T05:04:41.771Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : db5297314b28f7d1db2ce75055177366
+Parent ID      : 
+ID             : 7e6a5286826356dd
+Name           : GET /docs
+Kind           : Server
+Start time     : 2026-12-23 05:04:40.461810192 +0000 UTC
+End time       : 2026-12-23 05:04:40.462096292 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /docs)
+-> http.response.status_code: Int(200)
+Span #1
+Trace ID       : 6a9eff6ea570990af4357caa9b8b2207
+Parent ID      : 
+ID             : 407bf5e29cd61281
+Name           : GET /openapi.json
+Kind           : Server
+Start time     : 2026-12-23 05:04:40.617675182 +0000 UTC
+End time       : 2026-12-23 05:04:40.618794612 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /openapi.json)
+-> http.response.status_code: Int(200)
+Span #2
+Trace ID       : 76efa4f9c7598adc7c54bdfcbae5b8a3
+Parent ID      : 
+ID             : a57ff7cda0f0b3d3
+Name           : GET
+Kind           : Server
+Start time     : 2026-12-23 05:04:40.77430024 +0000 UTC
+End time       : 2026-12-23 05:04:40.774922357 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.response.status_code: Int(404)
+Span #3
+Trace ID       : 2527e14885a8bad1e0204c06227eab51
+Parent ID      : 
+ID             : 978a18cac7575cc1
+Name           : POST /api/eval/actors
+Kind           : Server
+Start time     : 2026-12-23 05:04:41.262718987 +0000 UTC
+End time       : 2026-12-23 05:04:41.403157573 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/eval/actors)
+-> http.response.status_code: Int(201)
+Span #4
+Trace ID       : f9671443e53f77c24dcd6a12de7befa2
+Parent ID      : 
+ID             : 4d8428c9c5203a9a
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:04:41.699546204 +0000 UTC
+End time       : 2026-12-23 05:04:41.702628374 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(403)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:04:43.780Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 8}
+2026-12-23T05:04:43.781Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : fa124c9bb01d723f15876ed53e1317cb
+Parent ID      : 
+ID             : b3cd7f8688dc152c
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:04:41.808792501 +0000 UTC
+End time       : 2026-12-23 05:04:41.814792607 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+Span #1
+Trace ID       : 2e16241c77a140bc5e31e20dc22fbd92
+Parent ID      : 
+ID             : c2923e1eeb20f33d
+Name           : POST /api/orders
+Kind           : Server
+Start time     : 2026-12-23 05:04:42.100945008 +0000 UTC
+End time       : 2026-12-23 05:04:42.102486249 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/orders)
+-> http.response.status_code: Int(403)
+Span #2
+Trace ID       : 5bc9afec3d6db307c82d2c683f24cc84
+Parent ID      : 
+ID             : 5b81d7ffaf9e6c64
+Name           : POST /api/orders
+Kind           : Server
+Start time     : 2026-12-23 05:04:42.25683602 +0000 UTC
+End time       : 2026-12-23 05:04:42.257110186 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/orders)
+-> http.response.status_code: Int(401)
+Span #3
+Trace ID       : 1303575548fa2d066f74dac871b0228e
+Parent ID      : 
+ID             : 2928b5fe3b02d351
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:04:42.361266598 +0000 UTC
+End time       : 2026-12-23 05:04:42.362256946 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(401)
+Span #4
+Trace ID       : e8b794d6f1c4b18dbc06d93a1e743e31
+Parent ID      : 
+ID             : 38c93dbfdc75ef35
+Name           : POST /api/orders
+Kind           : Server
+Start time     : 2026-12-23 05:04:42.590700259 +0000 UTC
+End time       : 2026-12-23 05:04:42.630914921 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/orders)
+-> http.response.status_code: Int(201)
+Span #5
+Trace ID       : f0d559cd9c003b996617deb22db96f6e
+Parent ID      : 
+ID             : 8215c7f121b88c5d
+Name           : POST /api/orders
+Kind           : Server
+Start time     : 2026-12-23 05:04:43.116985936 +0000 UTC
+End time       : 2026-12-23 05:04:43.120835596 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/orders)
+-> http.response.status_code: Int(400)
+Span #6
+Trace ID       : 73ae09952ff1cb85dfbeeae693705efd
+Parent ID      : 
+ID             : 88dff33f899111a0
+Name           : POST /api/orders
+Kind           : Server
+Start time     : 2026-12-23 05:04:43.23603791 +0000 UTC
+End time       : 2026-12-23 05:04:43.249156393 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/orders)
+-> http.response.status_code: Int(201)
+Span #7
+Trace ID       : 5500dcb4fe204581a6caf6019083a09c
+Parent ID      : 
+ID             : 1906465a6583c2c7
+Name           : POST /api/orders
+Kind           : Server
+Start time     : 2026-12-23 05:04:43.558883491 +0000 UTC
+End time       : 2026-12-23 05:04:43.563251998 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/orders)
+-> http.response.status_code: Int(201)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:04:45.785Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 8}
+2026-12-23T05:04:45.786Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : f6acd2593f2207d8cd0a71b95d777ca9
+Parent ID      : 
+ID             : ab8575dd41b4a883
+Name           : POST /api/orders
+Kind           : Server
+Start time     : 2026-12-23 05:04:43.860070468 +0000 UTC
+End time       : 2026-12-23 05:04:43.866666564 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/orders)
+-> http.response.status_code: Int(409)
+Span #1
+Trace ID       : 7d7e7c12520f70f89ca2a60ed4e07c0b
+Parent ID      : 
+ID             : 6eb59195aaf3dc3f
+Name           : GET /api/orders/{id}
+Kind           : Server
+Start time     : 2026-12-23 05:04:43.961213683 +0000 UTC
+End time       : 2026-12-23 05:04:43.965513686 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/orders/{id})
+-> http.response.status_code: Int(200)
+Span #2
+Trace ID       : 654664e998321c727075ddc35aa73776
+Parent ID      : 
+ID             : 80895e7ca00f457f
+Name           : GET /api/orders/{id}
+Kind           : Server
+Start time     : 2026-12-23 05:04:44.063749383 +0000 UTC
+End time       : 2026-12-23 05:04:44.068072791 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/orders/{id})
+-> http.response.status_code: Int(404)
+Span #3
+Trace ID       : 3023500bdbcb8912ac7b03fb4d477ec0
+Parent ID      : 
+ID             : 8d66fc110b099582
+Name           : GET /api/orders/{id}
+Kind           : Server
+Start time     : 2026-12-23 05:04:44.185121204 +0000 UTC
+End time       : 2026-12-23 05:04:44.188729483 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/orders/{id})
+-> http.response.status_code: Int(200)
+Span #4
+Trace ID       : ab3ad378a7714fbbaf444aa930f360d6
+Parent ID      : 
+ID             : 1eb8f6eea15c29ae
+Name           : GET /api/orders/{id}
+Kind           : Server
+Start time     : 2026-12-23 05:04:44.288674048 +0000 UTC
+End time       : 2026-12-23 05:04:44.29254509 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/orders/{id})
+-> http.response.status_code: Int(404)
+Span #5
+Trace ID       : 931fb46174e92e769e190d573f9eefb2
+Parent ID      : 
+ID             : 9dabc6041b8ec020
+Name           : POST /api/orders/{id}/status
+Kind           : Server
+Start time     : 2026-12-23 05:04:44.434217618 +0000 UTC
+End time       : 2026-12-23 05:04:44.4392677 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/orders/{id}/status)
+-> http.response.status_code: Int(409)
+Span #6
+Trace ID       : af3127d959b7e95e9f48c61ef3582da0
+Parent ID      : 
+ID             : 6656f9b9db58c8f1
+Name           : POST /api/payments/webhook
+Kind           : Server
+Start time     : 2026-12-23 05:04:45.093986321 +0000 UTC
+End time       : 2026-12-23 05:04:45.095544995 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/payments/webhook)
+-> http.response.status_code: Int(401)
+Span #7
+Trace ID       : 2b525b85a85efd05ba4918eb71f8d2b3
+Parent ID      : 
+ID             : 9746a4fc62969ebe
+Name           : POST /api/payments/webhook
+Kind           : Server
+Start time     : 2026-12-23 05:04:45.474556475 +0000 UTC
+End time       : 2026-12-23 05:04:45.475358904 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/payments/webhook)
+-> http.response.status_code: Int(401)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:04:47.791Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 3}
+2026-12-23T05:04:47.795Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : 81960c956e4b4b5728fc6eae345cdca9
+Parent ID      : 
+ID             : 172bad58bf5a57ac
+Name           : POST /api/payments/webhook
+Kind           : Server
+Start time     : 2026-12-23 05:04:45.987661392 +0000 UTC
+End time       : 2026-12-23 05:04:45.988171089 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/payments/webhook)
+-> http.response.status_code: Int(401)
+Span #1
+Trace ID       : ec5baea6d4be4e8e4ae4e8824805d4ea
+Parent ID      : 
+ID             : 1fef036fcb18345b
+Name           : POST /api/payments/webhook
+Kind           : Server
+Start time     : 2026-12-23 05:04:46.295419675 +0000 UTC
+End time       : 2026-12-23 05:04:46.31816546 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/payments/webhook)
+-> http.response.status_code: Int(200)
+Span #2
+Trace ID       : 831ea27ebf90018e4889bb1d4a25479d
+Parent ID      : 
+ID             : 9337f06ad40ea614
+Name           : POST /api/payments/webhook
+Kind           : Server
+Start time     : 2026-12-23 05:04:46.911743966 +0000 UTC
+End time       : 2026-12-23 05:04:46.918635977 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/payments/webhook)
+-> http.response.status_code: Int(200)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:04:49.853Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 4}
+2026-12-23T05:04:49.853Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : 2fc41143b6aa70f53326af6e51ffbfa6
+Parent ID      : 
+ID             : 95f282632f558a73
+Name           : POST /api/payments/webhook
+Kind           : Server
+Start time     : 2026-12-23 05:04:47.721979904 +0000 UTC
+End time       : 2026-12-23 05:04:47.746787504 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/payments/webhook)
+-> http.response.status_code: Int(409)
+Span #1
+Trace ID       : b8c754684f4831c6f0412cd5451a6cb1
+Parent ID      : 
+ID             : 31644a42735b59e0
+Name           : GET /api/orders/{id}
+Kind           : Server
+Start time     : 2026-12-23 05:04:47.893641687 +0000 UTC
+End time       : 2026-12-23 05:04:47.896320492 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/orders/{id})
+-> http.response.status_code: Int(200)
+Span #2
+Trace ID       : c3a47b18eb03c7d347244ad8f2904bd6
+Parent ID      : 
+ID             : 06e8c889b3dd2959
+Name           : POST /api/payments/webhook
+Kind           : Server
+Start time     : 2026-12-23 05:04:48.603364635 +0000 UTC
+End time       : 2026-12-23 05:04:48.634638146 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/payments/webhook)
+-> http.response.status_code: Int(200)
+Span #3
+Trace ID       : dda1aebc964e6edd020581bdaf68b292
+Parent ID      : 
+ID             : e0942bac5314b540
+Name           : POST /api/orders
+Kind           : Server
+Start time     : 2026-12-23 05:04:49.026183443 +0000 UTC
+End time       : 2026-12-23 05:04:49.047987754 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/orders)
+-> http.response.status_code: Int(201)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:04:51.858Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 5}
+2026-12-23T05:04:51.859Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : a527168b965a88d3a97382f0d510a4be
+Parent ID      : 
+ID             : 8a8c1e52ef8b2706
+Name           : POST /api/payments/webhook
+Kind           : Server
+Start time     : 2026-12-23 05:04:49.942804687 +0000 UTC
+End time       : 2026-12-23 05:04:49.977351425 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/payments/webhook)
+-> http.response.status_code: Int(422)
+Span #1
+Trace ID       : 2ab2ce71314a89a81313e75a5641f8ad
+Parent ID      : 
+ID             : 811d2aeb202614fb
+Name           : POST /api/payments/webhook
+Kind           : Server
+Start time     : 2026-12-23 05:04:50.567591035 +0000 UTC
+End time       : 2026-12-23 05:04:50.587134242 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/payments/webhook)
+-> http.response.status_code: Int(200)
+Span #2
+Trace ID       : ed38846cdc3e31d012d0a74c897fa5bd
+Parent ID      : 
+ID             : b49de7be9265ba44
+Name           : POST /api/orders/{id}/status
+Kind           : Server
+Start time     : 2026-12-23 05:04:51.033660192 +0000 UTC
+End time       : 2026-12-23 05:04:51.057637195 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/orders/{id}/status)
+-> http.response.status_code: Int(200)
+Span #3
+Trace ID       : f0d31ad648287d42288e2cc1d29a7fc1
+Parent ID      : 
+ID             : da55f516f1bfacf2
+Name           : POST /api/orders/{id}/status
+Kind           : Server
+Start time     : 2026-12-23 05:04:51.223500209 +0000 UTC
+End time       : 2026-12-23 05:04:51.249418182 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/orders/{id}/status)
+-> http.response.status_code: Int(200)
+Span #4
+Trace ID       : c27cb0f6e3c94c75f08460a621a32b51
+Parent ID      : 
+ID             : 25f5fc5677a500ff
+Name           : POST /api/orders/{id}/status
+Kind           : Server
+Start time     : 2026-12-23 05:04:51.681017002 +0000 UTC
+End time       : 2026-12-23 05:04:51.688701852 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/orders/{id}/status)
+-> http.response.status_code: Int(200)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:04:53.865Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 4}
+2026-12-23T05:04:53.865Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : f83b4b9ce5ba7f963d66e84197cf2556
+Parent ID      : 
+ID             : 7c5658d7d1c48da9
+Name           : GET /api/orders/{id}
+Kind           : Server
+Start time     : 2026-12-23 05:04:51.878097155 +0000 UTC
+End time       : 2026-12-23 05:04:51.883472546 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/orders/{id})
+-> http.response.status_code: Int(200)
+Span #1
+Trace ID       : e39be4b0c8c7ffde87aa938bac4aeda8
+Parent ID      : 
+ID             : 3f778c6b9a63892f
+Name           : POST /api/payments/webhook
+Kind           : Server
+Start time     : 2026-12-23 05:04:52.610365594 +0000 UTC
+End time       : 2026-12-23 05:04:52.630688408 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/payments/webhook)
+-> http.response.status_code: Int(200)
+Span #2
+Trace ID       : 5938019f2989fa39cc12abd18727997d
+Parent ID      : 
+ID             : cd4f6f1468e54392
+Name           : GET /api/orders/{id}
+Kind           : Server
+Start time     : 2026-12-23 05:04:53.027729063 +0000 UTC
+End time       : 2026-12-23 05:04:53.032021382 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/orders/{id})
+-> http.response.status_code: Int(200)
+Span #3
+Trace ID       : c4bd59731312b9287eb0f59409b84068
+Parent ID      : 
+ID             : b64af83f9e6029e4
+Name           : POST /api/eval/actors
+Kind           : Server
+Start time     : 2026-12-23 05:04:53.332712296 +0000 UTC
+End time       : 2026-12-23 05:04:53.36160393 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/eval/actors)
+-> http.response.status_code: Int(201)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:04:55.887Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 6}
+2026-12-23T05:04:55.887Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : 9384477aa10b9f7598124b9b5a34e364
+Parent ID      : 
+ID             : 5dae974485df6220
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:04:53.849633923 +0000 UTC
+End time       : 2026-12-23 05:04:53.859738252 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #1
+Trace ID       : a53a7e4395fb0d04a8f1772b741f2c38
+Parent ID      : 
+ID             : 01fe442e9e831651
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:04:54.281564962 +0000 UTC
+End time       : 2026-12-23 05:04:54.30312342 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #2
+Trace ID       : d3f0f54b8d952dc45aa467302ad63a8d
+Parent ID      : 
+ID             : df25ee954148b1b2
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:04:54.469204426 +0000 UTC
+End time       : 2026-12-23 05:04:54.474200114 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(400)
+Span #3
+Trace ID       : 40a0c87442ed3f50b7e098664aa9aff4
+Parent ID      : 
+ID             : 25bc8fe65523566d
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:04:54.683223653 +0000 UTC
+End time       : 2026-12-23 05:04:54.6851885 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(400)
+Span #4
+Trace ID       : b47e6464b61fcde1ec3816396fbdd97f
+Parent ID      : 
+ID             : f11adc1283edc1cc
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:04:54.811024107 +0000 UTC
+End time       : 2026-12-23 05:04:54.81197998 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(403)
+Span #5
+Trace ID       : cbf099d4b084f89fe5367a207c76b874
+Parent ID      : 
+ID             : 78f062a5c3109e5f
+Name           : POST /api/orders
+Kind           : Server
+Start time     : 2026-12-23 05:04:55.085664315 +0000 UTC
+End time       : 2026-12-23 05:04:55.116170074 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/orders)
+-> http.response.status_code: Int(201)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:04:57.894Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 6}
+2026-12-23T05:04:57.895Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : 5060f2026a82dee2019f96bddd87d6e2
+Parent ID      : 
+ID             : ac513b1481c143d8
+Name           : POST /api/payments/webhook
+Kind           : Server
+Start time     : 2026-12-23 05:04:55.887282049 +0000 UTC
+End time       : 2026-12-23 05:04:55.903524515 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/payments/webhook)
+-> http.response.status_code: Int(200)
+Span #1
+Trace ID       : 8c40372509893fad8a1ca4cfb4242188
+Parent ID      : 
+ID             : 5566091ef23354b8
+Name           : POST /api/orders/{id}/status
+Kind           : Server
+Start time     : 2026-12-23 05:04:56.084876359 +0000 UTC
+End time       : 2026-12-23 05:04:56.10420533 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/orders/{id}/status)
+-> http.response.status_code: Int(200)
+Span #2
+Trace ID       : 33461431f660a1594ed5cce8e5b2d99c
+Parent ID      : 
+ID             : f713450b6cbc25e3
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:04:56.210225148 +0000 UTC
+End time       : 2026-12-23 05:04:56.212840295 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #3
+Trace ID       : e5317c467fec568820edd2c9acc4786b
+Parent ID      : 
+ID             : f5a771a93fb37422
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:04:56.30668981 +0000 UTC
+End time       : 2026-12-23 05:04:56.31133658 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #4
+Trace ID       : 1cac856a40c7dc7fecbf5cfb47a10bfb
+Parent ID      : 
+ID             : 3e135c88a2e8326c
+Name           : POST /api/orders/{id}/status
+Kind           : Server
+Start time     : 2026-12-23 05:04:56.450774822 +0000 UTC
+End time       : 2026-12-23 05:04:56.462813169 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/orders/{id}/status)
+-> http.response.status_code: Int(200)
+Span #5
+Trace ID       : 1e60e76fa2ff2ce1cb6ec03db4f1471f
+Parent ID      : 
+ID             : 077fd895ab250eba
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:04:56.9205757 +0000 UTC
+End time       : 2026-12-23 05:04:56.922830956 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:04:59.910Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 8}
+2026-12-23T05:04:59.912Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : 82aa7851b779c031b2ac2aff3d167e6d
+Parent ID      : 
+ID             : 70ecef4439659448
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:04:57.852050551 +0000 UTC
+End time       : 2026-12-23 05:04:57.85425177 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+Span #1
+Trace ID       : 1eb99ccac506e8aa601bc8c3d135195f
+Parent ID      : 
+ID             : ac475ce19f46bc9c
+Name           : POST /api/riders/{id}/offers/{offerId}/accept
+Kind           : Server
+Start time     : 2026-12-23 05:04:58.118630591 +0000 UTC
+End time       : 2026-12-23 05:04:58.12123114 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/offers/{offerId}/accept)
+-> http.response.status_code: Int(404)
+Span #2
+Trace ID       : 13b8134694b50b53d5853be02a49b3b8
+Parent ID      : 
+ID             : a29017d79cd02631
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:04:58.26486593 +0000 UTC
+End time       : 2026-12-23 05:04:58.266469285 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #3
+Trace ID       : a65c4b00d7973ee82049f0ef5a30db06
+Parent ID      : 
+ID             : a093fafa7bef33ff
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:04:58.344451184 +0000 UTC
+End time       : 2026-12-23 05:04:58.346363099 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #4
+Trace ID       : 7b94217bf5bcac98a5434de81d2b51da
+Parent ID      : 
+ID             : 811e4ccf4bdf8079
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:04:58.419914515 +0000 UTC
+End time       : 2026-12-23 05:04:58.422767268 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+Span #5
+Trace ID       : 2d9f66f68cb875228f11ebfaef6da9f7
+Parent ID      : 
+ID             : 8a8e0e7f6f4ca849
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:04:59.33766563 +0000 UTC
+End time       : 2026-12-23 05:04:59.340000943 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #6
+Trace ID       : 2eda8bfbb8e7adf74ff41657e37b659d
+Parent ID      : 
+ID             : 187ebdfc917e2319
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:04:59.447320207 +0000 UTC
+End time       : 2026-12-23 05:04:59.450392271 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #7
+Trace ID       : 897e078e6e4d14c3d35ad4954264a2fd
+Parent ID      : 
+ID             : 54169bdfe32e678a
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:04:59.609503075 +0000 UTC
+End time       : 2026-12-23 05:04:59.613587584 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:05:01.916Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 6}
+2026-12-23T05:05:01.916Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : 43310b1a8997c6a94e6a1f9dd6ddbbf9
+Parent ID      : 
+ID             : 11304fc075f72a09
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:00.50150344 +0000 UTC
+End time       : 2026-12-23 05:05:00.506014464 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #1
+Trace ID       : 22a1e8117addf0e0bb327493a63fac7d
+Parent ID      : 
+ID             : 48724723f0766ca9
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:00.600333966 +0000 UTC
+End time       : 2026-12-23 05:05:00.602789374 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #2
+Trace ID       : 01bc57b916b0a6808018dba1716e9340
+Parent ID      : 
+ID             : b33e3c08ede5e0ed
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:00.6925616 +0000 UTC
+End time       : 2026-12-23 05:05:00.697079933 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+Span #3
+Trace ID       : 108a5dbf561f38f1a80f373ac3e12488
+Parent ID      : 
+ID             : f82faa3373be44b1
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:01.49531754 +0000 UTC
+End time       : 2026-12-23 05:05:01.497090414 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #4
+Trace ID       : bfc4ae9050c034b28d4b26bdd9aeed70
+Parent ID      : 
+ID             : 2e8858bcf1e20e77
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:01.57682891 +0000 UTC
+End time       : 2026-12-23 05:05:01.578775103 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #5
+Trace ID       : ea94e3abc36f73a843fae1aec5108011
+Parent ID      : 
+ID             : cc6feedc52589f1d
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:01.699249992 +0000 UTC
+End time       : 2026-12-23 05:05:01.7044934 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:05:03.921Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 3}
+2026-12-23T05:05:03.922Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : d2e52916869f469d453d22b94adc233e
+Parent ID      : 
+ID             : 224639d740597d01
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:02.560872926 +0000 UTC
+End time       : 2026-12-23 05:05:02.563153 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #1
+Trace ID       : de2f535d9faf781b6f372f2ccab086d7
+Parent ID      : 
+ID             : f765cc66377be68d
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:02.68941607 +0000 UTC
+End time       : 2026-12-23 05:05:02.692014789 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #2
+Trace ID       : 47d0898cff4f6a21ef8bd95e28cab8c6
+Parent ID      : 
+ID             : ffb2b4761e8ad9d7
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:02.814521866 +0000 UTC
+End time       : 2026-12-23 05:05:02.81641346 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:05:05.928Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 6}
+2026-12-23T05:05:05.929Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : fa31804c734373d8a12e9b6eef03e2fd
+Parent ID      : 
+ID             : 1c25ac668164c1fa
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:03.786091366 +0000 UTC
+End time       : 2026-12-23 05:05:03.787801594 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #1
+Trace ID       : c2167caf165194f4376dcba8903619ac
+Parent ID      : 
+ID             : 47092393049129c3
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:03.88540211 +0000 UTC
+End time       : 2026-12-23 05:05:03.888240652 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #2
+Trace ID       : 9c4cd3faad6b4acf3f19a8cc89fe2e7e
+Parent ID      : 
+ID             : 51c41b69d5d75d0a
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:03.999731501 +0000 UTC
+End time       : 2026-12-23 05:05:04.00208876 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+Span #3
+Trace ID       : ce0e2113e296127c5eac36b1bf306e9b
+Parent ID      : 
+ID             : d6cc967b15af2c37
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:04.931004126 +0000 UTC
+End time       : 2026-12-23 05:05:04.954762794 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #4
+Trace ID       : 9a1ab958a5e1e3299140d9f514f80828
+Parent ID      : 
+ID             : 2b06c85bce7c523b
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:05.125051884 +0000 UTC
+End time       : 2026-12-23 05:05:05.128164966 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #5
+Trace ID       : 6cbc55764ba94c6cc6f2afa0e6056308
+Parent ID      : 
+ID             : d11750049d658e6a
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:05.230157826 +0000 UTC
+End time       : 2026-12-23 05:05:05.232479207 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:05:07.934Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 6}
+2026-12-23T05:05:07.934Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : dc896231e1056bb835e98dd635fc42b4
+Parent ID      : 
+ID             : 4e41c012e3319fab
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:06.060862343 +0000 UTC
+End time       : 2026-12-23 05:05:06.065376231 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #1
+Trace ID       : 1520ca7bc73add3fafe57edd017a7078
+Parent ID      : 
+ID             : e20d1cc48aa12b8a
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:06.159642063 +0000 UTC
+End time       : 2026-12-23 05:05:06.161580063 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #2
+Trace ID       : 51539d0c51a50fbf7faf5494c09d18f3
+Parent ID      : 
+ID             : 36ae81cf0051c086
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:06.258324844 +0000 UTC
+End time       : 2026-12-23 05:05:06.260559228 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+Span #3
+Trace ID       : 6e5b77893f8be96c5585848ed874e067
+Parent ID      : 
+ID             : 9b048a87f89ae1eb
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:07.230028081 +0000 UTC
+End time       : 2026-12-23 05:05:07.23377682 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #4
+Trace ID       : 68c5cf3d3122829584772164d5404d50
+Parent ID      : 
+ID             : a00c1b6ebb0b345a
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:07.554482886 +0000 UTC
+End time       : 2026-12-23 05:05:07.55791157 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #5
+Trace ID       : 3648e84d8f06b8871f5e3e2d6dcca6cc
+Parent ID      : 
+ID             : 51d61fade7636578
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:07.69650252 +0000 UTC
+End time       : 2026-12-23 05:05:07.700088971 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:05:09.741Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 3}
+2026-12-23T05:05:09.742Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : faf93a9537a701503264362e6fac1ed9
+Parent ID      : 
+ID             : 94f3843029c899c2
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:08.757148519 +0000 UTC
+End time       : 2026-12-23 05:05:08.765739328 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #1
+Trace ID       : 7645087656028fd84ea45009fe27397d
+Parent ID      : 
+ID             : d6da59d746a702da
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:08.962250537 +0000 UTC
+End time       : 2026-12-23 05:05:08.966506338 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #2
+Trace ID       : 0c434d6b8f42321aa864b8d49e441cec
+Parent ID      : 
+ID             : 1924c4691a132476
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:09.186725971 +0000 UTC
+End time       : 2026-12-23 05:05:09.191585017 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:05:11.748Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 5}
+2026-12-23T05:05:11.748Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : 3e63e054771a7016ee397085c52cb1b3
+Parent ID      : 
+ID             : ae33cbbc21315f46
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:10.209361426 +0000 UTC
+End time       : 2026-12-23 05:05:10.212704029 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #1
+Trace ID       : d0df366b6139702d8c3f544602c74430
+Parent ID      : 
+ID             : 63a06cd70532be5c
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:10.315703207 +0000 UTC
+End time       : 2026-12-23 05:05:10.32001895 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #2
+Trace ID       : 1cc798ed5f7c90f992a1c883f19117fa
+Parent ID      : 
+ID             : 820f6759eaf0458b
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:10.509801164 +0000 UTC
+End time       : 2026-12-23 05:05:10.515761851 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+Span #3
+Trace ID       : 39cf838cea352ba54d7180a967f586c8
+Parent ID      : 
+ID             : 96acea795488e0b3
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:11.518875686 +0000 UTC
+End time       : 2026-12-23 05:05:11.522480221 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #4
+Trace ID       : a964c81fd4190cb7aaa60dbc3f90d776
+Parent ID      : 
+ID             : ad666e21bc24bae4
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:11.638287374 +0000 UTC
+End time       : 2026-12-23 05:05:11.641041309 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:05:13.753Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 4}
+2026-12-23T05:05:13.754Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : 926617d71bb7dbb8916408e5cdae5cdf
+Parent ID      : 
+ID             : 664750d7ef50577a
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:11.736611555 +0000 UTC
+End time       : 2026-12-23 05:05:11.739815364 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+Span #1
+Trace ID       : 5c8e0aa8c4655f28522989f55d5c3192
+Parent ID      : 
+ID             : 6e6d1d6ced234477
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:12.622959427 +0000 UTC
+End time       : 2026-12-23 05:05:12.626172136 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #2
+Trace ID       : 1b06b031cb186f046483233563683b23
+Parent ID      : 
+ID             : 806a2b8a682733f4
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:12.745225812 +0000 UTC
+End time       : 2026-12-23 05:05:12.748033488 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #3
+Trace ID       : 4d1fa650afcd5db21db89f161cb8d9cf
+Parent ID      : 
+ID             : 58dc13a8e2f1b9fb
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:12.893174374 +0000 UTC
+End time       : 2026-12-23 05:05:12.896896159 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:05:15.761Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 6}
+2026-12-23T05:05:15.761Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : d48236f3cf0faaab27a3e24895c1d171
+Parent ID      : 
+ID             : 389cfea4e8f16d8a
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:13.958744536 +0000 UTC
+End time       : 2026-12-23 05:05:13.962244175 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #1
+Trace ID       : 5a1b11cf5a3816fba4f88db9aa5cc8b9
+Parent ID      : 
+ID             : 30619ba0140196d9
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:14.111470114 +0000 UTC
+End time       : 2026-12-23 05:05:14.117230683 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #2
+Trace ID       : 703f368e44957b5636dab67ca3013900
+Parent ID      : 
+ID             : cb0860a9d997c0ac
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:14.283144981 +0000 UTC
+End time       : 2026-12-23 05:05:14.287337336 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+Span #3
+Trace ID       : 31808ad7ab486ca83798a160d3857666
+Parent ID      : 
+ID             : 79b2f88c19c751e7
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:15.300131453 +0000 UTC
+End time       : 2026-12-23 05:05:15.308118059 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #4
+Trace ID       : ff1ec30a82598a561be52e02a6146399
+Parent ID      : 
+ID             : de1eeb03e020958f
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:15.413572714 +0000 UTC
+End time       : 2026-12-23 05:05:15.417488456 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #5
+Trace ID       : ab476e3c3117a54abe7d721c0e9159a1
+Parent ID      : 
+ID             : 499b4ded0764c770
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:15.527322875 +0000 UTC
+End time       : 2026-12-23 05:05:15.536487919 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:05:17.768Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 5}
+2026-12-23T05:05:17.768Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : bcc0e7372b42acbbcdf5a4c542fef3cc
+Parent ID      : 
+ID             : c6d01edba411e122
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:16.412620643 +0000 UTC
+End time       : 2026-12-23 05:05:16.414733839 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #1
+Trace ID       : 50e3a3c88418b84b641036668270e324
+Parent ID      : 
+ID             : 1ed27b09c8e9fc24
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:16.536556593 +0000 UTC
+End time       : 2026-12-23 05:05:16.542166019 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #2
+Trace ID       : e53958b10129448942b1c04c5a22ebd4
+Parent ID      : 
+ID             : 930088c2a52f191d
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:16.646809224 +0000 UTC
+End time       : 2026-12-23 05:05:16.650602955 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+Span #3
+Trace ID       : f30abdcf90e15d6e4432a4a72ea68de3
+Parent ID      : 
+ID             : 75337f845cf92b4d
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:17.4984416 +0000 UTC
+End time       : 2026-12-23 05:05:17.50266555 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #4
+Trace ID       : 74b52332b67b2c4b7ef609e3c4c8d306
+Parent ID      : 
+ID             : 6f98cd4cbb05a909
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:17.648588807 +0000 UTC
+End time       : 2026-12-23 05:05:17.653442189 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:05:19.774Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 4}
+2026-12-23T05:05:19.775Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : dbfa595cf013d3bedc1a99e2673a2d1a
+Parent ID      : 
+ID             : ab7c50157d5e9100
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:17.80311848 +0000 UTC
+End time       : 2026-12-23 05:05:17.807710118 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+Span #1
+Trace ID       : b8d3af1d5d49fe7ca0111057cd3ef6e8
+Parent ID      : 
+ID             : beb7fe32ef5d5056
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:18.867159953 +0000 UTC
+End time       : 2026-12-23 05:05:18.873188853 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #2
+Trace ID       : a158701abcf1d0c7d0641bfd181a8950
+Parent ID      : 
+ID             : ad1df2c1ea12f264
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:19.012909059 +0000 UTC
+End time       : 2026-12-23 05:05:19.016543586 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #3
+Trace ID       : 2d6f2c27d210655a03e4ba35dc0d7f3d
+Parent ID      : 
+ID             : a5011cdbacf0786e
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:19.154864974 +0000 UTC
+End time       : 2026-12-23 05:05:19.156343553 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:05:21.779Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 6}
+2026-12-23T05:05:21.780Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : 9e7ce1b59977e478ea7352b792fb6e8e
+Parent ID      : 
+ID             : 68e65fea4e68cdd4
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:20.08238276 +0000 UTC
+End time       : 2026-12-23 05:05:20.087075623 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #1
+Trace ID       : 833ccd9e01ce204362124f51eaeed52e
+Parent ID      : 
+ID             : cb4633a01264a12c
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:20.19717431 +0000 UTC
+End time       : 2026-12-23 05:05:20.199254619 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #2
+Trace ID       : dea025dc2ea966f098b5805e6b00e727
+Parent ID      : 
+ID             : cd4f5267f1525901
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:20.306480958 +0000 UTC
+End time       : 2026-12-23 05:05:20.312424665 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+Span #3
+Trace ID       : 9aacbc3c9079f0a969fa9594ede8bd0c
+Parent ID      : 
+ID             : b438776e96bb0fb8
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:21.219719581 +0000 UTC
+End time       : 2026-12-23 05:05:21.222912699 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #4
+Trace ID       : 151300eeb46e53acc868dbd462d39cb5
+Parent ID      : 
+ID             : 460f4f70e6e2df4d
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:21.328451394 +0000 UTC
+End time       : 2026-12-23 05:05:21.33055238 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #5
+Trace ID       : c13164fb4e4770fca9424d62a4c5dca1
+Parent ID      : 
+ID             : c23dcfc65da479da
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:21.446018574 +0000 UTC
+End time       : 2026-12-23 05:05:21.448438906 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:05:23.785Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 6}
+2026-12-23T05:05:23.785Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : e419e4824b49deeb354d92b312929bcc
+Parent ID      : 
+ID             : 006c14c7b5aded5f
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:22.359888005 +0000 UTC
+End time       : 2026-12-23 05:05:22.361766797 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #1
+Trace ID       : 98cfebd009f92155f679883718b6e0b5
+Parent ID      : 
+ID             : b9a359cb9369888b
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:22.475618724 +0000 UTC
+End time       : 2026-12-23 05:05:22.477814948 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #2
+Trace ID       : 9aa65542c457bf49f98dba7efcab9592
+Parent ID      : 
+ID             : bd513b8a3e6cddd5
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:22.58085669 +0000 UTC
+End time       : 2026-12-23 05:05:22.582749752 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+Span #3
+Trace ID       : a7b36e9aaba1ad04de7dfc46bdc2100f
+Parent ID      : 
+ID             : 1215d060f67eb4ae
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:23.416972564 +0000 UTC
+End time       : 2026-12-23 05:05:23.42186878 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #4
+Trace ID       : e00feaeb8063efd7c77209c627f4e163
+Parent ID      : 
+ID             : 6af8c82b2beaaca6
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:23.510077847 +0000 UTC
+End time       : 2026-12-23 05:05:23.511951958 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #5
+Trace ID       : 2838d821915421173cd4ee2622df2118
+Parent ID      : 
+ID             : 35a7f585bab954b4
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:23.607230483 +0000 UTC
+End time       : 2026-12-23 05:05:23.609438646 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:05:25.789Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 4}
+2026-12-23T05:05:25.790Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : dc9edb19a55e6dde9fec57302679cec2
+Parent ID      : 
+ID             : 3731c72002d73c0b
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:24.472636817 +0000 UTC
+End time       : 2026-12-23 05:05:24.475926836 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #1
+Trace ID       : 7e4169d69387a0ea63dd4688952dc0ce
+Parent ID      : 
+ID             : a309b4814dc0fa0b
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:24.594017792 +0000 UTC
+End time       : 2026-12-23 05:05:24.596331329 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #2
+Trace ID       : 527ea7b625bfb8cbd0213fef83bc5c1d
+Parent ID      : 
+ID             : 57bca491b4c30471
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:24.764746095 +0000 UTC
+End time       : 2026-12-23 05:05:24.776853522 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+Span #3
+Trace ID       : 7d025258db93ec537746e3da84ff755f
+Parent ID      : 
+ID             : ce0f6d2b5c1a8059
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:25.668382537 +0000 UTC
+End time       : 2026-12-23 05:05:25.670441895 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:05:27.794Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 8}
+2026-12-23T05:05:27.795Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : 3f1f4b0524064e5c2ed4a47b8fdc4bed
+Parent ID      : 
+ID             : b943a26573bc4657
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:25.763000949 +0000 UTC
+End time       : 2026-12-23 05:05:25.767051397 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #1
+Trace ID       : 0e8ee2db0a2a6a9028fd5550bca2fc3d
+Parent ID      : 
+ID             : 177b230ed3fa3ee3
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:25.844927606 +0000 UTC
+End time       : 2026-12-23 05:05:25.846937098 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+Span #2
+Trace ID       : 6c6989cf9e751b2be73424cc1523ace0
+Parent ID      : 
+ID             : e7873b4e428c7302
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:26.702541691 +0000 UTC
+End time       : 2026-12-23 05:05:26.706442061 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #3
+Trace ID       : 316baa048df08f5834bbc58e69b9f9ba
+Parent ID      : 
+ID             : 3d0815cbe542d5fd
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:26.828697391 +0000 UTC
+End time       : 2026-12-23 05:05:26.833455911 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #4
+Trace ID       : 572cac4f10b702018823f325fdf8c88c
+Parent ID      : 
+ID             : 8f7a9c18d0462301
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:26.957408899 +0000 UTC
+End time       : 2026-12-23 05:05:26.960083408 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+Span #5
+Trace ID       : 06c713bcbc144addd40c5d72c13963b4
+Parent ID      : 
+ID             : b4550b02c7e70076
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:27.42841015 +0000 UTC
+End time       : 2026-12-23 05:05:27.430668392 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #6
+Trace ID       : a50d7d8e1a3029c9ab78f4183bdadc07
+Parent ID      : 
+ID             : ebdecb0bccbdec8b
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:27.53870273 +0000 UTC
+End time       : 2026-12-23 05:05:27.540182544 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #7
+Trace ID       : 36b56a6672ffe692ef7f7eddc60f8de1
+Parent ID      : 
+ID             : d17a8e5a5d7311d2
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:27.632246652 +0000 UTC
+End time       : 2026-12-23 05:05:27.634711801 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:05:29.801Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 4}
+2026-12-23T05:05:29.802Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : aeada86118700cc5f4d1cea88836b67f
+Parent ID      : 
+ID             : 2819c97d897ecf08
+Name           : POST /api/riders/{id}/offers/{offerId}/accept
+Kind           : Server
+Start time     : 2026-12-23 05:05:28.493302899 +0000 UTC
+End time       : 2026-12-23 05:05:28.510717076 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/offers/{offerId}/accept)
+-> http.response.status_code: Int(409)
+Span #1
+Trace ID       : 0201bb49d9542af3981d2bdc75bd174e
+Parent ID      : 
+ID             : 651aa8d6e3f1995e
+Name           : POST /api/riders/{id}/offers/{offerId}/accept
+Kind           : Server
+Start time     : 2026-12-23 05:05:28.838189409 +0000 UTC
+End time       : 2026-12-23 05:05:28.867866852 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/offers/{offerId}/accept)
+-> http.response.status_code: Int(200)
+Span #2
+Trace ID       : 004eaf676b282ecedf294079c6c9f9a1
+Parent ID      : 
+ID             : 19166a0ae8a6ba93
+Name           : POST /api/riders/{id}/offers/{offerId}/accept
+Kind           : Server
+Start time     : 2026-12-23 05:05:29.270782872 +0000 UTC
+End time       : 2026-12-23 05:05:29.28925652 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/offers/{offerId}/accept)
+-> http.response.status_code: Int(200)
+Span #3
+Trace ID       : a20efe3d560166b92d2433cb1a53cd47
+Parent ID      : 
+ID             : a7bea55e895c421e
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:29.46643878 +0000 UTC
+End time       : 2026-12-23 05:05:29.470181195 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:05:31.814Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 8}
+2026-12-23T05:05:31.814Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : bf42d7c3005f69983694bdd5b955c431
+Parent ID      : 
+ID             : 6e3373c0ea7ec5e5
+Name           : GET /api/orders/{id}
+Kind           : Server
+Start time     : 2026-12-23 05:05:29.899560303 +0000 UTC
+End time       : 2026-12-23 05:05:29.902467583 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/orders/{id})
+-> http.response.status_code: Int(200)
+Span #1
+Trace ID       : 3e97e62ee23ab1dfbb278868153ac498
+Parent ID      : 
+ID             : 61c0b3a08792f41e
+Name           : POST /api/orders/{id}/status
+Kind           : Server
+Start time     : 2026-12-23 05:05:30.387270946 +0000 UTC
+End time       : 2026-12-23 05:05:30.394111498 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/orders/{id}/status)
+-> http.response.status_code: Int(404)
+Span #2
+Trace ID       : 58bba11026a9980f6201e81f10c5c18f
+Parent ID      : 
+ID             : 84d9209c8d7c3de3
+Name           : POST /api/orders/{id}/status
+Kind           : Server
+Start time     : 2026-12-23 05:05:30.631139172 +0000 UTC
+End time       : 2026-12-23 05:05:30.663390565 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/orders/{id}/status)
+-> http.response.status_code: Int(200)
+Span #3
+Trace ID       : 587315d5aeeba868d39898eb2bcf8944
+Parent ID      : 
+ID             : 11c2ff7822122ad1
+Name           : POST /api/orders/{id}/status
+Kind           : Server
+Start time     : 2026-12-23 05:05:30.806117896 +0000 UTC
+End time       : 2026-12-23 05:05:30.809917872 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/orders/{id}/status)
+-> http.response.status_code: Int(409)
+Span #4
+Trace ID       : f25bea3d4c055f3c8270218e3dff52e1
+Parent ID      : 
+ID             : 9a82649d54093358
+Name           : POST /api/orders/{id}/status
+Kind           : Server
+Start time     : 2026-12-23 05:05:30.93419769 +0000 UTC
+End time       : 2026-12-23 05:05:30.954243731 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/orders/{id}/status)
+-> http.response.status_code: Int(200)
+Span #5
+Trace ID       : febead4a3db34f444de403a2f09d6067
+Parent ID      : 
+ID             : f02746c876431942
+Name           : POST /api/orders/{id}/status
+Kind           : Server
+Start time     : 2026-12-23 05:05:31.358562245 +0000 UTC
+End time       : 2026-12-23 05:05:31.365895871 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/orders/{id}/status)
+-> http.response.status_code: Int(200)
+Span #6
+Trace ID       : 0a7cedc6b3ff9f9a0534e5b2ec45f3f6
+Parent ID      : 
+ID             : 3f086982c43e8198
+Name           : POST /api/riders/{id}/offers/{offerId}/accept
+Kind           : Server
+Start time     : 2026-12-23 05:05:31.46828227 +0000 UTC
+End time       : 2026-12-23 05:05:31.479361185 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/offers/{offerId}/accept)
+-> http.response.status_code: Int(200)
+Span #7
+Trace ID       : d2bb8b5ef0fca854b3d8c596f3ca12c4
+Parent ID      : 
+ID             : 6c57c630c532a5a7
+Name           : POST /api/orders
+Kind           : Server
+Start time     : 2026-12-23 05:05:31.638759428 +0000 UTC
+End time       : 2026-12-23 05:05:31.662468846 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/orders)
+-> http.response.status_code: Int(201)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:05:33.820Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 8}
+2026-12-23T05:05:33.820Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : 068042c3de792c9d7c829fdc358fc229
+Parent ID      : 
+ID             : 277fb113663c6c03
+Name           : POST /api/payments/webhook
+Kind           : Server
+Start time     : 2026-12-23 05:05:32.404097523 +0000 UTC
+End time       : 2026-12-23 05:05:32.417756361 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/payments/webhook)
+-> http.response.status_code: Int(200)
+Span #1
+Trace ID       : 0d9ab315f84d0fe552bc98878225fe8a
+Parent ID      : 
+ID             : 79ea23b5cddf1054
+Name           : POST /api/orders/{id}/status
+Kind           : Server
+Start time     : 2026-12-23 05:05:32.57190707 +0000 UTC
+End time       : 2026-12-23 05:05:32.583308504 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/orders/{id}/status)
+-> http.response.status_code: Int(200)
+Span #2
+Trace ID       : 20ce5beb6b647cf813df97c6c6cf7bfa
+Parent ID      : 
+ID             : a9a3fc4bd656bef4
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:32.685834005 +0000 UTC
+End time       : 2026-12-23 05:05:32.688182298 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #3
+Trace ID       : 722a3cb7d35bb43962e8b296427f47dd
+Parent ID      : 
+ID             : 9136f776ea4b1407
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:32.80796419 +0000 UTC
+End time       : 2026-12-23 05:05:32.814814316 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #4
+Trace ID       : 08d75f29de8dff9585b83e3e7ebc09a0
+Parent ID      : 
+ID             : b651d32f46b61ff2
+Name           : POST /api/orders/{id}/status
+Kind           : Server
+Start time     : 2026-12-23 05:05:32.957900393 +0000 UTC
+End time       : 2026-12-23 05:05:32.975182066 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/orders/{id}/status)
+-> http.response.status_code: Int(200)
+Span #5
+Trace ID       : 1965542631cdc73b9c048d7bae8c9ded
+Parent ID      : 
+ID             : b8cc908d917cd452
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:33.182470064 +0000 UTC
+End time       : 2026-12-23 05:05:33.184891406 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #6
+Trace ID       : 89d5055dd2667ca44b4f15caf9ff9560
+Parent ID      : 
+ID             : 1bfb127e8a3f062d
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:33.299153949 +0000 UTC
+End time       : 2026-12-23 05:05:33.30255647 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #7
+Trace ID       : 1e55e57067ccdc8d91d7ad291f03884a
+Parent ID      : 
+ID             : b2789e717837c448
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:33.395730482 +0000 UTC
+End time       : 2026-12-23 05:05:33.3981537 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:05:35.825Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 7}
+2026-12-23T05:05:35.826Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : c6c5190c431f54fb4d7653b84945bac1
+Parent ID      : 
+ID             : e44a4bedb26297b1
+Name           : POST /api/riders/{id}/offers/{offerId}/decline
+Kind           : Server
+Start time     : 2026-12-23 05:05:33.792340573 +0000 UTC
+End time       : 2026-12-23 05:05:33.815508031 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/offers/{offerId}/decline)
+-> http.response.status_code: Int(200)
+Span #1
+Trace ID       : 9f9107349823cf1c28944729cd64d5fa
+Parent ID      : 
+ID             : 34abb3e29a765e18
+Name           : POST /api/riders/{id}/offers/{offerId}/accept
+Kind           : Server
+Start time     : 2026-12-23 05:05:34.206252899 +0000 UTC
+End time       : 2026-12-23 05:05:34.223028042 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/offers/{offerId}/accept)
+-> http.response.status_code: Int(409)
+Span #2
+Trace ID       : 716655330251e6dc500024ecc6637d1c
+Parent ID      : 
+ID             : 631c95d1efe5772a
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:34.448536853 +0000 UTC
+End time       : 2026-12-23 05:05:34.451196862 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #3
+Trace ID       : e0343377e138d52de602b44429424e21
+Parent ID      : 
+ID             : daac7cbbed87b754
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:34.616959933 +0000 UTC
+End time       : 2026-12-23 05:05:34.623477525 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #4
+Trace ID       : 366d10c30eaa298ae9f5886651b37e00
+Parent ID      : 
+ID             : 05fc5c1d1ce41539
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:34.766911513 +0000 UTC
+End time       : 2026-12-23 05:05:34.771314026 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+Span #5
+Trace ID       : cfd90addb15602cb81530d03a06d798c
+Parent ID      : 
+ID             : 78dc6368644ff889
+Name           : POST /api/orders/{id}/status
+Kind           : Server
+Start time     : 2026-12-23 05:05:35.267413433 +0000 UTC
+End time       : 2026-12-23 05:05:35.303659447 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/orders/{id}/status)
+-> http.response.status_code: Int(200)
+Span #6
+Trace ID       : 799aa7b53b95583011d2e8d50b338bbb
+Parent ID      : 
+ID             : 33f0e00dcfd89dae
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:35.533091526 +0000 UTC
+End time       : 2026-12-23 05:05:35.539146905 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:05:37.834Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 6}
+2026-12-23T05:05:37.834Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : 9cb36fd0bd40e5980c92923ebd3b5776
+Parent ID      : 
+ID             : 9b18e92e16dfd979
+Name           : POST /api/orders
+Kind           : Server
+Start time     : 2026-12-23 05:05:35.875245493 +0000 UTC
+End time       : 2026-12-23 05:05:35.890284394 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/orders)
+-> http.response.status_code: Int(201)
+Span #1
+Trace ID       : a61978e19246a1915ad2fef7b3293c53
+Parent ID      : 
+ID             : bfd3f79fe16efb7a
+Name           : POST /api/payments/webhook
+Kind           : Server
+Start time     : 2026-12-23 05:05:36.604754637 +0000 UTC
+End time       : 2026-12-23 05:05:36.623635524 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/payments/webhook)
+-> http.response.status_code: Int(200)
+Span #2
+Trace ID       : a99560ed23f2ffe0c4513d04df78b301
+Parent ID      : 
+ID             : 5e630f75de85383e
+Name           : POST /api/orders/{id}/status
+Kind           : Server
+Start time     : 2026-12-23 05:05:36.818065596 +0000 UTC
+End time       : 2026-12-23 05:05:36.830152517 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/orders/{id}/status)
+-> http.response.status_code: Int(200)
+Span #3
+Trace ID       : 628843fcc5a8ba46a3097cfb5a2f82c0
+Parent ID      : 
+ID             : cdbe683b8f142bc7
+Name           : POST /api/support/ask
+Kind           : Server
+Start time     : 2026-12-23 05:05:37.091379072 +0000 UTC
+End time       : 2026-12-23 05:05:37.146939745 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/support/ask)
+-> http.response.status_code: Int(200)
+Span #4
+Trace ID       : df7fbf606e790962227cad16c82afadf
+Parent ID      : 
+ID             : 957f457c701c1d14
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:37.462417143 +0000 UTC
+End time       : 2026-12-23 05:05:37.471287883 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #5
+Trace ID       : be1dcfcca4753f3676058f3806c7404e
+Parent ID      : 
+ID             : 3e634845d5e91732
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:37.596627684 +0000 UTC
+End time       : 2026-12-23 05:05:37.600213849 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:05:39.839Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 5}
+2026-12-23T05:05:39.839Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : a5d05cadaebac1b8b580603dde63ddd8
+Parent ID      : 
+ID             : 68917cf5334ebbe6
+Name           : POST /api/orders/{id}/status
+Kind           : Server
+Start time     : 2026-12-23 05:05:37.741983312 +0000 UTC
+End time       : 2026-12-23 05:05:37.753764897 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/orders/{id}/status)
+-> http.response.status_code: Int(200)
+Span #1
+Trace ID       : 484da21ad26e34ac58dff80ed714f0a9
+Parent ID      : 
+ID             : 864ddfa0dc4f65d6
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:37.925239401 +0000 UTC
+End time       : 2026-12-23 05:05:37.92784888 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #2
+Trace ID       : d97e9f3fd1c930119be690a118f12f08
+Parent ID      : 
+ID             : f3c9943ac3128b5c
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:38.023333363 +0000 UTC
+End time       : 2026-12-23 05:05:38.025596465 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #3
+Trace ID       : ff318bc8dee4af81a6294b8cdac88fff
+Parent ID      : 
+ID             : 1d26ade22b5a3e41
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:38.131813134 +0000 UTC
+End time       : 2026-12-23 05:05:38.134220958 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+Span #4
+Trace ID       : 761491ed8212a761ced68f0e04080804
+Parent ID      : 
+ID             : e5fe9a3918593b83
+Name           : POST /api/riders/{id}/offers/{offerId}/accept
+Kind           : Server
+Start time     : 2026-12-23 05:05:38.595054364 +0000 UTC
+End time       : 2026-12-23 05:05:38.624942827 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/offers/{offerId}/accept)
+-> http.response.status_code: Int(200)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:05:41.842Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 1}
+2026-12-23T05:05:41.843Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : 28f6da365ac51e734c03f9376caee620
+Parent ID      : 
+ID             : 285c481bc61e5db3
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:40.624774414 +0000 UTC
+End time       : 2026-12-23 05:05:40.628170965 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:05:43.849Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 2}
+2026-12-23T05:05:43.849Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : 56d5879db333d177072e7b545d738e7e
+Parent ID      : 
+ID             : d50b118f84b66453
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:42.035650303 +0000 UTC
+End time       : 2026-12-23 05:05:42.038375729 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+Span #1
+Trace ID       : 934189204244ce2dfb3f49652450231c
+Parent ID      : 
+ID             : 84dfc1004f378fb1
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:43.450768541 +0000 UTC
+End time       : 2026-12-23 05:05:43.456076825 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:05:45.854Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 4}
+2026-12-23T05:05:45.854Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : f9056f51cf2fe6ccd8529f412a9bca97
+Parent ID      : 
+ID             : fc4e1fef3383644c
+Name           : GET /api/orders/{id}/track
+Kind           : Server
+Start time     : 2026-12-23 05:05:44.832622461 +0000 UTC
+End time       : 2026-12-23 05:05:44.838197448 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/orders/{id}/track)
+-> http.response.status_code: Int(404)
+Span #1
+Trace ID       : 44d6c16f4cccf028470d033a6487aaee
+Parent ID      : 
+ID             : fc82c617752fc46b
+Name           : POST /api/support/ask
+Kind           : Server
+Start time     : 2026-12-23 05:05:45.045780818 +0000 UTC
+End time       : 2026-12-23 05:05:45.055829047 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/support/ask)
+-> http.response.status_code: Int(200)
+Span #2
+Trace ID       : 414d177467ca88a45f3b6550a7586360
+Parent ID      : 
+ID             : e4cd41fa282e710f
+Name           : POST /api/orders/{id}/status
+Kind           : Server
+Start time     : 2026-12-23 05:05:45.374309162 +0000 UTC
+End time       : 2026-12-23 05:05:45.39237073 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/orders/{id}/status)
+-> http.response.status_code: Int(200)
+Span #3
+Trace ID       : 63e73058f917671ffcd52b63ee48bee7
+Parent ID      : 
+ID             : f2fa50f4df2df4c2
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:45.524215565 +0000 UTC
+End time       : 2026-12-23 05:05:45.525989738 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:05:47.859Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 1}
+2026-12-23T05:05:47.859Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : 677dc9f770b63dccf124dc6e2a52cf5f
+Parent ID      : 
+ID             : d95c2994388b6a92
+Name           : POST /api/riders/{id}/location
+Kind           : Server
+Start time     : 2026-12-23 05:05:46.908487499 +0000 UTC
+End time       : 2026-12-23 05:05:46.910338786 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/riders/{id}/location)
+-> http.response.status_code: Int(200)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:05:49.866Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 2}
+2026-12-23T05:05:49.867Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : 2c109b55555efa849960b21269e5256c
+Parent ID      : 
+ID             : 381875b5c37dfd90
+Name           : POST /api/support/ask
+Kind           : Server
+Start time     : 2026-12-23 05:05:48.297307918 +0000 UTC
+End time       : 2026-12-23 05:05:48.315001097 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/support/ask)
+-> http.response.status_code: Int(200)
+Span #1
+Trace ID       : f511b919a22e4d15a35736af3a523c58
+Parent ID      : 
+ID             : a0d61b54afc6ec98
+Name           : POST /api/support/ask
+Kind           : Server
+Start time     : 2026-12-23 05:05:49.3934259 +0000 UTC
+End time       : 2026-12-23 05:05:49.408311208 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/support/ask)
+-> http.response.status_code: Int(200)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:05:51.874Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 4}
+2026-12-23T05:05:51.875Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : 8e2beb599190452d0b7cf821d9b4a815
+Parent ID      : 
+ID             : 12fd4a85c4fa4457
+Name           : POST /api/support/ask
+Kind           : Server
+Start time     : 2026-12-23 05:05:49.861194505 +0000 UTC
+End time       : 2026-12-23 05:05:49.868938152 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/support/ask)
+-> http.response.status_code: Int(404)
+Span #1
+Trace ID       : b31a96d39f553d0010fbd819f6e6322d
+Parent ID      : 
+ID             : 58c9b1ad49cd3b31
+Name           : POST /api/orders/{id}/status
+Kind           : Server
+Start time     : 2026-12-23 05:05:50.055432005 +0000 UTC
+End time       : 2026-12-23 05:05:50.075979731 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/orders/{id}/status)
+-> http.response.status_code: Int(200)
+Span #2
+Trace ID       : 57f98cd5abc6660179ba738e651d7e7b
+Parent ID      : 
+ID             : 656fb8b84c300078
+Name           : GET /api/orders/{id}/track
+Kind           : Server
+Start time     : 2026-12-23 05:05:39.026947951 +0000 UTC
+End time       : 2026-12-23 05:05:50.139753643 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/orders/{id}/track)
+-> http.response.status_code: Int(200)
+Span #3
+Trace ID       : ca2f0aa61159ae296aae6d070ccb8786
+Parent ID      : 
+ID             : 4cf1e608dd9a1639
+Name           : POST /api/eval/actors
+Kind           : Server
+Start time     : 2026-12-23 05:05:51.5364627 +0000 UTC
+End time       : 2026-12-23 05:05:51.563830597 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/eval/actors)
+-> http.response.status_code: Int(201)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:05:53.879Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 60}
+2026-12-23T05:05:53.888Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : ab0a6a19daa60630f713ba5d338f69b8
+Parent ID      : 
+ID             : 2324e83b7858a4e6
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:52.875308273 +0000 UTC
+End time       : 2026-12-23 05:05:52.880293315 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+Span #1
+Trace ID       : 9049133d3600f2edd950f3cc20b494ea
+Parent ID      : 
+ID             : 01efb9102f507bf6
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:52.885847018 +0000 UTC
+End time       : 2026-12-23 05:05:52.889715956 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+Span #2
+Trace ID       : dc924a7b7d125a223f9ee2e7706f7ca7
+Parent ID      : 
+ID             : 76fca18512c49dda
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:52.874858219 +0000 UTC
+End time       : 2026-12-23 05:05:52.894408726 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+Span #3
+Trace ID       : d865bae950b68896ecce5e29303f85a6
+Parent ID      : 
+ID             : caf6c6b6cc5c4535
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:52.900370794 +0000 UTC
+End time       : 2026-12-23 05:05:52.90325833 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+Span #4
+Trace ID       : 2115ff8bfabcaa5808e408d958b8926a
+Parent ID      : 
+ID             : 013d377177941657
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:52.896637773 +0000 UTC
+End time       : 2026-12-23 05:05:52.906032382 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+Span #5
+Trace ID       : 6437087fc5c7f37cd4efa6eb9ebfa01c
+Parent ID      : 
+ID             : d15da56c68436687
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:52.90715433 +0000 UTC
+End time       : 2026-12-23 05:05:52.912615835 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+Span #6
+Trace ID       : eb7034c5cd832708e9b87ecf0586ba09
+Parent ID      : 
+ID             : 1b3f52576a1262f6
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:52.936591127 +0000 UTC
+End time       : 2026-12-23 05:05:52.93915914 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+Span #7
+Trace ID       : 570943f67dedfd7fbe562c81a2a32874
+Parent ID      : 
+ID             : 1088cda8aedc3dda
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:52.943023077 +0000 UTC
+End time       : 2026-12-23 05:05:52.949994156 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+Span #8
+Trace ID       : 0a440f771e1cc4c9159dd1ce5dd75161
+Parent ID      : 
+ID             : c38f07c12620a0de
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:52.959247544 +0000 UTC
+End time       : 2026-12-23 05:05:52.964233535 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+Span #9
+Trace ID       : 0831d53e889bd68b90f53adde46fd061
+Parent ID      : 
+ID             : ce7d0195a1d57f6c
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:52.956734258 +0000 UTC
+End time       : 2026-12-23 05:05:52.964520398 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+Span #10
+Trace ID       : d00f328fa4eddb7064b1695cbcc14014
+Parent ID      : 
+ID             : db59869b8ecc48d3
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:52.974305799 +0000 UTC
+End time       : 2026-12-23 05:05:52.976227313 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #11
+Trace ID       : b9ed7d7c9f78e8d515ca40712ce332d2
+Parent ID      : 
+ID             : 1cd6cb22d45f593e
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:52.976413428 +0000 UTC
+End time       : 2026-12-23 05:05:52.978136913 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #12
+Trace ID       : 0deba14cb7705e4764e70542672b1d26
+Parent ID      : 
+ID             : 73fc00a8b3b80d73
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:52.985718321 +0000 UTC
+End time       : 2026-12-23 05:05:52.989296923 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #13
+Trace ID       : 00a881903bb88061d07fa54028e4a141
+Parent ID      : 
+ID             : e608a477519134f1
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:52.992445486 +0000 UTC
+End time       : 2026-12-23 05:05:52.996757343 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #14
+Trace ID       : 209de5db55564d996e67443841ec4418
+Parent ID      : 
+ID             : eb75cd57593ca5fc
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.023881374 +0000 UTC
+End time       : 2026-12-23 05:05:53.027823546 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #15
+Trace ID       : f49d5849b87bcf1e0695ce80d8470c0a
+Parent ID      : 
+ID             : 3f42709e18483768
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.031550489 +0000 UTC
+End time       : 2026-12-23 05:05:53.037724332 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #16
+Trace ID       : de838281fe76213537816a1ac2ae0351
+Parent ID      : 
+ID             : f5001c3884038102
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.03582384 +0000 UTC
+End time       : 2026-12-23 05:05:53.040165021 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #17
+Trace ID       : 9cc71ea2c22e1aef60dc7dbc6e2f682e
+Parent ID      : 
+ID             : 28bfe1d217782528
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.048333917 +0000 UTC
+End time       : 2026-12-23 05:05:53.049984679 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #18
+Trace ID       : ce2b4b326330dca54aef759d454d7651
+Parent ID      : 
+ID             : ed7147de02b86cab
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.056336051 +0000 UTC
+End time       : 2026-12-23 05:05:53.062055793 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #19
+Trace ID       : e8d33fa11f02972a39d68b222b9756ce
+Parent ID      : 
+ID             : 3478ce8d8d99e5b2
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.067544089 +0000 UTC
+End time       : 2026-12-23 05:05:53.069052429 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #20
+Trace ID       : a166f8267e35f0cf9db5b41738ca7e86
+Parent ID      : 
+ID             : bcde3c1471226bd4
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.066606267 +0000 UTC
+End time       : 2026-12-23 05:05:53.069552861 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #21
+Trace ID       : 700e18100b4c864841144fffcf84fdd8
+Parent ID      : 
+ID             : 1aba33e9b78e8640
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.072839375 +0000 UTC
+End time       : 2026-12-23 05:05:53.074132705 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #22
+Trace ID       : 14e870913b97e4ae5b83728c6466927c
+Parent ID      : 
+ID             : 41b1ec557a42365e
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.075187536 +0000 UTC
+End time       : 2026-12-23 05:05:53.076087443 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #23
+Trace ID       : 14a33018759009ace517d0660085660a
+Parent ID      : 
+ID             : bf8ce33b6356153d
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.082009833 +0000 UTC
+End time       : 2026-12-23 05:05:53.084006084 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+Span #24
+Trace ID       : 12872490ab94fe3dfe1e15ae4157b79d
+Parent ID      : 
+ID             : bbfeab441b4aefbf
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.094478921 +0000 UTC
+End time       : 2026-12-23 05:05:53.096234709 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #25
+Trace ID       : 64984d13845fe7174d468c5237f911aa
+Parent ID      : 
+ID             : 859e48db663968fc
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.094478969 +0000 UTC
+End time       : 2026-12-23 05:05:53.096380153 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #26
+Trace ID       : 73e250bf46b9461cafdddb730a760bdc
+Parent ID      : 
+ID             : 721f045abe79f8a9
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.096053812 +0000 UTC
+End time       : 2026-12-23 05:05:53.097116491 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #27
+Trace ID       : c49125382d9a49758eb901ea24f1ab2d
+Parent ID      : 
+ID             : 52e03ed6aba19899
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.104245858 +0000 UTC
+End time       : 2026-12-23 05:05:53.105076391 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #28
+Trace ID       : c46eb1e1e5d5094fbdb6e88934e36c2e
+Parent ID      : 
+ID             : 6f83b70d86fd84a1
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.103753441 +0000 UTC
+End time       : 2026-12-23 05:05:53.106248332 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #29
+Trace ID       : 1c2418c159fd08e4b0e53ccc33312d26
+Parent ID      : 
+ID             : a42bbec3ffff926d
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.127063312 +0000 UTC
+End time       : 2026-12-23 05:05:53.130245862 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #30
+Trace ID       : d32315ab79c26919f5f1b47b3267de8f
+Parent ID      : 
+ID             : b73db4e26c001db7
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.13647291 +0000 UTC
+End time       : 2026-12-23 05:05:53.141021162 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #31
+Trace ID       : 538c031cf2f6d0a1f77171342eca4558
+Parent ID      : 
+ID             : c0a4137073d17d7a
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.141404384 +0000 UTC
+End time       : 2026-12-23 05:05:53.142691781 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #32
+Trace ID       : 26829313c9d743275cf170e012cf9d7f
+Parent ID      : 
+ID             : ff9c79da7a4f40e5
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.150531443 +0000 UTC
+End time       : 2026-12-23 05:05:53.151715348 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #33
+Trace ID       : 0b1cec5cb465a400364bb3d22d4f533b
+Parent ID      : 
+ID             : 1fffbebded1defc4
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.154314515 +0000 UTC
+End time       : 2026-12-23 05:05:53.156817851 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #34
+Trace ID       : 218d5a8e08578a92ddc88d05a8b10285
+Parent ID      : 
+ID             : ab16d3f31947ece9
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.1605855 +0000 UTC
+End time       : 2026-12-23 05:05:53.16172625 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #35
+Trace ID       : e96bdc201b17da3e865a1c8a4254a72d
+Parent ID      : 
+ID             : e9c9633a9ba08433
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.161196762 +0000 UTC
+End time       : 2026-12-23 05:05:53.162536561 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #36
+Trace ID       : 22622e067495ced9d21b7eed6f7d01ae
+Parent ID      : 
+ID             : b3d306cd99a467a3
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.163874869 +0000 UTC
+End time       : 2026-12-23 05:05:53.16505627 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #37
+Trace ID       : 51b82055011787bd0933018c7c88ffe3
+Parent ID      : 
+ID             : fbdee08f122388c7
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.206386692 +0000 UTC
+End time       : 2026-12-23 05:05:53.207949994 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #38
+Trace ID       : 00b0a3861aa47b38a74eb93e5ffd0e8a
+Parent ID      : 
+ID             : 30044f53a26c6451
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.218147027 +0000 UTC
+End time       : 2026-12-23 05:05:53.220011349 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #39
+Trace ID       : 3816f7e5cd7c464b3ac8cf5bef822fdd
+Parent ID      : 
+ID             : 62ef14198ead5ec0
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.225583827 +0000 UTC
+End time       : 2026-12-23 05:05:53.230726951 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #40
+Trace ID       : 5a2c1c6db4cbb2662c3b300a0c21282e
+Parent ID      : 
+ID             : 22097c016c0119a6
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.227210076 +0000 UTC
+End time       : 2026-12-23 05:05:53.235557174 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #41
+Trace ID       : c27df84216fbe6002c1d38a9206bb9eb
+Parent ID      : 
+ID             : 95315f4505f4ecd6
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.23021672 +0000 UTC
+End time       : 2026-12-23 05:05:53.238267687 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #42
+Trace ID       : 0acf42c8e987a46db6e33647475ca813
+Parent ID      : 
+ID             : d29e3c3a16a17eb8
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.239699128 +0000 UTC
+End time       : 2026-12-23 05:05:53.243390567 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #43
+Trace ID       : 245d9e652bac9fe3329f9e06f4d3e361
+Parent ID      : 
+ID             : 845ba509637361aa
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.249727711 +0000 UTC
+End time       : 2026-12-23 05:05:53.256561642 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #44
+Trace ID       : 74cccd9656f4ea1a44728a9ac8f506fa
+Parent ID      : 
+ID             : 6a53ffb06fe8b439
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.227740167 +0000 UTC
+End time       : 2026-12-23 05:05:53.267539279 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #45
+Trace ID       : be0f2627de546779fd423abc7b126907
+Parent ID      : 
+ID             : 437649c2abb509e0
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.266181573 +0000 UTC
+End time       : 2026-12-23 05:05:53.269926557 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #46
+Trace ID       : 74c1e132491c00becb73f7b317ef9179
+Parent ID      : 
+ID             : 7dbc9c5af6f0cb73
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.282857183 +0000 UTC
+End time       : 2026-12-23 05:05:53.284694478 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #47
+Trace ID       : 97338396ca5a6703a673995202d86237
+Parent ID      : 
+ID             : b491b8c3ad7cd44d
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.27745431 +0000 UTC
+End time       : 2026-12-23 05:05:53.291806287 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(200)
+Span #48
+Trace ID       : a7f9149545915823336c36a352f1e17a
+Parent ID      : 
+ID             : 98a7c7921d4b0c5c
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.289938018 +0000 UTC
+End time       : 2026-12-23 05:05:53.294289597 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #49
+Trace ID       : 93c3bdeedfcab7e1435925e85e7c43c2
+Parent ID      : 
+ID             : 40d6514e2032bcd1
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.342053902 +0000 UTC
+End time       : 2026-12-23 05:05:53.344382134 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #50
+Trace ID       : 79518b2d5a0ad5d83e24e3dae0679789
+Parent ID      : 
+ID             : 2cbe05f0b7447a8e
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.344784234 +0000 UTC
+End time       : 2026-12-23 05:05:53.346442049 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #51
+Trace ID       : 4ce21eb53d070988a4ccaf03df9ad09b
+Parent ID      : 
+ID             : 0a2941cca6bb080d
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.345071749 +0000 UTC
+End time       : 2026-12-23 05:05:53.347983226 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #52
+Trace ID       : dd5034ab8702243f86b2d283ecce6735
+Parent ID      : 
+ID             : 94b9e58a55ce273c
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.349860703 +0000 UTC
+End time       : 2026-12-23 05:05:53.352494234 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #53
+Trace ID       : 0f11e55841ed4d19bf3078f079589d71
+Parent ID      : 
+ID             : d75ff34c36e6f9e8
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.349339289 +0000 UTC
+End time       : 2026-12-23 05:05:53.355331226 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #54
+Trace ID       : db0a76f444059924d19b40436c44ee48
+Parent ID      : 
+ID             : 30b8420564d50f78
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.360153419 +0000 UTC
+End time       : 2026-12-23 05:05:53.362406019 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #55
+Trace ID       : 3b94fa14f56d2642996947f1804ae839
+Parent ID      : 
+ID             : 5a2b20cf4e8e773b
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.377458273 +0000 UTC
+End time       : 2026-12-23 05:05:53.388805841 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #56
+Trace ID       : 02fdc88d0904c292159dc0044312ec4f
+Parent ID      : 
+ID             : f971841e65ab29b2
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.384454465 +0000 UTC
+End time       : 2026-12-23 05:05:53.394372862 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #57
+Trace ID       : c00f8210e99272f7c4a0ae18a9be5cce
+Parent ID      : 
+ID             : 1d581dce25739f09
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.383956558 +0000 UTC
+End time       : 2026-12-23 05:05:53.394897072 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #58
+Trace ID       : 8066903eda45304167ac3570c3f0d75f
+Parent ID      : 
+ID             : 918bcf5c565cbac1
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.389454119 +0000 UTC
+End time       : 2026-12-23 05:05:53.397641021 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+Span #59
+Trace ID       : 997ffcf140807fdc1c8bb992d567f0e1
+Parent ID      : 
+ID             : 5bf112de4c808ff3
+Name           : GET /api/riders/{id}/offers
+Kind           : Server
+Start time     : 2026-12-23 05:05:53.395049592 +0000 UTC
+End time       : 2026-12-23 05:05:53.401175998 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/riders/{id}/offers)
+-> http.response.status_code: Int(429)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-23T05:06:11.946Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 2}
+2026-12-23T05:06:11.947Z	info	ResourceSpans #0
+Resource SchemaURL: 
+Resource attributes:
+-> service.name: Str(tomato-api)
+ScopeSpans #0
+ScopeSpans SchemaURL: 
+InstrumentationScope tomatolive/http 
+Span #0
+Trace ID       : 066d685924dffdb67eb77c0415e2e22b
+Parent ID      : 
+ID             : a854137a21f9339c
+Name           : POST /api/auth/login
+Kind           : Server
+Start time     : 2026-12-23 05:06:09.708333844 +0000 UTC
+End time       : 2026-12-23 05:06:10.204109309 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(POST)
+-> http.route: Str(POST /api/auth/login)
+-> http.response.status_code: Int(200)
+Span #1
+Trace ID       : 0ea80d68f0dc28d3b26b810dade3b001
+Parent ID      : 
+ID             : 13a2cd86e5523631
+Name           : GET /api/admin/surge
+Kind           : Server
+Start time     : 2026-12-23 05:06:10.316994347 +0000 UTC
+End time       : 2026-12-23 05:06:10.323691737 +0000 UTC
+Status code    : Unset
+Status message : 
+Attributes:
+-> http.request.method: Str(GET)
+-> http.route: Str(GET /api/admin/surge)
+-> http.response.status_code: Int(200)
+{"kind": "exporter", "data_type": "traces", "name": "debug"}
