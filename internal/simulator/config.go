@@ -34,7 +34,9 @@ type Config struct {
 	// DrainTimeout > 0 keeps the run going after order arrival until every
 	// created order is delivered (as observed by the simulator) or the timeout
 	// passes. 0 keeps the legacy fixed window (delivery duration + 2 s).
-	DrainTimeout time.Duration `json:"drain_timeout"`
+	DrainTimeout     time.Duration `json:"drain_timeout"`
+	TransientRetries int           `json:"transient_retries"`
+	RetryBackoff     time.Duration `json:"retry_backoff"`
 }
 
 func DefaultConfig() Config {
@@ -42,7 +44,8 @@ func DefaultConfig() Config {
 		Orders: 200, Capacity: 2, Duration: 120 * time.Second, LocationInterval: 5 * time.Second,
 		AcceptRate: .75, DeclineRate: .10, TimeoutRate: .10, OfflineRate: .05,
 		DeliveryDuration: 30 * time.Second, Burst: 1, GeoClusters: 1,
-		WebhookSecret: "whsec_aiopen_r2_test", HTTPTimeout: 10 * time.Second}
+		WebhookSecret: "whsec_aiopen_r2_test", HTTPTimeout: 10 * time.Second,
+		TransientRetries: 5, RetryBackoff: 250 * time.Millisecond}
 }
 
 func (c Config) Validate() error {
@@ -78,6 +81,9 @@ func (c Config) Validate() error {
 	if c.DuplicateRetries < 0 {
 		return errors.New("duplicate-retries cannot be negative")
 	}
+	if c.TransientRetries < 0 || c.RetryBackoff < 0 {
+		return errors.New("transient retries and retry backoff cannot be negative")
+	}
 	return nil
 }
 
@@ -105,4 +111,6 @@ func AddFlags(fs *flag.FlagSet, c *Config) {
 	fs.StringVar(&c.WebhookSecret, "webhook-secret", c.WebhookSecret, "payment signing secret")
 	fs.DurationVar(&c.HTTPTimeout, "http-timeout", c.HTTPTimeout, "per-request timeout")
 	fs.DurationVar(&c.DrainTimeout, "drain-timeout", c.DrainTimeout, "after arrival, wait up to this long for every created order to be delivered (0 = legacy fixed window)")
+	fs.IntVar(&c.TransientRetries, "transient-retries", c.TransientRetries, "bounded retries for transient delivery/status failures")
+	fs.DurationVar(&c.RetryBackoff, "retry-backoff", c.RetryBackoff, "initial delay between transient retries")
 }

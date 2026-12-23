@@ -1,0 +1,40 @@
+02:34:43 first order observed; schedule starts
+02:35:13 worker graceful restart
+ Container tomato-p3-batch07-chaos-worker-1 Restarting 
+ Container tomato-p3-batch07-chaos-worker-1 Started 
+02:35:33 redis FLUSHALL (presence, sessions cache, GEO lost)
+OK
+02:35:53 redis stop (outage begins)
+ Container tomato-p3-batch07-chaos-redis-1 Stopping 
+ Container tomato-p3-batch07-chaos-redis-1 Stopped 
+02:36:08 redis start (outage ends)
+ Container tomato-p3-batch07-chaos-redis-1 Starting 
+ Container tomato-p3-batch07-chaos-redis-1 Started 
+02:36:23 worker SIGKILL (crash mid-lease)
+ Container tomato-p3-batch07-chaos-worker-1 Killing 
+ Container tomato-p3-batch07-chaos-worker-1 Killed 
+02:36:27 worker start after crash
+ Container tomato-p3-batch07-chaos-postgres-1 Waiting 
+ Container tomato-p3-batch07-chaos-postgres-1 Healthy 
+ Container tomato-p3-batch07-chaos-migrate-1 Starting 
+ Container tomato-p3-batch07-chaos-migrate-1 Started 
+ Container tomato-p3-batch07-chaos-migrate-1 Waiting 
+ Container tomato-p3-batch07-chaos-migrate-1 Exited 
+ Container tomato-p3-batch07-chaos-worker-1 Starting 
+ Container tomato-p3-batch07-chaos-worker-1 Started 
+02:36:43 api restart (streams/connections dropped)
+ Container tomato-p3-batch07-chaos-api-1 Restarting 
+ Container tomato-p3-batch07-chaos-api-1 Started 
+02:37:03 worker SIGKILL again
+ Container tomato-p3-batch07-chaos-worker-1 Killing 
+ Container tomato-p3-batch07-chaos-worker-1 Killed 
+02:37:05 worker start
+ Container tomato-p3-batch07-chaos-postgres-1 Waiting 
+ Container tomato-p3-batch07-chaos-postgres-1 Healthy 
+ Container tomato-p3-batch07-chaos-migrate-1 Starting 
+ Container tomato-p3-batch07-chaos-migrate-1 Started 
+ Container tomato-p3-batch07-chaos-migrate-1 Waiting 
+ Container tomato-p3-batch07-chaos-migrate-1 Exited 
+ Container tomato-p3-batch07-chaos-worker-1 Starting 
+ Container tomato-p3-batch07-chaos-worker-1 Started 
+02:37:10 chaos schedule complete

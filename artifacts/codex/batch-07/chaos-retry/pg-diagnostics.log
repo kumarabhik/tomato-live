@@ -1,0 +1,155 @@
+postgres-1  | 2026-12-23 02:42:03.466 UTC [51] LOG:  checkpoint starting: shutdown immediate
+postgres-1  | 2026-12-23 02:42:03.813 UTC [51] LOG:  checkpoint complete: wrote 924 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.052 s, sync=0.250 s, total=0.352 s; sync files=301, longest=0.011 s, average=0.001 s; distance=4250 kB, estimate=4250 kB; lsn=0/1911658, redo lsn=0/1911658
+postgres-1  | 2026-12-23 02:42:16.827 UTC [1] LOG:  parameter "log_lock_waits" changed to "on"
+postgres-1  | 2026-12-23 02:42:34.300 UTC [198] LOG:  process 198 still waiting for ShareLock on transaction 1222 after 1021.162 ms
+postgres-1  | 2026-12-23 02:42:34.300 UTC [198] DETAIL:  Process holding the lock: 203. Wait queue: 198.
+postgres-1  | 2026-12-23 02:42:34.300 UTC [198] CONTEXT:  while locking tuple (1,16) in relation "riders"
+postgres-1  | 2026-12-23 02:42:34.300 UTC [198] STATEMENT:  
+postgres-1  | 			SELECT a.enabled AND r.service_enabled AND (c.id IS NULL OR c.status = 'READY'), a.cohort_id
+postgres-1  | 			FROM riders r JOIN actors a ON a.id = r.actor_id LEFT JOIN eval_cohorts c ON c.id = a.cohort_id
+postgres-1  | 			WHERE r.actor_id = $1 FOR UPDATE OF r
+postgres-1  | 2026-12-23 02:42:34.968 UTC [205] LOG:  duration: 637.715 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 			SELECT a.enabled AND r.service_enabled AND (c.id IS NULL OR c.status = 'READY'), a.cohort_id
+postgres-1  | 			FROM riders r JOIN actors a ON a.id = r.actor_id LEFT JOIN eval_cohorts c ON c.id = a.cohort_id
+postgres-1  | 			WHERE r.actor_id = $1 FOR UPDATE OF r
+postgres-1  | 2026-12-23 02:42:35.716 UTC [207] LOG:  duration: 524.286 ms  execute stmtcache_ac18f2f418ca5241b86f768b1424cd90d6e40bfaa3d1496e: 
+postgres-1  | 			UPDATE orders SET event_seq = event_seq + 1, version = version + CASE WHEN $2 THEN 1 ELSE 0 END
+postgres-1  | 			WHERE id=$1 RETURNING event_seq, version
+postgres-1  | 2026-12-23 02:42:36.054 UTC [298] LOG:  duration: 975.520 ms  statement: SELECT to_char(clock_timestamp(),'HH24:MI:SS'), (SELECT count(*) FROM dispatch_jobs WHERE state IN ('QUEUED','RUNNING') AND run_at<=clock_timestamp()), (SELECT coalesce(extract(epoch FROM clock_timestamp()-min(run_at)),0)::int FROM dispatch_jobs WHERE state='QUEUED' AND run_at<=clock_timestamp()), (SELECT count(*) FROM orders d WHERE d.status='READY' AND NOT EXISTS (SELECT 1 FROM slot_claims c WHERE c.order_id=d.id AND c.state IN ('RESERVED','ASSIGNED'))), (SELECT count(*) FROM outbox_events WHERE published_at IS NULL)
+postgres-1  | 2026-12-23 02:42:36.118 UTC [195] LOG:  duration: 656.406 ms  statement: commit
+postgres-1  | 2026-12-23 02:42:36.126 UTC [203] LOG:  duration: 665.986 ms  statement: commit
+postgres-1  | 2026-12-23 02:42:36.134 UTC [198] CONTEXT:  while locking tuple (1,16) in relation "riders"
+postgres-1  | 2026-12-23 02:42:36.134 UTC [198] STATEMENT:  
+postgres-1  | 			SELECT a.enabled AND r.service_enabled AND (c.id IS NULL OR c.status = 'READY'), a.cohort_id
+postgres-1  | 			FROM riders r JOIN actors a ON a.id = r.actor_id LEFT JOIN eval_cohorts c ON c.id = a.cohort_id
+postgres-1  | 			WHERE r.actor_id = $1 FOR UPDATE OF r
+postgres-1  | 2026-12-23 02:42:36.141 UTC [198] LOG:  duration: 2862.662 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 			SELECT a.enabled AND r.service_enabled AND (c.id IS NULL OR c.status = 'READY'), a.cohort_id
+postgres-1  | 			FROM riders r JOIN actors a ON a.id = r.actor_id LEFT JOIN eval_cohorts c ON c.id = a.cohort_id
+postgres-1  | 			WHERE r.actor_id = $1 FOR UPDATE OF r
+postgres-1  | 2026-12-23 02:42:36.245 UTC [213] LOG:  duration: 716.701 ms  statement: commit
+postgres-1  | 2026-12-23 02:42:37.097 UTC [94] LOG:  duration: 530.641 ms  execute stmtcache_dea9bf2e9bcc532a761be667379034f540e57217e47ce594: 
+postgres-1  | 				INSERT INTO slot_claims (id, order_id, rider_id, slot_no, offer_id, state, reserved_at)
+postgres-1  | 				VALUES ($1, $2, $3, $4, $5, 'RESERVED', $6)
+postgres-1  | 2026-12-23 02:42:38.201 UTC [210] LOG:  duration: 557.979 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 			SELECT a.enabled AND r.service_enabled AND (c.id IS NULL OR c.status = 'READY'), a.cohort_id
+postgres-1  | 			FROM riders r JOIN actors a ON a.id = r.actor_id LEFT JOIN eval_cohorts c ON c.id = a.cohort_id
+postgres-1  | 			WHERE r.actor_id = $1 FOR UPDATE OF r
+postgres-1  | 2026-12-23 02:42:58.379 UTC [199] LOG:  duration: 661.091 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 			SELECT a.enabled AND r.service_enabled AND (c.id IS NULL OR c.status = 'READY'), a.cohort_id
+postgres-1  | 			FROM riders r JOIN actors a ON a.id = r.actor_id LEFT JOIN eval_cohorts c ON c.id = a.cohort_id
+postgres-1  | 			WHERE r.actor_id = $1 FOR UPDATE OF r
+postgres-1  | 2026-12-23 02:42:59.506 UTC [469] LOG:  duration: 508.421 ms  bind stmtcache_329a4b2ccfdd0099ca9c136bdee9fbc71913cf05bb9f6a30: 
+postgres-1  | 			SELECT o.status, o.payment_status, o.dispatch_generation, o.pickup_lat, o.pickup_lng, ra.cohort_id,
+postgres-1  | 			       ra.cohort_id IS NOT NULL AND EXISTS (SELECT 1 FROM actors x WHERE x.cohort_id = ra.cohort_id AND x.role = 'rider'),
+postgres-1  | 			       EXISTS (SELECT 1 FROM slot_claims c WHERE c.order_id = o.id AND c.state IN ('RESERVED','ASSIGNED')),
+postgres-1  | 			       o.ready_at
+postgres-1  | 			FROM orders o JOIN actors ra ON ra.id = o.restaurant_id
+postgres-1  | 			WHERE o.id = $1
+postgres-1  | 2026-12-23 02:43:00.476 UTC [486] LOG:  duration: 513.398 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 			SELECT a.enabled AND r.service_enabled AND (c.id IS NULL OR c.status = 'READY'), a.cohort_id
+postgres-1  | 			FROM riders r JOIN actors a ON a.id = r.actor_id LEFT JOIN eval_cohorts c ON c.id = a.cohort_id
+postgres-1  | 			WHERE r.actor_id = $1 FOR UPDATE OF r
+postgres-1  | 2026-12-23 02:43:01.923 UTC [464] ERROR:  canceling statement due to lock timeout
+postgres-1  | 2026-12-23 02:43:01.923 UTC [464] STATEMENT:  
+postgres-1  | 			SELECT a.enabled AND r.service_enabled AND (c.id IS NULL OR c.status = 'READY'), a.cohort_id
+postgres-1  | 			FROM riders r JOIN actors a ON a.id = r.actor_id LEFT JOIN eval_cohorts c ON c.id = a.cohort_id
+postgres-1  | 			WHERE r.actor_id = $1 FOR UPDATE OF r
+postgres-1  | 2026-12-23 02:43:01.926 UTC [475] LOG:  duration: 521.295 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 			SELECT a.enabled AND r.service_enabled AND (c.id IS NULL OR c.status = 'READY'), a.cohort_id
+postgres-1  | 			FROM riders r JOIN actors a ON a.id = r.actor_id LEFT JOIN eval_cohorts c ON c.id = a.cohort_id
+postgres-1  | 			WHERE r.actor_id = $1 FOR UPDATE OF r
+postgres-1  | 2026-12-23 02:43:02.022 UTC [453] LOG:  duration: 582.660 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 			SELECT a.enabled AND r.service_enabled AND (c.id IS NULL OR c.status = 'READY'), a.cohort_id
+postgres-1  | 			FROM riders r JOIN actors a ON a.id = r.actor_id LEFT JOIN eval_cohorts c ON c.id = a.cohort_id
+postgres-1  | 			WHERE r.actor_id = $1 FOR UPDATE OF r
+postgres-1  | 2026-12-23 02:44:02.364 UTC [85] LOG:  duration: 503.938 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 			SELECT a.enabled AND r.service_enabled AND (c.id IS NULL OR c.status = 'READY'), a.cohort_id
+postgres-1  | 			FROM riders r JOIN actors a ON a.id = r.actor_id LEFT JOIN eval_cohorts c ON c.id = a.cohort_id
+postgres-1  | 			WHERE r.actor_id = $1 FOR UPDATE OF r
+postgres-1  | 2026-12-23 02:44:03.295 UTC [210] LOG:  duration: 606.970 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 			SELECT a.enabled AND r.service_enabled AND (c.id IS NULL OR c.status = 'READY'), a.cohort_id
+postgres-1  | 			FROM riders r JOIN actors a ON a.id = r.actor_id LEFT JOIN eval_cohorts c ON c.id = a.cohort_id
+postgres-1  | 			WHERE r.actor_id = $1 FOR UPDATE OF r
+postgres-1  | 2026-12-23 02:44:03.662 UTC [211] LOG:  duration: 697.838 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 			SELECT a.enabled AND r.service_enabled AND (c.id IS NULL OR c.status = 'READY'), a.cohort_id
+postgres-1  | 			FROM riders r JOIN actors a ON a.id = r.actor_id LEFT JOIN eval_cohorts c ON c.id = a.cohort_id
+postgres-1  | 			WHERE r.actor_id = $1 FOR UPDATE OF r
+postgres-1  | 2026-12-23 02:44:03.890 UTC [207] LOG:  process 207 still waiting for ShareLock on transaction 9465 after 1073.689 ms
+postgres-1  | 2026-12-23 02:44:03.890 UTC [207] DETAIL:  Process holding the lock: 196. Wait queue: 207.
+postgres-1  | 2026-12-23 02:44:03.890 UTC [207] CONTEXT:  while locking tuple (1,76) in relation "riders"
+postgres-1  | 2026-12-23 02:44:03.890 UTC [207] STATEMENT:  
+postgres-1  | 			SELECT a.enabled AND r.service_enabled AND (c.id IS NULL OR c.status = 'READY'), a.cohort_id
+postgres-1  | 			FROM riders r JOIN actors a ON a.id = r.actor_id LEFT JOIN eval_cohorts c ON c.id = a.cohort_id
+postgres-1  | 			WHERE r.actor_id = $1 FOR UPDATE OF r
+postgres-1  | 2026-12-23 02:44:03.906 UTC [197] LOG:  duration: 531.740 ms  statement: commit
+postgres-1  | 2026-12-23 02:44:03.907 UTC [207] CONTEXT:  while locking tuple (1,76) in relation "riders"
+postgres-1  | 2026-12-23 02:44:03.907 UTC [207] STATEMENT:  
+postgres-1  | 			SELECT a.enabled AND r.service_enabled AND (c.id IS NULL OR c.status = 'READY'), a.cohort_id
+postgres-1  | 			FROM riders r JOIN actors a ON a.id = r.actor_id LEFT JOIN eval_cohorts c ON c.id = a.cohort_id
+postgres-1  | 			WHERE r.actor_id = $1 FOR UPDATE OF r
+postgres-1  | 2026-12-23 02:44:03.907 UTC [207] LOG:  duration: 1091.403 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 			SELECT a.enabled AND r.service_enabled AND (c.id IS NULL OR c.status = 'READY'), a.cohort_id
+postgres-1  | 			FROM riders r JOIN actors a ON a.id = r.actor_id LEFT JOIN eval_cohorts c ON c.id = a.cohort_id
+postgres-1  | 			WHERE r.actor_id = $1 FOR UPDATE OF r
+postgres-1  | 2026-12-23 02:44:03.916 UTC [206] LOG:  process 206 still waiting for ShareLock on transaction 9480 after 1000.181 ms
+postgres-1  | 2026-12-23 02:44:03.916 UTC [206] DETAIL:  Process holding the lock: 213. Wait queue: 206.
+postgres-1  | 2026-12-23 02:44:03.916 UTC [206] CONTEXT:  while locking tuple (0,2) in relation "riders"
+postgres-1  | 2026-12-23 02:44:03.916 UTC [206] STATEMENT:  
+postgres-1  | 			SELECT a.enabled AND r.service_enabled AND (c.id IS NULL OR c.status = 'READY'), a.cohort_id
+postgres-1  | 			FROM riders r JOIN actors a ON a.id = r.actor_id LEFT JOIN eval_cohorts c ON c.id = a.cohort_id
+postgres-1  | 			WHERE r.actor_id = $1 FOR UPDATE OF r
+postgres-1  | 2026-12-23 02:44:04.014 UTC [206] CONTEXT:  while locking tuple (0,2) in relation "riders"
+postgres-1  | 2026-12-23 02:44:04.014 UTC [206] STATEMENT:  
+postgres-1  | 			SELECT a.enabled AND r.service_enabled AND (c.id IS NULL OR c.status = 'READY'), a.cohort_id
+postgres-1  | 			FROM riders r JOIN actors a ON a.id = r.actor_id LEFT JOIN eval_cohorts c ON c.id = a.cohort_id
+postgres-1  | 			WHERE r.actor_id = $1 FOR UPDATE OF r
+postgres-1  | 2026-12-23 02:44:04.015 UTC [206] LOG:  duration: 1099.402 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 			SELECT a.enabled AND r.service_enabled AND (c.id IS NULL OR c.status = 'READY'), a.cohort_id
+postgres-1  | 			FROM riders r JOIN actors a ON a.id = r.actor_id LEFT JOIN eval_cohorts c ON c.id = a.cohort_id
+postgres-1  | 			WHERE r.actor_id = $1 FOR UPDATE OF r
+postgres-1  | 2026-12-23 02:44:04.065 UTC [203] LOG:  duration: 977.126 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 			SELECT a.enabled AND r.service_enabled AND (c.id IS NULL OR c.status = 'READY'), a.cohort_id
+postgres-1  | 			FROM riders r JOIN actors a ON a.id = r.actor_id LEFT JOIN eval_cohorts c ON c.id = a.cohort_id
+postgres-1  | 			WHERE r.actor_id = $1 FOR UPDATE OF r
+postgres-1  | 2026-12-23 02:44:04.845 UTC [214] LOG:  duration: 539.696 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 			SELECT a.enabled AND r.service_enabled AND (c.id IS NULL OR c.status = 'READY'), a.cohort_id
+postgres-1  | 			FROM riders r JOIN actors a ON a.id = r.actor_id LEFT JOIN eval_cohorts c ON c.id = a.cohort_id
+postgres-1  | 			WHERE r.actor_id = $1 FOR UPDATE OF r
+postgres-1  | 2026-12-23 02:44:13.373 UTC [1012] ERROR:  canceling statement due to lock timeout
+postgres-1  | 2026-12-23 02:44:13.373 UTC [1012] STATEMENT:  
+postgres-1  | 			SELECT a.enabled AND r.service_enabled AND (c.id IS NULL OR c.status = 'READY'), a.cohort_id
+postgres-1  | 			FROM riders r JOIN actors a ON a.id = r.actor_id LEFT JOIN eval_cohorts c ON c.id = a.cohort_id
+postgres-1  | 			WHERE r.actor_id = $1 FOR UPDATE OF r
+postgres-1  | 2026-12-23 02:44:13.407 UTC [1011] ERROR:  canceling statement due to lock timeout
+postgres-1  | 2026-12-23 02:44:13.407 UTC [1011] STATEMENT:  
+postgres-1  | 			SELECT a.enabled AND r.service_enabled AND (c.id IS NULL OR c.status = 'READY'), a.cohort_id
+postgres-1  | 			FROM riders r JOIN actors a ON a.id = r.actor_id LEFT JOIN eval_cohorts c ON c.id = a.cohort_id
+postgres-1  | 			WHERE r.actor_id = $1 FOR UPDATE OF r
+postgres-1  | 2026-12-23 02:44:13.444 UTC [1010] LOG:  duration: 615.316 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 			SELECT a.enabled AND r.service_enabled AND (c.id IS NULL OR c.status = 'READY'), a.cohort_id
+postgres-1  | 			FROM riders r JOIN actors a ON a.id = r.actor_id LEFT JOIN eval_cohorts c ON c.id = a.cohort_id
+postgres-1  | 			WHERE r.actor_id = $1 FOR UPDATE OF r
+postgres-1  | 2026-12-23 02:44:14.418 UTC [1008] ERROR:  canceling statement due to lock timeout
+postgres-1  | 2026-12-23 02:44:14.418 UTC [1008] CONTEXT:  while locking tuple (1,52) in relation "riders"
+postgres-1  | 2026-12-23 02:44:14.418 UTC [1008] STATEMENT:  
+postgres-1  | 			SELECT a.enabled AND r.service_enabled AND (c.id IS NULL OR c.status = 'READY'), a.cohort_id
+postgres-1  | 			FROM riders r JOIN actors a ON a.id = r.actor_id LEFT JOIN eval_cohorts c ON c.id = a.cohort_id
+postgres-1  | 			WHERE r.actor_id = $1 FOR UPDATE OF r
+postgres-1  | 2026-12-23 02:44:14.681 UTC [1011] ERROR:  canceling statement due to lock timeout
+postgres-1  | 2026-12-23 02:44:14.681 UTC [1011] STATEMENT:  
+postgres-1  | 			SELECT a.enabled AND r.service_enabled AND (c.id IS NULL OR c.status = 'READY'), a.cohort_id
+postgres-1  | 			FROM riders r JOIN actors a ON a.id = r.actor_id LEFT JOIN eval_cohorts c ON c.id = a.cohort_id
+postgres-1  | 			WHERE r.actor_id = $1 FOR UPDATE OF r
+postgres-1  | 2026-12-23 02:44:14.777 UTC [1012] LOG:  duration: 799.829 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 			SELECT a.enabled AND r.service_enabled AND (c.id IS NULL OR c.status = 'READY'), a.cohort_id
+postgres-1  | 			FROM riders r JOIN actors a ON a.id = r.actor_id LEFT JOIN eval_cohorts c ON c.id = a.cohort_id
+postgres-1  | 			WHERE r.actor_id = $1 FOR UPDATE OF r
+postgres-1  | 2026-12-23 02:44:49.803 UTC [1330] LOG:  duration: 515.715 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 			SELECT a.enabled AND r.service_enabled AND (c.id IS NULL OR c.status = 'READY'), a.cohort_id
+postgres-1  | 			FROM riders r JOIN actors a ON a.id = r.actor_id LEFT JOIN eval_cohorts c ON c.id = a.cohort_id
+postgres-1  | 			WHERE r.actor_id = $1 FOR UPDATE OF r
+postgres-1  | 2026-12-23 02:44:52.435 UTC [1333] LOG:  duration: 879.615 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 			SELECT a.enabled AND r.service_enabled AND (c.id IS NULL OR c.status = 'READY'), a.cohort_id
+postgres-1  | 			FROM riders r JOIN actors a ON a.id = r.actor_id LEFT JOIN eval_cohorts c ON c.id = a.cohort_id
+postgres-1  | 			WHERE r.actor_id = $1 FOR UPDATE OF r

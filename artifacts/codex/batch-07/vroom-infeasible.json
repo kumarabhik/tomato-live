@@ -1,0 +1,1 @@
+{"vehicles":[{"id":1,"profile":"car","start_index":0,"end_index":0,"capacity":[1]}],"shipments":[{"id":201,"amount":[2],"pickup":{"id":201,"location_index":1},"delivery":{"id":201,"location_index":2}}],"matrices":{"car":{"durations":[[0,1,2],[1,0,1],[2,1,0]],"distances":[[0,1,2],[1,0,1],[2,1,0]]}}}

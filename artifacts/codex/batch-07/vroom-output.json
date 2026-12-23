@@ -1,0 +1,164 @@
+{
+    "code":  0,
+    "summary":  {
+                    "cost":  56,
+                    "routes":  1,
+                    "unassigned":  0,
+                    "delivery":  [
+                                     2
+                                 ],
+                    "amount":  [
+                                   2
+                               ],
+                    "pickup":  [
+                                   2
+                               ],
+                    "setup":  0,
+                    "service":  24,
+                    "duration":  56,
+                    "waiting_time":  0,
+                    "priority":  0,
+                    "distance":  560,
+                    "violations":  [
+
+                                   ],
+                    "computing_times":  {
+                                            "loading":  3,
+                                            "solving":  10,
+                                            "routing":  0
+                                        }
+                },
+    "unassigned":  [
+
+                   ],
+    "routes":  [
+                   {
+                       "vehicle":  1,
+                       "cost":  56,
+                       "delivery":  [
+                                        2
+                                    ],
+                       "amount":  [
+                                      2
+                                  ],
+                       "pickup":  [
+                                      2
+                                  ],
+                       "setup":  0,
+                       "service":  24,
+                       "duration":  56,
+                       "waiting_time":  0,
+                       "priority":  0,
+                       "distance":  560,
+                       "steps":  [
+                                     {
+                                         "type":  "start",
+                                         "location_index":  0,
+                                         "setup":  0,
+                                         "service":  0,
+                                         "waiting_time":  0,
+                                         "load":  [
+                                                      0
+                                                  ],
+                                         "arrival":  0,
+                                         "duration":  0,
+                                         "violations":  [
+
+                                                        ],
+                                         "distance":  0
+                                     },
+                                     {
+                                         "type":  "pickup",
+                                         "location_index":  1,
+                                         "id":  101,
+                                         "setup":  0,
+                                         "service":  5,
+                                         "waiting_time":  0,
+                                         "job":  101,
+                                         "load":  [
+                                                      1
+                                                  ],
+                                         "arrival":  10,
+                                         "duration":  10,
+                                         "violations":  [
+
+                                                        ],
+                                         "distance":  100
+                                     },
+                                     {
+                                         "type":  "pickup",
+                                         "location_index":  3,
+                                         "id":  102,
+                                         "setup":  0,
+                                         "service":  5,
+                                         "waiting_time":  0,
+                                         "job":  102,
+                                         "load":  [
+                                                      2
+                                                  ],
+                                         "arrival":  23,
+                                         "duration":  18,
+                                         "violations":  [
+
+                                                        ],
+                                         "distance":  180
+                                     },
+                                     {
+                                         "type":  "delivery",
+                                         "location_index":  4,
+                                         "id":  102,
+                                         "setup":  0,
+                                         "service":  7,
+                                         "waiting_time":  0,
+                                         "job":  102,
+                                         "load":  [
+                                                      1
+                                                  ],
+                                         "arrival":  38,
+                                         "duration":  28,
+                                         "violations":  [
+
+                                                        ],
+                                         "distance":  280
+                                     },
+                                     {
+                                         "type":  "delivery",
+                                         "location_index":  2,
+                                         "id":  101,
+                                         "setup":  0,
+                                         "service":  7,
+                                         "waiting_time":  0,
+                                         "job":  101,
+                                         "load":  [
+                                                      0
+                                                  ],
+                                         "arrival":  53,
+                                         "duration":  36,
+                                         "violations":  [
+
+                                                        ],
+                                         "distance":  360
+                                     },
+                                     {
+                                         "type":  "end",
+                                         "location_index":  0,
+                                         "setup":  0,
+                                         "service":  0,
+                                         "waiting_time":  0,
+                                         "load":  [
+                                                      0
+                                                  ],
+                                         "arrival":  80,
+                                         "duration":  56,
+                                         "violations":  [
+
+                                                        ],
+                                         "distance":  560
+                                     }
+                                 ],
+                       "violations":  [
+
+                                      ]
+                   }
+               ]
+}

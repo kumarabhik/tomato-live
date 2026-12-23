@@ -169,6 +169,11 @@ func (c *Client) Status(ctx context.Context, orderID, status, token string) erro
 	body, _ := json.Marshal(map[string]string{"status": status})
 	return c.do(ctx, http.MethodPost, "/api/orders/"+orderID+"/status", body, token, "", "", nil)
 }
+func (c *Client) Order(ctx context.Context, orderID, token string) (Order, error) {
+	var out Order
+	err := c.do(ctx, http.MethodGet, "/api/orders/"+orderID, nil, token, "", "", &out)
+	return out, err
+}
 func (c *Client) Location(ctx context.Context, rider Actor, lat, lng float64) error {
 	body, _ := json.Marshal(map[string]float64{"lat": lat, "lng": lng})
 	return c.do(ctx, http.MethodPost, "/api/riders/"+rider.ID+"/location", body, rider.Token, "", "", nil)
