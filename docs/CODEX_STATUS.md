@@ -144,3 +144,31 @@ timebox and remains pending.
 
 Evidence is under `artifacts/codex/batch-07/`. Shared `ROADMAP.md` was not
 edited; coordination is represented only in this Codex-owned status document.
+
+## Batch 8 status (CODEX-73 through CODEX-84)
+
+Independent P4 verification and source research are recorded in
+`artifacts/codex/batch-08/CODEX-73-84-REPORT.md` on the `codex/batch-08`
+worktree. The immutable P4 target was `integration/p1` @ `9bcf39a`.
+
+- CODEX-73: VERIFIED locally. Focused unit/race tests and real PostgreSQL/Redis
+  integration passed for rate limiting, fallback, H3/surge, admin authorization,
+  disabled flags, capacity and cohort isolation. Both `redis_rate/v10` and
+  `h3-go/v4` are present in the production dependency graph and executed by
+  production paths.
+- CODEX-74: VERIFIED locally/audited. Redis GCRA is distributed; fallback is
+  intentionally per-process. Existing A/B evidence shows a reproducible
+  location-ping p50 increase with the limiter on; no middleware rewrite was
+  made.
+- CODEX-75: VERIFIED locally. Surge improves workload spread/fairness but has a
+  measured pickup-distance cost and no consistent throughput or wait improvement.
+- CODEX-76/79/80/81: research findings recorded; no unsupported source reuse,
+  production modification, live model call, or generalization claim made.
+- CODEX-77: VERIFIED for valid/infeasible/malformed/time-window/unreachable
+  cases and timeout-option plumbing. Large-instance early-return timeout proof
+  remains pending.
+- CODEX-78: isolated matching experiment pending; FoodMatch source reuse is not
+  recommended until licensing is established.
+- CODEX-82: PENDING stable committed P5 revision from Claude.
+- CODEX-83/84: report and research references prepared; public deployment,
+  public smoke and CI remain externally blocked.

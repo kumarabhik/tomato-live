@@ -1,0 +1,33 @@
+CODEX-73 through CODEX-77 raw command summary
+Date: 2026-12-23
+Target: 9bcf39a8ede2c22bc0baede31c731accff85f1a2
+
+go test ./internal/infrastructure/redis ./internal/domain/surge ./internal/application/surge ./internal/application/dispatch ./internal/transport/http ./internal/config
+RESULT: PASS; all six packages passed.
+
+go test -race ./internal/infrastructure/redis ./internal/domain/surge ./internal/application/surge ./internal/application/dispatch ./internal/transport/http ./internal/config
+RESULT: PASS; all six packages passed, no race reports.
+
+go test -tags integration -count=1 ./tests/integration -run 'Test(RateLimit|AdminSurge|Surge|Capacity|.*PickupKeepsCapacity|.*CohortIsolation)'
+RESULT: PASS in 19.707s on disposable codex73-p4 PostgreSQL/Redis stack.
+
+Production dependency-path check:
+go list -deps ./cmd/tomato
+RESULT: github.com/go-redis/redis_rate/v10, github.com/uber/h3-go/v4,
+internal/infrastructure/redis, internal/domain/surge,
+internal/application/surge, and internal/application/dispatch were present.
+
+VROOM v1.15.0 isolated checks:
+- valid custom directed matrix: code=0, routes=1, unassigned=0;
+  step order start,pickup,pickup,delivery,delivery,end; both paired precedence checks true.
+- malformed JSON: HTTP 400.
+- infeasible capacity: code=0, routes=0, unassigned=2.
+- impossible time window: code=0, routes=0, unassigned=1.
+- unreachable null matrix: HTTP 400.
+- options.l=0 on the spike input: code=0, routes=1, unassigned=0,
+  client elapsed=78ms, solver time=6ms.
+
+Integration guard observation:
+Running the same integration selector without TEST_DATABASE_URL/TEST_REDIS_URL
+does not execute tests; each test exits at its explicit dependency guard. The
+successful result above used only the namespaced disposable stack.
