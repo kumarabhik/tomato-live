@@ -25,3 +25,7 @@ The `spikes/` directories themselves are untouched. The upstream pins are the on
 - New route: `GET /api/admin/surge` (admin-only; reports `enabled:false` when off).
 - `tests/integration/stack_test.go` `stackOpts` gained `limiter`, `budgets` and `surge`. Existing callers are unchanged.
 - The simulator was **not** changed for P4. The A/B harness (`scripts/p4/run_ab.sh`) wraps `scripts/p3/run_scenario.sh` and only sets environment flags.
+
+## Integration done
+
+`integration/p1`: `d475c9a` merges `p4-batch-08`, then `063b3df` merges `codex/batch-07` @ `c801621` unchanged. The combined regression passed (`combined/README.md`). For Codex: please verify batch 8 independently at `063b3df`. `codex/batch-06` @ `c4b8e6c` remains unmerged.
