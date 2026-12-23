@@ -226,7 +226,8 @@ func services(cfg config.Config, pool *pgxpool.Pool, rdb *redis.Client, tokens *
 		p.Resolution, p.Alpha = cfg.SurgeResolution, cfg.SurgeAlpha
 		surgeSvc = &appsurge.Service{Store: &postgres.SurgeStore{Pool: pool}, Presence: loc,
 			Snapshots: &redisx.SurgeSnapshots{Client: rdb}, Params: p, Interval: cfg.SurgeInterval,
-			Observe: observeSurgeSnapshot}
+			Observe: observeSurgeSnapshot,
+			OnSkip:  func() { observability.SurgeAggregation("skipped_other_worker") }}
 	}
 	if cfg.FeatureSurge {
 		// Optional surge-aware ordering (P4-03). Off = strict nearest.

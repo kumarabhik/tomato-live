@@ -91,6 +91,9 @@ type Service struct {
 	SupplyLimit int // default 5000
 	// Observe receives each saved snapshot (metrics port).
 	Observe func(Snapshot)
+	// OnSkip, if set, is called when another worker already holds this
+	// interval's tick (Run only).
+	OnSkip func()
 
 	mu       sync.Mutex
 	cached   Snapshot
@@ -212,8 +215,12 @@ func (s *Service) Run(ctx context.Context, onErr func(error)) {
 	t := time.NewTicker(s.interval())
 	defer t.Stop()
 	for {
-		if _, _, err := s.Tick(ctx); err != nil && ctx.Err() == nil && onErr != nil {
+		_, ran, err := s.Tick(ctx)
+		if err != nil && ctx.Err() == nil && onErr != nil {
 			onErr(err)
+		}
+		if err == nil && !ran && s.OnSkip != nil {
+			s.OnSkip()
 		}
 		select {
 		case <-ctx.Done():

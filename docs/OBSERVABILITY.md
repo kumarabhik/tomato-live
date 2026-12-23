@@ -33,7 +33,7 @@ Labels come only from fixed sets:
 - methods (unknown methods map to `OTHER`, `TestHTTPLabelsAreBounded`);
 - status codes, job types, outcomes, error codes and delay reason codes.
 
-No order, rider or customer ID, raw path, token or free text is ever used as a label. A request the client abandoned is recorded as status `499`.
+No order, rider or customer ID, raw path, token or free text is ever used as a label. The one geographic label, `cell` on `tomato_surge_zone_smoothed_ratio`, is a public H3 cell id. It is capped at 20 series per snapshot and identifies no person. A request the client abandoned is recorded as status `499`.
 
 ## Metric catalogue
 
@@ -63,6 +63,12 @@ No order, rider or customer ID, raw path, token or free text is ever used as a l
 | Collector health | `tomato_metrics_collect_errors` (scrape-time SQL collector failures) | |
 | Ops delays | `tomato_orders_delay` | reason, assessment |
 | | `tomato_orders_delay_aggregated_timestamp_seconds` | |
+| Rate limit (P4-01, only with `FEATURE_RATE_LIMIT`) | `tomato_rate_limit_decisions_total` | category (fixed budget names), backend: redis, local; result: allowed, limited |
+| Surge (P4-02, only with `FEATURE_SURGE_HEATMAP`) | `tomato_surge_aggregations_total` | result: ok, skipped_other_worker, error |
+| | `tomato_surge_zones` (level 0..3), `tomato_surge_zero_supply_zones`, `tomato_surge_demand_orders`, `tomato_surge_free_slots`, `tomato_surge_max_smoothed_ratio`, `tomato_surge_snapshot_timestamp_seconds` | level |
+| | `tomato_surge_supply_excluded_riders` | reason: full, unknown, offline, stale_position |
+| | `tomato_surge_zone_smoothed_ratio` | cell: H3 cell id, **at most 20 series** (top zones of the latest snapshot; the vector is reset every snapshot) |
+| Surge ordering (P4-03, only with `FEATURE_SURGE`) | `tomato_dispatch_surge_policy_total` | result: reordered, unchanged, degraded |
 
 ## Operations delay aggregation
 

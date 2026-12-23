@@ -19,6 +19,9 @@ The project's own license has not been selected yet; this file covers third-part
 | [github.com/prometheus/client_golang](https://github.com/prometheus/client_golang) | v1.20.5 | Prometheus metrics registry and exposition (`internal/observability`, P3-07) | Apache-2.0 (with upstream NOTICE, included) | Copyright 2012-2015 The Prometheus Authors | `github.com_prometheus_client_golang.txt` |
 | [go.opentelemetry.io/otel/sdk](https://github.com/open-telemetry/opentelemetry-go) | v1.34.0 | tracer provider and batch span processor (opt-in tracing) | Apache-2.0 | Copyright The OpenTelemetry Authors | `go.opentelemetry.io_otel_sdk.txt` |
 | [go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp](https://github.com/open-telemetry/opentelemetry-go) | v1.34.0 | OTLP/HTTP span exporter (only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set) | Apache-2.0 | Copyright The OpenTelemetry Authors | `go.opentelemetry.io_otel_exporters_otlp_otlptrace_otlptracehttp.txt` |
+| [github.com/go-redis/redis_rate/v10](https://github.com/go-redis/redis_rate) | v10.0.1 | optional distributed rate limiter (GCRA), `internal/infrastructure/redis/ratelimit.go`, only when `FEATURE_RATE_LIMIT=true` (P4-01). The module embeds a GCRA Lua script credited in its source to Pavel Pravosud (`rwz/redis-gcra`); it is used unmodified through the module | BSD-2-Clause | Copyright (c) 2013 The github.com/go-redis/redis_rate Authors. | `github.com_go-redis_redis_rate_v10.txt` |
+| [golang.org/x/time](https://cs.opensource.google/go/x/time) | v0.10.0 | bounded per-process fallback limiter (`rate.Limiter`) while Redis is unavailable (P4-01) | BSD-3-Clause (upstream PATENTS grant also applies) | Copyright 2009 The Go Authors. | `golang.org_x_time.txt` |
+| [github.com/uber/h3-go/v4](https://github.com/uber/h3-go) | v4.6.0 (pure Go) | optional H3 surge zones, `internal/domain/surge`, only when `FEATURE_SURGE_HEATMAP` or `FEATURE_SURGE` is on (P4-02/03). Never used for nearest-rider search | Apache-2.0 | Copyright 2026 Uber Technologies, Inc. (source headers; the LICENSE file carries no copyright line) | `github.com_uber_h3-go_v4.txt` |
 
 ## Indirect dependencies (required by the modules above)
 
@@ -88,3 +91,16 @@ These projects were consulted as design references only. No source code, schema 
 - [Fleetbase Fleet-Ops](https://github.com/fleetbase/fleetops) (AGPL-3.0): per-reason skip counts recorded on each dispatch decision (`offer_created` event, P1-10). No code was used.
 
 Planned integrations and their inspected sources are tracked in [docs/OSS_INTEGRATION_MATRIX.md](docs/OSS_INTEGRATION_MATRIX.md). They are not listed above until they are actually in the build.
+
+## Code reused from other agents in this repository (not third-party)
+
+Batch 8 (P4) moved Codex's tested spike code into the application. These are
+repository-internal sources, listed so reviewers can trace provenance:
+
+| From (Codex, `integration/p1` @ 45c738b) | To | Change |
+|---|---|---|
+| `spikes/rate/adapter.go` (`Adapter`, `fallback`) and `adapter_test.go` | `internal/infrastructure/redis/ratelimit.go`, `ratelimit_test.go` | per-category budgets, O(1) LRU + idle sweep, Redis deadline and consecutive-failure breaker; both spike tests kept (adapted signatures) |
+| `spikes/h3/aggregation.go` (`AggregateDemandSupply`) and its test | `internal/domain/surge/surge.go`, `surge_test.go` | cohort-scoped zone keys, dispatch presence rule for freshness, free-slot counts per rider; spike test kept (adapted types) |
+| `spikes/observability` metric vocabulary | `internal/observability` (batch 7) | unchanged from batch 7 |
+
+The spike modules themselves remain in `spikes/` unchanged (their own `go.mod`).

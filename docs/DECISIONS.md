@@ -394,3 +394,66 @@ Status: accepted. Every item below is either additive (observability, tooling) o
     - k6 `maxVUs` is capped at 1500.
     - k6 summaries omit `setup_data`, because it contains the seeded actors'
       JWTs.
+
+### D35: Batch 8 — optional distributed rate limiting (P4-01)
+
+- **Status:** ACCEPTED (local verification; public demonstration BLOCKED with the deployment).
+- **Affected design:** §13.1 rate limiting; §3.3 API/evaluator/security. No invariant I01–I18 changes: the limiter runs before handlers and never touches PostgreSQL.
+- **Upstream code reused (imports, unmodified):**
+  - `github.com/go-redis/redis_rate/v10` v10.0.1 (BSD-2-Clause). Its GCRA Lua script is the distributed limiter.
+  - `golang.org/x/time` v0.10.0 (`rate.Limiter`) is the per-process fallback.
+- **Codex code reused:** `spikes/rate/adapter.go` and its tests were moved to `internal/infrastructure/redis/ratelimit.go`. Changes are listed in THIRD_PARTY_NOTICES.md and in the file header.
+- **Behavioural refinement, recorded as required by OSS_REUSE_PLAN:** the design says "token bucket". redis_rate implements GCRA, which gives the same steady rate plus burst capacity. Differences: GCRA is computed from a theoretical arrival time rather than a token count, and the denial carries an exact `RetryAfter`. The user's Batch 8 instruction selects redis_rate explicitly. `TestRateLimitGCRAOnRealRedis` pins the observed semantics: burst `b` allowed, the next request denied with `RetryAfter` ≤ one emission interval, and allowed again after it.
+- **Decisions:**
+  1. **Keying.** Authenticated routes are keyed by actor id, applied inside `requireAuth` after the role and ownership checks, so 401/403 requests consume no actor budget. Only login, the eval hook and the payment webhook are keyed by client IP. That IP is the TCP peer: forwarding headers are not trusted, because clients could rotate them.
+  2. **Generous defaults.** `ratelimit.DefaultBudgets`: polls 5/s burst 10, pings 2/s burst 10, webhooks 200/s burst 400 per IP, and so on. `RATE_LIMIT_BUDGETS` overrides them, and a typo is a startup error.
+  3. **429 contract.** `RATE_LIMITED` with `Retry-After` in whole seconds, rounded up, minimum 1. `details` carries `category` and `retry_after_seconds`.
+  4. **Redis outage.** The bounded fallback runs: an LRU of at most `RATE_LIMIT_FALLBACK_MAX_KEYS` keys (default 10 000), with idle entries swept after 10 min. **It is not a global limit:** with N API instances a key can get up to N× its budget while Redis is down. Decisions are labelled `backend="local"` in metrics. There is never an unlimited bypass.
+  5. **Bounded Redis cost.** Each decision has a 50 ms deadline (`RATE_LIMIT_REDIS_TIMEOUT_MS`). A breaker opens after 3 consecutive Redis failures, for 1 s. A request cancelled by its client is not counted as a failure.
+  6. **Flag.** `FEATURE_RATE_LIMIT=false` (the default) wires no limiter: `rateLimited` returns the handler itself.
+- **Defect found during verification (fixed before commit b9b5f2e):**
+  - The first breaker opened on a **single** failure.
+  - With a cold connection pool, 100 concurrent decisions on a healthy Redis timed out 53 times. Each new dial through the Windows Docker port proxy costs about 50–90 ms (`dial tcp … i/o timeout`).
+  - One timeout therefore sent the whole process to the local limiter for 1 s.
+  - The breaker now needs 3 consecutive failures.
+  - **Regression:** `TestIsolatedFailuresDoNotOpenBreaker`, `TestBreakerSkipsRedisDuringCooldown`, `TestRateLimitColdBurstStaysBounded`.
+- **Disclosed limitation:** in a cold-pool dial storm, requests whose Redis call times out are decided locally. The measured worst case admitted the global burst plus one local burst (50 of 100 for burst 25). That is bounded, but it is not exact.
+- **Regression tests and results:**
+  - Unit: `internal/application/ratelimit`, `internal/infrastructure/redis/ratelimit_test.go`, `internal/transport/http/ratelimit_test.go`.
+  - Integration on real Redis and the full HTTP stack, in `tests/integration/ratelimit_test.go`:
+    - GCRA semantics;
+    - exactly burst=25 admitted out of 200 concurrent decisions across two instances;
+    - outage through a TCP cut-proxy, then recovery with Redis state preserved;
+    - 100 riders × a full poll burst plus 300 webhooks from one IP: 0 × 429;
+    - an abusive rider is limited alone;
+    - order, payment, accept and auth behave unchanged.
+  - Results are in `artifacts/P4/batch-08/`.
+
+### D36: Batch 8 — optional H3 surge heatmap and surge-aware ordering (P4-02, P4-03)
+
+- **Status:** ACCEPTED as an optional bonus. The evaluator baseline stays `FEATURE_SURGE=false` (EVAL_COMPATIBILITY A24).
+- **Affected design:** §13.2. Invariants I01–I18 are unchanged: surge only reorders already-eligible candidates. Every reservation still uses the same transaction, lock order, DB clock and partial unique indexes.
+- **Upstream code reused:** `github.com/uber/h3-go/v4` v4.6.0 (Apache-2.0).
+  - It is pure Go since v4.6.0, verified: no cgo files in the module, and the CHANGELOG says so. It builds in the `CGO_ENABLED=0` image.
+  - Only `LatLngToCellString`, `CellFromString` and `Cell.LatLng` are used. H3 is never used for the nearest-rider search.
+- **Codex code reused:** `spikes/h3/aggregation.go` (`AggregateDemandSupply`) and its test were moved to `internal/domain/surge`.
+- **Decisions:**
+  1. **Demand** is READY + PAID orders **without a live claim**. An order holding a pending offer already occupies a rider slot, so counting it as demand as well would double count.
+  2. **Supply** is the free physical slots (`capacity − live RESERVED/ASSIGNED claims`) of enabled riders in READY cohorts that are `presence.Dispatchable`: ONLINE with a trustworthy fix younger than 55 s. This is the dispatch rule itself. OFFLINE, STALE_POSITION and UNKNOWN riders, and occupied or reserved slots, are never supply. Exclusions are counted, never hidden.
+  3. **Zones are (location scope, H3 cell).** Two cohorts in the same cell are different zones (cohort isolation).
+  4. **Ratio** is `demand / max(free, 1)`, clamped to 10. Zero supply is flagged separately. Smoothing is EWMA with α = 0.5 (`SURGE_EWMA_ALPHA`). Levels 0–3 use thresholds 1.0 / 1.5 / 2.5 with 0.2 hysteresis. Vanished zones decay, and a snapshot keeps at most 2000 zones (truncation is reported).
+  5. **Tick.** A worker tick runs every `SURGE_INTERVAL_SECONDS` (default 10). One worker per interval wins it (Redis `SET NX PX`). The snapshot lives in Redis with a TTL of 3 intervals, so there is no PostgreSQL write. A missing or stale snapshot turns the zone term off.
+  6. **Admin endpoint.** `GET /api/admin/surge` is admin-only and reports `as_of`, `fresh`, the counts and the zones. With the feature off it answers `enabled=false`.
+  7. **Surge score,** in equivalent metres, applied only when `FEATURE_SURGE=true`:
+     - load penalty: 400 m per occupied slot;
+     - zone penalty: 300 m per unit of the rider's zone ratio above 1, but only when the rider is in a *different* zone from the pickup; capped at 3 units;
+     - idle bonus: up to 300 m, reached at 10 min idle.
+  8. **Bounds on the score:**
+     - Only candidates within `SURGE_WINDOW_M` (default 1500 m) of the nearest may be reordered, so nobody is preferred over a rider more than 1500 m closer.
+     - Untried riders always stay ahead of riders already tried for this order.
+     - The non-distance terms fade linearly to zero at `SURGE_AGE_GUARD_SECONDS` (default 90 s). An older order is dispatched strictly nearest (starvation guard).
+     - Any failure (workload query, snapshot) degrades to nearest and never fails the dispatch.
+  9. **Prices.** No price, charge, fee or payment is read or changed (`TestSurgeOnPrefersIdleRiderAndKeepsInvariants` checks that the order total equals the applied receipt).
+  10. **Evidence.** With surge on, the offer evidence gains `surge{policy,result,baseline_rank,score_m,adjustment_m,zones,order_age_s}`. With it off the evidence is byte-identical to the baseline (`TestSurgeOffIsStrictNearestWithBaselineEvidence`).
+  11. **Migration 0008** adds one index, `ix_claims_rider_reserved`, used only by the surge workload query. It is additive, and `IF NOT EXISTS` makes it re-runnable.
+- **Defaults** are initial guesses, not calibrated. The A/B outcome on identical seeds is recorded below and in `artifacts/P4/batch-08/ab/`. No improvement is claimed beyond what those runs show.
