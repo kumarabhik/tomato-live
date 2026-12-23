@@ -1,0 +1,8 @@
+--- PASS: TestRateLimitGCRAOnRealRedis (0.24s)
+--- PASS: TestRateLimitIsGlobalAcrossInstancesUnderConcurrency (0.41s)
+--- PASS: TestRateLimitRedisOutageUsesBoundedFallbackThenRecovers (0.31s)
+--- PASS: TestSharedEvaluatorIPIsNotRateLimited (7.33s)
+--- PASS: TestRateLimitOnPreservesOrderPaymentDispatchFlow (1.57s)
+--- PASS: TestRateLimitColdBurstStaysBounded (1.18s)
+    ratelimit_test.go:420: after a Redis-exhausted burst of 5, the local fallback admitted 0 of 20 immediate requests
+--- PASS: TestRateLimitFallbackDoesNotGrantFreshBurstAfterRedisUse (0.03s)

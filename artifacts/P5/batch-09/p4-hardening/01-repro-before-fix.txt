@@ -1,0 +1,3 @@
+    ratelimit_test.go:419: after a Redis-exhausted burst of 5, the local fallback admitted 5 of 20 immediate requests
+    ratelimit_test.go:421: fallback granted 5 extra requests in a single process (want 0: the burst was already spent in Redis)
+--- FAIL: TestRateLimitFallbackDoesNotGrantFreshBurstAfterRedisUse (0.03s)

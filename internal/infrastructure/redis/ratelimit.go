@@ -106,6 +106,11 @@ func (a *RateLimiter) decide(ctx context.Context, key string, b ratelimit.Budget
 		if err == nil {
 			a.failures.Store(0)
 			a.downUntil.Store(0)
+			// Mirror the distributed state into the bounded local entry, so
+			// a later switch to the fallback continues from it instead of a
+			// fresh full burst (batch 9 fix: one process used to admit the
+			// Redis burst plus a whole local burst).
+			a.local.seed(key, b, r.Remaining, now)
 			d := ratelimit.Decision{Allowed: r.Allowed > 0, Remaining: r.Remaining, Backend: "redis"}
 			if !d.Allowed {
 				d.RetryAfter = r.RetryAfter
@@ -158,6 +163,48 @@ type fbEntry struct {
 	budget  ratelimit.Budget
 	lim     *rate.Limiter
 	touched time.Time
+	// seeded: the latest decision for this key came from Redis with
+	// seedRemaining tokens left at seedAt; the local limiter is rebuilt from
+	// it lazily on the next local decision.
+	seeded        bool
+	seedRemaining int
+	seedAt        time.Time
+}
+
+// entry returns the key's entry, creating it (evicting the LRU tail when
+// full) or resetting it when the budget changed. Caller holds f.mu.
+func (f *fallback) entry(key string, b ratelimit.Budget) *fbEntry {
+	if e, ok := f.items[key]; ok {
+		ent := e.Value.(*fbEntry)
+		if ent.budget != b { // budget reconfigured: start a fresh bucket
+			ent.budget, ent.lim, ent.seeded = b, rate.NewLimiter(rate.Limit(b.PerSecond()), b.Burst), false
+		}
+		f.lru.MoveToFront(e)
+		return ent
+	}
+	for len(f.items) >= f.max {
+		// Evict the least recently used entry (O(1)).
+		old := f.lru.Back()
+		f.lru.Remove(old)
+		delete(f.items, old.Value.(*fbEntry).key)
+	}
+	ent := &fbEntry{key: key, budget: b, lim: rate.NewLimiter(rate.Limit(b.PerSecond()), b.Burst)}
+	f.items[key] = f.lru.PushFront(ent)
+	return ent
+}
+
+// seed records a Redis decision's remaining tokens for key.
+func (f *fallback) seed(key string, b ratelimit.Budget, remaining int, now time.Time) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	ent := f.entry(key, b)
+	if remaining < 0 {
+		remaining = 0
+	}
+	if remaining > b.Burst {
+		remaining = b.Burst
+	}
+	ent.seeded, ent.seedRemaining, ent.seedAt, ent.touched = true, remaining, now, now
 }
 
 func newFallback(maxKeys int, idleTTL time.Duration) *fallback {
@@ -194,22 +241,16 @@ func (f *fallback) sweep(now time.Time) int {
 func (f *fallback) allow(key string, b ratelimit.Budget, now time.Time) (bool, time.Duration) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	var ent *fbEntry
-	if e, ok := f.items[key]; ok {
-		ent = e.Value.(*fbEntry)
-		if ent.budget != b { // budget reconfigured: start a fresh bucket
-			ent.budget, ent.lim = b, rate.NewLimiter(rate.Limit(b.PerSecond()), b.Burst)
+	ent := f.entry(key, b)
+	if ent.seeded {
+		// Continue from the last distributed state: drain the bucket to the
+		// remaining tokens at seedAt; refill since then is applied by the
+		// limiter itself when it is asked at now.
+		ent.lim = rate.NewLimiter(rate.Limit(b.PerSecond()), b.Burst)
+		if spent := b.Burst - ent.seedRemaining; spent > 0 {
+			ent.lim.AllowN(ent.seedAt, spent)
 		}
-		f.lru.MoveToFront(e)
-	} else {
-		for len(f.items) >= f.max {
-			// Evict the least recently used entry (O(1)).
-			old := f.lru.Back()
-			f.lru.Remove(old)
-			delete(f.items, old.Value.(*fbEntry).key)
-		}
-		ent = &fbEntry{key: key, budget: b, lim: rate.NewLimiter(rate.Limit(b.PerSecond()), b.Burst)}
-		f.items[key] = f.lru.PushFront(ent)
+		ent.seeded = false
 	}
 	ent.touched = now
 	// Codex spike logic: reserve one token; a reservation that would have to

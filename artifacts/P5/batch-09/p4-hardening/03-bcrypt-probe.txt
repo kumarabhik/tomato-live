@@ -1,0 +1,4 @@
+    bcrypt_contention_test.go:77: 60 concurrent failed logins (cost 12, GOMAXPROCS=2), unbounded: burst took 8.221s; probe wake-up delay p50 15.81ms p99 36.405ms max 37.304ms
+    bcrypt_contention_test.go:77: 60 concurrent failed logins (cost 12, GOMAXPROCS=2), semaphore=2: burst took 8.472s; probe wake-up delay p50 15.819ms p99 36.502ms max 37.616ms
+    bcrypt_contention_test.go:77: 60 concurrent failed logins (cost 12, GOMAXPROCS=2), semaphore=1: burst took 15.575s; probe wake-up delay p50 362µs p99 952µs max 3.375ms
+--- PASS: TestBcryptContentionProbe (32.57s)
