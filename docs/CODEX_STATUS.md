@@ -73,3 +73,74 @@ through P1-15 are checked there. Claude's `e19a6b8` implements P1-03 and
 P1-16..P1-18, but independent verification is now recorded here; P1-19 and
 public deployment remain pending. P2, P4 and P5 are not complete. Isolated H3,
 rate, telemetry and OSRM spikes must not be used to mark P4/P5 complete.
+
+## Batch 7 status (CODEX-63 through CODEX-72)
+
+The exact independent verification target is `45c738b` (`integration/p1`, tag
+`p3-local-baseline`), which contains the gated P3 merge from `558572e`. Claude's
+active P4 worktree was not modified. Codex worktree: `codex/batch-07`.
+
+### Simulator conflict and recovery
+
+Claude's simulator implementation was adopted deliberately: classified failure
+reasons, templated/redacted endpoint samples, recorded configuration without
+webhook secrets, pooled transport, per-offer decisions, drain timeout and
+shutdown-cancellation accounting. Codex's conflicting raw failure-detail
+implementation was not carried forward.
+
+Codex added bounded transient status retries with exponential backoff and
+authoritative `GET /api/orders/{id}` reconciliation. Defaults are five retries
+with 250ms initial backoff. Retryable transport errors and 429/502/503/504 are
+eligible; permanent errors such as 409 are not retried. Black-box simulator
+tests verify ambiguous-write reconciliation performs no duplicate status write
+and permanent errors perform one write only.
+
+### Actual verification
+
+* `go build ./...`, `go vet ./...`, `go test -count=1 ./...`: passed.
+* Targeted `go test -race -tags integration` covering worker shutdown drain,
+  wake scheduling, session rotation, reconciliation, outbox crash/retry, SSE
+  revocation and Monaco OSRM: passed.
+* P3 negative controls: 15/15 detected. P2 negative controls: 12/12 detected.
+* Disposable chaos run, seed `20261263`, 100 riders/300 orders, 120s arrival,
+  10s delivery, 240s drain: all 300 created, paid, READY, assigned, picked and
+  delivered. Final DB: zero live claims, zero unfinished/dead jobs, zero
+  unpublished outbox rows, zero riders over capacity. The initial three-retry
+  attempt left 15 PICKED_UP; the five-retry rerun recovered all 300.
+* The chaos rerun recorded 221 intermediate client failures, all attributable
+  to the scheduled faults: connection refusal/EOF during API restart, and
+  location timeouts/503 during Redis outage. No final order was lost.
+* SQL invariant checks passed all supported checks; I12, I14 and I16 remain
+  explicitly PENDING because they require Redis/SSE/support behavioral checks.
+
+### Observability and contention
+
+The real API/worker Prometheus scrape emitted bounded route/method/status
+labels, GPS, dispatch, DB-pool and transaction metrics. No token, secret,
+customer ID, rider ID or raw UUID appeared in metric labels. The chaos run
+measured API pool acquire wait total 67.917s, 20 configured/idle pool
+connections at final scrape, 1,359 empty-acquire events, and observed rider
+tuple/transaction lock waits up to 2.86s with lock-timeout errors under the
+shared six-CPU Docker workload. This supports reducing request fan-out and
+contending rider-row work before increasing pool size; no pool or transaction
+implementation was changed.
+
+### SSE, OSS and VROOM
+
+The existing P3 250-stream and stepped k6 evidence remains the source for SSE
+performance; it reports the achieved denominator and resource limits in
+`artifacts/P3/batch-07/perf/run1-summary.md`. This batch did not repeat a heavy
+SSE benchmark concurrently with Claude. Existing P2/P3 SSE behavioral tests
+passed in the targeted race set.
+
+H3, Redis Rate and the observability spike remain isolated and reusable; no
+competing production implementation was created. The isolated VROOM proof of
+concept uses official `ghcr.io/vroom-project/vroom-docker:v1.15.0`, a directed
+custom matrix, one capacity-2 vehicle and two shipments. It passed with code 0,
+zero unassigned shipments, pickup-before-delivery and service/time-window
+constraints. Invalid input returned code 2; an infeasible capacity case returned
+zero routes and two unassigned steps. Solver timeout was not run in the
+timebox and remains pending.
+
+Evidence is under `artifacts/codex/batch-07/`. Shared `ROADMAP.md` was not
+edited; coordination is represented only in this Codex-owned status document.

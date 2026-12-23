@@ -289,7 +289,7 @@ func (r *Runner) pollRider(ctx context.Context, i int) {
 }
 
 func (r *Runner) deliver(ctx context.Context, i int, orderID string) {
-	if err := r.Client.Status(ctx, orderID, "PICKED_UP", r.riders[i].actor.Token); err != nil {
+	if err := r.StatusWithRecovery(ctx, orderID, "PICKED_UP", r.riders[i].actor.Token); err != nil {
 		return
 	}
 	r.Metrics.RecordPickedUp(orderID, time.Now().UTC())
@@ -300,7 +300,60 @@ func (r *Runner) deliver(ctx context.Context, i int, orderID string) {
 		return
 	case <-timer.C:
 	}
-	if err := r.Client.Status(ctx, orderID, "DELIVERED", r.riders[i].actor.Token); err == nil {
+	if err := r.StatusWithRecovery(ctx, orderID, "DELIVERED", r.riders[i].actor.Token); err == nil {
 		r.Metrics.RecordDelivered(orderID, time.Now().UTC())
+	}
+}
+
+func retryable(err error) bool {
+	var he *HTTPError
+	if errors.As(err, &he) {
+		return he.Status == http.StatusTooManyRequests || he.Status == http.StatusBadGateway || he.Status == http.StatusServiceUnavailable || he.Status == http.StatusGatewayTimeout
+	}
+	switch FailureReason(err, 0) {
+	case "client_timeout", "connection_refused", "connection_reset", "connection_eof", "transport_other":
+		return true
+	default:
+		return false
+	}
+}
+
+// StatusWithRecovery retries only transient status-write failures and
+// reconciles the authoritative order after an ambiguous response. It is
+// exported for black-box simulator tests; the backend remains the authority.
+func (r *Runner) StatusWithRecovery(ctx context.Context, orderID, target, token string) error {
+	if err := r.Client.Status(ctx, orderID, target, token); err == nil {
+		return nil
+	} else if !retryable(err) {
+		return err
+	}
+	for attempt := 0; attempt < r.Config.TransientRetries; attempt++ {
+		if current, err := r.Client.Order(ctx, orderID, token); err == nil && current.Status == target {
+			return nil
+		}
+		if err := waitRetry(ctx, r.Config.RetryBackoff, attempt); err != nil {
+			return err
+		}
+		if err := r.Client.Status(ctx, orderID, target, token); err == nil {
+			return nil
+		} else if !retryable(err) {
+			return err
+		}
+	}
+	if current, err := r.Client.Order(ctx, orderID, token); err == nil && current.Status == target {
+		return nil
+	}
+	return fmt.Errorf("status %s for order %s not confirmed after %d retries", target, orderID, r.Config.TransientRetries)
+}
+
+func waitRetry(ctx context.Context, base time.Duration, attempt int) error {
+	d := base * time.Duration(1<<attempt)
+	t := time.NewTimer(d)
+	defer t.Stop()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-t.C:
+		return nil
 	}
 }

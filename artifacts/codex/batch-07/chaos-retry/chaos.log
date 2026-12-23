@@ -1,0 +1,40 @@
+02:42:22 first order observed; schedule starts
+02:42:52 worker graceful restart
+ Container tomato-p3-batch07-chaos-retry-worker-1 Restarting 
+ Container tomato-p3-batch07-chaos-retry-worker-1 Started 
+02:43:12 redis FLUSHALL (presence, sessions cache, GEO lost)
+OK
+02:43:32 redis stop (outage begins)
+ Container tomato-p3-batch07-chaos-retry-redis-1 Stopping 
+ Container tomato-p3-batch07-chaos-retry-redis-1 Stopped 
+02:43:47 redis start (outage ends)
+ Container tomato-p3-batch07-chaos-retry-redis-1 Starting 
+ Container tomato-p3-batch07-chaos-retry-redis-1 Started 
+02:44:02 worker SIGKILL (crash mid-lease)
+ Container tomato-p3-batch07-chaos-retry-worker-1 Killing 
+ Container tomato-p3-batch07-chaos-retry-worker-1 Killed 
+02:44:06 worker start after crash
+ Container tomato-p3-batch07-chaos-retry-postgres-1 Waiting 
+ Container tomato-p3-batch07-chaos-retry-postgres-1 Healthy 
+ Container tomato-p3-batch07-chaos-retry-migrate-1 Starting 
+ Container tomato-p3-batch07-chaos-retry-migrate-1 Started 
+ Container tomato-p3-batch07-chaos-retry-migrate-1 Waiting 
+ Container tomato-p3-batch07-chaos-retry-migrate-1 Exited 
+ Container tomato-p3-batch07-chaos-retry-worker-1 Starting 
+ Container tomato-p3-batch07-chaos-retry-worker-1 Started 
+02:44:22 api restart (streams/connections dropped)
+ Container tomato-p3-batch07-chaos-retry-api-1 Restarting 
+ Container tomato-p3-batch07-chaos-retry-api-1 Started 
+02:44:42 worker SIGKILL again
+ Container tomato-p3-batch07-chaos-retry-worker-1 Killing 
+ Container tomato-p3-batch07-chaos-retry-worker-1 Killed 
+02:44:43 worker start
+ Container tomato-p3-batch07-chaos-retry-postgres-1 Waiting 
+ Container tomato-p3-batch07-chaos-retry-postgres-1 Healthy 
+ Container tomato-p3-batch07-chaos-retry-migrate-1 Starting 
+ Container tomato-p3-batch07-chaos-retry-migrate-1 Started 
+ Container tomato-p3-batch07-chaos-retry-migrate-1 Waiting 
+ Container tomato-p3-batch07-chaos-retry-migrate-1 Exited 
+ Container tomato-p3-batch07-chaos-retry-worker-1 Starting 
+ Container tomato-p3-batch07-chaos-retry-worker-1 Started 
+02:44:47 chaos schedule complete
