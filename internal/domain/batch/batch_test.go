@@ -246,6 +246,24 @@ func TestEvaluateRejectsInvalidProposals(t *testing.T) {
 	}
 }
 
+// An engine proposal is re-checked against capacity: with more orders than
+// the rider's free capacity every sequence, including a well-formed
+// interleaving, is rejected (up-front check, with the per-step load check
+// as a second guard), and Solve reports OVER_CAPACITY.
+func TestEvaluateRejectsOverCapacityInterleaving(t *testing.T) {
+	a := order(at(300, 0), at(3000, 0), 60*time.Minute)
+	b := order(at(350, 50), at(3100, 80), 60*time.Minute)
+	p := build(t, at(0, 0), 1, []orderSpec{a}, b)
+	for _, seq := range [][]int{{0, 2, 1, 3}, {0, 1, 2, 3}} {
+		if _, err := Evaluate(p, seq); err == nil {
+			t.Fatalf("capacity 1 with two orders accepted %v", seq)
+		}
+	}
+	if r := Solve(p); r.Feasible || r.Reason != ReasonOverCapacity {
+		t.Fatalf("Solve: feasible=%v reason=%q", r.Feasible, r.Reason)
+	}
+}
+
 // Random problems: Solve is deterministic, its plan always passes Evaluate,
 // and no feasible enumerated sequence has a lower objective.
 func TestSolveIsDeterministicAndOptimal(t *testing.T) {

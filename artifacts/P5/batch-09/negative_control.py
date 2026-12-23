@@ -18,9 +18,13 @@ B = "internal/domain/batch/batch.go"
 PG = "internal/infrastructure/postgres/batching.go"
 MUTATIONS = [
     # --- domain planner ------------------------------------------------------
-    ("B9-M1 load not checked while loaded (pickup releases capacity)", [
+    # The per-step load check alone is an equivalent mutant: Validate already
+    # rejects more orders than capacity, so load can never exceed it. M1
+    # removes both guards (batch 9 finding, see gate README).
+    ("B9-M1 capacity not checked (up-front and per-step)", [
+        (B, "\tif p.Capacity < len(p.Orders) {", "\tif false && p.Capacity < len(p.Orders) {"),
         (B, "\t\t\tload++\n\t\t\tif load > p.Capacity {", "\t\t\tload++\n\t\t\tif false && load > p.Capacity {"),
-    ], "TestThirdOrderExceedsCapacity|TestLoadNeverExceedsCapacityAtAnyStep", "./internal/domain/batch/"),
+    ], "TestThirdOrderExceedsCapacity|TestLoadNeverExceedsCapacityAtAnyStep|TestEvaluateRejectsOverCapacityInterleaving", "./internal/domain/batch/"),
     ("B9-M2 existing orders' detour/promise bound ignored", [
         (B, "\t\tif arr.After(p.Deadline(id, base)) {", "\t\tif info.New && arr.After(p.Deadline(id, base)) {"),
     ], "TestPromiseOfExistingOrderIsPreserved|TestExcessiveDetourIsRejected|TestSolveIsDeterministicAndOptimal", "./internal/domain/batch/"),
@@ -29,7 +33,7 @@ MUTATIONS = [
     ], "TestExcessiveDetourIsRejected|TestSolveIsDeterministicAndOptimal", "./internal/domain/batch/"),
     # --- engine validation ---------------------------------------------------
     ("B9-M4 engine output used without re-validation", [
-        ("internal/application/batching/batching.go", "\t\t\tif verr == nil {", "\t\t\tif true {"),
+        ("internal/application/batching/batching.go", "\t\t\tif verr == nil {", "\t\t\tif verr == nil || true {"),
     ], "TestEngineFailuresFallBackToExact", "./internal/application/batching/"),
     # --- dispatch ranking ----------------------------------------------------
     ("B9-M5 route-infeasible riders not dropped", [
@@ -48,7 +52,7 @@ MUTATIONS = [
     ("B9-M9 proposal applied without checking the exact active stop set", [
         (PG, "\tif len(seq) != len(active)+2 {", "\tif false && len(seq) != len(active)+2 {"),
         (PG, "\tif newP < 0 || newD < 0 || newP > newD || len(seen) != len(active) {", "\tif newP < 0 || newD < 0 || newP > newD {"),
-    ], "TestBatching.*", INTEG),
+    ], "TestBatchingMalformedProposalAtAcceptUsesFIFO", INTEG),
     # --- P4 hardening --------------------------------------------------------
     ("B9-M10 fallback limiter not seeded from Redis (fresh burst)", [
         ("internal/infrastructure/redis/ratelimit.go", "\t\t\ta.local.seed(key, b, r.Remaining, now)", "\t\t\t_ = r.Remaining"),

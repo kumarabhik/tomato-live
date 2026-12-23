@@ -594,3 +594,40 @@ func TestBatchingSSEReflectsRouteChange(t *testing.T) {
 	}
 	assertP1Invariants(t, s)
 }
+
+// A stored proposal whose stop set no longer matches the rider's active stops
+// exactly (a stop missing, a stop of another order, a duplicated stop, or a
+// dropoff before its pickup) is never applied, even at the right
+// route_version: accept falls back to FIFO and records INVALID_FIFO.
+func TestBatchingMalformedProposalAtAcceptUsesFIFO(t *testing.T) {
+	for name, tamper := range map[string]string{
+		"missing stop":    `sequence - 0`,
+		"foreign order":   `jsonb_set(sequence, '{0,order_id}', to_jsonb(gen_random_uuid()::text))`,
+		"duplicated stop": `jsonb_set(sequence, '{1}', sequence->0)`,
+		"dropoff first":   `(SELECT jsonb_agg(e ORDER BY (e->>'kind') ASC, ord) FROM jsonb_array_elements(sequence) WITH ORDINALITY AS x(e, ord))`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			s := newStack(t, stackOpts{})
+			s.dispatch.Batching = s.batchPolicy(nil)
+			_, r, _, a, b, offer := compatibleSetup(t, s)
+			if offer.RiderID != r.ID {
+				t.Fatalf("setup: B offered to %s", offer.RiderID)
+			}
+			tag, err := s.pool.Exec(context.Background(), `UPDATE route_proposals SET sequence = `+tamper+` WHERE offer_id=$1`, offer.ID)
+			if err != nil || tag.RowsAffected() != 1 {
+				t.Fatalf("tamper: %v %v", err, tag)
+			}
+			if rr := s.accept(t, r, offer.ID); rr.status != 200 {
+				t.Fatalf("accept B: %d %s", rr.status, rr.body)
+			}
+			if got := proposalOutcome(t, s, offer.ID); got != "INVALID_FIFO" {
+				t.Fatalf("outcome %q, want INVALID_FIFO", got)
+			}
+			st := riderStops(t, s, r.ID)
+			if len(st) != 4 || pos(st, a, "PICKUP") != 0 || pos(st, a, "DROPOFF") != 1 || pos(st, b, "PICKUP") != 2 || pos(st, b, "DROPOFF") != 3 {
+				t.Fatalf("FIFO after malformed proposal: %+v", st)
+			}
+			assertP1Invariants(t, s)
+		})
+	}
+}
