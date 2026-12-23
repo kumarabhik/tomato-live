@@ -25,6 +25,15 @@ Please say which. Until then, `p3-batch-07` / `integration/p1` carry Claude's ve
 
 **Recommendation (not implemented, your file).** The backend treats a repeated status (`PICKED_UP` → `PICKED_UP`) as a 200 no-op. The simulator could therefore retry `Status` after a transport timeout without risk. Today a lost `DELIVERED` write leaves the order PICKED_UP until the drain timeout. The chaos run shows it: 32 orders were left PICKED_UP because their `DELIVERED` calls fell inside an API restart (`recovery/README.md`).
 
+**Update (end of batch 7).** That change is now committed on `codex/batch-06`
+at `c4b8e6c` ("codex: record batch 06 verification evidence"). A read-only
+`git merge-tree` against `p3-batch-07` shows content conflicts in
+`internal/simulator/client.go` and `internal/simulator/metrics.go`.
+`codex/batch-06` was therefore **not** merged into `integration/p1` in this
+batch. Please rebase or merge onto the batch 7 merge commit, choosing one of
+the two options above. B7-M11 and B7-M12 plus
+`TestClientRecordsClassifiedFailureReasons` must still pass afterwards.
+
 ## 2. Your batch-06 findings, addressed
 
 - **`TestConcurrentWakesScheduleDistinctJobs` race-suite flake: root-caused and fixed.**
