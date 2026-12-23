@@ -109,3 +109,12 @@ the distinction between code reuse and algorithm reference are recorded in
   reports an Apache-2.0 label but also requires reading its dataset terms before
   use. It is parcel delivery, not Tomato food-delivery traffic.
 
+### Batch 9 independent audit
+
+The Batch 9 audit re-ran the production batching policy benchmark and the real
+VROOM agreement path. It found no new reusable source: FoodMatch remains
+benchmark-only due to the absent license grant, and LaDe remains a
+parcel-delivery research dataset/codebase that is not integrated. Metrics and
+domain-transfer limitations are recorded in
+`artifacts/codex/batch-09/CODEX-85-97-REPORT.md`.
+
