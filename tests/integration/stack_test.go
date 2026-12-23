@@ -26,6 +26,7 @@ import (
 	"tomatolive/internal/application/orders"
 	"tomatolive/internal/application/payments"
 	"tomatolive/internal/application/ratelimit"
+	"tomatolive/internal/application/readmodel"
 	"tomatolive/internal/application/recovery"
 	"tomatolive/internal/application/relay"
 	"tomatolive/internal/application/support"
@@ -80,6 +81,7 @@ type stack struct {
 	hub      *redisx.Hub
 	relay    *relay.Service
 	support  *support.Service
+	reads    *readmodel.Service
 	api      *httpapi.Server
 }
 
@@ -166,6 +168,13 @@ func newStack(t testing.TB, o stackOpts) *stack {
 		t.Cleanup(func() { hcancel(); <-done })
 	}
 	relaySvc := &relay.Service{Store: &postgres.OutboxStore{Pool: pool}, Publisher: &redisx.Publisher{Client: rdb}, Log: log}
+	// Read APIs (F2-02) wired exactly as cmd/tomato does; geometry only when
+	// the optional router is a real OSRM client.
+	readSvc := &readmodel.Service{Store: &postgres.ReadStore{Pool: pool}, Presence: loc, Log: log,
+		Delay: delaySummaries{sup: supSvc, trk: trackSvc, store: tstore}, Features: map[string]any{"eval_mode": o.evalMode}}
+	if g, ok := o.router.(readmodel.Router); ok {
+		readSvc.Router = g
+	}
 	tc := testTrack
 	if o.track != nil {
 		tc = *o.track
@@ -181,13 +190,14 @@ func newStack(t testing.TB, o stackOpts) *stack {
 		RequestTimeout: 30 * time.Second,
 		RateLimiter:    o.limiter,
 		RateBudgets:    budgetsOr(o.budgets),
+		Reads:          readSvc,
 	})
 	srv := httptest.NewServer(h)
 	t.Cleanup(srv.Close)
 	return &stack{srv: srv, pool: pool, rdb: rdb, tokens: tokens, auth: authSvc,
 		orders: orderSvc, payments: paySvc, refunder: refunder, queue: queue, worker: wk,
 		dispatch: dispSvc, location: locSvc, loc: loc, dstore: dstore, wake: wakeSvc, wstore: wstore, recovery: recSvc,
-		tracking: trackSvc, tstore: tstore, hub: hub, relay: relaySvc, support: supSvc, api: apiSrv}
+		tracking: trackSvc, tstore: tstore, hub: hub, relay: relaySvc, support: supSvc, reads: readSvc, api: apiSrv}
 }
 
 func budgetsOr(b map[ratelimit.Category]ratelimit.Budget) map[ratelimit.Category]ratelimit.Budget {
@@ -195,6 +205,32 @@ func budgetsOr(b map[ratelimit.Category]ratelimit.Budget) map[ratelimit.Category
 		return b
 	}
 	return ratelimit.DefaultBudgets()
+}
+
+// delaySummaries mirrors cmd/tomato's delayAdapter (no predictions, no
+// model provider).
+type delaySummaries struct {
+	sup   *support.Service
+	trk   *tracking.Service
+	store *postgres.TrackingStore
+}
+
+func (d delaySummaries) Summary(ctx context.Context, limit int) (readmodel.DelayView, error) {
+	trk := *d.trk
+	trk.RecordPredictions = false
+	sup := *d.sup
+	sup.Tracking = &trk
+	sup.Provider = nil
+	sum, err := sup.DelaySummary(ctx, d.store, limit)
+	if err != nil {
+		return readmodel.DelayView{}, err
+	}
+	v := readmodel.DelayView{AsOf: sum.AsOf, Classified: sum.Orders, Failed: sum.Failed, Truncated: sum.Truncated,
+		Limit: sum.Limit, ByAssess: sum.ByAssess}
+	for _, c := range sum.Counts {
+		v.Counts = append(v.Counts, readmodel.DelayCount{Reason: c.Reason, Assessment: c.Assessment, Orders: c.Orders})
+	}
+	return v, nil
 }
 
 // supportAdapter mirrors cmd/tomato's adapter.

@@ -31,6 +31,7 @@ import (
 	"tomatolive/internal/application/orders"
 	"tomatolive/internal/application/payments"
 	"tomatolive/internal/application/ratelimit"
+	"tomatolive/internal/application/readmodel"
 	"tomatolive/internal/application/recovery"
 	"tomatolive/internal/application/relay"
 	"tomatolive/internal/application/support"
@@ -45,6 +46,7 @@ import (
 	"tomatolive/internal/infrastructure/jobs"
 	"tomatolive/internal/infrastructure/osrm"
 	"tomatolive/internal/infrastructure/postgres"
+	"tomatolive/internal/infrastructure/promquery"
 	redisx "tomatolive/internal/infrastructure/redis"
 	"tomatolive/internal/infrastructure/vroom"
 	"tomatolive/internal/observability"
@@ -483,6 +485,8 @@ func runAPI() error {
 		RateLimiter:    limiter,
 		RateBudgets:    cfg.RateBudgets,
 		Surge:          surgeReader,
+		Reads:          newReads(cfg, pool, a, log),
+		Prom:           newProm(cfg),
 	})
 	if observability.TracingEnabled() {
 		handler = observability.TraceHTTP(handler)
@@ -519,6 +523,62 @@ func runAPI() error {
 	}
 	log.Info("shutdown complete")
 	return nil
+}
+
+// newReads builds the role-scoped read APIs (frontend F2-02, ADR D40).
+func newReads(cfg config.Config, pool *pgxpool.Pool, a app, log *slog.Logger) *readmodel.Service {
+	r := &readmodel.Service{Store: &postgres.ReadStore{Pool: pool}, Presence: a.locCache, Log: log,
+		Delay: delayAdapter{a: a, pool: pool},
+		// Read-only startup configuration shown to operators: flag values
+		// only, never secrets or URLs. There is no runtime toggle API.
+		Features: map[string]any{
+			"eval_mode":             cfg.EvalMode,
+			"feature_rate_limit":    cfg.FeatureRateLimit,
+			"feature_surge":         cfg.FeatureSurge,
+			"feature_surge_heatmap": cfg.FeatureSurgeHeatmap,
+			"feature_batching":      cfg.FeatureBatching,
+			"batching_engine":       cfg.BatchingEngine,
+			"routing_provider":      cfg.RoutingProvider,
+			"support_provider":      cfg.SupportProvider,
+			"prometheus_configured": cfg.PrometheusURL != "",
+		}}
+	if cfg.RoutingProvider == "osrm" {
+		r.Router = &osrm.Client{BaseURL: cfg.OSRMURL, Timeout: cfg.OSRMTimeout}
+	}
+	return r
+}
+
+func newProm(cfg config.Config) httpapi.MetricsQuerier {
+	if cfg.PrometheusURL == "" {
+		return nil
+	}
+	return &promquery.Client{BaseURL: cfg.PrometheusURL}
+}
+
+// delayAdapter runs the recorded-evidence delay classifier on demand for the
+// admin overview, exactly as runDelayAggregation does: no prediction rows
+// are written and the model provider is never called.
+type delayAdapter struct {
+	a    app
+	pool *pgxpool.Pool
+}
+
+func (d delayAdapter) Summary(ctx context.Context, limit int) (readmodel.DelayView, error) {
+	trk := *d.a.tracking
+	trk.RecordPredictions = false
+	sup := *d.a.support
+	sup.Tracking = &trk
+	sup.Provider = nil
+	sum, err := sup.DelaySummary(ctx, &postgres.TrackingStore{Pool: d.pool}, limit)
+	if err != nil {
+		return readmodel.DelayView{}, err
+	}
+	v := readmodel.DelayView{AsOf: sum.AsOf, Classified: sum.Orders, Failed: sum.Failed, Truncated: sum.Truncated,
+		Limit: sum.Limit, ByAssess: sum.ByAssess, Counts: make([]readmodel.DelayCount, 0, len(sum.Counts))}
+	for _, c := range sum.Counts {
+		v.Counts = append(v.Counts, readmodel.DelayCount{Reason: c.Reason, Assessment: c.Assessment, Orders: c.Orders})
+	}
+	return v, nil
 }
 
 // supportAdapter maps the transport request to the support use case.

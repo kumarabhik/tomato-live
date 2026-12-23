@@ -17,6 +17,7 @@ import (
 	"tomatolive/internal/application/orders"
 	"tomatolive/internal/application/payments"
 	"tomatolive/internal/application/ratelimit"
+	"tomatolive/internal/application/readmodel"
 	"tomatolive/internal/application/tracking"
 )
 
@@ -59,6 +60,10 @@ type Deps struct {
 	RateBudgets map[ratelimit.Category]ratelimit.Budget
 	// Surge (P4-02) serves the admin heatmap; nil keeps it disabled.
 	Surge SurgeReader
+	// Reads (frontend F2-02) serves the role-scoped read APIs; nil keeps
+	// them at 501. Prom is the optional private-Prometheus adapter.
+	Reads *readmodel.Service
+	Prom  MetricsQuerier
 }
 
 // Server holds handler state.
@@ -87,6 +92,8 @@ type Server struct {
 	limiter    ratelimit.Limiter
 	budgets    map[ratelimit.Category]ratelimit.Budget
 	surge      SurgeReader
+	reads      *readmodel.Service
+	prom       MetricsQuerier
 }
 
 // Route describes a registered route; used by the OpenAPI contract test.
@@ -99,6 +106,7 @@ type Route struct {
 var (
 	everyRole     = []auth.Role{auth.RoleCustomer, auth.RoleRestaurant, auth.RoleRider, auth.RoleAdmin}
 	riderOnly     = []auth.Role{auth.RoleRider}
+	riderAdmin    = []auth.Role{auth.RoleRider, auth.RoleAdmin}
 	customerOnly  = []auth.Role{auth.RoleCustomer}
 	customerAdmin = []auth.Role{auth.RoleCustomer, auth.RoleAdmin}
 	adminOnly     = []auth.Role{auth.RoleAdmin}
@@ -110,7 +118,7 @@ func New(d Deps) (http.Handler, *Server) {
 		orders: d.Orders, payments: d.Payments, location: d.Location, dispatcher: d.Dispatch,
 		pg: d.Postgres, redis: d.Redis, openapi: d.OpenAPI, mux: http.NewServeMux(),
 		tracking: d.Tracking, bus: d.Bus, trackCfg: d.Track.withDefaults(), support: d.Support, closing: make(chan struct{}),
-		limiter: d.RateLimiter, budgets: d.RateBudgets, surge: d.Surge}
+		limiter: d.RateLimiter, budgets: d.RateBudgets, surge: d.Surge, reads: d.Reads, prom: d.Prom}
 	rl := s.rateLimited
 
 	s.handle("GET", "/health/live", true, s.live)
@@ -150,6 +158,27 @@ func New(d Deps) (http.Handler, *Server) {
 	// Optional surge heatmap (P4-02), admin only. Always registered so the
 	// contract is stable; it reports enabled=false when aggregation is off.
 	s.handle("GET", "/api/admin/surge", true, s.requireAuth(adminOnly, rl(ratelimit.Admin, s.adminSurge)))
+
+	// Role-scoped read APIs for the optional web workspaces (frontend F2-02,
+	// ADR D40). Additive: no existing route, body or response changes.
+	if d.Reads != nil {
+		s.handle("GET", "/api/orders", true, s.requireAuth(everyRole, rl(ratelimit.OrderRead, s.listOrders)))
+		s.handle("GET", "/api/riders/{id}/overview", true, s.requireAuth(riderOnly, s.riderScoped(rl(ratelimit.OfferPoll, s.riderOverview))))
+		s.handle("GET", "/api/riders/{id}/route", true, s.requireAuth(riderAdmin, s.withPathUUID("id", rl(ratelimit.OrderRead, s.riderRoute))))
+		s.handle("GET", "/api/admin/riders", true, s.requireAuth(adminOnly, rl(ratelimit.Admin, s.adminRiders)))
+		s.handle("GET", "/api/admin/overview", true, s.requireAuth(adminOnly, rl(ratelimit.Admin, s.adminOverview)))
+		s.handle("GET", "/api/admin/metrics", true, s.requireAuth(adminOnly, rl(ratelimit.Admin, s.adminMetrics)))
+	} else {
+		for _, rt := range []struct {
+			path  string
+			roles []auth.Role
+		}{
+			{"/api/orders", everyRole}, {"/api/riders/{id}/overview", riderOnly}, {"/api/riders/{id}/route", riderAdmin},
+			{"/api/admin/riders", adminOnly}, {"/api/admin/overview", adminOnly}, {"/api/admin/metrics", adminOnly},
+		} {
+			s.handle("GET", rt.path, false, s.requireAuth(rt.roles, s.notReady("F2-02")))
+		}
+	}
 
 	var h http.Handler = http.HandlerFunc(s.dispatch)
 	h = withLimits(d.MaxBodyBytes, d.RequestTimeout, h)
