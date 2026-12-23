@@ -29,13 +29,16 @@ import (
 	"tomatolive/internal/application/location"
 	"tomatolive/internal/application/orders"
 	"tomatolive/internal/application/payments"
+	"tomatolive/internal/application/ratelimit"
 	"tomatolive/internal/application/recovery"
 	"tomatolive/internal/application/relay"
 	"tomatolive/internal/application/support"
+	appsurge "tomatolive/internal/application/surge"
 	"tomatolive/internal/application/tracking"
 	"tomatolive/internal/application/wake"
 	"tomatolive/internal/config"
 	"tomatolive/internal/domain/eta"
+	"tomatolive/internal/domain/surge"
 	anthropicx "tomatolive/internal/infrastructure/anthropic"
 	"tomatolive/internal/infrastructure/jobs"
 	"tomatolive/internal/infrastructure/osrm"
@@ -165,6 +168,7 @@ type app struct {
 	tracking *tracking.Service
 	relay    *relay.Service
 	support  *support.Service
+	surge    *appsurge.Service // nil unless FEATURE_SURGE_HEATMAP
 }
 
 // services builds the use cases from validated config.
@@ -215,8 +219,62 @@ func services(cfg config.Config, pool *pgxpool.Pool, rdb *redis.Client, tokens *
 		// deterministically on any provider failure.
 		supSvc.Provider = anthropicx.New(anthropicx.Config{APIKey: string(cfg.AnthropicAPIKey), Model: cfg.SupportModel, Timeout: cfg.SupportTimeout})
 	}
+	var surgeSvc *appsurge.Service
+	if cfg.FeatureSurgeHeatmap {
+		// Optional H3 zone aggregation (P4-02); read-only over PostgreSQL.
+		p := surge.DefaultParams()
+		p.Resolution, p.Alpha = cfg.SurgeResolution, cfg.SurgeAlpha
+		surgeSvc = &appsurge.Service{Store: &postgres.SurgeStore{Pool: pool}, Presence: loc,
+			Snapshots: &redisx.SurgeSnapshots{Client: rdb}, Params: p, Interval: cfg.SurgeInterval,
+			Observe: observeSurgeSnapshot}
+	}
+	if cfg.FeatureSurge {
+		// Optional surge-aware ordering (P4-03). Off = strict nearest.
+		sp := surge.DefaultScoreParams()
+		sp.WindowM, sp.AgeGuard = cfg.SurgeWindowM, cfg.SurgeAgeGuard
+		dispSvc.Surge = &dispatch.SurgePolicy{Zones: surgeSvc, Workload: &postgres.DispatchStore{Pool: pool},
+			Params: sp, Resolution: cfg.SurgeResolution, Observe: observability.DispatchSurgePolicy}
+	}
 	return app{orders: orderSvc, payments: paySvc, refunder: refunder, location: locSvc, dispatch: dispSvc, locCache: loc,
-		wake: wakeSvc, recovery: recSvc, tracking: trackSvc, relay: relaySvc, support: supSvc}
+		wake: wakeSvc, recovery: recSvc, tracking: trackSvc, relay: relaySvc, support: supSvc, surge: surgeSvc}
+}
+
+// observeSurgeSnapshot exports a saved surge snapshot as gauges.
+func observeSurgeSnapshot(s appsurge.Snapshot) {
+	observability.SurgeAggregation("ok")
+	zones := make([]observability.SurgeZone, len(s.Zones))
+	for i, z := range s.Zones {
+		zones[i] = observability.SurgeZone{Cell: z.Cell, Smoothed: z.Smoothed, Level: z.Level, ZeroSupply: z.ZeroSupply}
+	}
+	observability.SetSurgeSnapshot(zones, s.DemandOrders, s.FreeSlots, observability.SurgeSkipped{
+		Full: s.Skipped.Full, Unknown: s.Skipped.Unknown, Offline: s.Skipped.Offline, StalePosition: s.Skipped.StalePosition}, s.ComputedAt)
+}
+
+// surgeHeatmap adapts the surge service to the admin endpoint.
+type surgeHeatmap struct {
+	s          *appsurge.Service
+	assignment bool
+}
+
+func (h surgeHeatmap) Heatmap(ctx context.Context, now time.Time) (appsurge.Heatmap, error) {
+	return h.s.Heatmap(ctx, now, h.assignment)
+}
+
+// warnBonusFlags logs enabled optional features; with EVAL_MODE they are a
+// deliberate bonus demonstration, never the evaluator baseline (A24).
+func warnBonusFlags(log *slog.Logger, cfg config.Config) {
+	if cfg.FeatureRateLimit {
+		log.Info("FEATURE_RATE_LIMIT=true: actor/IP budgets enforced (redis_rate GCRA, bounded local fallback)")
+	}
+	if cfg.FeatureSurgeHeatmap {
+		log.Info("FEATURE_SURGE_HEATMAP=true: H3 zone aggregation enabled", "resolution", cfg.SurgeResolution)
+	}
+	if cfg.FeatureSurge {
+		log.Warn("FEATURE_SURGE=true: surge-aware candidate ordering replaces strict nearest within a bounded window")
+		if cfg.EvalMode {
+			log.Warn("FEATURE_SURGE with EVAL_MODE: bonus demonstration only; the evaluator baseline is FEATURE_SURGE=false")
+		}
+	}
 }
 
 func openDB(ctx context.Context, cfg config.Config) (*pgxpool.Pool, error) {
@@ -262,6 +320,19 @@ func runWorker() error {
 		&observability.DBCollector{Pool: pool, Timeout: 2 * time.Second})
 	metricsDone := serveMetrics(ctx, cfg.MetricsAddr, log)
 	defer func() { <-metricsDone }()
+	warnBonusFlags(log, cfg)
+	surgeDone := make(chan struct{})
+	go func() {
+		defer close(surgeDone)
+		if a.surge == nil {
+			return
+		}
+		a.surge.Run(ctx, func(err error) {
+			observability.SurgeAggregation("error")
+			log.Warn("surge aggregation failed", "err", err)
+		})
+	}()
+	defer func() { <-surgeDone }()
 	delayDone := make(chan struct{})
 	go func() {
 		defer close(delayDone)
@@ -353,6 +424,23 @@ func runAPI() error {
 		defer cancel()
 		_ = shutdownTracing(tctx)
 	}()
+	warnBonusFlags(log, cfg)
+	var limiter ratelimit.Limiter
+	if cfg.FeatureRateLimit {
+		rl := redisx.NewRateLimiter(rdb, cfg.RateLimitFallbackKeys)
+		rl.Timeout = cfg.RateLimitRedisTimeout
+		limiter = rl
+		sweepDone := make(chan struct{})
+		go func() {
+			defer close(sweepDone)
+			rl.RunSweeper(ctx, time.Minute)
+		}()
+		defer func() { <-sweepDone }()
+	}
+	var surgeReader httpapi.SurgeReader
+	if a.surge != nil {
+		surgeReader = surgeHeatmap{s: a.surge, assignment: cfg.FeatureSurge}
+	}
 	hub := &redisx.Hub{Client: rdb}
 	hubDone := make(chan struct{})
 	go func() {
@@ -369,6 +457,9 @@ func runAPI() error {
 		OpenAPI:        api.OpenAPI,
 		MaxBodyBytes:   cfg.MaxBodyBytes,
 		RequestTimeout: cfg.RequestTimeout,
+		RateLimiter:    limiter,
+		RateBudgets:    cfg.RateBudgets,
+		Surge:          surgeReader,
 	})
 	if observability.TracingEnabled() {
 		handler = observability.TraceHTTP(handler)

@@ -17,6 +17,14 @@ x-app-env: &app-env
   # Exact-match browser origins; empty disables CORS.
   CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
   # Auto-cancel defaults: off when EVAL_MODE=true, on otherwise (config.go).
+  # Optional P4 bonuses, all off by default (empty = config default). The
+  # evaluator baseline runs with every flag off (EVAL_COMPATIBILITY A24).
+  FEATURE_RATE_LIMIT: ${FEATURE_RATE_LIMIT:-false}
+  RATE_LIMIT_BUDGETS: ${RATE_LIMIT_BUDGETS:-}
+  FEATURE_SURGE: ${FEATURE_SURGE:-false}
+  FEATURE_SURGE_HEATMAP: ${FEATURE_SURGE_HEATMAP:-}
+  SURGE_H3_RESOLUTION: ${SURGE_H3_RESOLUTION:-}
+  SURGE_INTERVAL_SECONDS: ${SURGE_INTERVAL_SECONDS:-}
 
 services:
   postgres:

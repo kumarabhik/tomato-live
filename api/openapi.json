@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Tomato Live API",
-    "version": "0.4.0-p2",
-    "description": "Order dispatch and live tracking backend. Every route in this document is implemented (x-implementation-status=implemented). Request bodies other than the evaluator-specified actor hook, offers list and payment webhook are proposed shapes (see docs/EVAL_COMPATIBILITY.md). All errors use the single ErrorEnvelope."
+    "version": "0.5.0-p4",
+    "description": "Order dispatch and live tracking backend. Every route in this document is implemented (x-implementation-status=implemented). Request bodies other than the evaluator-specified actor hook, offers list and payment webhook are proposed shapes (see docs/EVAL_COMPATIBILITY.md). All errors use the single ErrorEnvelope. Optional bonus features (P4) are off by default: with FEATURE_RATE_LIMIT=true, rate-limited operations may answer 429 RATE_LIMITED with a Retry-After header (budgets are per authenticated actor; only login, the eval hook and the payment webhook are budgeted per client IP). GET /api/admin/surge reports the optional H3 surge heatmap (enabled=false unless FEATURE_SURGE_HEATMAP or FEATURE_SURGE is on)."
   },
   "servers": [
     {
@@ -38,6 +38,10 @@
     {
       "name": "support",
       "description": "Tool-grounded customer support."
+    },
+    {
+      "name": "admin",
+      "description": "Operator views (admin role)."
     }
   ],
   "paths": {
@@ -195,6 +199,9 @@
           },
           "413": {
             "$ref": "#/components/responses/TooLarge"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         },
         "security": []
@@ -276,6 +283,9 @@
           },
           "503": {
             "$ref": "#/components/responses/Unavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         },
         "security": []
@@ -365,6 +375,9 @@
           },
           "413": {
             "$ref": "#/components/responses/TooLarge"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -406,6 +419,9 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         },
         "x-roadmap-ticket": "P0-11",
@@ -470,6 +486,9 @@
           },
           "409": {
             "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -528,7 +547,23 @@
             "$ref": "#/components/responses/NotFound"
           },
           "429": {
-            "$ref": "#/components/responses/TooManyStreams"
+            "description": "TOO_MANY_STREAMS (open-stream cap), or RATE_LIMITED with Retry-After when FEATURE_RATE_LIMIT=true.",
+            "headers": {
+              "Retry-After": {
+                "description": "Whole seconds (rounded up, at least 1) until a retry can succeed.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
           },
           "503": {
             "$ref": "#/components/responses/Unavailable"
@@ -595,6 +630,9 @@
           },
           "503": {
             "$ref": "#/components/responses/Unavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         },
         "description": "Same rider only. lat/lng are required bare JSON numbers within the Redis GEO range (lat ±85.05112878, lng ±180; no city geofence). Legacy/evaluator tokens: server arrival order, any sequence is ignored. Session-aware tokens (from POST /api/riders/{id}/session) must send a strictly increasing seq within the current epoch; older/duplicate samples are ignored with 409 STALE_LOCATION_SAMPLE and refresh nothing; tokens of a superseded session get 401 SESSION_SUPERSEDED. If the server lost the session's sequence state (location cache flushed or evicted), session-aware pings get 401 SESSION_RECOVERY_REQUIRED and record nothing until the rider rotates the session; a previously accepted sequence never becomes valid again. Presence uses the Redis server clock. A fix with accuracy above LOCATION_MAX_ACCURACY_M (default 100 m; configurable, can be off) is a heartbeat only (rider stays online; position not updated). Stationary repeated coordinates are valid heartbeats. Pings never write to PostgreSQL. 503 LOCATION_UNAVAILABLE when the sample cannot be recorded (Redis down, or the cold-cache coordination lock not obtained within 2 s); retry."
@@ -643,6 +681,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         },
         "description": "Same rider only. Exactly {\"offers\":[{\"offer_id\",\"order_id\"}]}, or {\"offers\":[]} when none. Lists only this rider's PENDING offers whose 30 s database deadline has not passed. Offers are created asynchronously by the dispatch worker after READY."
@@ -691,6 +732,9 @@
           },
           "409": {
             "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         },
         "description": "Accepts the exact offer in the URL; any body is ignored. Under the order, rider, slot and offer locks the DB clock is read once: strictly before the offer's expires_at the pending offer becomes the assignment (same reserved slot), the baseline pickup/dropoff stops are appended and a public assignment_confirmed event is written; at or after the deadline the offer is expired and the order redispatched in the same committed transaction, then 409 OFFER_EXPIRED. 200 returns the current order (with assignment). Replays by the same rider are 200 with no effects when the assignment is active or was delivered. 409 OFFER_EXPIRED, OFFER_DECLINED, or ASSIGNMENT_ENDED (order cancelled or assignment revoked: do not collect). 404 OFFER_NOT_FOUND for an unknown offer or another rider's offer."
@@ -739,6 +783,9 @@
           },
           "409": {
             "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         },
         "description": "Ends the rider's exact pending offer: DECLINED strictly before the DB deadline, EXPIRED at or after it. Either way the reserved slot is released and the order is redispatched on a new generation in the same transaction. A repeated decline is 200 DECLINED with no effects. 409 OFFER_ALREADY_ACCEPTED, OFFER_EXPIRED or ASSIGNMENT_ENDED; 404 OFFER_NOT_FOUND."
@@ -805,6 +852,9 @@
           },
           "422": {
             "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         },
         "security": []
@@ -866,6 +916,9 @@
           },
           "503": {
             "$ref": "#/components/responses/Unavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         },
         "description": "Customer (own orders) or admin (order_id required). order_id optional for customers: the sole active order is used; several active orders return a clarification with redacted choices. Answers are composed by deterministic templates from read-only tool results (get_order, get_assignment, get_tracking, get_timeline, classify_delay); an optional model provider may only choose intent/tools. `mode` is `provider`, `deterministic_fallback` (with `fallback_reason`) or `deterministic`. `orderId` is accepted as an alias; contradictory aliases are 400."
@@ -910,6 +963,50 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/admin/surge": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "adminSurge",
+        "summary": "Optional H3 surge heatmap (admin only)",
+        "x-implementation-status": "implemented",
+        "x-roadmap-ticket": "P4-02",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Latest zone demand/supply snapshot computed by the worker every SURGE_INTERVAL_SECONDS (default 10). Read-only; never changes prices or payments. Answers enabled=false with no zones when the feature is off. A missing or stale snapshot is reported (as_of null or fresh=false), never invented.",
+        "responses": {
+          "200": {
+            "description": "Heatmap",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurgeHeatmap"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           },
           "503": {
             "$ref": "#/components/responses/Unavailable"
@@ -1069,6 +1166,36 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      },
+      "TooManyRequests": {
+        "description": "Rate limited (RATE_LIMITED). Only when FEATURE_RATE_LIMIT=true. details.category names the budget; retry after Retry-After seconds.",
+        "headers": {
+          "Retry-After": {
+            "description": "Whole seconds (rounded up, at least 1) until a retry can succeed.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            },
+            "example": {
+              "error": {
+                "code": "RATE_LIMITED",
+                "message": "Too many requests; retry after the Retry-After delay.",
+                "request_id": "uuid",
+                "details": {
+                  "category": "offer_poll",
+                  "retry_after_seconds": 1
+                }
+              }
             }
           }
         }
@@ -2049,6 +2176,133 @@
               "PROVIDER_UNAVAILABLE",
               null
             ]
+          }
+        }
+      },
+      "SurgeZone": {
+        "type": "object",
+        "required": [
+          "scope",
+          "cell",
+          "demand",
+          "free_slots",
+          "ratio",
+          "smoothed_ratio",
+          "level",
+          "zero_supply"
+        ],
+        "properties": {
+          "scope": {
+            "type": "string",
+            "description": "Location scope: \"default\" or \"c:<cohort uuid>\" (cohorts never share zones)."
+          },
+          "cell": {
+            "type": "string",
+            "description": "H3 cell index (uber/h3-go) at the snapshot resolution."
+          },
+          "center": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "lat": {
+                "type": "number"
+              },
+              "lng": {
+                "type": "number"
+              }
+            }
+          },
+          "demand": {
+            "type": "integer",
+            "description": "READY, PAID orders without a live claim."
+          },
+          "free_slots": {
+            "type": "integer",
+            "description": "Free slots of enabled riders that are ONLINE with a trustworthy fix younger than 55 s (offline, stale and unknown riders and occupied/reserved slots are excluded)."
+          },
+          "ratio": {
+            "type": "number",
+            "description": "demand / max(free_slots, 1), clamped to 10."
+          },
+          "smoothed_ratio": {
+            "type": "number",
+            "description": "EWMA of ratio across snapshots."
+          },
+          "level": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3,
+            "description": "0..3 with hysteresis (thresholds 1.0, 1.5, 2.5)."
+          },
+          "zero_supply": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SurgeHeatmap": {
+        "type": "object",
+        "required": [
+          "enabled",
+          "assignment_policy",
+          "zones"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "assignment_policy": {
+            "type": "string",
+            "enum": [
+              "nearest",
+              "surge"
+            ],
+            "description": "surge only when FEATURE_SURGE=true; the evaluator baseline is nearest."
+          },
+          "resolution": {
+            "type": "integer"
+          },
+          "fresh": {
+            "type": "boolean",
+            "description": "false when the latest snapshot is older than 3 aggregation intervals."
+          },
+          "as_of": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "age_seconds": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "demand_orders_counted": {
+            "type": "integer"
+          },
+          "free_slots_counted": {
+            "type": "integer"
+          },
+          "skipped": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "limits": {
+            "type": "object"
+          },
+          "zones": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SurgeZone"
+            }
           }
         }
       }

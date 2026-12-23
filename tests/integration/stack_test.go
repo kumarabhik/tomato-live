@@ -25,6 +25,7 @@ import (
 	"tomatolive/internal/application/location"
 	"tomatolive/internal/application/orders"
 	"tomatolive/internal/application/payments"
+	"tomatolive/internal/application/ratelimit"
 	"tomatolive/internal/application/recovery"
 	"tomatolive/internal/application/relay"
 	"tomatolive/internal/application/support"
@@ -103,6 +104,12 @@ type stackOpts struct {
 	supportProvider support.Provider
 	// noHub leaves the Pub/Sub hub stopped (Redis-outage tests).
 	noHub bool
+	// limiter enables FEATURE_RATE_LIMIT behaviour with budgets (default
+	// budgets when nil). nil limiter = flag off, as deployed by default.
+	limiter ratelimit.Limiter
+	budgets map[ratelimit.Category]ratelimit.Budget
+	// surge enables the optional surge-aware dispatch ordering (P4-03).
+	surge *dispatch.SurgePolicy
 }
 
 func newStack(t testing.TB, o stackOpts) *stack {
@@ -142,7 +149,7 @@ func newStack(t testing.TB, o stackOpts) *stack {
 	locSvc := &location.Service{Cache: loc, Sessions: &postgres.SessionStore{Pool: pool}, Tokens: tokens, TokenTTL: time.Hour,
 		Hints: wstore, Log: log}
 	dstore := &postgres.DispatchStore{Pool: pool}
-	dispSvc := &dispatch.Service{Store: dstore, Locator: loc, OfferTTL: o.offerTTL}
+	dispSvc := &dispatch.Service{Store: dstore, Locator: loc, OfferTTL: o.offerTTL, Surge: o.surge}
 	wakeSvc := &wake.Service{Store: wstore, Locator: loc, Log: log}
 	recSvc := &recovery.Service{Store: &postgres.RecoveryStore{Pool: pool}, Expirer: dispSvc, Log: log}
 	wk := &jobs.Worker{Queue: queue, Handlers: worker.Handlers(orderSvc, refunder, dispSvc), Concurrency: 4, Lease: 30 * time.Second, Log: log,
@@ -172,6 +179,8 @@ func newStack(t testing.TB, o stackOpts) *stack {
 		OpenAPI:        api.OpenAPI,
 		MaxBodyBytes:   1 << 20,
 		RequestTimeout: 30 * time.Second,
+		RateLimiter:    o.limiter,
+		RateBudgets:    budgetsOr(o.budgets),
 	})
 	srv := httptest.NewServer(h)
 	t.Cleanup(srv.Close)
@@ -179,6 +188,13 @@ func newStack(t testing.TB, o stackOpts) *stack {
 		orders: orderSvc, payments: paySvc, refunder: refunder, queue: queue, worker: wk,
 		dispatch: dispSvc, location: locSvc, loc: loc, dstore: dstore, wake: wakeSvc, wstore: wstore, recovery: recSvc,
 		tracking: trackSvc, tstore: tstore, hub: hub, relay: relaySvc, support: supSvc, api: apiSrv}
+}
+
+func budgetsOr(b map[ratelimit.Category]ratelimit.Budget) map[ratelimit.Category]ratelimit.Budget {
+	if b != nil {
+		return b
+	}
+	return ratelimit.DefaultBudgets()
 }
 
 // supportAdapter mirrors cmd/tomato's adapter.

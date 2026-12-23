@@ -175,6 +175,9 @@ type Service struct {
 	// not_dispatchable, no_candidate, not_found, error) and, for reserved,
 	// the READY -> offer delay (else negative). Observability port only.
 	Observe func(outcome string, readyToOffer time.Duration)
+	// Surge is the optional surge-aware ordering (FEATURE_SURGE, P4-03).
+	// nil — the default and the evaluator baseline — keeps strict nearest.
+	Surge *SurgePolicy
 }
 
 func (s *Service) ttl() time.Duration {
@@ -335,7 +338,13 @@ func (s *Service) Dispatch(ctx context.Context, orderID uuid.UUID, generation in
 		return fmt.Errorf("candidate search: %w", err)
 	}
 	counts := ranked.Counts
-	for i, c := range ranked.Order {
+	order := ranked.Order
+	var choice map[uuid.UUID]surgeChoice
+	var surgeEv map[string]any
+	if s.Surge != nil {
+		order, choice, surgeEv = s.Surge.rerank(ctx, oc, order)
+	}
+	for i, c := range order {
 		// Recheck freshness immediately before the short transaction.
 		smp, now, err := s.Locator.Samples(ctx, []uuid.UUID{c.RiderID})
 		if err != nil {
@@ -345,13 +354,24 @@ func (s *Service) Dispatch(ctx context.Context, orderID uuid.UUID, generation in
 			counts[dom.PresenceReason(why)]++
 			continue
 		}
+		evidence := map[string]any{
+			"rider_id": c.RiderID.String(), "generation": generation, "rank": i + 1,
+			"distance_m": int64(c.ExactM + 0.5), "radius_km": radius, "scope": scope,
+			"fallback": pol.Fallback, "tried_before": c.Avail.Tried, "skipped": countsMap(counts),
+		}
+		if surgeEv != nil { // only with FEATURE_SURGE: baseline evidence is unchanged
+			sv := make(map[string]any, len(surgeEv)+3)
+			for k, v := range surgeEv {
+				sv[k] = v
+			}
+			if ch, ok := choice[c.RiderID]; ok {
+				sv["baseline_rank"], sv["score_m"], sv["adjustment_m"] = ch.BaselineRank, int64(ch.Score+0.5), int64(ch.Adjustment+0.5)
+			}
+			evidence["surge"] = sv
+		}
 		res, err := s.Store.Reserve(ctx, ReserveInput{
 			OrderID: orderID, Generation: generation, RiderID: c.RiderID, Fallback: pol.Fallback, TTL: s.ttl(),
-			Evidence: map[string]any{
-				"rider_id": c.RiderID.String(), "generation": generation, "rank": i + 1,
-				"distance_m": int64(c.ExactM + 0.5), "radius_km": radius, "scope": scope,
-				"fallback": pol.Fallback, "tried_before": c.Avail.Tried, "skipped": countsMap(counts),
-			},
+			Evidence: evidence,
 		})
 		if err != nil {
 			return fmt.Errorf("reserve: %w", err)
