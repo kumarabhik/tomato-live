@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tomato Live — order tracker</title>
+<link rel="stylesheet" href="/track/style.css">
+<script type="module" src="/track/app.mjs"></script>
+</head>
+<body>
+<header>
+  <h1>Order tracker</h1>
+  <p class="sub">Live data from this Tomato Live server. Nothing on this page is simulated.</p>
+</header>
+
+<main>
+  <section aria-labelledby="connect-h" class="card">
+    <h2 id="connect-h">Connect</h2>
+    <form id="track-form" autocomplete="off">
+      <label for="order-id">Order ID</label>
+      <input id="order-id" name="order" required spellcheck="false" inputmode="text"
+             pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+             aria-describedby="order-help">
+      <p id="order-help" class="help">The order's UUID. You can also open <code>/track#order=&lt;id&gt;</code>.</p>
+      <label for="token">Access token</label>
+      <input id="token" name="token" type="password" required spellcheck="false" aria-describedby="token-help">
+      <p id="token-help" class="help">Bearer token of the order's customer (or an admin). It stays in this tab's memory only and is sent only in the Authorization header to this server.</p>
+      <div class="buttons">
+        <button type="submit" id="start">Track</button>
+        <button type="button" id="stop" disabled>Stop</button>
+      </div>
+    </form>
+    <details>
+      <summary>Sign in with an operator account instead</summary>
+      <form id="login-form" autocomplete="off">
+        <label for="username">Username</label>
+        <input id="username" required autocomplete="username">
+        <label for="password">Password</label>
+        <input id="password" type="password" required autocomplete="current-password">
+        <button type="submit">Sign in</button>
+        <p id="login-msg" class="help" role="status"></p>
+      </form>
+    </details>
+  </section>
+
+  <section aria-labelledby="status-h" class="card" id="status-card">
+    <h2 id="status-h">Status</h2>
+    <p id="conn" class="conn" role="status">Not connected.</p>
+    <div id="status-live" aria-live="polite" aria-atomic="true">
+      <p id="status-text" class="status">—</p>
+      <p id="cancel-text" class="warn" hidden></p>
+    </div>
+    <ol id="steps" class="steps" aria-label="Order progress"></ol>
+    <dl class="facts">
+      <dt>Total</dt><dd id="total">—</dd>
+      <dt>Payment</dt><dd id="payment">—</dd>
+      <dt>Promised by</dt><dd id="promised">—</dd>
+      <dt>Rider</dt><dd id="rider">—</dd>
+    </dl>
+  </section>
+
+  <section aria-labelledby="eta-h" class="card">
+    <h2 id="eta-h">Arrival estimate</h2>
+    <div aria-live="polite" aria-atomic="true">
+      <p id="eta-text" class="eta">—</p>
+      <p id="eta-detail" class="help"></p>
+      <p id="eta-risk" class="warn" hidden>This order is at risk of missing its promised time.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="pos-h" class="card">
+    <h2 id="pos-h">Rider position</h2>
+    <p id="pos-text">No position shown.</p>
+    <figure>
+      <svg id="map" viewBox="0 0 300 200" role="img" aria-labelledby="map-title map-desc">
+        <title id="map-title">Schematic position</title>
+        <desc id="map-desc">Pickup, drop-off and rider plotted on straight-line coordinates; not a road map.</desc>
+      </svg>
+      <figcaption class="help">Schematic: straight-line coordinates only, not a road map.
+        <span class="key pickup">pickup</span> <span class="key dropoff">drop-off</span> <span class="key rider">rider</span></figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="log-h" class="card">
+    <h2 id="log-h">Recent updates</h2>
+    <ol id="log" class="log"></ol>
+  </section>
+</main>
+<noscript><p class="warn">This tracker needs JavaScript. The API itself is documented at <a href="/docs">/docs</a>.</p></noscript>
+</body>
+</html>
