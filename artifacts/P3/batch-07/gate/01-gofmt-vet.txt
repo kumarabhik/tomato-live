@@ -1,0 +1,5 @@
+== HEAD 7779e2e
+== gofmt -l (excluding spikes/): 0 files
+go vet: ok
+go vet -tags integration: ok
+all modules verified

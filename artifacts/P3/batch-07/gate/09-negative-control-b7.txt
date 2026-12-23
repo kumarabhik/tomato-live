@@ -1,0 +1,17 @@
+B7-M1 wake schedule loses its not-yet-due WHERE predicate: DETECTED by TestConcurrentWakeSchedulesNeverShareAJob: wake_schedule_stress_test.go:61: every wake scheduled a distinct job: got 8 want 12
+B7-M2 tracking stream does not revalidate authorization: DETECTED by TestTrackStreamEndsOnAuthorizationRevocation: tracking_test.go:570: no "stream_end" within 3s; got [order_status#4 tracking_stale#]
+B7-M3 pool default only applied below 4 connections (pre-fix): DETECTED by TestPoolConfigSize: pool_test.go:11: default MaxConns = 16, want 20 (pgxpool's NumCPU default must not leak through)
+B7-M4 client-abandoned request logged as internal error: DETECTED by TestWriteErrorClientClosedIsNotInternal: errors_internal_test.go:49: status 500, want 499
+B7-M5 span records the raw path and query: DETECTED by TestTraceHTTPRecordsOnlyBoundedAttributes: tracing_test.go:50: attributes map[http.request.method:GET http.response.status_code:404 http.route:GET /api/orders/{id} url.full:/api/orders/6f1c2b9e-1c1a-4c43-9a51-0d2c0a1f3e77?t
+B7-M6 client-chosen HTTP method becomes a label value: DETECTED by TestHTTPLabelsAreBounded: metrics_test.go:45: 50 distinct methods on unmatched routes created 50 series, want 1
+B7-M7 HTTP metrics labelled by raw path: DETECTED by TestHTTPMetricsUseRouteTemplates: metrics_test.go:41: route template label missing:
+B7-M8 delay aggregation accumulates stale series: DETECTED by TestHandlerExposesTomatoMetrics: metrics_test.go:70: stale delay series after reset: 1
+B7-M9 simulator delivers synchronously (rider stops polling, pre-fix): DETECTED by TestRiderAcceptsSecondOrderWhileDeliveringAndDecidesOnce: workload_fixes_test.go:127: second order accepted 3.0017895s after the first: polling blocked during delivery
+B7-M10 simulator never calls the decline endpoint (pre-fix): DETECTED by TestDeclineRateCallsDeclineEndpointOncePerOffer: workload_fixes_test.go:155: accepted map[] declined map[]
+B7-M11 shutdown cancellations counted as failed operations: DETECTED by TestShutdownCancellationsAreReportedSeparately: workload_fixes_test.go:209: missing "failed_operations": 2 in {
+B7-M12 simulator failure reasons collapsed (no classification): DETECTED by TestClientRecordsClassifiedFailureReasons: workload_fixes_test.go:250: want 2 failures under 2 reasons, got {Failed:2 Breakdown:map[failed:{Total:2 ByEndpoint:map[GET /api/riders/{id}/offers:1 POST /api/orders:1]}]}
+B7-M13 worker handler inherits shutdown cancellation (pre-fix): DETECTED by TestWorkerShutdownDrainsInFlightJobs: jobs_worker_drain_integration_test.go:69: in-flight handler context was cancelled by shutdown (job rolled back instead of drained)
+B7-M14 OSRM request without a snap radius (pre-fix): DETECTED by TestLegsParsesAndCaches|TestLegsFailuresReturnErrors: client_test.go:28: radiuses = "", want one 1000 m radius per point
+B7-M15 apperr.WithCause mutates the shared sentinel (pre-fix, data race): DETECTED by TestWithCauseAndDetailsNeverMutateSharedSentinel: apperr_test.go:18: sentinel mutated: cause=redis down details=map[]
+
+negative control: 15/15 mutations detected

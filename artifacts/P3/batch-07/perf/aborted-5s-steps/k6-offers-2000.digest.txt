@@ -1,0 +1,5 @@
+# lines: 613
+    613 error="Get \
+time="2026-12-22T21:54:45Z" level=warning msg="Request Failed" error="Get \"http://api:8080/api/riders/ed996861-aaaf-4bd2-8137-c9e1f868df51/offers\": EOF"
+time="2026-12-22T21:54:45Z" level=warning msg="Request Failed" error="Get \"http://api:8080/api/riders/760cd43a-efc3-4550-8b35-9dd0301d33c2/offers\": EOF"
+time="2026-12-22T21:54:45Z" level=warning msg="Request Failed" error="Get \"http://api:8080/api/riders/85661fcf-6bab-4d05-b44d-25adb79e81c5/offers\": EOF"

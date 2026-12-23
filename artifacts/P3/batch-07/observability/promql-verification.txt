@@ -1,0 +1,36 @@
+sum by (route) (increase(tomato_http_requests_total[5m]))
+    {'route': 'GET /health/live'} 22.957548805529417
+    {'route': 'POST /api/eval/actors'} 0
+    {'route': 'POST /api/orders'} 20.65390532726451
+    {'route': 'POST /api/orders/{id}/status'} 83.78971660666483
+    {'route': 'POST /api/payments/webhook'} 20.65390532726451
+    {'route': 'GET /api/riders/{id}/offers'} 503.3812286082588
+    {'route': 'POST /api/riders/{id}/location'} 96.29901764679734
+    {'route': 'POST /api/riders/{id}/offers/{offerId}/accept'} 18.603219318131305
+histogram_quantile(0.95, sum by (le) (rate(tomato_dispatch_ready_to_assignment_seconds_buc
+    {} 52.499999999999986
+histogram_quantile(0.5, sum by (le) (rate(tomato_dispatch_ready_to_offer_seconds_bucket[5m
+    {} 0.2857142857142857
+sum by (outcome) (tomato_dispatch_attempts_total)
+    {'outcome': 'reserved'} 26
+sum by (job_type,result) (tomato_worker_executions_total)
+    {'job_type': 'DISPATCH_ORDER', 'result': 'done'} 26
+    {'job_type': 'EXPIRE_OFFER', 'result': 'done'} 24
+tomato_db_pool_max_connections
+    {'__name__': 'tomato_db_pool_max_connections', 'instance': 'worker:9090', 'job': 'tomato-worker', 'role': 'worker'} 20
+    {'__name__': 'tomato_db_pool_max_connections', 'instance': 'api:9090', 'job': 'tomato-api', 'role': 'api'} 20
+sum by (command,result) (tomato_redis_commands_total)
+    {'command': 'ping', 'result': 'ok'} 1
+    {'command': 'scan', 'result': 'ok'} 27
+    {'command': 'time', 'result': 'ok'} 27
+    {'command': 'pipeline', 'result': 'ok'} 82
+    {'command': 'script', 'result': 'ok'} 1
+    {'command': 'geosearch', 'result': 'ok'} 26
+    {'command': 'publish', 'result': 'ok'} 172
+    {'command': 'zmscore', 'result': 'ok'} 14
+tomato_orders_delay_aggregated_timestamp_seconds
+    {'__name__': 'tomato_orders_delay_aggregated_timestamp_seconds', 'instance': 'worker:9090', 'job': 'tomato-worker'} 1797971580
+    {'__name__': 'tomato_orders_delay_aggregated_timestamp_seconds', 'instance': 'api:9090', 'job': 'tomato-api'} 0
+sum by (reason,assessment) (tomato_orders_delay)
+    {'assessment': 'ON_TRACK', 'reason': 'NONE'} 1
+ALERTS

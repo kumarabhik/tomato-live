@@ -1,0 +1,22 @@
+Defect: WakeStore.Schedule could let two concurrent wakes schedule the SAME dispatch job
+Reported by: Codex batch-06 (one failure of TestConcurrentWakesScheduleDistinctJobs in a full -race run; 3 isolated reruns passed)
+Root cause: the "prefer a not-yet-due job" rule was only an ORDER BY key on
+  SELECT ... ORDER BY (run_at <= now), ready_at LIMIT 1 FOR UPDATE OF j SKIP LOCKED.
+  Under READ COMMITTED, a row whose locker committed after the statement snapshot is
+  locked anyway; PostgreSQL's EvalPlanQual recheck re-evaluates WHERE (state='QUEUED'
+  still true) but not ORDER BY, so the second wake re-"scheduled" the job the first had
+  just made due. Effect: one freed slot without a wake-driven dispatch (job waits for its
+  own backoff/polling backstop). Not an I01-I18 violation; a liveness/latency defect.
+Fix: internal/infrastructure/postgres/wake.go - the preference is a WHERE predicate
+  (run_at > clock_timestamp()), rechecked by EvalPlanQual; due jobs are a second query
+  used only when no not-yet-due candidate is lockable.
+Regression test: tests/integration/wake_schedule_stress_test.go
+  TestConcurrentWakeSchedulesNeverShareAJob (12 wakes x 6 rounds, same candidate list, barrier)
+
+Negative control (original wake.go from HEAD 497374b restored temporarily):
+  go test -tags integration -count=3 -run TestConcurrentWakeSchedulesNeverShareAJob ./tests/integration/
+  --- FAIL (3/3): every wake scheduled a distinct job: got 11 want 12
+After fix:
+  go test -tags integration -count=8 -run 'TestConcurrentWakeSchedulesNeverShareAJob|TestConcurrentWakesScheduleDistinctJobs' ./tests/integration/
+  16/16 PASS, ok tomatolive/tests/integration 124.782s
+Host: Windows 11, PostgreSQL 17.2 / Redis 7.4.2 containers (shared dev stack, isolated test databases)

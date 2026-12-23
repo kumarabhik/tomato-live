@@ -1,0 +1,14 @@
+B6-M1 plan fence always passes (position shown after the claim ended): DETECTED by TestPlanFenceHidesPositionWhenClaimEnded: tracking_test.go:128: no stops: position leaked or ETA guessed: {Order:{OrderID:e3465470-812e-4f27-af3b-7f7305eb8bbc Status:READY Version:6 PaymentStatus:PAID Assignment:0x2bf84479
+B6-M2 sweep counts every stale presence member again (pre-fix behaviour): DETECTED by TestSweeperCountsActualRemovalsBeyondBatch: location_test.go:384: second pass must count 0: {Scopes:1 GeoRemoved:7 Expired:0 ScannedKeys:1}
+B6-M3 outbox lease ignores live leases (double lease): DETECTED by TestOutboxRelayAtLeastOnceCrashAndRetry: relay_test.go:80: live leases re-leased: 4
+B6-M4 SSE re-sends an already-sent version: DETECTED by TestTrackReplayAndDuplicatePublication: tracking_test.go:313: duplicate notification re-sent version 4: [order_event#2 order_event#3 order_event#4 order_status#4 tracking_stale# order_status#4 order_status#4 order_status
+B6-M5 stream outlives the token: DETECTED by TestTrackBoundsAndTokenExpiry: tracking_test.go:522: no "stream_end" within 4s; got [order_status#4 tracking_stale#]
+B6-M6 no write deadline (slow consumer never closed): DETECTED by TestTrackSlowConsumerIsClosedByWriteDeadline: track_slow_test.go:153: slow consumer not closed: active=2
+B6-M7 graceful shutdown does not end streams: DETECTED by TestTrackServerShutdownEndsStreams: tracking_test.go:542: no "stream_end" within 3s; got [order_status#4 tracking_stale#]
+B6-M8 NO_ELIGIBLE_RIDER claimed without recorded evidence: DETECTED by TestReadyWithoutEvidenceDoesNotInventRiderShortage: support_test.go:152: invented cause: [NO_ELIGIBLE_RIDER] "Your food is READY; we are waiting for an eligible rider to accept it (as of 2026-12-22T12:00:00Z). Your order is not past
+B6-M9 accident premise silently accepted: DETECTED by TestFalsePremises: support_test.go:204: "Confirm my rider crashed": answer "No rider is assigned yet. Your food is READY and we are looking for an eligible rider (as of 2026-12-22T12:00:00Z)." missin
+B6-M10 provider intent not validated: DETECTED by TestProviderFailuresFallBack: support_test.go:229: invalid intent accepted: {OrderID:10000000-0000-0000-0000-000000000001 Resolution:SOLE_ACTIVE Status:0x2fdf83b53210 Version:0x2fdf83b2cca8 Intent:REFUND_NOW ET
+B6-M11 own pickup counted as a stop before yours: DETECTED by TestSecondOrderIncludesPrecedingStops: live_test.go:93: B ETA 0x332044378540 want 960 (before=3 dwell=3m0s)
+B6-M12 outbox row not written with the business event: DETECTED by TestOutboxRelayAtLeastOnceCrashAndRetry: relay_test.go:62: create: 500 {"error":{"code":"INTERNAL","message":"An internal error occurred.","request_id":"b37ffacc-1db9-4378-b202-b04bf1ac2c7a","details":{}}}
+
+negative control: 12/12 mutations detected

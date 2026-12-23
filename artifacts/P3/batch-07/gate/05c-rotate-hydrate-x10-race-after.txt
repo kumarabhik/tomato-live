@@ -1,0 +1,122 @@
+=== RUN   TestRotateHydrateInterleaving
+=== RUN   TestRotateHydrateInterleaving/round0
+=== RUN   TestRotateHydrateInterleaving/round1
+=== RUN   TestRotateHydrateInterleaving/round2
+=== RUN   TestRotateHydrateInterleaving/round3
+=== RUN   TestRotateHydrateInterleaving/round4
+--- PASS: TestRotateHydrateInterleaving (6.30s)
+    --- PASS: TestRotateHydrateInterleaving/round0 (1.47s)
+    --- PASS: TestRotateHydrateInterleaving/round1 (1.43s)
+    --- PASS: TestRotateHydrateInterleaving/round2 (1.12s)
+    --- PASS: TestRotateHydrateInterleaving/round3 (1.21s)
+    --- PASS: TestRotateHydrateInterleaving/round4 (1.06s)
+=== RUN   TestRotateHydrateInterleaving
+=== RUN   TestRotateHydrateInterleaving/round0
+=== RUN   TestRotateHydrateInterleaving/round1
+=== RUN   TestRotateHydrateInterleaving/round2
+=== RUN   TestRotateHydrateInterleaving/round3
+=== RUN   TestRotateHydrateInterleaving/round4
+--- PASS: TestRotateHydrateInterleaving (6.02s)
+    --- PASS: TestRotateHydrateInterleaving/round0 (1.02s)
+    --- PASS: TestRotateHydrateInterleaving/round1 (1.02s)
+    --- PASS: TestRotateHydrateInterleaving/round2 (1.35s)
+    --- PASS: TestRotateHydrateInterleaving/round3 (1.32s)
+    --- PASS: TestRotateHydrateInterleaving/round4 (1.31s)
+=== RUN   TestRotateHydrateInterleaving
+=== RUN   TestRotateHydrateInterleaving/round0
+=== RUN   TestRotateHydrateInterleaving/round1
+=== RUN   TestRotateHydrateInterleaving/round2
+=== RUN   TestRotateHydrateInterleaving/round3
+=== RUN   TestRotateHydrateInterleaving/round4
+--- PASS: TestRotateHydrateInterleaving (5.79s)
+    --- PASS: TestRotateHydrateInterleaving/round0 (1.42s)
+    --- PASS: TestRotateHydrateInterleaving/round1 (1.32s)
+    --- PASS: TestRotateHydrateInterleaving/round2 (1.08s)
+    --- PASS: TestRotateHydrateInterleaving/round3 (0.99s)
+    --- PASS: TestRotateHydrateInterleaving/round4 (0.98s)
+=== RUN   TestRotateHydrateInterleaving
+=== RUN   TestRotateHydrateInterleaving/round0
+=== RUN   TestRotateHydrateInterleaving/round1
+=== RUN   TestRotateHydrateInterleaving/round2
+=== RUN   TestRotateHydrateInterleaving/round3
+=== RUN   TestRotateHydrateInterleaving/round4
+--- PASS: TestRotateHydrateInterleaving (6.58s)
+    --- PASS: TestRotateHydrateInterleaving/round0 (1.20s)
+    --- PASS: TestRotateHydrateInterleaving/round1 (1.21s)
+    --- PASS: TestRotateHydrateInterleaving/round2 (1.50s)
+    --- PASS: TestRotateHydrateInterleaving/round3 (1.30s)
+    --- PASS: TestRotateHydrateInterleaving/round4 (1.37s)
+=== RUN   TestRotateHydrateInterleaving
+=== RUN   TestRotateHydrateInterleaving/round0
+=== RUN   TestRotateHydrateInterleaving/round1
+=== RUN   TestRotateHydrateInterleaving/round2
+=== RUN   TestRotateHydrateInterleaving/round3
+=== RUN   TestRotateHydrateInterleaving/round4
+--- PASS: TestRotateHydrateInterleaving (5.25s)
+    --- PASS: TestRotateHydrateInterleaving/round0 (1.07s)
+    --- PASS: TestRotateHydrateInterleaving/round1 (1.09s)
+    --- PASS: TestRotateHydrateInterleaving/round2 (0.97s)
+    --- PASS: TestRotateHydrateInterleaving/round3 (1.07s)
+    --- PASS: TestRotateHydrateInterleaving/round4 (1.05s)
+=== RUN   TestRotateHydrateInterleaving
+=== RUN   TestRotateHydrateInterleaving/round0
+=== RUN   TestRotateHydrateInterleaving/round1
+=== RUN   TestRotateHydrateInterleaving/round2
+=== RUN   TestRotateHydrateInterleaving/round3
+=== RUN   TestRotateHydrateInterleaving/round4
+--- PASS: TestRotateHydrateInterleaving (6.41s)
+    --- PASS: TestRotateHydrateInterleaving/round0 (1.61s)
+    --- PASS: TestRotateHydrateInterleaving/round1 (1.56s)
+    --- PASS: TestRotateHydrateInterleaving/round2 (1.15s)
+    --- PASS: TestRotateHydrateInterleaving/round3 (1.12s)
+    --- PASS: TestRotateHydrateInterleaving/round4 (0.97s)
+=== RUN   TestRotateHydrateInterleaving
+=== RUN   TestRotateHydrateInterleaving/round0
+=== RUN   TestRotateHydrateInterleaving/round1
+=== RUN   TestRotateHydrateInterleaving/round2
+=== RUN   TestRotateHydrateInterleaving/round3
+=== RUN   TestRotateHydrateInterleaving/round4
+--- PASS: TestRotateHydrateInterleaving (5.76s)
+    --- PASS: TestRotateHydrateInterleaving/round0 (1.14s)
+    --- PASS: TestRotateHydrateInterleaving/round1 (0.91s)
+    --- PASS: TestRotateHydrateInterleaving/round2 (1.02s)
+    --- PASS: TestRotateHydrateInterleaving/round3 (1.20s)
+    --- PASS: TestRotateHydrateInterleaving/round4 (1.49s)
+=== RUN   TestRotateHydrateInterleaving
+=== RUN   TestRotateHydrateInterleaving/round0
+=== RUN   TestRotateHydrateInterleaving/round1
+=== RUN   TestRotateHydrateInterleaving/round2
+=== RUN   TestRotateHydrateInterleaving/round3
+=== RUN   TestRotateHydrateInterleaving/round4
+--- PASS: TestRotateHydrateInterleaving (6.03s)
+    --- PASS: TestRotateHydrateInterleaving/round0 (1.54s)
+    --- PASS: TestRotateHydrateInterleaving/round1 (1.18s)
+    --- PASS: TestRotateHydrateInterleaving/round2 (1.17s)
+    --- PASS: TestRotateHydrateInterleaving/round3 (1.07s)
+    --- PASS: TestRotateHydrateInterleaving/round4 (1.07s)
+=== RUN   TestRotateHydrateInterleaving
+=== RUN   TestRotateHydrateInterleaving/round0
+=== RUN   TestRotateHydrateInterleaving/round1
+=== RUN   TestRotateHydrateInterleaving/round2
+=== RUN   TestRotateHydrateInterleaving/round3
+=== RUN   TestRotateHydrateInterleaving/round4
+--- PASS: TestRotateHydrateInterleaving (6.97s)
+    --- PASS: TestRotateHydrateInterleaving/round0 (1.15s)
+    --- PASS: TestRotateHydrateInterleaving/round1 (1.41s)
+    --- PASS: TestRotateHydrateInterleaving/round2 (1.45s)
+    --- PASS: TestRotateHydrateInterleaving/round3 (1.64s)
+    --- PASS: TestRotateHydrateInterleaving/round4 (1.32s)
+=== RUN   TestRotateHydrateInterleaving
+=== RUN   TestRotateHydrateInterleaving/round0
+=== RUN   TestRotateHydrateInterleaving/round1
+=== RUN   TestRotateHydrateInterleaving/round2
+=== RUN   TestRotateHydrateInterleaving/round3
+=== RUN   TestRotateHydrateInterleaving/round4
+--- PASS: TestRotateHydrateInterleaving (5.75s)
+    --- PASS: TestRotateHydrateInterleaving/round0 (1.22s)
+    --- PASS: TestRotateHydrateInterleaving/round1 (1.11s)
+    --- PASS: TestRotateHydrateInterleaving/round2 (1.06s)
+    --- PASS: TestRotateHydrateInterleaving/round3 (1.17s)
+    --- PASS: TestRotateHydrateInterleaving/round4 (1.18s)
+PASS
+ok  	tomatolive/tests/integration	65.653s

@@ -1,0 +1,332 @@
+[
+ {
+  "run": "a-run1",
+  "flags": "--seed 20261226 --riders 100 --orders 200 --duration 120s --delivery-duration 30s --drain-timeout 180s",
+  "requested": 200,
+  "created": 200,
+  "paid": 200,
+  "ready": 200,
+  "offered": 200,
+  "assigned": 200,
+  "picked": 200,
+  "delivered": 200,
+  "waiting": 0,
+  "cancelled": 0,
+  "failed_ops": 0,
+  "failures": {},
+  "canceled_at_shutdown": 0,
+  "db_orders": 200,
+  "db_delivered": 200,
+  "db_queued": 0,
+  "db_live_claims": 0,
+  "db_capacity": 200,
+  "db_over_capacity": 0,
+  "db_offers_expired": 40,
+  "db_offers_declined": 23,
+  "ready_to_offer_ms": [
+   248.3,
+   2989.5,
+   4073.8,
+   5833.5
+  ],
+  "ready_to_assign_ms": [
+   1491.0,
+   34764.3,
+   64788.0,
+   68616.0
+  ],
+  "violations": 0,
+  "invariant_exit_ok": 3,
+  "app_errors": 0,
+  "api_cpu_med_max": [
+   24.35,
+   49.01
+  ],
+  "pg_cpu_med_max": [
+   32.629999999999995,
+   95.74
+  ],
+  "worker_cpu_med_max": [
+   7.355,
+   28.44
+  ],
+  "max_due_jobs": 15,
+  "max_oldest_due_s": 2,
+  "duration_s": 203.1
+ },
+ {
+  "run": "a-run2",
+  "flags": "--seed 20261326 --riders 100 --orders 200 --duration 120s --delivery-duration 30s --drain-timeout 180s",
+  "requested": 200,
+  "created": 200,
+  "paid": 200,
+  "ready": 200,
+  "offered": 200,
+  "assigned": 200,
+  "picked": 200,
+  "delivered": 200,
+  "waiting": 0,
+  "cancelled": 0,
+  "failed_ops": 0,
+  "failures": {},
+  "canceled_at_shutdown": 0,
+  "db_orders": 200,
+  "db_delivered": 200,
+  "db_queued": 0,
+  "db_live_claims": 0,
+  "db_capacity": 200,
+  "db_over_capacity": 0,
+  "db_offers_expired": 33,
+  "db_offers_declined": 19,
+  "ready_to_offer_ms": [
+   137.8,
+   256.8,
+   321.2,
+   359.6
+  ],
+  "ready_to_assign_ms": [
+   761.7,
+   31156.3,
+   62326.5,
+   91614.7
+  ],
+  "violations": 0,
+  "invariant_exit_ok": 3,
+  "app_errors": 0,
+  "api_cpu_med_max": [
+   12.39,
+   53.75
+  ],
+  "pg_cpu_med_max": [
+   18.395000000000003,
+   40.65
+  ],
+  "worker_cpu_med_max": [
+   4.18,
+   16.68
+  ],
+  "max_due_jobs": 2,
+  "max_oldest_due_s": 0,
+  "duration_s": 199.4
+ },
+ {
+  "run": "b-run1",
+  "flags": "--seed 20261227 --riders 100 --orders 300 --duration 120s --delivery-duration 10s --drain-timeout 180s",
+  "requested": 300,
+  "created": 300,
+  "paid": 300,
+  "ready": 300,
+  "offered": 300,
+  "assigned": 300,
+  "picked": 300,
+  "delivered": 300,
+  "waiting": 0,
+  "cancelled": 0,
+  "failed_ops": 0,
+  "failures": {},
+  "canceled_at_shutdown": 99,
+  "db_orders": 300,
+  "db_delivered": 300,
+  "db_queued": 0,
+  "db_live_claims": 0,
+  "db_capacity": 200,
+  "db_over_capacity": 0,
+  "db_offers_expired": 59,
+  "db_offers_declined": 44,
+  "ready_to_offer_ms": [
+   204.4,
+   570.7,
+   772.0,
+   1167.9
+  ],
+  "ready_to_assign_ms": [
+   1083.2,
+   31872.9,
+   91284.8,
+   93335.3
+  ],
+  "violations": 0,
+  "invariant_exit_ok": 3,
+  "app_errors": 0,
+  "api_cpu_med_max": [
+   20.68,
+   62.98
+  ],
+  "pg_cpu_med_max": [
+   39.02,
+   96.12
+  ],
+  "worker_cpu_med_max": [
+   9.09,
+   19.55
+  ],
+  "max_due_jobs": 4,
+  "max_oldest_due_s": 0,
+  "duration_s": 165.1
+ },
+ {
+  "run": "b-run2",
+  "flags": "--seed 20261327 --riders 100 --orders 300 --duration 120s --delivery-duration 10s --drain-timeout 180s",
+  "requested": 300,
+  "created": 300,
+  "paid": 300,
+  "ready": 300,
+  "offered": 300,
+  "assigned": 300,
+  "picked": 300,
+  "delivered": 300,
+  "waiting": 0,
+  "cancelled": 0,
+  "failed_ops": 0,
+  "failures": {},
+  "canceled_at_shutdown": 0,
+  "db_orders": 300,
+  "db_delivered": 300,
+  "db_queued": 0,
+  "db_live_claims": 0,
+  "db_capacity": 200,
+  "db_over_capacity": 0,
+  "db_offers_expired": 43,
+  "db_offers_declined": 34,
+  "ready_to_offer_ms": [
+   138.1,
+   254.8,
+   289.3,
+   414.3
+  ],
+  "ready_to_assign_ms": [
+   769.9,
+   31006.0,
+   60881.3,
+   90696.4
+  ],
+  "violations": 0,
+  "invariant_exit_ok": 3,
+  "app_errors": 0,
+  "api_cpu_med_max": [
+   15.81,
+   53.43
+  ],
+  "pg_cpu_med_max": [
+   27.494999999999997,
+   93.42
+  ],
+  "worker_cpu_med_max": [
+   7.1899999999999995,
+   21.35
+  ],
+  "max_due_jobs": 4,
+  "max_oldest_due_s": 0,
+  "duration_s": 156.5
+ },
+ {
+  "run": "c-run1",
+  "flags": "--seed 20261228 --riders 100 --orders 300 --duration 120s --no-delivery --accept-rate 1 --decline-rate 0 --timeout-rate 0",
+  "requested": 300,
+  "created": 300,
+  "paid": 300,
+  "ready": 300,
+  "offered": 198,
+  "assigned": 198,
+  "picked": 0,
+  "delivered": 0,
+  "waiting": 102,
+  "cancelled": 0,
+  "failed_ops": 0,
+  "failures": {},
+  "canceled_at_shutdown": 0,
+  "db_orders": 300,
+  "db_delivered": 0,
+  "db_queued": 102,
+  "db_live_claims": 198,
+  "db_capacity": 200,
+  "db_over_capacity": 0,
+  "db_offers_expired": 0,
+  "db_offers_declined": 0,
+  "ready_to_offer_ms": [
+   148.7,
+   249.8,
+   7640.3,
+   17770.8
+  ],
+  "ready_to_assign_ms": [
+   691.0,
+   1232.7,
+   9360.2,
+   18528.7
+  ],
+  "violations": 0,
+  "invariant_exit_ok": 3,
+  "app_errors": 0,
+  "api_cpu_med_max": [
+   12.44,
+   44.0
+  ],
+  "pg_cpu_med_max": [
+   33.23,
+   82.51
+  ],
+  "worker_cpu_med_max": [
+   7.43,
+   90.5
+  ],
+  "max_due_jobs": 64,
+  "max_oldest_due_s": 4,
+  "duration_s": 151.7
+ },
+ {
+  "run": "c-run2",
+  "flags": "--seed 20261328 --riders 100 --orders 300 --duration 120s --no-delivery --accept-rate 1 --decline-rate 0 --timeout-rate 0",
+  "requested": 300,
+  "created": 300,
+  "paid": 300,
+  "ready": 300,
+  "offered": 200,
+  "assigned": 200,
+  "picked": 0,
+  "delivered": 0,
+  "waiting": 100,
+  "cancelled": 0,
+  "failed_ops": 0,
+  "failures": {},
+  "canceled_at_shutdown": 0,
+  "db_orders": 300,
+  "db_delivered": 0,
+  "db_queued": 100,
+  "db_live_claims": 200,
+  "db_capacity": 200,
+  "db_over_capacity": 0,
+  "db_offers_expired": 0,
+  "db_offers_declined": 0,
+  "ready_to_offer_ms": [
+   146.7,
+   391.3,
+   3679.1,
+   19539.8
+  ],
+  "ready_to_assign_ms": [
+   739.9,
+   1481.7,
+   4284.9,
+   20517.9
+  ],
+  "violations": 0,
+  "invariant_exit_ok": 3,
+  "app_errors": 0,
+  "api_cpu_med_max": [
+   13.72,
+   50.16
+  ],
+  "pg_cpu_med_max": [
+   34.67,
+   91.0
+  ],
+  "worker_cpu_med_max": [
+   7.42,
+   88.17
+  ],
+  "max_due_jobs": 58,
+  "max_oldest_due_s": 1,
+  "duration_s": 152.5
+ }
+]

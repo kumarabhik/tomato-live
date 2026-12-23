@@ -1,0 +1,5 @@
+# lines: 12
+     12 error="Post \
+time="2026-12-22T21:53:20Z" level=warning msg="Request Failed" error="Post \"http://api:8080/api/riders/ad2fdcbe-7cf8-426d-8ef6-72d4904e2d31/location\": EOF"
+time="2026-12-22T21:53:21Z" level=warning msg="Request Failed" error="Post \"http://api:8080/api/riders/4746adc7-dc5e-4732-b87a-4df03337282d/location\": EOF"
+time="2026-12-22T21:53:21Z" level=warning msg="Request Failed" error="Post \"http://api:8080/api/riders/08453587-a20b-4fe5-9281-01568e7da5b9/location\": EOF"

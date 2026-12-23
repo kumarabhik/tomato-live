@@ -1,0 +1,29 @@
+postgres-1  | 2026-12-22 21:02:40.156 UTC [53] LOG:  checkpoint starting: shutdown immediate
+postgres-1  | 2026-12-22 21:02:40.496 UTC [53] LOG:  checkpoint complete: wrote 924 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.068 s, sync=0.227 s, total=0.347 s; sync files=301, longest=0.009 s, average=0.001 s; distance=4250 kB, estimate=4250 kB; lsn=0/1911658, redo lsn=0/1911658
+postgres-1  | 2026-12-22 21:02:58.126 UTC [1] LOG:  parameter "log_lock_waits" changed to "on"
+postgres-1  | 2026-12-22 21:04:46.607 UTC [576] LOG:  duration: 591.910 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 2026-12-22 21:05:31.228 UTC [585] LOG:  process 585 still waiting for ShareLock on transaction 4691 after 1047.249 ms
+postgres-1  | 2026-12-22 21:05:31.228 UTC [585] DETAIL:  Process holding the lock: 571. Wait queue: 585.
+postgres-1  | 2026-12-22 21:05:31.228 UTC [585] CONTEXT:  while locking tuple (0,117) in relation "riders"
+postgres-1  | 2026-12-22 21:05:31.244 UTC [94] ERROR:  canceling statement due to lock timeout
+postgres-1  | 2026-12-22 21:05:31.244 UTC [94] CONTEXT:  while locking tuple (0,102) in relation "riders"
+postgres-1  | 2026-12-22 21:05:32.007 UTC [585] CONTEXT:  while locking tuple (0,117) in relation "riders"
+postgres-1  | 2026-12-22 21:05:32.007 UTC [585] LOG:  duration: 1837.337 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 2026-12-22 21:05:34.503 UTC [579] LOG:  duration: 697.262 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 2026-12-22 21:05:36.793 UTC [608] LOG:  duration: 809.901 ms  bind stmtcache_329a4b2ccfdd0099ca9c136bdee9fbc71913cf05bb9f6a30: 
+postgres-1  | 2026-12-22 21:05:36.914 UTC [1209] LOG:  duration: 506.184 ms  bind stmtcache_932dbbad91b6fa9a0c7cb456fe171dd5d27ab1fd55d446ff: 
+postgres-1  | 			       coalesce(extract(epoch FROM clock_timestamp() - t.last_end), 0)
+postgres-1  | 2026-12-22 21:05:37.017 UTC [800] LOG:  duration: 953.930 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 2026-12-22 21:05:37.275 UTC [264] LOG:  duration: 505.185 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 2026-12-22 21:05:37.371 UTC [608] LOG:  duration: 500.737 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 2026-12-22 21:05:38.540 UTC [575] LOG:  duration: 770.911 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 2026-12-22 21:05:38.913 UTC [264] LOG:  duration: 593.739 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 2026-12-22 21:05:41.991 UTC [577] LOG:  duration: 566.916 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 2026-12-22 21:05:47.655 UTC [1208] LOG:  duration: 796.875 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 2026-12-22 21:05:47.765 UTC [1213] ERROR:  canceling statement due to lock timeout
+postgres-1  | 2026-12-22 21:05:47.863 UTC [96] LOG:  duration: 989.413 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 2026-12-22 21:05:48.130 UTC [799] LOG:  duration: 878.948 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 2026-12-22 21:05:53.854 UTC [263] LOG:  duration: 922.451 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 2026-12-22 21:05:58.356 UTC [263] LOG:  duration: 789.840 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 2026-12-22 21:06:14.521 UTC [589] LOG:  duration: 554.481 ms  execute stmtcache_60627c8c10c6eb207540cd5ecf58a2b489394c8b189808eb: 
+postgres-1  | 2026-12-22 21:07:40.195 UTC [72] LOG:  checkpoint starting: time

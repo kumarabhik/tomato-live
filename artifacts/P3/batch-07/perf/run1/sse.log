@@ -1,0 +1,16 @@
+{
+  "customers": 50,
+  "errors": {},
+  "first_frame_ms": {
+    "max": 352.044,
+    "p50": 259.228,
+    "p95": 317.543,
+    "p99": 344.882
+  },
+  "first_frame_received": 250,
+  "held_full_period": 250,
+  "hold_seconds": 60,
+  "orders": 50,
+  "peak_open": 250,
+  "requested_streams": 250
+}

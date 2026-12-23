@@ -296,3 +296,101 @@ Trigger: ROADMAP P2-01 … P2-09; two defects found by the new tests (below)
 6. **Presence sweep count.** `Sweep` used to count every stale rider in the 24 h presence set as `geo_removed` on every pass. The Lua returned 1 unconditionally. It now iterates the GEO set and counts actual `ZREM`s. The removal condition and dispatch behaviour are unchanged; regression tests cover re-sweep = 0 and batching.
 7. **Dependency changes.** Adding `anthropic-sdk-go/v2` raised `golang.org/x/crypto` from 0.31.0 to 0.40.0, and `x/sync` and `x/text` with it (minimal version selection). It also brings transitive OpenTelemetry, `tidwall/*`, `invopop/jsonschema` and `go.yaml.in/yaml/v4` (rc). All are pinned in `go.sum`.
 8. **Migration-test maintenance.** The upgrade tests from earlier schemas hard-coded their tail versions. They now compute "every embedded version after N", which keeps the exact-sequence assertion without editing old tests every batch. A new 0006→0007 upgrade test covers outbox rows written before the relay.
+
+### D34: Batch 7 — observability, scenario evidence and evidence-driven fixes (P3-01 … P3-09)
+
+Status: accepted. Every item below is either additive (observability, tooling) or a regression fix backed by a failing test or measured evidence. None changes the frozen design.
+
+1. **Observability (P3-07).**
+   - **Design:**
+     - a private Prometheus registry served on a separate internal listener (`METRICS_ADDR`, default `:9090`, never the public port);
+     - scrape-time SQL collectors run in the worker only (queue depth and oldest due job, outbox, waiting READY orders, live claims, lock waiters, deadlocks);
+     - pool collectors run in both processes;
+     - a pgx tracer classifies failed statements by SQLSTATE class;
+     - a go-redis hook counts commands and results.
+   - **Application layer stays free of infrastructure imports.** Dispatch reports outcomes through an `Observe` hook wired in `main`, and archtest forbids `observability` imports from domain and application. `observability` itself is a leaf package.
+   - **Ops delay aggregation** reuses the support classifier (recorded evidence only) with a system principal and exports `tomato_orders_delay{reason,assessment}`. No new public endpoint was added.
+   - **Tracing:** Codex's spike used `otelhttp`, which records the raw path, query string, client address and user agent. Rather than post-filter, a ~40-line span middleware records only method, route template and status. `otelhttp` is therefore not linked into the binary (it remains only in the isolated spike).
+   - **Alternatives rejected:** exposing `/metrics` on the public mux (internet-facing); per-ID labels (unbounded cardinality); an admin delay endpoint (new API surface not required by the brief).
+2. **Defect: concurrent wakes could schedule the same job.**
+   - **Cause:** `WakeStore.Schedule` preferred a not-yet-due job only through `ORDER BY`. PostgreSQL's EvalPlanQual recheck re-evaluates `WHERE` but not `ORDER BY`, so a row whose locker committed after the statement snapshot was re-selected.
+   - **Fix:** the preference is now a `WHERE` predicate, with due jobs as a fallback query.
+   - **Regression:** `TestConcurrentWakeSchedulesNeverShareAJob` fails 3/3 on the old code and passes 16/16 with the fix.
+   - **Invariant impact:** liveness only (one freed slot might wait for its job's backoff); no I01–I18 violation.
+3. **Defect: Postgres pool silently capped at 6 connections.**
+   - **Cause:** `Open` applied its intended default of 20 only when `MaxConns < 4`, but `pgxpool.ParseConfig` already sets max(4, NumCPU)=6 on the 6-CPU VM.
+   - **Evidence:** found through the new pool metrics (880 empty acquires in a 10-rider smoke).
+   - **Fix:** the default of 20 applies unless the URL sets `pool_max_conns`. API 20 + worker 20 stays below Postgres's default `max_connections` of 100.
+   - **Regression:** `TestPoolConfigSize`.
+4. **Defect: tracking streams outlived authorization revocation.**
+   - Per-request auth checks enabled/role/token_version, but an open stream only re-checked order visibility, so a disabled actor or a token-version bump kept receiving events until token expiry (up to 1 h).
+   - Streams now call `auth.Service.Revalidate` on every refresh and end with `stream_end AUTHORIZATION_REVOKED`. Detection takes at most the 5 s reconcile interval.
+   - **Regression:** `TestTrackStreamEndsOnAuthorizationRevocation`. It fails when the check is disabled (mutation run).
+5. **Defect: client disconnects were logged as internal errors.**
+   - A request whose client went away (e.g. a 10 s client timeout) surfaced as `context canceled` and was logged at ERROR as `internal error`. Prelim scenario B had 120 such lines for zero server faults.
+   - These requests are now logged at INFO and recorded as status 499.
+   - Server-side timeouts (`DeadlineExceeded`) and genuine errors are unchanged (`TestWriteErrorClientClosedIsNotInternal`).
+6. **Deploy defect: migrate refused on fresh volumes.**
+   - The postgres healthcheck used the Unix socket, which the image's first-boot temporary server answers while TCP is still closed.
+   - Both compose files now probe `-h 127.0.0.1`. Evidence: 3/3 fresh starts (`artifacts/P3/batch-07/fixes/`).
+7. **Simulator (Codex-owned; evidence-driven changes recorded in `CODEX_HANDOFF.md`).**
+   - **Defects found reproducing Scenario A:**
+     - the decline endpoint was never called;
+     - failures had no reason and endpoint keys contained IDs;
+     - the run config was not recorded;
+     - a rider blocked on a 30 s delivery and then accepted stale offers (409 OFFER_EXPIRED);
+     - the end window was fixed;
+     - "timeout" decisions were re-rolled on every poll;
+     - the HTTP transport was unpooled.
+   - All are fixed and covered by `tests/simulator/workload_fixes_test.go`.
+   - Requests the harness cancels at shutdown are reported as `requests_canceled_at_shutdown` (by endpoint), not as failed operations.
+   - Codex has a concurrent uncommitted change in the same files (a different `RecordFailure` signature). It is not overwritten; resolution is requested in the handoff.
+8. **Dependencies.**
+   - `prometheus/client_golang` v1.20.5 (Apache-2.0); OpenTelemetry `otel`, `sdk`, `trace`, `metric` and `otlptracehttp` v1.34.0 (Apache-2.0). These are the same versions as Codex's spike.
+   - Transitive: `prometheus/client_model`, `common`, `procfs` (Apache-2.0), `beorn7/perks` (MIT), `cespare/xxhash/v2` (MIT), `munnerz/goautoneg` (BSD-3), `klauspost/compress` (Apache-2.0/BSD-3/MIT), `grpc-gateway/v2`, `genproto`, `grpc`, `protobuf` (Apache-2.0 / BSD-3), `cenkalti/backoff/v4` (MIT).
+   - Test-only: `kylelemons/godebug` (Apache-2.0).
+9. **Defect: graceful worker shutdown rolled back in-flight jobs** (00982ba).
+   - `jobs.Worker.run` derived each handler's context from the shutdown
+     context. A SIGTERM therefore cancelled the running handler, and the job
+     was retried, even though `Run` promised that in-flight jobs drain.
+   - The handler context is now `WithoutCancel(ctx)`, still bounded by the
+     30 s lease. A hard kill still falls back to lease expiry and an
+     idempotent re-run. Compose `stop_grace_period` is 40 s for the worker.
+   - **Regression:** `TestWorkerShutdownDrainsInFlightJobs` failed before
+     the fix (`fixes/worker-drain-before.txt`); mutation B7-M13.
+10. **Defect: OSRM invented routes for points outside the extract** (aae8bf0).
+    - Against a real OSRM v6.0.0 Monaco graph, swapped lat/lng and
+      out-of-region coordinates snapped to a Monaco road and returned
+      plausible durations, even 0 s.
+    - Requests now send `radiuses` (default 1000 m per point). OSRM answers
+      `NoSegment`, and tracking falls back to the labelled heuristic.
+    - **Regression:** a unit assertion on the request plus
+      `TestOSRMRealRoadNetworkMonaco` (gated by `TEST_OSRM_REAL_URL`);
+      mutation B7-M14.
+11. **Defect: data race on shared `apperr` sentinels** (7779e2e; pre-existing since 0b9be8d).
+    - `WithCause`/`WithDetails` mutated the receiver, and package-level
+      sentinels are shared by concurrent requests. This was a race, and one
+      request's cause could be logged against another's error.
+    - Both now return a copy. `Error.Is` matches kind, code and message, so
+      `errors.Is(err, Sentinel)` keeps working. No code compared sentinels
+      with `==`.
+    - **Regression:** `TestWithCauseAndDetailsNeverMutateSharedSentinel`;
+      mutation B7-M15. Found by concurrency ×5 under `-race`
+      (`artifacts/P3/batch-07/gate/05a-…`).
+12. **Test-fixture fix: per-round stacks in `TestRotateHydrateInterleaving`.**
+    - The new pool default (item 3) made this test keep five 20-connection
+      pools open at once. Together with the shared dev stack, that exceeded
+      PostgreSQL `max_connections` (`too many clients`, rotation 503).
+    - Each round is now a subtest, so its stack closes before the next
+      round. No assertion was changed. Peak measured afterwards: 27
+      connections.
+    - Operational note: API pool + worker pool (20 + 20) must stay below
+      `max_connections` across all replicas. Scale `pool_max_conns` down, or
+      raise `max_connections`, when adding API replicas.
+13. **Load-test safety.** A 5000 offers/s probe hung the shared Docker
+    Desktop engine.
+    - `run_perf.sh` now checks engine health before each step and stops a
+      phase at its first missed rate.
+    - k6 `maxVUs` is capped at 1500.
+    - k6 summaries omit `setup_data`, because it contains the seeded actors'
+      JWTs.

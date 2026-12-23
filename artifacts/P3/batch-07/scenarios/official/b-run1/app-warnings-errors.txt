@@ -1,0 +1,2 @@
+api-1  | {"time":"2026-12-22T21:08:22.8724581Z","level":"WARN","msg":"EVAL_MODE=true: evaluator actor hook is enabled; use only in an isolated environment"}
+api-1     | {"time":"2026-12-22T21:12:36.255290245Z","level":"WARN","msg":"reconnect wake hint failed","rider_id":"be6fdc38-4402-404f-8616-9879a4988409","err":"context canceled"}

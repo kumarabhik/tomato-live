@@ -1,0 +1,25 @@
+backend_sha=5361ee1 dirty=0
+image=sha256:0a825fd1dae9 started=2026-12-22T22:24:19Z
+docker_ncpu=6 docker_mem_bytes=10431332352
+limits: api 2 CPU/512M, worker 1 CPU/256M; load generators run as separate containers on the same VM
+other running containers:
+tomato-p3-perf2-worker-1
+tomato-p3-perf2-api-1
+tomato-p3-perf2-postgres-1
+tomato-p3-perf2-redis-1
+codex-batch06a-api-1
+codex-batch06a-worker-1
+codex-batch06a-redis-1
+codex-batch06a-postgres-1
+codex-batch06-worker-1
+codex-batch06-api-1
+codex-batch06-postgres-1
+codex-batch06-redis-1
+tomato-worker-1
+tomato-api-1
+codex-batch03-api-1
+codex-batch03-worker-1
+codex-batch03-postgres-1
+codex-batch03-redis-1
+tomato-postgres-1
+tomato-redis-1

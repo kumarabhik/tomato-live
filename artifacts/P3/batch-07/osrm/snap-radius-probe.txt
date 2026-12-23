@@ -1,0 +1,5 @@
+# OSRM v6.0.0 (MLD), Monaco extract md5 e261cc88... (Geofabrik monaco-latest), routed on 127.0.0.1:15000
+## swapped lat/lng with radiuses=1000;1000
+{"message":"Could not find a matching segment for coordinate 0","code":"NoSegment"}
+## same without radiuses (pre-fix behaviour: snaps to an arbitrary Monaco road)
+{"code":"Ok","routes":[{"legs":[{"steps":[],"weight":0,"summary":"","duration":0,"distance":0}],"weight_name":"routability","weight":0,"duration":0,"distance":0}],"waypoints":[{"hint":"swQAgC8FAIAAAAAA9AAAAAAAAAAVAAAAAAAAALiky0IAAAAA-2QJQQAAAAD0AAAAAAAAABUAAAArAAAAmkZxACY8mwKcSJsCNDdxAAAA3w4AAAAA","

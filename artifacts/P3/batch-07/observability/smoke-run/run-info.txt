@@ -1,0 +1,38 @@
+backend_sha=497374b dirty=30
+project=tomato-p3-obs api=127.0.0.1:18180 started=2026-12-22T20:19:39Z
+docker_ncpu=6 docker_mem_bytes=10431332352 os=Docker Desktop (containerized)
+image=sha256:b0ee3c356007
+limits: api 2 CPU/512M, worker 1 CPU/256M (deploy/compose.yaml)
+simulator flags: --seed 7 --riders 10 --orders 20 --duration 20s --delivery-duration 2s --drain-timeout 60s
+other running containers at start:
+tomato-p3-obs-api-1 Up 11 seconds (healthy)
+tomato-p3-obs-worker-1 Up 11 seconds
+tomato-p3-obs-postgres-1 Up 25 seconds (healthy)
+tomato-p3-obs-redis-1 Up 25 seconds (healthy)
+codex-batch06b-api-1 Up 3 minutes (healthy)
+codex-batch06b-worker-1 Up 3 minutes
+codex-batch06b-redis-1 Up 3 minutes (healthy)
+codex-batch06b-postgres-1 Up 3 minutes (healthy)
+codex-batch06a2-api-1 Up 6 minutes (healthy)
+codex-batch06a2-worker-1 Up 6 minutes
+codex-batch06a2-postgres-1 Up 7 minutes (healthy)
+codex-batch06a2-redis-1 Up 7 minutes (healthy)
+codex-batch06a-api-1 Up 12 minutes (healthy)
+codex-batch06a-worker-1 Up 12 minutes
+codex-batch06a-redis-1 Up 12 minutes (healthy)
+codex-batch06a-postgres-1 Up 12 minutes (healthy)
+codex-batch06-worker-1 Up 12 minutes
+codex-batch06-api-1 Up 12 minutes (healthy)
+codex-batch06-postgres-1 Up 12 minutes (healthy)
+codex-batch06-redis-1 Up 12 minutes (healthy)
+tomato-worker-1 Up 12 minutes
+tomato-api-1 Up 12 minutes (healthy)
+codex-batch03-api-1 Up 12 minutes (healthy)
+codex-batch03-worker-1 Up 11 minutes
+codex-batch03-postgres-1 Up 12 minutes (healthy)
+codex-batch03-redis-1 Up 12 minutes (healthy)
+tomato-postgres-1 Up 12 minutes (healthy)
+tomato-redis-1 Up 12 minutes (healthy)
+pg diagnostics: log_checkpoints, log_lock_waits, log_min_duration_statement=500ms, log_autovacuum_min_duration=1s
+simulator_mode=docker
+simulator_exit=0 finished=2026-12-22T20:23:13Z

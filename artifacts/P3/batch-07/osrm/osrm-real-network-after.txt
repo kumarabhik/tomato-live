@@ -1,0 +1,7 @@
+=== RUN   TestOSRMRealRoadNetworkMonaco
+    osrm_real_network_test.go:51: leg 0: osrm=196s heuristic=194s straight=744m
+    osrm_real_network_test.go:51: leg 1: osrm=177s heuristic=100s straight=382m
+    osrm_real_network_test.go:51: leg 2: osrm=143s heuristic=109s straight=418m
+--- PASS: TestOSRMRealRoadNetworkMonaco (0.11s)
+PASS
+ok  	tomatolive/tests/integration	0.698s

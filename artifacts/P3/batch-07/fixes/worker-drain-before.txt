@@ -1,0 +1,7 @@
+=== RUN   TestWorkerShutdownDrainsInFlightJobs
+2026/12/23 03:01:34 WARN job failed; retrying job_id=0515ee7a-e19c-47a4-a691-9638b20cb3e7 type=AUTO_CANCEL_UNPAID attempt=1 delay=1s err="context canceled"
+    jobs_worker_drain_integration_test.go:69: in-flight handler context was cancelled by shutdown (job rolled back instead of drained)
+--- FAIL: TestWorkerShutdownDrainsInFlightJobs (1.27s)
+FAIL
+FAIL	tomatolive/internal/infrastructure/postgres	1.711s
+FAIL

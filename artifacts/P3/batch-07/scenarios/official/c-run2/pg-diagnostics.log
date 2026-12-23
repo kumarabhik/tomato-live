@@ -1,0 +1,14 @@
+postgres-1  | 2026-12-22 21:24:59.993 UTC [47] LOG:  checkpoint starting: shutdown immediate
+postgres-1  | 2026-12-22 21:25:00.404 UTC [47] LOG:  checkpoint complete: wrote 924 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.067 s, sync=0.312 s, total=0.418 s; sync files=301, longest=0.007 s, average=0.002 s; distance=4250 kB, estimate=4250 kB; lsn=0/1911658, redo lsn=0/1911658
+postgres-1  | 2026-12-22 21:25:11.203 UTC [1] LOG:  parameter "log_lock_waits" changed to "on"
+postgres-1  | 2026-12-22 21:26:35.286 UTC [83] LOG:  duration: 551.540 ms  execute stmtcache_b389cafbd3b4e4bdf4e61864f88bd94bb29fadcffff30e1b: 
+postgres-1  | 				WHERE (state = 'QUEUED' AND run_at <= clock_timestamp())
+postgres-1  | 				   OR (state = 'RUNNING' AND lease_until < clock_timestamp())
+postgres-1  | 			    lease_until = clock_timestamp() + make_interval(secs => $2), attempts = w.attempts + 1
+postgres-1  | 2026-12-22 21:26:36.107 UTC [417] LOG:  duration: 591.247 ms  execute stmtcache_1ce3ff884771629569ad134a6250585594fd751d15044dbf: 
+postgres-1  | 2026-12-22 21:26:36.737 UTC [293] LOG:  duration: 1464.008 ms  execute stmtcache_fb08edd6a94aa9435838aaa8318f67b9f41089738f47626e: 
+postgres-1  | 					  AND ((state = 'QUEUED' AND run_at <= clock_timestamp())
+postgres-1  | 					    OR (state = 'RUNNING' AND lease_until < clock_timestamp()))
+postgres-1  | 				    lease_until = clock_timestamp() + make_interval(secs => $3),
+postgres-1  | 				    attempts = j.attempts + 1, updated_at = clock_timestamp()
+postgres-1  | 				          greatest(extract(epoch FROM clock_timestamp() - j.run_at), 0)::float8

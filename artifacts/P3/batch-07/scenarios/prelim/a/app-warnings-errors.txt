@@ -1,0 +1,1 @@
+api-1     | {"time":"2026-12-22T19:37:53.546017771Z","level":"WARN","msg":"EVAL_MODE=true: evaluator actor hook is enabled; use only in an isolated environment"}

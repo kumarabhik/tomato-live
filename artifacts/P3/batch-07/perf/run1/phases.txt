@@ -1,0 +1,22 @@
+22:24:21 phase orders rate=10/s duration=60s
+22:25:25 phase orders rate=10 done
+22:25:31 phase orders rate=25/s duration=60s
+22:26:34 phase orders rate=25 done
+22:26:40 phase gps rate=100/s duration=60s
+22:27:50 phase gps rate=100 done
+22:27:56 phase gps rate=250/s duration=60s
+22:29:06 phase gps rate=250 done
+22:29:12 phase offers rate=100/s duration=60s
+22:30:21 phase offers rate=100 done
+22:30:28 phase offers rate=250/s duration=60s
+22:31:39 phase offers rate=250 done
+22:31:45 phase offers rate=500/s duration=60s
+22:32:56 phase offers rate=500 done
+22:33:03 phase track_snapshot rate=100/s duration=60s
+22:34:08 phase track_snapshot rate=100 done
+22:34:14 phase support rate=5/s duration=60s
+22:35:19 phase support rate=5 done
+22:35:25 phase support rate=10/s duration=60s
+22:36:30 phase support rate=10 done
+22:36:36 phase sse streams=250 hold=60s
+22:38:11 phase sse done
