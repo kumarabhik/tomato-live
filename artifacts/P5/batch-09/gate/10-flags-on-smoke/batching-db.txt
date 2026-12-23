@@ -1,0 +1,18 @@
+== route_proposals (no coordinates)
+ engine | outcome | stops | marginal_s | fallback 
+--------+---------+-------+------------+----------
+ vroom  | APPLIED |     4 | 719        | 
+(1 row)
+
+== route_plan_decided events
+ outcome | engine | stops_before 
+---------+--------+--------------
+ APPLIED | vroom  | 2
+(1 row)
+
+== batch policy results in offer evidence
+  result   | count 
+-----------+-------
+ unchanged |     7
+(1 row)
+

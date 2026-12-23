@@ -6,6 +6,11 @@
 # worker calls it outside every database transaction; any failure falls back
 # to the in-process exact planner. Not part of the production compose file.
 services:
+  # Both processes validate the same configuration (BATCHING_ENGINE=vroom
+  # requires VROOM_URL); only the worker dispatches and calls the engine.
+  api:
+    environment:
+      VROOM_URL: http://vroom:3000
   worker:
     environment:
       VROOM_URL: http://vroom:3000

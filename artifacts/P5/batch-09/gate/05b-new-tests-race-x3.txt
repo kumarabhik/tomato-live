@@ -1,0 +1,10 @@
+# sha=47f2269 container race -count=3 -run '^(TestBatchingMalformedProposalAtAcceptUsesFIFO|TestEvaluateRejectsOverCapacityInterleaving)$'
+--- PASS: TestBatchingMalformedProposalAtAcceptUsesFIFO (7.36s)
+--- PASS: TestBatchingMalformedProposalAtAcceptUsesFIFO (5.90s)
+--- PASS: TestBatchingMalformedProposalAtAcceptUsesFIFO (5.66s)
+ok  	tomatolive/tests/integration	24.698s
+--- PASS: TestEvaluateRejectsOverCapacityInterleaving (0.00s)
+--- PASS: TestEvaluateRejectsOverCapacityInterleaving (0.00s)
+--- PASS: TestEvaluateRejectsOverCapacityInterleaving (0.00s)
+ok  	tomatolive/internal/domain/batch	1.057s
+exit=0

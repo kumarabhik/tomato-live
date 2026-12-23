@@ -1,0 +1,301 @@
+# cmd: docker run ... golang:1.26.3-bookworm go test -race -tags integration -count=5 -p 2 -run '^(TestBatching.*|TestRateLimit.*|TestSharedEvaluatorIPIsNotRateLimited|TestConcurrentWakesScheduleDistinctJobs|TestLoginBcryptBound|TestEngine.*|TestExactPlannerByDefault|TestMatrixFailureUsesHeuristic)$' ./tests/integration/ ./internal/application/auth/ ./internal/application/batching/ ./internal/infrastructure/redis/ (network tomato_default, pw redacted); sha=372587f
+=== RUN   TestBatchingOffKeepsBaseline
+--- PASS: TestBatchingOffKeepsBaseline (2.16s)
+=== RUN   TestBatchingCompatibleOrdersShareRoute
+--- PASS: TestBatchingCompatibleOrdersShareRoute (2.02s)
+=== RUN   TestBatchingRejectsExcessiveDetour
+--- PASS: TestBatchingRejectsExcessiveDetour (1.75s)
+=== RUN   TestBatchingAgeGuardPreventsStarvation
+--- PASS: TestBatchingAgeGuardPreventsStarvation (2.41s)
+=== RUN   TestBatchingThirdOrderCannotExceedCapacity
+--- PASS: TestBatchingThirdOrderCannotExceedCapacity (2.02s)
+=== RUN   TestBatchingStaleProposalAtAcceptUsesFIFO
+--- PASS: TestBatchingStaleProposalAtAcceptUsesFIFO (1.60s)
+=== RUN   TestBatchingCancelBeforeAcceptUsesFIFO
+--- PASS: TestBatchingCancelBeforeAcceptUsesFIFO (1.65s)
+=== RUN   TestBatchingStaleProposalAtReserveIsRefused
+--- PASS: TestBatchingStaleProposalAtReserveIsRefused (1.31s)
+=== RUN   TestBatchingAcceptRacesPickup
+    batching_test.go:481: accept vs pickup outcomes: map[APPLIED:3 STALE_FIFO:3]
+--- PASS: TestBatchingAcceptRacesPickup (5.38s)
+=== RUN   TestBatchingSolverUnavailableFallsBack
+--- PASS: TestBatchingSolverUnavailableFallsBack (1.28s)
+=== RUN   TestBatchingWithRealVROOM
+    batching_test.go:510: TEST_VROOM_URL not set: real VROOM solver not exercised
+--- SKIP: TestBatchingWithRealVROOM (0.00s)
+=== RUN   TestBatchingDuplicateDispatchJobs
+--- PASS: TestBatchingDuplicateDispatchJobs (1.68s)
+=== RUN   TestBatchingSSEReflectsRouteChange
+--- PASS: TestBatchingSSEReflectsRouteChange (2.38s)
+=== RUN   TestRateLimitGCRAOnRealRedis
+--- PASS: TestRateLimitGCRAOnRealRedis (0.23s)
+=== RUN   TestRateLimitIsGlobalAcrossInstancesUnderConcurrency
+--- PASS: TestRateLimitIsGlobalAcrossInstancesUnderConcurrency (1.42s)
+=== RUN   TestRateLimitRedisOutageUsesBoundedFallbackThenRecovers
+--- PASS: TestRateLimitRedisOutageUsesBoundedFallbackThenRecovers (0.27s)
+=== RUN   TestSharedEvaluatorIPIsNotRateLimited
+--- PASS: TestSharedEvaluatorIPIsNotRateLimited (7.30s)
+=== RUN   TestRateLimitOnPreservesOrderPaymentDispatchFlow
+--- PASS: TestRateLimitOnPreservesOrderPaymentDispatchFlow (5.59s)
+=== RUN   TestRateLimitColdBurstStaysBounded
+    ratelimit_test.go:381: cold burst: allowed=25 local_decisions=25 of 100
+--- PASS: TestRateLimitColdBurstStaysBounded (1.17s)
+=== RUN   TestRateLimitFallbackDoesNotGrantFreshBurstAfterRedisUse
+    ratelimit_test.go:420: after a Redis-exhausted burst of 5, the local fallback admitted 0 of 20 immediate requests
+--- PASS: TestRateLimitFallbackDoesNotGrantFreshBurstAfterRedisUse (0.04s)
+=== RUN   TestConcurrentWakesScheduleDistinctJobs
+--- PASS: TestConcurrentWakesScheduleDistinctJobs (1.73s)
+=== RUN   TestBatchingOffKeepsBaseline
+--- PASS: TestBatchingOffKeepsBaseline (1.09s)
+=== RUN   TestBatchingCompatibleOrdersShareRoute
+--- PASS: TestBatchingCompatibleOrdersShareRoute (1.50s)
+=== RUN   TestBatchingRejectsExcessiveDetour
+--- PASS: TestBatchingRejectsExcessiveDetour (1.61s)
+=== RUN   TestBatchingAgeGuardPreventsStarvation
+--- PASS: TestBatchingAgeGuardPreventsStarvation (1.27s)
+=== RUN   TestBatchingThirdOrderCannotExceedCapacity
+--- PASS: TestBatchingThirdOrderCannotExceedCapacity (1.50s)
+=== RUN   TestBatchingStaleProposalAtAcceptUsesFIFO
+--- PASS: TestBatchingStaleProposalAtAcceptUsesFIFO (1.19s)
+=== RUN   TestBatchingCancelBeforeAcceptUsesFIFO
+--- PASS: TestBatchingCancelBeforeAcceptUsesFIFO (1.44s)
+=== RUN   TestBatchingStaleProposalAtReserveIsRefused
+--- PASS: TestBatchingStaleProposalAtReserveIsRefused (1.17s)
+=== RUN   TestBatchingAcceptRacesPickup
+    batching_test.go:481: accept vs pickup outcomes: map[APPLIED:5 STALE_FIFO:1]
+--- PASS: TestBatchingAcceptRacesPickup (4.72s)
+=== RUN   TestBatchingSolverUnavailableFallsBack
+--- PASS: TestBatchingSolverUnavailableFallsBack (1.27s)
+=== RUN   TestBatchingWithRealVROOM
+    batching_test.go:510: TEST_VROOM_URL not set: real VROOM solver not exercised
+--- SKIP: TestBatchingWithRealVROOM (0.00s)
+=== RUN   TestBatchingDuplicateDispatchJobs
+--- PASS: TestBatchingDuplicateDispatchJobs (1.25s)
+=== RUN   TestBatchingSSEReflectsRouteChange
+--- PASS: TestBatchingSSEReflectsRouteChange (2.21s)
+=== RUN   TestRateLimitGCRAOnRealRedis
+--- PASS: TestRateLimitGCRAOnRealRedis (0.23s)
+=== RUN   TestRateLimitIsGlobalAcrossInstancesUnderConcurrency
+--- PASS: TestRateLimitIsGlobalAcrossInstancesUnderConcurrency (0.62s)
+=== RUN   TestRateLimitRedisOutageUsesBoundedFallbackThenRecovers
+--- PASS: TestRateLimitRedisOutageUsesBoundedFallbackThenRecovers (0.27s)
+=== RUN   TestSharedEvaluatorIPIsNotRateLimited
+--- PASS: TestSharedEvaluatorIPIsNotRateLimited (8.93s)
+=== RUN   TestRateLimitOnPreservesOrderPaymentDispatchFlow
+--- PASS: TestRateLimitOnPreservesOrderPaymentDispatchFlow (5.86s)
+=== RUN   TestRateLimitColdBurstStaysBounded
+    ratelimit_test.go:381: cold burst: allowed=25 local_decisions=17 of 100
+--- PASS: TestRateLimitColdBurstStaysBounded (1.16s)
+=== RUN   TestRateLimitFallbackDoesNotGrantFreshBurstAfterRedisUse
+    ratelimit_test.go:420: after a Redis-exhausted burst of 5, the local fallback admitted 0 of 20 immediate requests
+--- PASS: TestRateLimitFallbackDoesNotGrantFreshBurstAfterRedisUse (0.02s)
+=== RUN   TestConcurrentWakesScheduleDistinctJobs
+--- PASS: TestConcurrentWakesScheduleDistinctJobs (1.92s)
+=== RUN   TestBatchingOffKeepsBaseline
+--- PASS: TestBatchingOffKeepsBaseline (1.22s)
+=== RUN   TestBatchingCompatibleOrdersShareRoute
+--- PASS: TestBatchingCompatibleOrdersShareRoute (1.49s)
+=== RUN   TestBatchingRejectsExcessiveDetour
+--- PASS: TestBatchingRejectsExcessiveDetour (1.61s)
+=== RUN   TestBatchingAgeGuardPreventsStarvation
+--- PASS: TestBatchingAgeGuardPreventsStarvation (1.24s)
+=== RUN   TestBatchingThirdOrderCannotExceedCapacity
+--- PASS: TestBatchingThirdOrderCannotExceedCapacity (1.67s)
+=== RUN   TestBatchingStaleProposalAtAcceptUsesFIFO
+--- PASS: TestBatchingStaleProposalAtAcceptUsesFIFO (1.48s)
+=== RUN   TestBatchingCancelBeforeAcceptUsesFIFO
+--- PASS: TestBatchingCancelBeforeAcceptUsesFIFO (1.22s)
+=== RUN   TestBatchingStaleProposalAtReserveIsRefused
+--- PASS: TestBatchingStaleProposalAtReserveIsRefused (1.18s)
+=== RUN   TestBatchingAcceptRacesPickup
+    batching_test.go:481: accept vs pickup outcomes: map[APPLIED:2 STALE_FIFO:4]
+--- PASS: TestBatchingAcceptRacesPickup (4.96s)
+=== RUN   TestBatchingSolverUnavailableFallsBack
+--- PASS: TestBatchingSolverUnavailableFallsBack (1.60s)
+=== RUN   TestBatchingWithRealVROOM
+    batching_test.go:510: TEST_VROOM_URL not set: real VROOM solver not exercised
+--- SKIP: TestBatchingWithRealVROOM (0.00s)
+=== RUN   TestBatchingDuplicateDispatchJobs
+--- PASS: TestBatchingDuplicateDispatchJobs (1.25s)
+=== RUN   TestBatchingSSEReflectsRouteChange
+--- PASS: TestBatchingSSEReflectsRouteChange (2.15s)
+=== RUN   TestRateLimitGCRAOnRealRedis
+--- PASS: TestRateLimitGCRAOnRealRedis (0.23s)
+=== RUN   TestRateLimitIsGlobalAcrossInstancesUnderConcurrency
+--- PASS: TestRateLimitIsGlobalAcrossInstancesUnderConcurrency (0.46s)
+=== RUN   TestRateLimitRedisOutageUsesBoundedFallbackThenRecovers
+--- PASS: TestRateLimitRedisOutageUsesBoundedFallbackThenRecovers (0.28s)
+=== RUN   TestSharedEvaluatorIPIsNotRateLimited
+--- PASS: TestSharedEvaluatorIPIsNotRateLimited (7.47s)
+=== RUN   TestRateLimitOnPreservesOrderPaymentDispatchFlow
+--- PASS: TestRateLimitOnPreservesOrderPaymentDispatchFlow (4.90s)
+=== RUN   TestRateLimitColdBurstStaysBounded
+    ratelimit_test.go:381: cold burst: allowed=25 local_decisions=32 of 100
+--- PASS: TestRateLimitColdBurstStaysBounded (1.18s)
+=== RUN   TestRateLimitFallbackDoesNotGrantFreshBurstAfterRedisUse
+    ratelimit_test.go:420: after a Redis-exhausted burst of 5, the local fallback admitted 0 of 20 immediate requests
+--- PASS: TestRateLimitFallbackDoesNotGrantFreshBurstAfterRedisUse (0.02s)
+=== RUN   TestConcurrentWakesScheduleDistinctJobs
+--- PASS: TestConcurrentWakesScheduleDistinctJobs (1.93s)
+=== RUN   TestBatchingOffKeepsBaseline
+--- PASS: TestBatchingOffKeepsBaseline (1.44s)
+=== RUN   TestBatchingCompatibleOrdersShareRoute
+--- PASS: TestBatchingCompatibleOrdersShareRoute (1.56s)
+=== RUN   TestBatchingRejectsExcessiveDetour
+--- PASS: TestBatchingRejectsExcessiveDetour (1.15s)
+=== RUN   TestBatchingAgeGuardPreventsStarvation
+--- PASS: TestBatchingAgeGuardPreventsStarvation (1.44s)
+=== RUN   TestBatchingThirdOrderCannotExceedCapacity
+--- PASS: TestBatchingThirdOrderCannotExceedCapacity (2.50s)
+=== RUN   TestBatchingStaleProposalAtAcceptUsesFIFO
+--- PASS: TestBatchingStaleProposalAtAcceptUsesFIFO (2.00s)
+=== RUN   TestBatchingCancelBeforeAcceptUsesFIFO
+--- PASS: TestBatchingCancelBeforeAcceptUsesFIFO (1.72s)
+=== RUN   TestBatchingStaleProposalAtReserveIsRefused
+--- PASS: TestBatchingStaleProposalAtReserveIsRefused (1.35s)
+=== RUN   TestBatchingAcceptRacesPickup
+    batching_test.go:481: accept vs pickup outcomes: map[APPLIED:2 STALE_FIFO:4]
+--- PASS: TestBatchingAcceptRacesPickup (4.48s)
+=== RUN   TestBatchingSolverUnavailableFallsBack
+--- PASS: TestBatchingSolverUnavailableFallsBack (1.78s)
+=== RUN   TestBatchingWithRealVROOM
+    batching_test.go:510: TEST_VROOM_URL not set: real VROOM solver not exercised
+--- SKIP: TestBatchingWithRealVROOM (0.00s)
+=== RUN   TestBatchingDuplicateDispatchJobs
+--- PASS: TestBatchingDuplicateDispatchJobs (1.21s)
+=== RUN   TestBatchingSSEReflectsRouteChange
+--- PASS: TestBatchingSSEReflectsRouteChange (2.37s)
+=== RUN   TestRateLimitGCRAOnRealRedis
+--- PASS: TestRateLimitGCRAOnRealRedis (0.23s)
+=== RUN   TestRateLimitIsGlobalAcrossInstancesUnderConcurrency
+--- PASS: TestRateLimitIsGlobalAcrossInstancesUnderConcurrency (0.66s)
+=== RUN   TestRateLimitRedisOutageUsesBoundedFallbackThenRecovers
+--- PASS: TestRateLimitRedisOutageUsesBoundedFallbackThenRecovers (0.28s)
+=== RUN   TestSharedEvaluatorIPIsNotRateLimited
+--- PASS: TestSharedEvaluatorIPIsNotRateLimited (6.68s)
+=== RUN   TestRateLimitOnPreservesOrderPaymentDispatchFlow
+--- PASS: TestRateLimitOnPreservesOrderPaymentDispatchFlow (4.82s)
+=== RUN   TestRateLimitColdBurstStaysBounded
+    ratelimit_test.go:381: cold burst: allowed=40 local_decisions=86 of 100
+--- PASS: TestRateLimitColdBurstStaysBounded (1.21s)
+=== RUN   TestRateLimitFallbackDoesNotGrantFreshBurstAfterRedisUse
+    ratelimit_test.go:420: after a Redis-exhausted burst of 5, the local fallback admitted 0 of 20 immediate requests
+--- PASS: TestRateLimitFallbackDoesNotGrantFreshBurstAfterRedisUse (0.02s)
+=== RUN   TestConcurrentWakesScheduleDistinctJobs
+--- PASS: TestConcurrentWakesScheduleDistinctJobs (2.48s)
+=== RUN   TestBatchingOffKeepsBaseline
+--- PASS: TestBatchingOffKeepsBaseline (1.58s)
+=== RUN   TestBatchingCompatibleOrdersShareRoute
+--- PASS: TestBatchingCompatibleOrdersShareRoute (1.81s)
+=== RUN   TestBatchingRejectsExcessiveDetour
+--- PASS: TestBatchingRejectsExcessiveDetour (1.26s)
+=== RUN   TestBatchingAgeGuardPreventsStarvation
+--- PASS: TestBatchingAgeGuardPreventsStarvation (1.18s)
+=== RUN   TestBatchingThirdOrderCannotExceedCapacity
+--- PASS: TestBatchingThirdOrderCannotExceedCapacity (2.01s)
+=== RUN   TestBatchingStaleProposalAtAcceptUsesFIFO
+--- PASS: TestBatchingStaleProposalAtAcceptUsesFIFO (1.17s)
+=== RUN   TestBatchingCancelBeforeAcceptUsesFIFO
+--- PASS: TestBatchingCancelBeforeAcceptUsesFIFO (1.53s)
+=== RUN   TestBatchingStaleProposalAtReserveIsRefused
+--- PASS: TestBatchingStaleProposalAtReserveIsRefused (1.32s)
+=== RUN   TestBatchingAcceptRacesPickup
+    batching_test.go:481: accept vs pickup outcomes: map[APPLIED:6]
+--- PASS: TestBatchingAcceptRacesPickup (4.21s)
+=== RUN   TestBatchingSolverUnavailableFallsBack
+--- PASS: TestBatchingSolverUnavailableFallsBack (1.62s)
+=== RUN   TestBatchingWithRealVROOM
+    batching_test.go:510: TEST_VROOM_URL not set: real VROOM solver not exercised
+--- SKIP: TestBatchingWithRealVROOM (0.00s)
+=== RUN   TestBatchingDuplicateDispatchJobs
+--- PASS: TestBatchingDuplicateDispatchJobs (1.20s)
+=== RUN   TestBatchingSSEReflectsRouteChange
+--- PASS: TestBatchingSSEReflectsRouteChange (2.48s)
+=== RUN   TestRateLimitGCRAOnRealRedis
+--- PASS: TestRateLimitGCRAOnRealRedis (0.23s)
+=== RUN   TestRateLimitIsGlobalAcrossInstancesUnderConcurrency
+--- PASS: TestRateLimitIsGlobalAcrossInstancesUnderConcurrency (0.97s)
+=== RUN   TestRateLimitRedisOutageUsesBoundedFallbackThenRecovers
+--- PASS: TestRateLimitRedisOutageUsesBoundedFallbackThenRecovers (0.27s)
+=== RUN   TestSharedEvaluatorIPIsNotRateLimited
+--- PASS: TestSharedEvaluatorIPIsNotRateLimited (7.10s)
+=== RUN   TestRateLimitOnPreservesOrderPaymentDispatchFlow
+--- PASS: TestRateLimitOnPreservesOrderPaymentDispatchFlow (5.19s)
+=== RUN   TestRateLimitColdBurstStaysBounded
+    ratelimit_test.go:381: cold burst: allowed=25 local_decisions=23 of 100
+--- PASS: TestRateLimitColdBurstStaysBounded (1.17s)
+=== RUN   TestRateLimitFallbackDoesNotGrantFreshBurstAfterRedisUse
+    ratelimit_test.go:420: after a Redis-exhausted burst of 5, the local fallback admitted 0 of 20 immediate requests
+--- PASS: TestRateLimitFallbackDoesNotGrantFreshBurstAfterRedisUse (0.04s)
+=== RUN   TestConcurrentWakesScheduleDistinctJobs
+--- PASS: TestConcurrentWakesScheduleDistinctJobs (2.15s)
+PASS
+ok  	tomatolive/tests/integration	204.167s
+=== RUN   TestLoginBcryptBound
+--- PASS: TestLoginBcryptBound (4.22s)
+=== RUN   TestLoginBcryptBound
+--- PASS: TestLoginBcryptBound (5.88s)
+=== RUN   TestLoginBcryptBound
+--- PASS: TestLoginBcryptBound (4.34s)
+=== RUN   TestLoginBcryptBound
+--- PASS: TestLoginBcryptBound (5.01s)
+=== RUN   TestLoginBcryptBound
+--- PASS: TestLoginBcryptBound (3.98s)
+PASS
+ok  	tomatolive/internal/application/auth	29.332s
+=== RUN   TestExactPlannerByDefault
+--- PASS: TestExactPlannerByDefault (0.00s)
+=== RUN   TestEngineAnswerUsedWhenValid
+--- PASS: TestEngineAnswerUsedWhenValid (0.00s)
+=== RUN   TestEngineFailuresFallBackToExact
+--- PASS: TestEngineFailuresFallBackToExact (0.05s)
+=== RUN   TestEngineInfeasibleIsRespected
+--- PASS: TestEngineInfeasibleIsRespected (0.00s)
+=== RUN   TestMatrixFailureUsesHeuristic
+--- PASS: TestMatrixFailureUsesHeuristic (0.00s)
+=== RUN   TestExactPlannerByDefault
+--- PASS: TestExactPlannerByDefault (0.00s)
+=== RUN   TestEngineAnswerUsedWhenValid
+--- PASS: TestEngineAnswerUsedWhenValid (0.00s)
+=== RUN   TestEngineFailuresFallBackToExact
+--- PASS: TestEngineFailuresFallBackToExact (0.05s)
+=== RUN   TestEngineInfeasibleIsRespected
+--- PASS: TestEngineInfeasibleIsRespected (0.00s)
+=== RUN   TestMatrixFailureUsesHeuristic
+--- PASS: TestMatrixFailureUsesHeuristic (0.00s)
+=== RUN   TestExactPlannerByDefault
+--- PASS: TestExactPlannerByDefault (0.00s)
+=== RUN   TestEngineAnswerUsedWhenValid
+--- PASS: TestEngineAnswerUsedWhenValid (0.00s)
+=== RUN   TestEngineFailuresFallBackToExact
+--- PASS: TestEngineFailuresFallBackToExact (0.06s)
+=== RUN   TestEngineInfeasibleIsRespected
+--- PASS: TestEngineInfeasibleIsRespected (0.00s)
+=== RUN   TestMatrixFailureUsesHeuristic
+--- PASS: TestMatrixFailureUsesHeuristic (0.00s)
+=== RUN   TestExactPlannerByDefault
+--- PASS: TestExactPlannerByDefault (0.00s)
+=== RUN   TestEngineAnswerUsedWhenValid
+--- PASS: TestEngineAnswerUsedWhenValid (0.00s)
+=== RUN   TestEngineFailuresFallBackToExact
+--- PASS: TestEngineFailuresFallBackToExact (0.05s)
+=== RUN   TestEngineInfeasibleIsRespected
+--- PASS: TestEngineInfeasibleIsRespected (0.00s)
+=== RUN   TestMatrixFailureUsesHeuristic
+--- PASS: TestMatrixFailureUsesHeuristic (0.00s)
+=== RUN   TestExactPlannerByDefault
+--- PASS: TestExactPlannerByDefault (0.00s)
+=== RUN   TestEngineAnswerUsedWhenValid
+--- PASS: TestEngineAnswerUsedWhenValid (0.00s)
+=== RUN   TestEngineFailuresFallBackToExact
+--- PASS: TestEngineFailuresFallBackToExact (0.05s)
+=== RUN   TestEngineInfeasibleIsRespected
+--- PASS: TestEngineInfeasibleIsRespected (0.00s)
+=== RUN   TestMatrixFailureUsesHeuristic
+--- PASS: TestMatrixFailureUsesHeuristic (0.00s)
+PASS
+ok  	tomatolive/internal/application/batching	1.316s
+testing: warning: no tests to run
+PASS
+ok  	tomatolive/internal/infrastructure/redis	7.187s [no tests to run]
+exit=0

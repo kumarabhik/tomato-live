@@ -1,0 +1,10 @@
+# sha=cabb3e1 2026-12-23T13:21:16Z go version go1.26.3 windows/amd64
+# gofmt -l .
+gofmt_exit=0
+# go vet ./... ; go vet -tags integration ./...
+vet_exit=0
+# go mod verify
+all modules verified
+modverify_exit=0
+# go build ./...
+build_exit=0
