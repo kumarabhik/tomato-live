@@ -2,9 +2,9 @@
 
 This document maps each backend capability to the frontend: which endpoint or event it uses, which role, where it appears in the UI, its status, and the test that verifies it.
 
-- **Scope:** frontend batch F1.
-- **Backend:** `integration/p1` @ `e84ec41` (OpenAPI `api/openapi.json`).
-- **Frontend:** branch `frontend/f1`. The code commit is recorded in `artifacts/frontend/F1/README.md`.
+- **Scope:** frontend batches F1 and F2.
+- **Backend:** F1 used `integration/p1` @ `e84ec41`. F2 adds the role-scoped read APIs of ADR D40 (branch `frontend/f2`, OpenAPI `0.6.0-f2` in `api/openapi.json`). No evaluator route or shape changed.
+- **Frontend:** branch `frontend/f2`. The commits are recorded in `artifacts/frontend/F1/README.md` and `artifacts/frontend/F2/README.md`.
 
 Every endpoint and field below exists in `api/openapi.json` or in the Go source. No endpoint or field was invented. Where the backend has no API for something, the row says so; the UI states the gap rather than faking data.
 
@@ -12,8 +12,8 @@ Every endpoint and field below exists in `api/openapi.json` or in the Go source.
 
 | Status | Meaning |
 |---|---|
-| **F1** | Built and verified in this batch |
-| **F2** / **F3** | Planned for that batch; not built |
+| **F1** / **F2** | Built and verified in that batch |
+| **F3** | Planned for that batch; not built |
 | **GAP** | The backend has no API for it; the UI states the gap |
 | **N/A** | Deliberately not exposed in a browser (security or ops) |
 
@@ -23,7 +23,9 @@ Every endpoint and field below exists in `api/openapi.json` or in the Go source.
 |---|---|---|
 | **U** | Vitest unit test | `frontend/src/**/*.test.js` |
 | **C** | Component test with a scripted fetch (fixtures, not live) | `frontend/src/app/app.test.jsx` |
-| **E** | Playwright end-to-end test against a real backend: PostgreSQL, Redis, API and worker, EVAL_MODE on, all flags off | `frontend/tests/e2e/*.spec.js` |
+| **C2** | F2 component test with a scripted fetch | `frontend/src/app/f2.test.jsx` |
+| **E** | Playwright end-to-end test against a real backend: PostgreSQL, Redis, API and worker, EVAL_MODE on. Run twice: **flags off** (evaluator baseline) and **flags on** (rate limit, surge heatmap, VROOM batching, self-hosted OSRM, private Prometheus) | `frontend/tests/e2e/*.spec.js` |
+| **G** | Go integration test on real PostgreSQL/Redis (and real OSRM where noted) | `tests/integration/reads_test.go` |
 
 ## Authentication, roles, sessions
 
@@ -35,7 +37,7 @@ Every endpoint and field below exists in `api/openapi.json` or in the Go source.
 | Authorization errors and 401 recovery | error envelope `{error:{code,message,request_id,details}}` | all | One API client maps codes to messages, shows a request reference, and ends the session on any authenticated 401 | `services/api.js`, `services/errors.js`, `components/ui.jsx` (`ErrorNote`) | F1 | U: envelope mapping, 401 handler, network failure. C: 401 → sign-in with the "unauthorized" notice | — |
 | Protected routes and role navigation | — | all | `RequireRole` guard and per-role navigation. A wrong role gets an explanation, and the backend still refuses | `features/auth/RequireRole.jsx`, `app/routes.jsx` | F1 | C: signed-out redirect; wrong role shown without any backend call. E: admin refused `/customer` | There is no client-side role switch. Switching demo identity swaps to another real token |
 | Logout | — (stateless JWT) | all | Clears the session and cached queries | `AppShell.jsx` | F1 | E: `admin.spec.js` sign out, then guarded | The backend has no token revocation endpoint; a copied token stays valid until it expires |
-| Rider session-aware tokens | `POST /api/riders/{id}/session` | rider | Rider shift start | — | F2 | — | — |
+| Rider session-aware tokens | `POST /api/riders/{id}/session` → `{token, session_epoch, expires_at}` | rider | "Start sharing" opens a location session. The session token is kept in memory only and used only for pings; a 401 on it never signs the rider out | `features/rider/locationSession.js` | F2 | U/C2: seq increments, stale sample skipped, recovery rotates once, superseded stops without sign-out. E: simulated sharing in both journeys | Reloading the page ends sharing (by design: the token is not stored) |
 
 ## Customer ordering
 
@@ -46,7 +48,7 @@ Every endpoint and field below exists in `api/openapi.json` or in the Go source.
 | Create order (idempotent) | `POST /api/orders` + `Idempotency-Key`; replay header `Idempotent-Replayed: true`; 409 `IDEMPOTENCY_KEY_CONFLICT` | customer | One key per logical checkout, stored with a fingerprint of the canonical body, reused on retry and rotated when the basket changes. The total is the exact sum of unit price × quantity, so it is valid outside EVAL_MODE too | `CheckoutPage.jsx` (`buildOrderBody`), `utils/idempotency.js`, `utils/money.js` | F1 | U: key reuse and rotation; exact cents. C: a network failure then retry sends the **same** key. E: the first response is dropped after the backend created the order; the retry gets the same order id (`journey.spec.js`) | — |
 | Drop-off | `dropoff` (optional); the server falls back to the customer's seeded location (`dropoff_source`) | customer | "My saved address" (omit `dropoff`) or a pin dropped on the map | `CheckoutPage.jsx`, `DropoffPicker.jsx` | F1 | C/E: the saved-address path. The pin path is built but has no live test | There are no saved-address or geocoding endpoints, so coordinates come only from the map |
 | Order details | `GET /api/orders/{id}` | customer (owner), admin | Status, timeline timestamps, items, total, promised time, cancel reason | `features/customer/OrderPage.jsx` | F1 | C/E: status, total and items rendered from the backend | — |
-| Order history | none | customer | "Orders placed from this browser": ids kept per customer in localStorage, each re-read from the backend | `OrdersPage.jsx`, `history.js` | F1 (stated limitation) | E: a delivered order is listed as past | **GAP**: no list-my-orders endpoint. Orders placed elsewhere are not shown |
+| Order history | `GET /api/orders` (customer scope: own orders, newest first, keyset `next_cursor`) | customer | Active and past orders from the server, "Load older orders" | `OrdersPage.jsx` (`history.js` now only maps an order to a catalogue photo) | F2 | E: a delivered order is listed as past (`journey.spec.js`, `f2-journey.spec.js`); G: role scoping and pagination | — |
 | Cancellation | `POST /api/orders/{id}/status {"status":"CANCELLED"}`; 409 `CANCEL_AFTER_PICKUP` / `ORDER_TERMINAL` | customer, admin | Confirmation dialog. The paid case explains the automatic refund | `OrderPage.jsx` | F1 | C: cancel → CANCELLED / REFUND_PENDING. E: paid order cancelled, then the worker refund reaches REFUNDED | — |
 | Ownership and privacy | 404 for other customers (no existence leak) | customer | "Order unavailable" page | `OrderPage.jsx` (`Missing`) | F1 | C: 404 → unavailable. E: a second demo customer cannot view the order, and its track request returns 404 | — |
 
@@ -72,23 +74,54 @@ Every endpoint and field below exists in `api/openapi.json` or in the Go source.
 | Rider position and freshness | `rider_location{lat,lng,observed_at,stale}` | customer, admin | Marker with stale styling and "updated N s ago" | `TrackingMap.jsx`, `LivePanel.jsx` | F1 | E: the rider marker appears; position text updates | No rider identity is shown (privacy) |
 | Map | — | customer, admin | MapLibre GL with OpenFreeMap vector tiles (light/dark). Markers for kitchen, drop-off and rider. A **dashed straight line labelled "for illustration, not a road route"**. Text fallback if WebGL or the style fails | `TrackingMap.jsx`, `services/maplibre.js` | F1 | E: `visual.spec.js` asserts a real canvas plus kitchen, drop-off and rider markers | **GAP**: no route geometry API, so no road polyline is drawn. Tiles come from the public OpenFreeMap service (external dependency) |
 
-## Restaurant, rider and operations
+## Restaurant workspace (`/kitchen`)
 
 | Capability | Endpoint / event | Role | Frontend feature | Page / component | Status | Verification | Limitations |
 |---|---|---|---|---|---|---|---|
-| Kitchen actions | `POST /api/orders/{id}/status` ACCEPTED (409 `PAYMENT_REQUIRED` if unpaid) / READY / CANCELLED | restaurant | Kitchen board | `app/PlannedPage.jsx` (honest placeholder listing the supported actions) | F2 | E: driven through the API in tests | **GAP**: no restaurant order list or feed endpoint; F2 needs one agreed with the backend owners |
-| Rider location pings | `POST /api/riders/{id}/location` | rider | Rider app | placeholder | F2 | E: driven through the API | — |
-| Rider offers | `GET /api/riders/{id}/offers`, `POST …/accept`, `POST …/decline` (30 s DB deadline) | rider | Offer card with countdown | placeholder | F2 | E: accept driven through the API | — |
-| Pickup and delivery | `POST /api/orders/{id}/status` PICKED_UP / DELIVERED (optional `assignment_id` / `offer_id` fence) | rider | Rider app | placeholder | F2 | E: driven through the API | — |
-| Admin order lookup and tracking | `GET /api/orders/{id}`, `GET /api/orders/{id}/track` | admin | Look up any order by UUID; the full order page with live tracking; no pay button | `features/operations/OpsLookupPage.jsx`, `OrderPage.jsx` (`operator`) | F1 | E: admin opens a customer's order live | **GAP**: no admin order-list endpoint |
-| Surge heatmap (H3) | `GET /api/admin/surge` (FEATURE_SURGE_HEATMAP; `enabled:false` when off) | admin | Control tower heatmap | — | F2 | — | Off in the evaluator baseline. Flags-on views go in a separate flags-on test set |
-| Support assistant | `POST /api/support/ask` → SupportAnswer (resolution, intent, answer, evidence, tool_calls, mode, as_of) | customer, admin | Grounded support chat | — | F2 | — | — |
-| Batching / VROOM (P5) | internal (dispatch); route proposals are not exposed over HTTP | — | Demo or evidence pages | — | F3 | — | No route or plan API. Anything shown in F3 will come from recorded evidence, not live data |
-| Simulator and research evidence | artifacts (`artifacts/P3`, `artifacts/P5`) | — | Evidence pages | — | F3 | — | Read-only documents. No load can be launched from a browser |
-| Runtime feature flags | none (environment variables at start-up) | — | — | — | GAP / N/A | — | No runtime flag API exists, and none is invented |
-| Health and API docs | `GET /health/live`, `/health/ready`, `/docs`, `/openapi.json` | public | Footer link to the API docs | `AppShell.jsx`; proxied in `vite.config.js` | F1 | — | — |
-| Metrics, DB, Redis, Prometheus | internal listeners only | — | — | — | N/A | — | Never exposed to public users |
-| Minimal backend tracker page | `GET /track` (ADR D37) | — | Superseded for customers by this app; kept as the dependency-free fallback | — | unchanged | — | — |
+| Incoming order queue | `GET /api/orders?active=true&limit=100` (restaurant scope: own kitchen only; no customer id, no drop-off) | restaurant | Stages: awaiting payment, new (paid), preparing, ready/finding a rider, rider assigned, picked up; plus completed/cancelled history (`status=DELIVERED,CANCELLED`, paginated). Refresh every 5 s with freshness badge and manual refresh; search by order number or item; stage filter | `features/kitchen/KitchenPage.jsx`, `lanes.js` | F2 | U: lanes from server state. C2: queue renders, unpaid has no accept. E: both journeys; G: scoping/redaction | Refreshed, not pushed (no restaurant event stream exists). Shows the oldest 100 active orders and says so if there are more |
+| Accept, ready, cancel | `POST /api/orders/{id}/status` ACCEPTED (409 `PAYMENT_REQUIRED` when unpaid) / READY / CANCELLED | restaurant | Only the legal transitions are offered; cancel asks for confirmation and explains the refund. **There is no pickup or delivery control**: the rider's app confirms those | `lanes.js` (`actionsFor`), `KitchenPage.jsx` | F2 | U: no PICKED_UP/DELIVERED ever offered; accept only when PAID. C2: accept posts `{status:"ACCEPTED"}`. E: accept and ready through the UI; API check `PAYMENT_REQUIRED` and 403 for PICKED_UP (`f2-access.spec.js`) | — |
+| Prep timer, order age, payment, rider | `prep_due_at`, `created_at`, `payment_status`, `assignment`, `pending_offer_expires_at` | restaurant | Prep due/overdue from the server's `prep_due_at`; ages anchored to the server's `as_of`; payment pill; "offered to a rider, answer due in N s" from the DB deadline; assigned rider (short id) | `KitchenPage.jsx` | F2 | U: prep overdue. E: prep timer visible after accept | Rider identity is a short id only (no rider names exist) |
+| Detail panel | same list row | restaurant | Items, totals, timeline, rider, actions; states that customer details aren't shared | `KitchenPage.jsx` (`OrderDetail`) | F2 | visual QA | — |
+
+## Rider workspace (`/rider`, mobile first)
+
+| Capability | Endpoint / event | Role | Frontend feature | Page / component | Status | Verification | Limitations |
+|---|---|---|---|---|---|---|---|
+| Overview | `GET /api/riders/{id}/overview` (rider-self only): presence, session, slots, pending offers, assignments, route plan | rider | Polled every 2 s; freshness badge | `features/rider/RiderPage.jsx` | F2 | C2, E, G | Polling (no rider event stream exists) |
+| Presence | `presence{state ONLINE/OFFLINE/UNKNOWN/UNAVAILABLE, heartbeat_age_seconds, good_fix_age_seconds, position, dispatchable, not_dispatchable_reason, seed_only}` | rider | UNKNOWN is explained as "no evidence", never offline; UNAVAILABLE as "presence store unreadable"; seed positions labelled | `PresenceCard` | F2 | C2: UNKNOWN shown as unknown. E: ONLINE after sharing | — |
+| Capacity and slots | `slots[{slot_no, state FREE/RESERVED/ASSIGNED, order_id}]`, `free_slots`, `capacity` | rider | Slot tiles; "a slot stays taken from acceptance until delivery, including after pickup" | `CapacityCard` | F2 | E: pickup keeps the slot, delivery frees it (single order and two-order batch) | — |
+| Offers | `offers[{offer_id, order_id, expires_at, expires_in_seconds, restaurant_name, pickup, dropoff, item_count}]`; `POST …/offers/{id}/accept` (409 `OFFER_EXPIRED` / `OFFER_DECLINED` / `ASSIGNMENT_ENDED`), `POST …/decline` (`{state: DECLINED|EXPIRED}`) | rider | Countdown = database `expires_in_seconds` minus local time since the response (no client clock); accept hidden once the server deadline passed; server refusals explained and the view reconciled | `OffersSection` | F2 | C2: deadline shown, expired disables accept, OFFER_EXPIRED explained. E: accept (both journeys), decline then accept → 409 `OFFER_DECLINED`, re-offer expiry → 409 `OFFER_EXPIRED` (`f2-access.spec.js`) | Distances on offers are labelled straight-line |
+| Route, stops, pickup and delivery | `route{route_version, stops[{position, type PICKUP/DROPOFF, order_id, lat, lng}]}`; `GET /api/riders/{id}/route` → `geometry{source osrm|none, reason, origin, coordinates, distance_m, duration_s}`; `POST /api/orders/{id}/status` PICKED_UP/DELIVERED with the `assignment_id` fence | rider | Stops in the server's order; confirm pickup/delivery on the stop; map with a **solid line only for an OSRM road route** (caption says so, with distance and duration) and otherwise a dashed line captioned "not a road route" with the server's reason; "How these orders were planned" shows `plan.planner` (baseline FIFO / exact / VROOM) and outcome exactly as reported | `RouteSection` | F2 | E: single order; two-order batch with 4 stops, OSRM caption in flags-on, planner label; G: geometry labels and real OSRM | No turn-by-turn navigation |
+| Location sharing | `POST /api/riders/{id}/location {lat, lng, seq, accuracy?}` with the session token; errors STALE_LOCATION_SAMPLE, SESSION_SUPERSEDED, SESSION_RECOVERY_REQUIRED, SESSION_REQUIRED, LOCATION_UNAVAILABLE, RATE_LIMITED | rider | Two labelled sources: **device location** (foreground only; "not reliable background GPS") and **simulation** (labelled "Simulated"; moves along the server's route and sends real authorized pings; no accuracy claimed). Epoch, sequence, accepted/ignored counts and last ack shown | `locationSession.js`, `useLocationDriver.js`, `simulation.js` | F2 | U: simulation halts at the stop and follows OSRM geometry only from the rider's position; protocol tests. E: both journeys | Simulation needs a starting point (server position or a first stop) |
+
+## Operations workspace (`/ops`)
+
+| Capability | Endpoint / event | Role | Frontend feature | Page / component | Status | Verification | Limitations |
+|---|---|---|---|---|---|---|---|
+| Control tower KPIs | `GET /api/admin/overview?window=15m|1h|6h|24h&cohort=` | admin | Awaiting acceptance (oldest), ready unassigned, past promise, ready→assigned p50/p95, riders online/dispatchable, slots in use, delivered/late, cancelled, unpaid, jobs due/lag/retrying/dead, offline revokes; workload and offer-state charts; delay reasons; server notes | `features/ops/ControlTowerPage.jsx` | F2 | E: `admin.spec.js`; G: overview measured | Presence counts sampled when riders exceed 5000 (stated) |
+| Live map with layers | `GET /api/orders?active=true` (≤3 pages), `GET /api/admin/riders` (≤5 pages), `GET /api/admin/surge` | admin | Orders by status, riders by presence, optional surge cells; click for details; legend in text | `ControlTowerPage.jsx`, `components/WorkspaceMap.jsx` | F2 | visual QA | Bounded: says when more orders exist |
+| Exceptions | active order timestamps | admin | Past promise, ready without rider > 2 min, paid not accepted > 5 min (thresholds labelled as display choices) | `ControlTowerPage.jsx` | F2 | visual QA | — |
+| Orders table | `GET /api/orders` (admin: all, `status`, `active`, `since`, `cohort`, keyset paging) | admin | Filters, time range, cohort, load more, open by id (replaces the F1 lookup page) | `OpsOrdersPage.jsx` | F2 | E: new order listed and opened; G | — |
+| Riders table and route | `GET /api/admin/riders`, `GET /api/riders/{id}/route` (admin-readable) | admin | Presence, last ping, slots, stops, eligibility; selected rider's route map | `OpsRidersPage.jsx` | F2 | E: `admin.spec.js`; G | — |
+| Surge heatmap (H3) | `GET /api/admin/surge` | admin | H3 cell polygons (h3-js), ordinal blue by level, zero-supply emphasis, table, freshness, resolution, limits, skipped counts, assignment policy. Says surge never changes prices. Disabled state explains the start-up flag; no toggle | `SurgePage.jsx`, `surgeCells.js` | F2 | U: valid cells drawn, invalid counted. C2: disabled state. E: flags-on enabled, flags-off disabled | — |
+| Batching and route engine | `GET /api/admin/overview` → `batching{proposals_in_window[{engine,outcome,count}], engine_fallbacks_in_window, matrix_osrm_in_window, matrix_heuristic_in_window}`, `features` | admin | Read-only server configuration and proposal outcomes; per-rider planner in the rider route views | `SurgePage.jsx` (`Batching`) | F2 | E: `admin.spec.js` | — |
+| System health | `GET /api/admin/metrics` (allowlisted process summary + 13 fixed server-side Prometheus queries) | admin | Dispatch rate, ready→assigned p95, queue lag, worker results, DB failures, SSE, rate limiting, planner p95 and fallbacks, offers, presence age-outs, delays; process counters; "not configured" / "unreachable" states | `HealthPage.jsx` | F2 | E: flags-on `prom-on`, flags-off `prom-off`; API: no secrets in the response | Historical benchmarks stay in evidence artifacts (F3), never mixed with live values |
+
+## Support
+
+| Capability | Endpoint / event | Role | Frontend feature | Page / component | Status | Verification | Limitations |
+|---|---|---|---|---|---|---|---|
+| Grounded support chat | `POST /api/support/ask {order_id, question}` → `SupportAnswer{answer, mode provider|deterministic_fallback|deterministic, provider, model, fallback_reason, evidence, tool_calls, unverifiable_claims, as_of}` | customer (owner), admin | On the order page. Suggested questions; ≤2000 characters checked before sending; 20 s timeout; mode badge (AI / fallback / rules); evidence and only the tool calls the server reported; unverifiable claims stated; rate-limit, unavailable and invalid-input messages | `features/support/SupportChat.jsx` | F2 | C2: fallback labelled, tool calls exactly as returned, 429 retry delay, over-long refused. E: visual QA answer | No separate chatbot; answers only from the server |
+
+## Not exposed in the browser
+
+| Capability | Status | Why |
+|---|---|---|
+| Runtime feature flags | GAP / N/A | Start-up environment only; shown read-only, never toggled |
+| Metrics listener, Prometheus, DB, Redis | N/A | Internal only; the browser reads the sanitized `/api/admin/metrics` |
+| Simulator and research evidence, load tests | F3 | Read-only documents; no load can be launched from a browser |
+| Health and API docs | F1 | Footer link to `/docs` |
+| Minimal backend tracker page `GET /track` (ADR D37) | unchanged | Kept as the dependency-free fallback |
 
 ## Observations recorded during F1 (backend not changed; it is frozen)
 

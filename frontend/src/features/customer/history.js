@@ -1,6 +1,6 @@
-// Orders placed from THIS browser. The backend has no "list my orders"
-// endpoint, so the UI remembers the ids it created (per customer actor) and
-// always re-reads each order from GET /api/orders/{id}. The page says so.
+// Kitchen photo lookup for orders placed from THIS browser: the order list
+// itself comes from GET /api/orders; this only remembers which demo catalog
+// kitchen (slug) an order id came from, so its photo can be shown.
 const KEY = "tl-orders:";
 const MAX = 50;
 

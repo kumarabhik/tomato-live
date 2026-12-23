@@ -11,8 +11,20 @@ import { RestaurantPage } from "../features/customer/RestaurantPage.jsx";
 import { CheckoutPage } from "../features/customer/CheckoutPage.jsx";
 import { OrdersPage } from "../features/customer/OrdersPage.jsx";
 import { OrderPage } from "../features/customer/OrderPage.jsx";
-import { PlannedPage } from "./PlannedPage.jsx";
-import { OpsLookupPage } from "../features/operations/OpsLookupPage.jsx";
+import { lazy, Suspense } from "react";
+import { Loading } from "../components/data.jsx";
+
+// Role workspaces load on demand, so customers never download the operations
+// code (maps layers, H3) they cannot use.
+const named = (load, name) => lazy(() => load().then((m) => ({ default: m[name] })));
+const KitchenPage = named(() => import("../features/kitchen/KitchenPage.jsx"), "KitchenPage");
+const RiderPage = named(() => import("../features/rider/RiderPage.jsx"), "RiderPage");
+const ControlTowerPage = named(() => import("../features/ops/ControlTowerPage.jsx"), "ControlTowerPage");
+const OpsOrdersPage = named(() => import("../features/ops/OpsOrdersPage.jsx"), "OpsOrdersPage");
+const OpsRidersPage = named(() => import("../features/ops/OpsRidersPage.jsx"), "OpsRidersPage");
+const SurgePage = named(() => import("../features/ops/SurgePage.jsx"), "SurgePage");
+const HealthPage = named(() => import("../features/ops/HealthPage.jsx"), "HealthPage");
+const page = (el) => <Suspense fallback={<Loading rows={3} label="Loading workspace" />}>{el}</Suspense>;
 
 function Home() {
   const session = useSession((s) => s.session);
@@ -38,16 +50,20 @@ export const routes = [
       },
       {
         element: <RequireRole roles={["restaurant"]} />,
-        children: [{ path: "/kitchen", element: <PlannedPage role="restaurant" /> }],
+        children: [{ path: "/kitchen", element: page(<KitchenPage />) }],
       },
       {
         element: <RequireRole roles={["rider"]} />,
-        children: [{ path: "/rider", element: <PlannedPage role="rider" /> }],
+        children: [{ path: "/rider", element: page(<RiderPage />) }],
       },
       {
         element: <RequireRole roles={["admin"]} />,
         children: [
-          { path: "/ops", element: <OpsLookupPage /> },
+          { path: "/ops", element: page(<ControlTowerPage />) },
+          { path: "/ops/orders", element: page(<OpsOrdersPage />) },
+          { path: "/ops/riders", element: page(<OpsRidersPage />) },
+          { path: "/ops/surge", element: page(<SurgePage />) },
+          { path: "/ops/health", element: page(<HealthPage />) },
           { path: "/ops/orders/:id", element: <OrderPage operator /> },
         ],
       },

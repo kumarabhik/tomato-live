@@ -5,6 +5,7 @@ import { Menu, Moon, ShoppingBag, Sun, LogOut, UserRound, Repeat } from "lucide-
 import { useSession, ROLE_HOME, ROLE_LABEL, demoIdentities } from "../features/auth/session.js";
 import { useCart, cartCount } from "../features/customer/cart.js";
 import { useTheme } from "../hooks/useTheme.js";
+import { useLocationSession } from "../features/rider/locationSession.js";
 import { Logo, Sheet, DemoFlag, fmtDateTime } from "./ui.jsx";
 
 const NAV = {
@@ -12,9 +13,15 @@ const NAV = {
     { to: "/customer", label: "Restaurants", end: true },
     { to: "/customer/orders", label: "Your orders" },
   ],
-  restaurant: [{ to: "/kitchen", label: "Kitchen" }],
-  rider: [{ to: "/rider", label: "Rider" }],
-  admin: [{ to: "/ops", label: "Order lookup" }],
+  restaurant: [{ to: "/kitchen", label: "Order queue" }],
+  rider: [{ to: "/rider", label: "Shift" }],
+  admin: [
+    { to: "/ops", label: "Control tower", end: true },
+    { to: "/ops/orders", label: "Orders" },
+    { to: "/ops/riders", label: "Riders" },
+    { to: "/ops/surge", label: "Surge & batching" },
+    { to: "/ops/health", label: "System health" },
+  ],
 };
 
 function navClass({ isActive }) {
@@ -52,9 +59,16 @@ export function AppShell() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const links = session ? NAV[session.role] || [] : [];
+  // Long navigations (operations) move into the menu below 1280 px so the
+  // header never wraps or clips on tablets.
+  const wide = links.length > 3;
+  const bp = wide
+    ? { nav: "xl:flex", menu: "xl:hidden", user: "xl:block", mobile: "xl:hidden" }
+    : { nav: "md:flex", menu: "md:hidden", user: "md:block", mobile: "md:hidden" };
 
   function switchTo(identity) {
     qc.clear();
+    useLocationSession.getState().reset();
     signInAsDemo(identity);
     setOpen(false);
     navigate(ROLE_HOME[identity.role]);
@@ -62,6 +76,7 @@ export function AppShell() {
 
   function doSignOut() {
     qc.clear();
+    useLocationSession.getState().reset();
     signOut("signed_out");
     setOpen(false);
     navigate("/login");
@@ -82,7 +97,7 @@ export function AppShell() {
               <DemoFlag>Evaluator demo</DemoFlag>
             </span>
           )}
-          <nav aria-label="Main" className="ml-4 hidden items-center gap-1 md:flex">
+          <nav aria-label="Main" className={`ml-4 hidden items-center gap-1 ${bp.nav}`}>
             {links.map((l) => (
               <NavLink key={l.to} to={l.to} end={l.end} className={navClass}>
                 {l.label}
@@ -101,8 +116,8 @@ export function AppShell() {
             </button>
             {session ? (
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpen(true)} aria-haspopup="dialog">
-                <Menu className="size-4 md:hidden" aria-hidden="true" />
-                <UserRound className="hidden size-4 md:block" aria-hidden="true" />
+                <Menu className={`size-4 ${bp.menu}`} aria-hidden="true" />
+                <UserRound className={`hidden size-4 ${bp.user}`} aria-hidden="true" />
                 <span className="hidden sm:inline">{ROLE_LABEL[session.role]}</span>
                 <span className="sr-only sm:hidden">Account and menu</span>
               </button>
@@ -115,7 +130,7 @@ export function AppShell() {
 
       {session && (
         <Sheet open={open} onOpenChange={setOpen} title="Account" description={session.source === "demo" ? "Signed in with a backend-issued demo token." : "Signed in with a password."}>
-          <nav aria-label="Mobile" className="grid gap-1 md:hidden">
+          <nav aria-label="Mobile" className={`grid gap-1 ${bp.mobile}`}>
             {links.map((l) => (
               <NavLink key={l.to} to={l.to} end={l.end} className={navClass} onClick={() => setOpen(false)}>
                 {l.label}

@@ -1,0 +1,48 @@
+# Flags-ON overlay for the frontend E2E backend (F2-11). Used only by
+#   tests/e2e/stack.sh up flags-on
+# on top of deploy/compose.yaml + deploy/compose.vroom.yaml + compose.fe.yaml.
+# Turns on the optional bonuses so the F2 workspaces can show them:
+#   rate limiting, surge heatmap (display only, FEATURE_SURGE stays off so no
+#   assignment policy changes), route-aware batching with the VROOM engine,
+#   a SELF-HOSTED OSRM engine on a synthetic grid (no map data), and a private
+#   Prometheus that only the API queries (fixed allowlisted queries).
+# Nothing here is published beyond 127.0.0.1; OSRM, VROOM and Prometheus have
+# no host port at all. The flags-off profile (default) never loads this file.
+x-flags-env: &flags-env
+  FEATURE_RATE_LIMIT: "true"
+  FEATURE_SURGE_HEATMAP: "true"
+  SURGE_INTERVAL_SECONDS: "5"
+  FEATURE_BATCHING: "true"
+  BATCHING_ENGINE: vroom
+  ROUTING_PROVIDER: osrm
+  OSRM_URL: http://osrm:5000
+  OSRM_TIMEOUT_MS: "1000"
+  PROMETHEUS_URL: http://prometheus:9090
+
+services:
+  api:
+    environment:
+      <<: *flags-env
+    depends_on:
+      osrm:
+        condition: service_started
+  worker:
+    environment:
+      <<: *flags-env
+    depends_on:
+      osrm:
+        condition: service_started
+  osrm:
+    image: ghcr.io/project-osrm/osrm-backend:v6.0.0
+    command: ["osrm-routed", "--algorithm", "mld", "/data/grid.osrm"]
+    volumes:
+      - ${OSRM_DATA_DIR:?stack.sh prepares the synthetic OSRM grid}:/data:ro
+    restart: unless-stopped
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=1d"]
+    volumes:
+      # Resolved against the project directory (deploy/).
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/rules.yml:/etc/prometheus/rules.yml:ro
+    restart: unless-stopped

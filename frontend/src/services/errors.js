@@ -16,10 +16,23 @@ const TEXT = {
   ILLEGAL_TRANSITION: "That change isn't allowed for the order's current status.",
   ASSIGNMENT_ENDED: "This order is no longer assigned to that rider.",
   DEPENDENCY_UNAVAILABLE: "A backend dependency is temporarily unavailable. Please try again.",
+  OFFER_EXPIRED: "This offer expired before it was accepted. The order goes back to dispatch.",
+  OFFER_DECLINED: "This offer was already declined.",
+  NO_ACTIVE_ASSIGNMENT: "Only the rider currently assigned to this order can do that.",
+  DISPATCH_NOT_READY: "Dispatch isn't running on this server, so the order can't be marked ready.",
+  STALE_LOCATION_SAMPLE: "That position was older than one the server already has, so it was ignored.",
+  SESSION_SUPERSEDED: "A newer location session started elsewhere. Start a new session here to keep sharing.",
+  SESSION_REQUIRED: "Start a location session before sharing your position.",
+  SESSION_RECOVERY_REQUIRED: "The server lost the location session. Start a new session to continue.",
+  LOCATION_UNAVAILABLE: "The location service is temporarily unavailable. Positions aren't being recorded.",
 };
 
 export function errorText(err) {
   if (!err) return "";
+  if (err.code === "RATE_LIMITED") {
+    const secs = Number(err.details?.retry_after_seconds);
+    return Number.isFinite(secs) && secs > 0 ? `Too many requests. Try again in ${secs} s.` : TEXT.RATE_LIMITED;
+  }
   if (TEXT[err.code]) return TEXT[err.code];
   if (err.status === 404) return TEXT.NOT_FOUND;
   if (err.status === 403) return TEXT.FORBIDDEN;

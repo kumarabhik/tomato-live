@@ -43,7 +43,7 @@ describe("routing and auth guards", () => {
     await user.type(screen.getByLabelText("Username"), "ops");
     await user.type(screen.getByLabelText("Password"), "pw");
     await user.click(screen.getByRole("button", { name: "Sign in" }));
-    expect(await screen.findByRole("heading", { name: "Order lookup" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Control tower" })).toBeInTheDocument();
     expect(be.calls[0].body).toEqual({ username: "ops", password: "pw" });
     expect(useSession.getState().session.role).toBe("admin");
   });
