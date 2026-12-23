@@ -192,3 +192,28 @@ worktree. The immutable P4 target was `integration/p1` @ `9bcf39a`.
 - CODEX-82: PENDING stable committed P5 revision from Claude.
 - CODEX-83/84: report and research references prepared; public deployment,
   public smoke and CI remain externally blocked.
+
+## Batch 9 status (CODEX-85 through CODEX-97)
+
+Independent verification completed in `artifacts/codex/batch-09/` on isolated
+`codex/batch-09`, based on `integration/p1 @ 4cc00b3`.
+
+- CODEX-85: VERIFIED; Batch 8 is an ancestor and Batch 6 evidence remains
+  preserved.
+- CODEX-86/87/88/94: VERIFIED. Real PostgreSQL/Redis/VROOM batching integration
+  passed race x5 (`241.349s`), all P1 SQL violation counts were 0, the negative
+  control detected 11/11 mutations, and stale/malformed fallback, capacity,
+  solver and matrix fallback paths passed.
+- CODEX-89/90/91: VERIFIED as offline research. Benchmark tradeoffs are
+  disclosed; FoodMatch remains benchmark-only and LaDe remains unintegrated.
+- CODEX-92/93: VERIFIED for the focused independent regression scope; historical
+  full-gate evidence remains under `artifacts/P5/batch-09/gate/`.
+- CODEX-95: locally ready but BLOCKED for public verification: no approved
+  public target, DNS/TLS, CI run, or deployment credentials are available.
+- CODEX-96: VERIFIED locally; tracker module tests passed 10/10. Browser E2E
+  and public TLS checks remain deployment-dependent.
+- CODEX-97: final report is
+  `artifacts/codex/batch-09/CODEX-85-97-REPORT.md`.
+
+The shared `ROADMAP.md` was not edited; statuses are recorded here for
+coordination with the implementation owner.

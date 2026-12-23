@@ -53,4 +53,5 @@
 - No live Anthropic call was made (no key provisioned). Support falls back to deterministic templates.
 - The rate-limit fallback is per process, not global. Location-ping p50 rises with the limiter on (D35, D39).
 - Batching gains are offline and synthetic; it is neutral or slightly worse under saturation (D38). It is off for the evaluator.
+- The optional tracker page's local module suite passed 10/10 in CODEX-96. Browser E2E and public TLS/SSE buffering remain pending until an approved public deployment exists.
 - `TestConcurrentWakesScheduleDistinctJobs` failed once in a Codex batch-6 full race run (three reruns passed). It is tracked as a possible flake.
