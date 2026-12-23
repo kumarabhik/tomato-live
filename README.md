@@ -174,7 +174,7 @@ curl -s -X POST localhost:8080/api/auth/login -d '{"username":"ops-admin","passw
 - **Recovery.** [docs/RECOVERY_MATRIX.md](docs/RECOVERY_MATRIX.md) lists the deterministic test and process-level evidence for each failure mode.
 - **Operations.** [docs/RUNBOOK.md](docs/RUNBOOK.md) covers alerts, recovery procedures and safe restarts. [docs/INVARIANT_MAP.md](docs/INVARIANT_MAP.md) maps I01–I18 to SQL, API and behavioural checks.
 
-## Optional bonus features (P4, all off by default)
+## Optional bonus features (P4/P5, all off by default)
 
 Nothing below is enabled in the evaluator configuration. With every flag off, routes, responses, dispatch order and offer evidence are identical to the P3 baseline. Tests cover each flag in both states.
 
@@ -186,6 +186,13 @@ Nothing below is enabled in the evaluator configuration. With every flag off, ro
   # -> {"enabled":true,"assignment_policy":"nearest","resolution":8,"fresh":true,"as_of":"…","age_seconds":3.2,"demand_orders_counted":3,"free_slots_counted":5,"skipped":{…},"zones":[{"scope":"default","cell":"88…","center":{…},"demand":2,"free_slots":1,"ratio":2,"smoothed_ratio":1.5,"level":2,"zero_supply":false}],…}
   ```
 - **Surge-aware ordering (`FEATURE_SURGE=true`, implies the heatmap).** Re-orders eligible candidates within `SURGE_WINDOW_M` (1500 m) of the nearest one by a bounded score: pickup distance, plus 400 m per occupied slot, plus a penalty for pulling a rider out of a surging zone, minus an idle bonus. Untried riders always come before tried ones. Orders older than `SURGE_AGE_GUARD_SECONDS` (90) go strictly to the nearest rider. Prices and payments are never touched. The PostgreSQL reservation path and every invariant are unchanged. The measured on/off comparison is in [docs/DECISIONS.md](docs/DECISIONS.md) D36 and `artifacts/P4/batch-08/ab/`.
+- **Route-aware batching (`FEATURE_BATCHING=true`, P5).** For the nearest riders (within `BATCHING_WINDOW_M`, 2000 m), the worker plans the new order into each rider's current route and prefers the rider with the smallest added route time plus half the new order's planned delivery time.
+  - **Planner:** an exact planner over every pickup/drop-off order (capacity counted while loaded, completed stops fixed).
+  - **Bounds:** an existing order can be delayed by at most min(180 s, 20% of its remaining time) and is never pushed past its promise. Riders whose route cannot absorb the order are skipped.
+  - **Age guard:** orders older than `BATCHING_AGE_GUARD_SECONDS` (90) go strictly to the nearest rider.
+  - **Optional VROOM engine:** `BATCHING_ENGINE=vroom` with `VROOM_URL` uses VROOM v1.15.0 (overlay `deploy/compose.vroom.yaml`). Any engine or OSRM failure falls back to the exact planner.
+  - **Proposals only:** the planned sequence is a proposal fenced by the rider's `route_version`. Reservation refuses a stale one, and acceptance applies it only if the route is unchanged (otherwise the stops are appended in FIFO order).
+  - **What was measured:** offline, synthetic results show gains with spare riders and none under saturation ([docs/DECISIONS.md](docs/DECISIONS.md) D38, `artifacts/P5/batch-09/benchmark/`). No live improvement is claimed.
 
 ## Configuration
 
@@ -210,12 +217,13 @@ Tomato Live implements the challenge API, the order state machine, transactional
 | [go-redis/redis_rate](https://github.com/go-redis/redis_rate) | v10.0.1 | imported module: optional distributed GCRA rate limiting (`FEATURE_RATE_LIMIT`) | BSD-2-Clause |
 | [golang.org/x/time](https://cs.opensource.google/go/x/time) | v0.10.0 | imported module: per-process fallback limiter | BSD-3-Clause |
 | [uber/h3-go](https://github.com/uber/h3-go) | v4.6.0 | imported module: optional surge zone cells (`FEATURE_SURGE_HEATMAP`) | Apache-2.0 |
+| [VROOM](https://github.com/VROOM-Project/vroom) engine (+ vroom-express) | v1.15.0 image, digest-pinned | optional route-plan solver over HTTP (not linked), `FEATURE_BATCHING` + `BATCHING_ENGINE=vroom` | BSD-2-Clause |
 | [OSRM](https://github.com/Project-OSRM/osrm-backend) engine | v6.0.0 image, digest-pinned | optional self-hosted routing service over HTTP (not linked); verified on a synthetic grid only | BSD-2-Clause |
 | PostgreSQL 17.2, Redis 7.4.2 | digest-pinned images | unchanged services | PostgreSQL License; RSALv2/SSPLv1 |
 
 No third-party upstream source code has been copied or adapted into this repository (the Codex spike code reused in P4 was written in this repository). Indirect modules, upstream copyright lines and full license texts are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [LICENSES/third-party/](LICENSES/third-party/).
 
-Architectural references (not integrated source): [Traccar](https://github.com/traccar/traccar), for separating heartbeat freshness from position freshness (ADR D29); [Fleetbase Fleet-Ops](https://github.com/fleetbase/fleetops) (AGPL-3.0, no code used), for recording per-reason skip counts on each dispatch decision. The OSRM client follows Codex's `spikes/osrm` proof of concept, and SSE tests use Codex's independent parser (`internal/verification/sse.go`). Prometheus metrics and OpenTelemetry tracing are integrated (P3-07, [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md)); Codex's `spikes/observability` supplied the metric vocabulary, and its `otelhttp` wrapper was not adopted because it records raw paths, client addresses and user agents (ADR D34). redis_rate (with `x/time/rate` fallback) and H3 are integrated behind off-by-default bonus flags (P4, ADRs D35/D36). The rate-limit adapter and the H3 aggregation were moved from Codex's `spikes/rate` and `spikes/h3` (changes listed in THIRD_PARTY_NOTICES.md). VROOM is planned for P5 and is not integrated; per-component decisions, pins and inspected source files are in [docs/OSS_INTEGRATION_MATRIX.md](docs/OSS_INTEGRATION_MATRIX.md).
+Architectural references (not integrated source): [Traccar](https://github.com/traccar/traccar), for separating heartbeat freshness from position freshness (ADR D29); [Fleetbase Fleet-Ops](https://github.com/fleetbase/fleetops) (AGPL-3.0, no code used), for recording per-reason skip counts on each dispatch decision. The OSRM client follows Codex's `spikes/osrm` proof of concept, and SSE tests use Codex's independent parser (`internal/verification/sse.go`). Prometheus metrics and OpenTelemetry tracing are integrated (P3-07, [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md)); Codex's `spikes/observability` supplied the metric vocabulary, and its `otelhttp` wrapper was not adopted because it records raw paths, client addresses and user agents (ADR D34). redis_rate (with `x/time/rate` fallback) and H3 are integrated behind off-by-default bonus flags (P4, ADRs D35/D36). The rate-limit adapter and the H3 aggregation were moved from Codex's `spikes/rate` and `spikes/h3` (changes listed in THIRD_PARTY_NOTICES.md). VROOM v1.15.0 is integrated as an optional, unmodified engine behind `FEATURE_BATCHING` (P5, ADR D38). Per-component decisions, pins and inspected source files are in [docs/OSS_INTEGRATION_MATRIX.md](docs/OSS_INTEGRATION_MATRIX.md). The P5 research audit (FoodMatch, OR-Tools, MDRP, jsprit, vrp, Traccar, Fleet-Ops, LaDe), with licenses and verdicts, is in [docs/RESEARCH_REFERENCES.md](docs/RESEARCH_REFERENCES.md).
 
 ## Errors
 
@@ -227,4 +235,4 @@ Every error uses one envelope:
 
 ## Documents
 
-[AGENTS.md](AGENTS.md) · [SYSTEM.md](SYSTEM.md) · [ROADMAP.md](ROADMAP.md) · [docs/design_doc_v1.1.md](docs/design_doc_v1.1.md) · [docs/DECISIONS.md](docs/DECISIONS.md) · [docs/EVAL_COMPATIBILITY.md](docs/EVAL_COMPATIBILITY.md) · [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) · [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md) · [docs/RUNBOOK.md](docs/RUNBOOK.md) · [docs/INVARIANT_MAP.md](docs/INVARIANT_MAP.md) · [docs/P3_RESULTS.md](docs/P3_RESULTS.md) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+[AGENTS.md](AGENTS.md) · [SYSTEM.md](SYSTEM.md) · [ROADMAP.md](ROADMAP.md) · [docs/design_doc_v1.1.md](docs/design_doc_v1.1.md) · [docs/DECISIONS.md](docs/DECISIONS.md) · [docs/EVAL_COMPATIBILITY.md](docs/EVAL_COMPATIBILITY.md) · [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) · [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md) · [docs/RUNBOOK.md](docs/RUNBOOK.md) · [docs/INVARIANT_MAP.md](docs/INVARIANT_MAP.md) · [docs/P3_RESULTS.md](docs/P3_RESULTS.md) · [docs/RESEARCH_REFERENCES.md](docs/RESEARCH_REFERENCES.md) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
