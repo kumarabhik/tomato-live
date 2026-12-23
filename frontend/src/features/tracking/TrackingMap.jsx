@@ -52,6 +52,8 @@ export function TrackingMap({ pickup, dropoff, rider, status, theme = "light" })
   const [failed, setFailed] = useState(() => typeof window !== "undefined" && !webglAvailable());
   const [ready, setReady] = useState(false);
   const fitted = useRef(""); // which marker kinds the viewport was fitted to
+  const pointsRef = useRef([]); // latest points, for refitting on resize
+  const userMoved = useRef(false); // stop auto-framing once the user pans/zooms
 
   // Create the map once per theme (style switch = fresh map, simplest and safe).
   useEffect(() => {
@@ -83,6 +85,20 @@ export function TrackingMap({ pickup, dropoff, rider, status, theme = "light" })
             setFailed(true);
           }
         }, 15000);
+        // Keep everything in frame when the container changes size (rotation,
+        // responsive layout), unless the user has taken control of the view.
+        const markMoved = (e) => {
+          if (e.originalEvent) userMoved.current = true;
+        };
+        map.on("dragstart", markMoved);
+        map.on("zoomstart", markMoved);
+        map.on("resize", () => {
+          const pts = pointsRef.current;
+          if (userMoved.current || !pts.length) return;
+          const b = new maplibregl.LngLatBounds();
+          pts.forEach((p) => b.extend([p.lng, p.lat]));
+          map.fitBounds(b, { padding: { top: 64, bottom: 64, left: 48, right: 56 }, maxZoom: 15.5, duration: 0 });
+        });
         map.on("load", () => {
           styleLoaded = true;
           clearTimeout(failTimer);
@@ -113,6 +129,7 @@ export function TrackingMap({ pickup, dropoff, rider, status, theme = "light" })
       clearTimeout(failTimer);
       setReady(false);
       fitted.current = "";
+      userMoved.current = false;
       markers.current = {};
       map?.remove();
       mapRef.current = null;
@@ -151,11 +168,12 @@ export function TrackingMap({ pickup, dropoff, rider, status, theme = "light" })
       features: seg ? [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: seg.map((p) => [p.lng, p.lat]) } }] : [],
     });
     const pts = [pickup, dropoff, rider].filter(Boolean);
+    pointsRef.current = pts;
     const kinds = [pickup && "p", dropoff && "d", rider && "r"].filter(Boolean).join("");
     if (pts.length && fitted.current !== kinds) {
       const b = new ml.LngLatBounds();
       pts.forEach((p) => b.extend([p.lng, p.lat]));
-      map.fitBounds(b, { padding: { top: 64, bottom: 48, left: 48, right: 56 }, maxZoom: 15.5, duration: 0 });
+      map.fitBounds(b, { padding: { top: 64, bottom: 64, left: 48, right: 56 }, maxZoom: 15.5, duration: 0 });
       fitted.current = kinds;
     }
   }, [pickup, dropoff, rider, status, ready]);
