@@ -1,0 +1,13 @@
+# Overlay for the frontend E2E backend: an isolated compose project
+# (tomato-fe) running the image built from the exact backend commit
+# (tomato:fe-f1, see stack.sh). Never touches the shared dev stack.
+services:
+  migrate:
+    image: tomato:fe-f1
+    pull_policy: never
+  api:
+    image: tomato:fe-f1
+    pull_policy: never
+  worker:
+    image: tomato:fe-f1
+    pull_policy: never

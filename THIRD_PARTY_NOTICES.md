@@ -98,6 +98,46 @@ These projects were consulted as design references only. No source code, schema 
 
 Planned integrations and their inspected sources are tracked in [docs/OSS_INTEGRATION_MATRIX.md](docs/OSS_INTEGRATION_MATRIX.md). They are not listed above until they are actually in the build.
 
+## Frontend (`frontend/`, optional web app, frontend batch F1)
+
+The web app is a separate, optional build (`frontend/`, Vite). Its npm dependencies are pinned to exact versions in `frontend/package.json` and `frontend/package-lock.json`, are installed unmodified from the npm registry, and are bundled into the static build output. No upstream source file is copied into the repository. `npm run lint:licenses` checks every direct dependency against an allowlist (MIT, ISC, BSD-2/3-Clause, Apache-2.0, OFL-1.1). The license text of each package ships inside the package (`node_modules/<name>/LICENSE`).
+
+**Runtime (bundled):**
+
+| Package | Version | Used for | License | Copyright line (from upstream LICENSE) |
+|---|---|---|---|---|
+| react, react-dom | 19.3.1 | UI runtime | MIT | Copyright (c) Meta Platforms, Inc. and affiliates. |
+| react-router | 8.5.5 | routing | MIT | Copyright (c) React Training LLC 2015-2019 |
+| @tanstack/react-query | 5.108.9 | server-state cache | MIT | Copyright (c) 2021-present Tanner Linsley |
+| @radix-ui/react-dialog | 1.3.6 | accessible dialogs and sheet | MIT | Copyright (c) 2022 WorkOS |
+| zustand | 5.1.1 | session, basket and theme stores | MIT | Copyright (c) 2019 Paul Henschel |
+| sonner | 2.0.8 | toasts | MIT | Copyright (c) 2023 Emil Kowalski |
+| lucide-react | 1.96.0 | icons | ISC | Copyright (c) 2026 Lucide Icons and Contributors |
+| maplibre-gl | 6.23.1 | vector map rendering (lazy-loaded; worker emitted as an asset) | BSD-3-Clause | Copyright (c) 2023, MapLibre contributors |
+| @fontsource-variable/inter | 5.3.2 | Inter variable font (self-hosted) | OFL-1.1 | Copyright 2016 The Inter Project Authors |
+| @fontsource-variable/fraunces | 5.3.2 | Fraunces variable font (self-hosted) | OFL-1.1 | Copyright 2020 The Fraunces Project Authors |
+
+**Development only (not shipped):**
+
+| Package | Version | License |
+|---|---|---|
+| vite | 8.4.5 | MIT |
+| @vitejs/plugin-react | 6.4.0 | MIT |
+| tailwindcss, @tailwindcss/vite | 4.3.5 | MIT |
+| vitest | 5.1.2 | MIT |
+| jsdom | 29.1.1 | MIT |
+| @testing-library/react | 16.3.3 | MIT |
+| @testing-library/jest-dom | 8.0.0 | MIT |
+| @testing-library/user-event | 14.6.15 | MIT |
+| @playwright/test (and its downloaded Chromium) | 1.66.1 | Apache-2.0 |
+
+**Assets and services:**
+
+| Item | Source | License / terms | Attribution |
+|---|---|---|---|
+| 10 food photographs (`frontend/public/photos/*.webp`, resized to 1200 px WebP) | Unsplash; each photo's page was checked and shows "Free to use under the Unsplash License" | [Unsplash License](https://unsplash.com/license) | Photographers credited per file in `frontend/public/photos/CREDITS.md`. Used only to illustrate the labelled demo catalogue |
+| Map tiles, styles, fonts and sprites | [OpenFreeMap](https://openfreemap.org) public instance (`tiles.openfreemap.org`, styles `positron` and `dark`), loaded by the browser at runtime and not redistributed | OpenFreeMap is free to use with no key. Map data © OpenStreetMap contributors (ODbL 1.0). Styles derive from OpenMapTiles (BSD-3-Clause code, CC-BY 4.0 design) | The required attribution ("OpenFreeMap © OpenMapTiles Data from OpenStreetMap") is shown in the map's attribution control |
+
 ## Code reused from other agents in this repository (not third-party)
 
 Batch 8 (P4) moved Codex's tested spike code into the application. These are
@@ -110,3 +150,10 @@ repository-internal sources, listed so reviewers can trace provenance:
 | `spikes/observability` metric vocabulary | `internal/observability` (batch 7) | unchanged from batch 7 |
 
 The spike modules themselves remain in `spikes/` unchanged (their own `go.mod`).
+
+Frontend batch F1 reuses two repository-internal, Claude-written modules of the minimal tracker (ADR D37):
+
+| From | To | Change |
+|---|---|---|
+| `internal/transport/http/web/sse.mjs` (`createSSEParser`) | `frontend/src/services/sse.js` | Unchanged apart from a provenance header |
+| `internal/transport/http/web/state.mjs` (tracking reducer) | `frontend/src/features/tracking/trackingState.js` | Adds a REST-order seed, a duplicate counter, terminal clearing of rider position and late ETA, acceptance of both rider-id field names, and an ETA classification helper |

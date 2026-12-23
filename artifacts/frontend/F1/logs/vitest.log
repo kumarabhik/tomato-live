@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 C:/Users/kumar/Downloads/XOXO/Accio-frontend/frontend
+
+
+ Test Files  7 passed (7)
+      Tests  57 passed (57)
+   Start at  21:13:37
+   Duration  16.85s (environment 63%, tests 14%, setup 11%, import 7%, transform 5%, worker 1%)
+
