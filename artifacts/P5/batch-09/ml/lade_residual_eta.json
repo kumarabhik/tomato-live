@@ -1,0 +1,59 @@
+{
+  "source": "delivery_jl.csv",
+  "rows_used": 30400,
+  "dropped": {
+    "gps_missing": 948,
+    "duration_out_of_range": 58,
+    "gps_far": 9
+  },
+  "days": [
+    "0513",
+    "1028",
+    161
+  ],
+  "split_cut_ds": "0905",
+  "train": 23091,
+  "test": 7309,
+  "deterministic_fit": {
+    "intercept_min": 143.32,
+    "min_per_km": 22.67
+  },
+  "seed": 20261223,
+  "target": "delivery_time - accept_time (minutes)",
+  "features": "dist(accept_gps->stop), accept hour, aoi_type, same-day prior accepts",
+  "results": {
+    "B0_global_median": {
+      "n": 7309,
+      "mae": 106.89,
+      "median_ae": 83.0,
+      "p90_ae": 224.0,
+      "p95_ae": 318.0,
+      "bias": -38.35
+    },
+    "B1_deterministic": {
+      "n": 7309,
+      "mae": 103.92,
+      "median_ae": 85.58,
+      "p90_ae": 200.74,
+      "p95_ae": 290.17,
+      "bias": -13.06
+    },
+    "R1_binned_residual": {
+      "n": 7309,
+      "mae": 98.21,
+      "median_ae": 70.25,
+      "p90_ae": 211.7,
+      "p95_ae": 296.53,
+      "bias": -28.79
+    },
+    "R1_coverage": 0.963,
+    "R2_gbdt_residual": {
+      "n": 7309,
+      "mae": 92.16,
+      "median_ae": 63.51,
+      "p90_ae": 207.11,
+      "p95_ae": 298.94,
+      "bias": -31.07
+    }
+  }
+}
