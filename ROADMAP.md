@@ -21,6 +21,7 @@
 |---|---|
 | Current phase | P5 (batch 9: P5-01 … P5-03 and the local part of P5-05 verified locally; P5-04 documented future work), on explicit user authorization while G-P3 stays externally blocked. P3-08/P3-09 and the public parts of P0–P2 and P4-04 remain blocked, so G-P1 … G-P5 are not passed |
 | Last completed batch | **Batch 9: P5 (local)**, branch `p5-batch-09` from `integration/p1` @ `de90fcf`. Commits: `6502231` (Codex batch-6 evidence preserved), `751abaa` and `ec5a6e0` (planner, VROOM adapter, dispatch integration, migration 0009), `0f0f0e3` (P4 hardening, D39), `ba0cbc7` (LaDe experiment, not integrated), `5e28a2c` (offline benchmark), `cabb3e1` (docs, D38), `372587f`, `47f2269` (negative-control gap tests), plus the evidence commit. Evidence: `artifacts/P5/batch-09/README.md`; research audit `docs/RESEARCH_REFERENCES.md`; Codex handoff `artifacts/P5/batch-09/CODEX_HANDOFF.md`; checklist `docs/SUBMISSION_CHECKLIST.md`. |
+| Frontend F1 | **Frontend batch F1 (local)**, branch `frontend/f1` from `integration/p1` @ `e84ec41` (backend unchanged). Optional web app in `frontend/`: auth, customer journey, demo payment, live tracking. Evidence: `artifacts/frontend/F1/README.md`; coverage `FRONTEND_COVERAGE.md`; guide `FRONTEND_README.md`. Waiting for user approval; not merged into `integration/p1`. F2/F3 not started. |
 | Batch 8 | **Batch 8: P4-01 to P4-04 (local)**, branch `p4-batch-08` (`b9b5f2e` implementation, `493ddc6` docs/harness, plus the evidence commit), merged into `integration/p1` as `d475c9a`; `codex/batch-07` @ `c801621` merged after it as `063b3df` (no overlap). Combined regression in `artifacts/P4/batch-08/combined/`. Evidence: `artifacts/P4/batch-08/README.md`; ADRs D35/D36; Codex handoff `artifacts/P4/batch-08/CODEX_HANDOFF.md`. |
 | Batch 7 | **Batch 7: P3-01 to P3-09 (local)**, branch `p3-batch-07` (code `7cf92bb`, `00982ba`, `aae8bf0`, `5361ee1`, `7779e2e`; docs/evidence `a435797`, `e3ba103`), merged into `integration/p1` as `558572e`. Evidence: `artifacts/P3/batch-07/README.md`; results `docs/P3_RESULTS.md`; Codex handoff `artifacts/P3/batch-07/CODEX_HANDOFF.md`. `codex/batch-06` @ `c4b8e6c` NOT merged (conflicts in Codex-owned simulator files) |
 | Batch 5 | **Batch 5: checkpoint + P1-16 to P1-19 + P1-03 reconciler**, local branch `p1-batch-05` (code `5ef227d`, `e19a6b8`); integration branch `integration/p1` merges it with `codex/batch-02` @ `0af01c9` and the Kiro evidence. Evidence: `artifacts/P1/batch-05/README.md`. |
@@ -202,6 +203,27 @@ flowchart LR
 - [ ] P5-05 (local part VERIFIED, batch 9: flags-on smoke with a live VROOM proposal APPLIED, all race/invariant suites rerun; public demonstration BLOCKED with the deployment) Demonstrate bonus live and rerun all race/invariant tests. If no measurable gain, remove/disable optimizer without disturbing baseline. Defer ML/C#/Rust/C++.
 
 **Gate G-P5:** only verified bonus claims; known unsupported scenarios disclosed.
+
+## Frontend (optional web app; backend frozen except for agreed fixes)
+
+The frontend is optional: the evaluator uses the backend on its own. It never weakens backend authorization. Evidence lives under `artifacts/frontend/<batch>/`.
+
+### F1 — foundation, customer journey, live tracking (local)
+
+- [x] F1-01 (VERIFIED) Repository and API audit. Gaps recorded in `FRONTEND_COVERAGE.md`: no catalogue, no order lists, no route geometry, no self-signup, no runtime flag API.
+- [x] F1-02 (VERIFIED) Vite + React (JavaScript) app in `frontend/`, pinned dependencies, license allowlist check, same-origin proxy.
+- [x] F1-03 (VERIFIED) Original design system: tokens, light/dark, Inter/Fraunces, licensed photography.
+- [x] F1-04 (VERIFIED) Responsive shell, role navigation, account sheet (1440/1024/390 captures, no horizontal overflow).
+- [x] F1-05 (VERIFIED) Real admin login, evaluator demo access with real tokens, sessionStorage sessions, expiry and 401 recovery, guards.
+- [x] F1-06 (VERIFIED) Labelled demo catalogue bound to real restaurant actors; search and filters.
+- [x] F1-07 (VERIFIED) Basket and checkout in integer cents; one idempotency key per logical checkout, reused on retry (E2E with a dropped response).
+- [x] F1-08 (VERIFIED) Order details, operator-side demo payment signer (secret never in the browser; PAID only from the backend), cancel and refund, history from this browser.
+- [x] F1-09 (VERIFIED) MapLibre map with OpenFreeMap tiles, kitchen/drop-off/rider markers, illustrative straight line, text fallback.
+- [x] F1-10 (VERIFIED) Authenticated fetch-stream SSE: snapshot, monotone versions, `Last-Event-ID`, bounded backoff, offline pause/resume, real API restart survived, terminal handling, assignment fencing, estimated/rough/stale ETA.
+- [x] F1-11 (VERIFIED) Vitest unit/component suite plus a Playwright suite against an isolated real backend (`tomato-fe`, flags off).
+- [x] F1-12 (VERIFIED locally) Visual QA captures inspected and fixed; docs; commit. Not deployed.
+
+**Waiting for approval:** F2 (restaurant, rider and operations workspaces, H3/analytics, support, role tests) and F3 (demo workflows, evidence pages, accessibility/performance, deployment packaging).
 
 ## Codex work reconciliation (CODEX-11 … CODEX-42, reviewed in batch 6)
 
