@@ -53,6 +53,13 @@ The Docker Desktop engine stopped responding during the first batching E2E run. 
    - The same round found that the CSP test passed hollowly, because seeded sessions redirected to `/login`. The test now requires each role page to render, and it found no violations on 8 pages.
 4. Final flags-on full run: `f2-access` "offer decline and expiry" failed. After the server expired the re-offered offer, it re-offered at once, and `offer.first()` jumped to the new offer. The test now pins the offer id and accepts "Expired with no Accept button" or "removed by the next refresh". The server-side `OFFER_EXPIRED` refusal is still required. It passed in both profiles afterwards. The same test had passed in attempts 1 and 2 and in flags-off.
 5. The first flags-on Caddy check from PowerShell resolved `bash` to WSL (`execvpe(/bin/bash) failed`). That was an invocation error; it was re-run from Git Bash.
+6. Combined regression, attempt 1 (`combined-regression-attempt-1.txt`): the secret scan flagged this README, which quoted a redacted placeholder in user-and-password URL form. The README was reworded; the rule was not relaxed.
+7. Combined regression, attempt 2 (`combined-regression-attempt-2.txt`), Playwright 8/10. Both failures were timing races in the tests:
+   - **Batching:** the accept loop clicked `offer.first()`, which could still be the already-accepted card, and then waited on free slots, which a pending second offer had already reserved. The second offer was never accepted.
+   - **Expiry:** after the decline, `.first()` could be the declined card, and the poll's `textContent()` waited forever on a card that had vanished.
+
+   Fix: select offers by id, wait for ASSIGNED slots, and give that read a 500 ms timeout. The database shows dispatch behaved correctly: the second offer went to the same capacity-2 rider one second after the first acceptance.
+8. Stability run (`e2e/*/stability-repeat3.log`, `--repeat-each=3`): batching and expiry passed 6/6. The first `f2-access` test failed 4/6 because the shared test database now has 277 riders and the test read only one page of 200. It now pages with the signed cursor and passed 9/9 in both profiles (`e2e/*/stability-f2-access-repeat3.log`).
 
 ## Required journeys (both profiles)
 

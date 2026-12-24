@@ -53,7 +53,15 @@ test("read APIs are scoped, redacted, validated and bounded", async ({ browser }
   expect((await call(api, "GET", "/api/orders", r1.token)).body.orders.map((o) => o.id)).not.toContain(orderId); // not assigned
   // Another cohort's kitchen and the admin's cohort filter.
   expect((await call(api, "GET", "/api/orders", ids(b, "restaurant")[0].token)).body.orders.map((o) => o.id)).not.toContain(orderId);
-  const bCohort = (await call(api, "GET", `/api/admin/riders?limit=200`, admin)).body.riders.find((r) => r.rider_id === ids(b, "rider")[0].id).cohort_id;
+  // Page through riders with the server's signed cursor (the shared test
+  // database grows past one page of 200 over repeated runs).
+  let bCohort;
+  for (let path = "/api/admin/riders?limit=200", pages = 0; path && !bCohort && pages < 50; pages += 1) {
+    const page = (await call(api, "GET", path, admin)).body;
+    bCohort = page.riders.find((r) => r.rider_id === ids(b, "rider")[0].id)?.cohort_id;
+    path = page.next_cursor ? `/api/admin/riders?limit=200&cursor=${encodeURIComponent(page.next_cursor)}` : null;
+  }
+  expect(bCohort, "cohort b's rider must be listed").toBeTruthy();
   const filtered = (await call(api, "GET", `/api/orders?cohort=${bCohort}`, admin)).body.orders;
   expect(filtered.map((o) => o.id)).not.toContain(orderId);
 
@@ -123,7 +131,9 @@ test("offer decline and expiry are decided by the server and shown honestly", as
   // to happen to a decliner, so keep pinging and wait up to 60 s); then let
   // that offer run out: the UI shows Expired and the server refuses accept.
   await ping(api, r, NEAR);
-  const next = rp.getByTestId("offer").first();
+  // Any offer other than the declined one (that card can linger until the
+  // next 2 s refresh).
+  const next = rp.locator(`[data-testid=offer]:not([data-offer-id="${offerId}"])`).first();
   const reoffered = await next.waitFor({ timeout: 60_000 }).then(() => true).catch(() => false);
   if (reoffered) {
     const id2 = await next.getAttribute("data-offer-id");
@@ -134,7 +144,8 @@ test("offer decline and expiry are decided by the server and shown honestly", as
     await expect
       .poll(async () => {
         if ((await pinned.count()) === 0) return "removed";
-        const t = (await pinned.getByRole("timer").textContent().catch(() => "")) || "";
+        // Short timeout: the card can vanish between count() and this read.
+        const t = (await pinned.getByRole("timer").textContent({ timeout: 500 }).catch(() => "")) || "";
         if (!/Expired/.test(t)) return "counting";
         return (await pinned.getByRole("button", { name: /Accept/ }).count()) === 0 ? "expired" : "expired-but-acceptable";
       }, { timeout: 45_000, intervals: [250] })

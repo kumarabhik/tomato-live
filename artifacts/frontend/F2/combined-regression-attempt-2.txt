@@ -1,0 +1,15 @@
+F2 combined regression on integration/f2-candidate @ 777bd43 (= integration/p1 5148e0a + --no-ff merge of frontend/f2 57d2405)
+Merge tree vs frontend/f2: 0 changed lines (0 = identical)
+go version go1.26.3 windows/amd64
+go build ./...                      exit 0
+go vet ./...                        exit 0
+gofmt -l .                          0 files
+go test -count=1 ./...              exit 0 (40 packages ok, 0 FAIL)
+node --test tests/web/tracker.test.mjs   exit 0 (pass 10 fail 0 )
+api/openapi.json parses             ok
+frontend: npx vitest run            exit 0 (Tests  82 passed (82))
+frontend: npx vite build            exit 0
+frontend: node scripts/licenses.mjs exit 0
+frontend: npx playwright test --grep-invert capture   exit 1 (2 failed; 8 passed (5.0m)) vs tomato-fe flags-off, image tomato:fe-f2 sha256:87fcd10a3b23 (backend 94e902b = final backend)
+frontend: npm run scan:secrets      exit 0 (secret-scan: no secrets found)
+Result: FAILED (Playwright 8/10). Both failures were stale-card races in the tests (an accepted or declined offer card lingers until the 2 s refresh; a predicate read hung on a vanished card). Fixed on frontend/f2 and verified with --repeat-each=3 in both profiles (e2e/*/stability-*.log).

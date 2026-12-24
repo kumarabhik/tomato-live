@@ -1,0 +1,621 @@
+{
+  "config": {
+    "argv": [
+      "C:\\nvm4w\\nodejs\\node.exe",
+      "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "tests/e2e/f2-access.spec.js",
+      "tests/e2e/f2-journey.spec.js",
+      "--repeat-each=3"
+    ],
+    "configFile": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\playwright.config.js",
+    "rootDir": "C:/Users/kumar/Downloads/XOXO/Accio-frontend/frontend/tests/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/kumar/Downloads/XOXO/Accio-frontend/frontend/test-results",
+        "repeatEach": 3,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "C:/Users/kumar/Downloads/XOXO/Accio-frontend/frontend/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 180000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results",
+        "repeatEach": 3,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium",
+        "testDir": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e",
+        "snapshotDir": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 180000,
+        "use": {
+          "baseURL": "http://127.0.0.1:4173",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/161.0.8219.4 Safari/537.36",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": "chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "test-results/e2e-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 1,
+    "webServer": {
+      "command": "node tests/e2e/serve.mjs",
+      "url": "http://127.0.0.1:4173",
+      "reuseExistingServer": false,
+      "timeout": 180000
+    }
+  },
+  "suites": [
+    {
+      "title": "f2-access.spec.js",
+      "file": "f2-access.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "read APIs are scoped, redacted, validated and bounded",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6324,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T11:08:32.932Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 4879,
+                  "error": {
+                    "message": "TypeError: Cannot read properties of undefined (reading 'cohort_id')",
+                    "stack": "TypeError: Cannot read properties of undefined (reading 'cohort_id')\n    at C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\f2-access.spec.js:56:143",
+                    "location": {
+                      "file": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\f2-access.spec.js",
+                      "column": 143,
+                      "line": 56
+                    },
+                    "snippet": " \u001b[90m 54 |\u001b[39m   \u001b[90m// Another cohort's kitchen and the admin's cohort filter.\u001b[39m\n \u001b[90m 55 |\u001b[39m   expect((\u001b[36mawait\u001b[39m call(api\u001b[33m,\u001b[39m \u001b[32m\"GET\"\u001b[39m\u001b[33m,\u001b[39m \u001b[32m\"/api/orders\"\u001b[39m\u001b[33m,\u001b[39m ids(b\u001b[33m,\u001b[39m \u001b[32m\"restaurant\"\u001b[39m)[\u001b[35m0\u001b[39m]\u001b[33m.\u001b[39mtoken))\u001b[33m.\u001b[39mbody\u001b[33m.\u001b[39morders\u001b[33m.\u001b[39mmap((o) \u001b[33m=>\u001b[39m o\u001b[33m.\u001b[39mid))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoContain(orderId)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 56 |\u001b[39m   \u001b[36mconst\u001b[39m bCohort \u001b[33m=\u001b[39m (\u001b[36mawait\u001b[39m call(api\u001b[33m,\u001b[39m \u001b[32m\"GET\"\u001b[39m\u001b[33m,\u001b[39m \u001b[32m`/api/admin/riders?limit=200`\u001b[39m\u001b[33m,\u001b[39m admin))\u001b[33m.\u001b[39mbody\u001b[33m.\u001b[39mriders\u001b[33m.\u001b[39mfind((r) \u001b[33m=>\u001b[39m r\u001b[33m.\u001b[39mrider_id \u001b[33m===\u001b[39m ids(b\u001b[33m,\u001b[39m \u001b[32m\"rider\"\u001b[39m)[\u001b[35m0\u001b[39m]\u001b[33m.\u001b[39mid)\u001b[33m.\u001b[39mcohort_id\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                                                                                               \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 57 |\u001b[39m   \u001b[36mconst\u001b[39m filtered \u001b[33m=\u001b[39m (\u001b[36mawait\u001b[39m call(api\u001b[33m,\u001b[39m \u001b[32m\"GET\"\u001b[39m\u001b[33m,\u001b[39m \u001b[32m`/api/orders?cohort=${bCohort}`\u001b[39m\u001b[33m,\u001b[39m admin))\u001b[33m.\u001b[39mbody\u001b[33m.\u001b[39morders\u001b[33m;\u001b[39m\n \u001b[90m 58 |\u001b[39m   expect(filtered\u001b[33m.\u001b[39mmap((o) \u001b[33m=>\u001b[39m o\u001b[33m.\u001b[39mid))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoContain(orderId)\u001b[33m;\u001b[39m\n \u001b[90m 59 |\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\f2-access.spec.js",
+                        "column": 143,
+                        "line": 56
+                      },
+                      "message": "TypeError: Cannot read properties of undefined (reading 'cohort_id')\n\n  54 |   // Another cohort's kitchen and the admin's cohort filter.\n  55 |   expect((await call(api, \"GET\", \"/api/orders\", ids(b, \"restaurant\")[0].token)).body.orders.map((o) => o.id)).not.toContain(orderId);\n> 56 |   const bCohort = (await call(api, \"GET\", `/api/admin/riders?limit=200`, admin)).body.riders.find((r) => r.rider_id === ids(b, \"rider\")[0].id).cohort_id;\n     |                                                                                                                                               ^\n  57 |   const filtered = (await call(api, \"GET\", `/api/orders?cohort=${bCohort}`, admin)).body.orders;\n  58 |   expect(filtered.map((o) => o.id)).not.toContain(orderId);\n  59 |\n    at C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\f2-access.spec.js:56:143"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T11:14:23.584Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\f2-access-read-APIs-are-sc-7c414-acted-validated-and-bounded-chromium-repeat1\\test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\f2-access-read-APIs-are-sc-7c414-acted-validated-and-bounded-chromium-repeat1\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\f2-access-read-APIs-are-sc-7c414-acted-validated-and-bounded-chromium-repeat1\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\f2-access.spec.js",
+                    "column": 143,
+                    "line": 56
+                  }
+                }
+              ],
+              "status": "unexpected"
+            },
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 8349,
+                  "error": {
+                    "message": "TypeError: Cannot read properties of undefined (reading 'cohort_id')",
+                    "stack": "TypeError: Cannot read properties of undefined (reading 'cohort_id')\n    at C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\f2-access.spec.js:56:143",
+                    "location": {
+                      "file": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\f2-access.spec.js",
+                      "column": 143,
+                      "line": 56
+                    },
+                    "snippet": " \u001b[90m 54 |\u001b[39m   \u001b[90m// Another cohort's kitchen and the admin's cohort filter.\u001b[39m\n \u001b[90m 55 |\u001b[39m   expect((\u001b[36mawait\u001b[39m call(api\u001b[33m,\u001b[39m \u001b[32m\"GET\"\u001b[39m\u001b[33m,\u001b[39m \u001b[32m\"/api/orders\"\u001b[39m\u001b[33m,\u001b[39m ids(b\u001b[33m,\u001b[39m \u001b[32m\"restaurant\"\u001b[39m)[\u001b[35m0\u001b[39m]\u001b[33m.\u001b[39mtoken))\u001b[33m.\u001b[39mbody\u001b[33m.\u001b[39morders\u001b[33m.\u001b[39mmap((o) \u001b[33m=>\u001b[39m o\u001b[33m.\u001b[39mid))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoContain(orderId)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 56 |\u001b[39m   \u001b[36mconst\u001b[39m bCohort \u001b[33m=\u001b[39m (\u001b[36mawait\u001b[39m call(api\u001b[33m,\u001b[39m \u001b[32m\"GET\"\u001b[39m\u001b[33m,\u001b[39m \u001b[32m`/api/admin/riders?limit=200`\u001b[39m\u001b[33m,\u001b[39m admin))\u001b[33m.\u001b[39mbody\u001b[33m.\u001b[39mriders\u001b[33m.\u001b[39mfind((r) \u001b[33m=>\u001b[39m r\u001b[33m.\u001b[39mrider_id \u001b[33m===\u001b[39m ids(b\u001b[33m,\u001b[39m \u001b[32m\"rider\"\u001b[39m)[\u001b[35m0\u001b[39m]\u001b[33m.\u001b[39mid)\u001b[33m.\u001b[39mcohort_id\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                                                                                               \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 57 |\u001b[39m   \u001b[36mconst\u001b[39m filtered \u001b[33m=\u001b[39m (\u001b[36mawait\u001b[39m call(api\u001b[33m,\u001b[39m \u001b[32m\"GET\"\u001b[39m\u001b[33m,\u001b[39m \u001b[32m`/api/orders?cohort=${bCohort}`\u001b[39m\u001b[33m,\u001b[39m admin))\u001b[33m.\u001b[39mbody\u001b[33m.\u001b[39morders\u001b[33m;\u001b[39m\n \u001b[90m 58 |\u001b[39m   expect(filtered\u001b[33m.\u001b[39mmap((o) \u001b[33m=>\u001b[39m o\u001b[33m.\u001b[39mid))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoContain(orderId)\u001b[33m;\u001b[39m\n \u001b[90m 59 |\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\f2-access.spec.js",
+                        "column": 143,
+                        "line": 56
+                      },
+                      "message": "TypeError: Cannot read properties of undefined (reading 'cohort_id')\n\n  54 |   // Another cohort's kitchen and the admin's cohort filter.\n  55 |   expect((await call(api, \"GET\", \"/api/orders\", ids(b, \"restaurant\")[0].token)).body.orders.map((o) => o.id)).not.toContain(orderId);\n> 56 |   const bCohort = (await call(api, \"GET\", `/api/admin/riders?limit=200`, admin)).body.riders.find((r) => r.rider_id === ids(b, \"rider\")[0].id).cohort_id;\n     |                                                                                                                                               ^\n  57 |   const filtered = (await call(api, \"GET\", `/api/orders?cohort=${bCohort}`, admin)).body.orders;\n  58 |   expect(filtered.map((o) => o.id)).not.toContain(orderId);\n  59 |\n    at C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\f2-access.spec.js:56:143"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T11:19:12.756Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\f2-access-read-APIs-are-sc-7c414-acted-validated-and-bounded-chromium-repeat2\\test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\f2-access-read-APIs-are-sc-7c414-acted-validated-and-bounded-chromium-repeat2\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\f2-access-read-APIs-are-sc-7c414-acted-validated-and-bounded-chromium-repeat2\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\f2-access.spec.js",
+                    "column": 143,
+                    "line": 56
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "a1c89ff1f539fa6f798d-9cd0265241832920328b",
+          "file": "f2-access.spec.js",
+          "line": 21,
+          "column": 1
+        },
+        {
+          "title": "offer decline and expiry are decided by the server and shown honestly",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 40451,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T11:08:39.483Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 41780,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T11:14:32.683Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 40477,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T11:19:25.326Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a1c89ff1f539fa6f798d-07896674673e4bca9cba",
+          "file": "f2-access.spec.js",
+          "line": 98,
+          "column": 1
+        },
+        {
+          "title": "rate limiting answers 429 with a retry delay only when the flag is on",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1714,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T11:09:19.997Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3379,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T11:15:14.890Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2756,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T11:20:06.135Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a1c89ff1f539fa6f798d-a75261235e165c41151b",
+          "file": "f2-access.spec.js",
+          "line": 154,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "f2-journey.spec.js",
+      "file": "f2-journey.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "one order through customer, kitchen and rider workspaces with live tracking",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 420000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 66702,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T11:09:21.793Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 420000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 100165,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T11:15:18.415Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 420000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 102671,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T11:20:09.022Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ea390a6bed208dd01f68-9964255575c462d085a1",
+          "file": "f2-journey.spec.js",
+          "line": 42,
+          "column": 1
+        },
+        {
+          "title": "two orders batched onto one capacity-2 rider with the server's route plan",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 480000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 229708,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T11:10:28.588Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 480000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 129121,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T11:16:58.717Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 480000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 280088,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-24T11:21:51.798Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ea390a6bed208dd01f68-13d549ba5565c13b4a33",
+          "file": "f2-journey.spec.js",
+          "line": 106,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-24T11:08:18.612Z",
+    "duration": 1099204.36,
+    "expected": 13,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}

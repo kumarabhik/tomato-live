@@ -139,12 +139,18 @@ test("two orders batched onto one capacity-2 rider with the server's route plan"
   }
 
   // The only rider gets both offers (one per free slot) and accepts both.
-  for (let accepted = 0; accepted < 2; ) {
-    const offer = rp.getByTestId("offer").first();
+  // An accepted card can linger until the next 2 s refresh, and a pending
+  // second offer already reserves the other slot, so select by offer id and
+  // wait for the assignment itself (slot ASSIGNED), not for free slots.
+  const acceptedIds = [];
+  while (acceptedIds.length < 2) {
+    const fresh = acceptedIds.map((id) => `:not([data-offer-id="${id}"])`).join("");
+    const offer = rp.locator(`[data-testid=offer]${fresh}`).first();
     await expect(offer).toBeVisible({ timeout: 60_000 });
+    const id = await offer.getAttribute("data-offer-id");
     await offer.getByRole("button", { name: /Accept/ }).click();
-    await expect.poll(async () => Number(await rp.getByTestId("rider-capacity").getAttribute("data-free")), { timeout: 15_000 }).toBeLessThanOrEqual(1 - accepted);
-    accepted += 1;
+    acceptedIds.push(id);
+    await expect(rp.locator("[data-testid=slot][data-state=ASSIGNED]")).toHaveCount(acceptedIds.length, { timeout: 15_000 });
   }
   const cap = rp.getByTestId("rider-capacity");
   await expect(cap).toHaveAttribute("data-free", "0");
