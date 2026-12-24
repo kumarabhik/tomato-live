@@ -217,3 +217,40 @@ Independent verification completed in `artifacts/codex/batch-09/` on isolated
 
 The shared `ROADMAP.md` was not edited; statuses are recorded here for
 coordination with the implementation owner.
+
+## Batch 11 status (CODEX-108 through CODEX-119)
+
+Batch 11 work was performed in isolated `codex/batch-11`, based on
+`integration/p1 @ 2679d2a`. Claude's immutable F3 revision
+`frontend/f3 @ e4b6db1` was inspected read-only; the active frontend worktree
+was not modified. The full coordinated report is
+`artifacts/codex/batch-11/CODEX-108-119-REPORT.md`.
+
+- CODEX-108/109: the previous independent F2 PostgreSQL/Redis cursor and
+  authorization evidence at `codex/frontend-f2-verification @ 091821d` remains
+  valid. The focused readmodel/HTTP/support/promquery package set passed again
+  under both normal and `-race` runs on the integrated baseline.
+- CODEX-110/118: detached F3 frontend verification passed 103/103 Vitest tests,
+  the production build, license scan and secret scan. Live Codex browser
+  journeys against a fresh backend remain pending Docker coordination; Claude's
+  browser evidence is not relabeled as independent.
+- CODEX-111: the real F3 Caddyfile was run against a live backend and detached
+  frontend build. SPA fallback, nested navigation, backend precedence, health,
+  OpenAPI, Swagger, disabled demo payment, asset 404/cache behavior, local
+  `tls internal`, and unauthenticated SSE authorization behavior passed.
+  Public TLS/DNS and authenticated SSE streaming were not claimed.
+- CODEX-112: support ownership, false-premise, prompt-injection, unavailable
+  provider and deterministic fallback paths were source-reviewed and focused
+  tests passed. No live provider was used.
+- CODEX-113..116: FoodMatch C++ source was inspected without reuse. The
+  independent SciPy experiment found large top-K recall loss, a modest route
+  proxy benefit from minimum-cost matching, and a one-for-one 420-second wait
+  penalty. Recommendations are recorded as REJECT/EXPERIMENTAL/DEFER; no
+  dispatch implementation changed.
+- CODEX-117: current artifact scans found no real secret. Synthetic scanner
+  fixtures and the intentionally documented evaluator webhook identifier were
+  distinguished from credentials. Public deployment and publication remain
+  blocked by authorization/credentials.
+
+LaDe ML remains deferred. No production dispatch or frontend source was changed
+in this batch.
