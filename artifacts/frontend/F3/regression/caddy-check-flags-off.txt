@@ -1,0 +1,13 @@
+# rev e4b6db1 (+ uncommitted caddy.spec.js F3 additions) backend tomato:fe-f3 flags-off 2026-12-24T21:19:44+05:30
+$ bash tests/deploy/caddy-check.sh
+
+Running 5 tests using 1 worker
+
+  ok 1 [chromium] › tests\deploy\caddy.spec.js:23:1 › backend paths reach the API, never the SPA fallback (490ms)
+  ok 2 [chromium] › tests\deploy\caddy.spec.js:56:1 › client routes fall back to index.html; assets are cached and real (1.0s)
+  ok 3 [chromium] › tests\deploy\caddy.spec.js:79:1 › demo payments are disabled behind Caddy (67ms)
+  ok 4 [chromium] › tests\deploy\caddy.spec.js:85:1 › SSE tracking streams through Caddy unbuffered (379ms)
+  ok 5 [chromium] › tests\deploy\caddy.spec.js:112:1 › the web app runs under its CSP with no violations (36.2s)
+
+  5 passed (41.3s)
+exit=0

@@ -23,7 +23,7 @@
 2. **A DNS name** (an A/AAAA record) pointing at the VM. Caddy uses it to obtain a public certificate automatically.
 3. **Inbound TCP 80 and 443 open** to the internet (80 is needed for the ACME HTTP-01 challenge and the HTTPS redirect). Nothing else inbound; SSH restricted to the operator.
 4. **Outbound HTTPS** from the VM, for ACME and image pulls.
-5. **Secrets**, generated on the server and never committed: `POSTGRES_PASSWORD` and `JWT_SIGNING_KEY` (≥32 random bytes, for example `openssl rand -hex 32`). For the **isolated evaluator deployment only**, set `EVAL_MODE=true` and `PAYMENT_WEBHOOK_SECRET=whsec_aiopen_r2_test`. Any other deployment uses `EVAL_MODE=false` and a private webhook secret (the binary refuses the evaluator secret without `EVAL_MODE=true`).
+5. **Secrets**, generated on the server and never committed: `POSTGRES_PASSWORD` and `JWT_SIGNING_KEY` (≥32 random bytes, for example `openssl rand -hex 32`). For the **isolated evaluator deployment only**, set `EVAL_MODE=true` and `PAYMENT_WEBHOOK_SECRET=whsec_aiopen_r2_test`. Any other deployment uses `EVAL_MODE=false` and a private webhook secret (the binary refuses the evaluator secret without `EVAL_MODE=true`). The one exception is the optional bonus demo deployment below: it needs `EVAL_MODE=true` for its demo accounts, uses a private webhook secret, and runs on a separate host.
 6. **Isolation:** the evaluator deployment must have its own PostgreSQL and Redis (this stack provides both). Do not share them with any other environment.
 7. A cost and ownership decision for the hosting provider. **No paid hosting has been provisioned.**
 
@@ -44,7 +44,36 @@ docker compose -f deploy/compose.prod.yaml --env-file deploy/prod.env run --rm \
   -e ADMIN_PASSWORD='<12+ chars>' migrate provision-admin --username ops-admin
 ```
 
-Upgrades: rebuild, then `up -d`. `migrate` runs first; `api` and `worker` refuse to start if the schema is behind the binary. Migrations are forward-only.
+Upgrades: rebuild, then `up -d`. `migrate` runs first; `api` and `worker` refuse to start if the schema is behind the binary. Migrations are forward-only. Rollback and recovery steps are in [SUBMISSION_CHECKLIST.md](SUBMISSION_CHECKLIST.md#rollback-and-recovery-f3-11).
+
+### Web app (optional)
+
+`compose.prod.yaml` mounts `${FRONTEND_DIST:-../frontend/dist}` read-only into Caddy. Build it with `cd frontend && npm ci && npm run build` before `up`.
+
+- **Routing.** Caddy proxies `/api`, `/api/*`, `/health/*`, `/docs`, `/openapi.json`, `/track` and `/track/*` before the SPA fallback, so the web app can never answer an API, SSE, webhook, evaluator or docs request. `/demo/*` answers `404 DEMO_PAYMENTS_DISABLED` (ADR D42).
+- **Without a build,** only the API is served.
+
+### Bonus demo deployment (optional, F3; ADR D43)
+
+Run it on a **separate host** with its own PostgreSQL and Redis, never on the evaluator deployment:
+
+```sh
+cp deploy/demo.env.example deploy/demo.env       # replace every value; PRIVATE webhook secret
+docker compose -f deploy/compose.prod.yaml -f deploy/compose.demo.yaml --env-file deploy/demo.env up -d --build
+# optional VROOM engine: BATCHING_ENGINE=vroom VROOM_URL=http://vroom:3000 and add --profile vroom
+```
+
+**What the overlay turns on:**
+- `DEMO_PAYMENTS`: an owner-only, server-signed mock payment at `POST /api/demo/orders/{id}/pay`. The config refuses it without `EVAL_MODE=true`.
+- `FEATURE_RATE_LIMIT`.
+- `FEATURE_SURGE_HEATMAP`.
+- `FEATURE_BATCHING`, with the exact planner by default.
+
+`FEATURE_SURGE` comes from the env file. The optional `vroom` service joins the internal network only.
+
+**Checks:**
+- `docker compose … config` was checked locally for the evaluator profile, the demo profile and `--profile vroom`.
+- The demo profile itself has **not** been deployed.
 
 ## Public smoke (P0-16, after deployment)
 

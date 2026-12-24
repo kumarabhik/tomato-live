@@ -1,0 +1,65 @@
+# rev e4b6db1  2026-12-24T20:26:29+05:30
+$ gofmt -l cmd internal tests
+exit=0
+$ go vet ./...
+exit=0
+$ go vet -tags integration ./tests/...
+exit=0
+$ go test -count=1 ./...
+?   	tomatolive/api	[no test files]
+?   	tomatolive/cmd/invariantcheck	[no test files]
+?   	tomatolive/cmd/simulator	[no test files]
+?   	tomatolive/cmd/tomato	[no test files]
+ok  	tomatolive/internal/application/apperr	1.090s
+ok  	tomatolive/internal/application/auth	3.488s
+ok  	tomatolive/internal/application/batching	1.411s
+ok  	tomatolive/internal/application/dispatch	2.111s
+ok  	tomatolive/internal/application/eval	2.776s
+?   	tomatolive/internal/application/jobresult	[no test files]
+ok  	tomatolive/internal/application/location	2.001s
+ok  	tomatolive/internal/application/orders	1.569s
+ok  	tomatolive/internal/application/payments	1.124s
+ok  	tomatolive/internal/application/ratelimit	1.016s
+ok  	tomatolive/internal/application/readmodel	1.873s
+?   	tomatolive/internal/application/recovery	[no test files]
+?   	tomatolive/internal/application/relay	[no test files]
+ok  	tomatolive/internal/application/support	1.386s
+ok  	tomatolive/internal/application/surge	1.239s
+ok  	tomatolive/internal/application/tracking	1.184s
+ok  	tomatolive/internal/application/wake	1.123s
+ok  	tomatolive/internal/archtest	2.247s
+ok  	tomatolive/internal/config	1.112s
+ok  	tomatolive/internal/domain/batch	1.132s
+?   	tomatolive/internal/domain/batch/batchtest	[no test files]
+ok  	tomatolive/internal/domain/delay	1.022s
+ok  	tomatolive/internal/domain/dispatch	1.078s
+ok  	tomatolive/internal/domain/eta	1.161s
+ok  	tomatolive/internal/domain/geo	0.977s
+ok  	tomatolive/internal/domain/money	1.044s
+ok  	tomatolive/internal/domain/order	1.203s
+?   	tomatolive/internal/domain/payment	[no test files]
+ok  	tomatolive/internal/domain/presence	0.974s
+ok  	tomatolive/internal/domain/surge	0.996s
+ok  	tomatolive/internal/infrastructure/anthropic	0.687s
+ok  	tomatolive/internal/infrastructure/jobs	0.452s
+ok  	tomatolive/internal/infrastructure/osrm	1.621s
+ok  	tomatolive/internal/infrastructure/postgres	0.778s
+ok  	tomatolive/internal/infrastructure/promquery	0.350s
+ok  	tomatolive/internal/infrastructure/redis	0.947s
+ok  	tomatolive/internal/infrastructure/vroom	1.748s
+ok  	tomatolive/internal/invariantcheck	1.027s
+?   	tomatolive/internal/jsonx	[no test files]
+ok  	tomatolive/internal/observability	0.380s
+?   	tomatolive/internal/simulator	[no test files]
+?   	tomatolive/internal/testutil	[no test files]
+ok  	tomatolive/internal/transport/http	1.557s
+ok  	tomatolive/internal/verification	0.839s
+?   	tomatolive/internal/worker	[no test files]
+?   	tomatolive/migrations	[no test files]
+ok  	tomatolive/spikes/osrm	1.087s
+ok  	tomatolive/tests/blackbox	0.900s
+?   	tomatolive/tests/integration	[no test files]
+?   	tomatolive/tests/load/ssebench	[no test files]
+ok  	tomatolive/tests/property	0.645s
+ok  	tomatolive/tests/simulator	8.394s
+exit=0

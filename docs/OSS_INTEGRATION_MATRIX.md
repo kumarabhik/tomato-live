@@ -96,3 +96,15 @@ The research and solver repositories audited for P5 (FoodMatch, VROOM, OR-Tools,
 - **Benchmark-only:** FoodMatch (idea only; repository unlicensed) and the LaDe dataset (Apache-2.0 card; offline experiment, not integrated).
 - **Reference only:** Fleet-Ops (AGPL-3.0, no code) and Traccar (filters already covered; no new adoption).
 - **Rejected:** OR-Tools, reinterpretcat/vrp and jsprit (runtime cost without benefit at 2–3 orders); mdrplib, mdrp-sim and the LaDe code (no license).
+
+## Frontend F3 (showcase, demo profile): no new dependency
+
+- **No new dependencies.** F3 adds no Go module and no npm package; `go.mod`, `go.sum`, `frontend/package.json` and `frontend/package-lock.json` are unchanged since `integration/p1` @ `2679d2a`. `npm run lint:licenses` passes (`artifacts/frontend/F3/regression/frontend-build.txt`).
+- **VROOM placement.** The same pinned, unmodified VROOM image (`vroom-docker:v1.15.0@sha256:247d5683…`) can also start from the bonus demo overlay `deploy/compose.demo.yaml`, under `--profile vroom` on the internal network only. The evaluator profile (`compose.prod.yaml`) does not include it.
+- **The `/showcase/research` page** summarises this matrix, `RESEARCH_REFERENCES.md` and `THIRD_PARTY_NOTICES.md` in three separate groups:
+  - software that runs, with its license and flag;
+  - frontend libraries, with licenses read from `node_modules`;
+  - references that were only read or whose ideas were adapted.
+
+  It makes no claim beyond these files.
+- **Minor finding, not changed.** `go.mod` marks `github.com/go-redis/redis_rate/v10` and `github.com/uber/h3-go/v4` as `// indirect` although `internal/` imports them directly. `go mod tidy -diff` shows only the marker change, with the same versions. `go.mod` is shared with Codex's spikes, so the fix is left for a coordinated change (recorded in `artifacts/frontend/F3/CODEX_HANDOFF.md`).

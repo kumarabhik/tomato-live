@@ -98,7 +98,7 @@ These projects were consulted as design references only. No source code, schema 
 
 Planned integrations and their inspected sources are tracked in [docs/OSS_INTEGRATION_MATRIX.md](docs/OSS_INTEGRATION_MATRIX.md). They are not listed above until they are actually in the build.
 
-## Frontend (`frontend/`, optional web app, frontend batch F1)
+## Frontend (`frontend/`, optional web app, frontend batches F1–F3)
 
 The web app is a separate, optional build (`frontend/`, Vite). Its npm dependencies are pinned to exact versions in `frontend/package.json` and `frontend/package-lock.json`, are installed unmodified from the npm registry, and are bundled into the static build output. No upstream source file is copied into the repository. `npm run lint:licenses` checks every direct dependency against an allowlist (MIT, ISC, BSD-2/3-Clause, Apache-2.0, OFL-1.1). The license text of each package ships inside the package (`node_modules/<name>/LICENSE`).
 
@@ -138,6 +138,8 @@ The web app is a separate, optional build (`frontend/`, Vite). Its npm dependenc
 |---|---|---|---|
 | 10 food photographs (`frontend/public/photos/*.webp`, resized to 1200 px WebP) | Unsplash; each photo's page was checked and shows "Free to use under the Unsplash License" | [Unsplash License](https://unsplash.com/license) | Photographers credited per file in `frontend/public/photos/CREDITS.md`. Used only to illustrate the labelled demo catalogue |
 | Map tiles, styles, fonts and sprites | [OpenFreeMap](https://openfreemap.org) public instance (`tiles.openfreemap.org`, styles `positron` and `dark`), loaded by the browser at runtime and not redistributed | OpenFreeMap is free to use with no key. Map data © OpenStreetMap contributors (ODbL 1.0). Styles derive from OpenMapTiles (BSD-3-Clause code, CC-BY 4.0 design) | The required attribution ("OpenFreeMap © OpenMapTiles Data from OpenStreetMap") is shown in the map's attribution control |
+
+**Frontend F3:** no new npm or Go dependency (package and module files unchanged since `integration/p1` @ `2679d2a`). The showcase and evidence pages use only the packages above. The optional VROOM service is also available in the bonus demo overlay `deploy/compose.demo.yaml` (`--profile vroom`), with the same pinned, unmodified image and the BSD-2-Clause terms listed under runtime services.
 
 ## Code reused from other agents in this repository (not third-party)
 
