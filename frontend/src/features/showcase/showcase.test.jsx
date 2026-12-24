@@ -118,14 +118,27 @@ describe("showcase pages", () => {
     expect(be.calls).toHaveLength(0);
   });
 
-  it("the rate-limit scenario reports 'off' honestly when no 429 comes back", async () => {
+  it("the rate-limit scenario says the limiter did not engage when no 429 comes back", async () => {
     signIn("customer");
-    fakeBackend([["GET", /\/api\/orders\?limit=1$/, () => json(200, { orders: [], next_cursor: null })]]);
+    const be = fakeBackend([["GET", /\/api\/riders\/[^/]+\/overview$/, () => json(200, { offers: [] })]]);
     renderApp("/showcase/scenarios");
     const card = (await screen.findAllByTestId("scenario")).find((c) => c.getAttribute("data-scenario") === "ratelimit");
     await userEvent.setup().click(within(card).getByRole("button", { name: /Run: Rate-limit/ }));
     await waitFor(() => expect(card).toHaveAttribute("data-state", "unavailable"));
-    expect(card).toHaveTextContent(/Rate limiting is off on this server/);
+    expect(card).toHaveTextContent(/No request was limited/);
+    expect(be.calls.filter((c) => /overview$/.test(c.path))).toHaveLength(24);
+  });
+
+  it("the rate-limit scenario passes on 429 RATE_LIMITED and shows the retry delay", async () => {
+    signIn("customer");
+    let n = 0;
+    fakeBackend([["GET", /\/api\/riders\/[^/]+\/overview$/, () => (++n <= 10 ? json(200, { offers: [] }) : json(429, { error: { code: "RATE_LIMITED", message: "Too many requests.", request_id: "r", details: { retry_after_seconds: 1 } } }))]]);
+    renderApp("/showcase/scenarios");
+    const card = (await screen.findAllByTestId("scenario")).find((c) => c.getAttribute("data-scenario") === "ratelimit");
+    await userEvent.setup().click(within(card).getByRole("button", { name: /Run: Rate-limit/ }));
+    await waitFor(() => expect(card).toHaveAttribute("data-state", "pass"));
+    expect(card).toHaveTextContent(/429 RATE_LIMITED/);
+    expect(card).toHaveTextContent(/1 s/);
   });
 
   it("evidence page labels classes and does not claim 50k orders/day", async () => {

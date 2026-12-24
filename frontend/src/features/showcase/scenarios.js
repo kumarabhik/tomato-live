@@ -246,20 +246,24 @@ export const SCENARIOS = [
   {
     id: "ratelimit",
     title: "Rate-limit responses",
-    proves: "With FEATURE_RATE_LIMIT on, a burst beyond an actor's budget gets 429 RATE_LIMITED with Retry-After. With it off, every request succeeds and the page says so.",
+    proves: "With FEATURE_RATE_LIMIT on, a burst beyond one rider's offer-poll budget (5/s, burst 10) gets 429 RATE_LIMITED with Retry-After, and only that rider is slowed. Without a 429 the page says the limiter did not engage, never that it is broken.",
     needs: "demo",
-    duration: "about 2 s (one bounded burst of 60 reads)",
+    duration: "about 1 s (one bounded burst of 24 reads by one demo rider; that rider's budget refills within about 2 s)",
     async run({ demo, call }) {
-      const { customer } = scenarioActors(demo);
-      const N = 60;
-      const results = await Promise.all(Array.from({ length: N }, () => api.listOrders(customer.token, { limit: 1 }).then(() => "ok", (e) => e)));
+      const { riders } = scenarioActors(demo);
+      const rider = riders[riders.length - 1];
+      if (!rider) throw new Unavailable("This demo city has no rider account.");
+      // The offer-poll category has the smallest read budget a demo account can use, so a
+      // short burst exceeds it even though the browser sends at most ~6 requests at a time.
+      const N = 24;
+      const results = await Promise.all(Array.from({ length: N }, () => api.riderOverview(rider.token, rider.id).then(() => "ok", (e) => e)));
       const limited = results.filter((r) => r instanceof Error && r.code === "RATE_LIMITED");
       const other = results.filter((r) => r instanceof Error && r.code !== "RATE_LIMITED");
       const ok = N - limited.length - other.length;
-      await call(customer.label, `Burst: ${N} × GET /api/orders?limit=1`, async () => ({ ok, limited: limited.length }));
+      await call(rider.label, `Burst: ${N} × GET /api/riders/{id}/overview (offer-poll budget)`, async () => ({ ok, limited: limited.length }));
       const retry = limited[0]?.details?.retry_after_seconds;
       if (!limited.length) {
-        return { verdict: "unavailable", facts: [["Succeeded", `${ok} of ${N}`], ["429 responses", "0"], ["Meaning", "Rate limiting is off on this server (FEATURE_RATE_LIMIT=false, the evaluator default)."]] };
+        return { verdict: "unavailable", facts: [["Succeeded", `${ok} of ${N}`], ["429 responses", "0"], ["Meaning", "No request was limited: rate limiting is not enabled on this server (FEATURE_RATE_LIMIT=false is the evaluator default), or its budget is larger than this burst."]] };
       }
       return { verdict: other.length ? "fail" : "pass", facts: [["Succeeded", `${ok} of ${N}`], ["429 RATE_LIMITED", String(limited.length)], ["Retry-After", retry ? `${retry} s` : "—"], ["Other errors", String(other.length)]] };
     },

@@ -70,7 +70,7 @@ test("feature scenarios report the server's real behaviour", async ({ page }) =>
   const rl = await runScenario(page, "ratelimit");
   await expect(rl).toHaveAttribute("data-state", flags.feature_rate_limit ? "pass" : "unavailable");
   if (flags.feature_rate_limit) await expect(rl).toContainText(/429 RATE_LIMITED/);
-  else await expect(rl).toContainText(/Rate limiting is off on this server/);
+  else await expect(rl).toContainText(/No request was limited/);
 
   const exp = await runScenario(page, "expiry", 150_000);
   await expect(exp).toHaveAttribute("data-state", "pass");

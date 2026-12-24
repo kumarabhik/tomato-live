@@ -1,0 +1,121 @@
+﻿# rev b233daf backend image tomato:fe-f3 (git archive 59205f4) profile flags-on (rate limit, surge heatmap, VROOM batching, OSRM synthetic grid, private Prometheus) 2026-12-24T21:21:43.3181090+05:30
+$ npx playwright test --reporter=line
+
+
+
+
+
+
+
+
+Running 19 tests using 1 worker
+
+
+[1/19] [chromium] › tests\e2e\admin.spec.js:7:1 › wrong password is refused with the server's error
+[2/19] [chromium] › tests\e2e\admin.spec.js:15:1 › admin signs in, looks up a customer's order, follows it live, and signs out
+[3/19] [chromium] › tests\e2e\f2-access.spec.js:21:1 › read APIs are scoped, redacted, validated and bounded
+[4/19] [chromium] › tests\e2e\f2-access.spec.js:106:1 › offer decline and expiry are decided by the server and shown honestly
+[5/19] [chromium] › tests\e2e\f2-access.spec.js:162:1 › rate limiting answers 429 with a retry delay only when the flag is on
+[6/19] [chromium] › tests\e2e\f2-journey.spec.js:42:1 › one order through customer, kitchen and rider workspaces with live tracking
+[7/19] [chromium] › tests\e2e\f2-journey.spec.js:106:1 › two orders batched onto one capacity-2 rider with the server's route plan
+[8/19] [chromium] › tests\e2e\f3-showcase.spec.js:18:1 › guided journey: all twelve steps confirmed by the server
+[9/19] [chromium] › tests\e2e\f3-showcase.spec.js:56:1 › feature scenarios report the server's real behaviour
+  1) [chromium] › tests\e2e\f3-showcase.spec.js:56:1 › feature scenarios report the server's real behaviour 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  locator('[data-testid=scenario][data-scenario=ratelimit]')
+    Expected: "pass"
+    Received: "unavailable"
+    Timeout:  20000ms
+
+    Call log:
+      - Expect "toHaveAttribute" locator('[data-testid=scenario][data-scenario=ratelimit]') with timeout 20000ms
+      - waiting for locator('[data-testid=scenario][data-scenario=ratelimit]')
+        43 × locator resolved to <li data-testid="scenario" data-state="unavailable" data-scenario="ratelimit" class="card grid gap-3 p-5">…</li>
+           - unexpected value "unavailable"
+
+
+      69 |
+      70 |   const rl = await runScenario(page, "ratelimit");
+    > 71 |   await expect(rl).toHaveAttribute("data-state", flags.feature_rate_limit ? "pass" : "unavailable");
+         |                    ^
+      72 |   if (flags.feature_rate_limit) await expect(rl).toContainText(/429 RATE_LIMITED/);
+      73 |   else await expect(rl).toContainText(/Rate limiting is off on this server/);
+      74 |
+        at C:\Users\kumar\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\f3-showcase.spec.js:71:20
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\f3-showcase-feature-scenar-b04dd-the-server-s-real-behaviour-chromium\test-failed-9.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\f3-showcase-feature-scenar-b04dd-the-server-s-real-behaviour-chromium\test-failed-6.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\f3-showcase-feature-scenar-b04dd-the-server-s-real-behaviour-chromium\test-failed-7.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #4: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\f3-showcase-feature-scenar-b04dd-the-server-s-real-behaviour-chromium\test-failed-10.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #5: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\f3-showcase-feature-scenar-b04dd-the-server-s-real-behaviour-chromium\test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #6: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\f3-showcase-feature-scenar-b04dd-the-server-s-real-behaviour-chromium\test-failed-8.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #7: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\f3-showcase-feature-scenar-b04dd-the-server-s-real-behaviour-chromium\test-failed-4.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #8: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\f3-showcase-feature-scenar-b04dd-the-server-s-real-behaviour-chromium\test-failed-5.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #9: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\f3-showcase-feature-scenar-b04dd-the-server-s-real-behaviour-chromium\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #10: screenshot (image/png) ─────────────────────────────────────────────────────────
+    test-results\f3-showcase-feature-scenar-b04dd-the-server-s-real-behaviour-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\f3-showcase-feature-scenar-b04dd-the-server-s-real-behaviour-chromium\error-context.md
+
+    attachment #12: trace (application/zip) ────────────────────────────────────────────────────────
+    test-results\f3-showcase-feature-scenar-b04dd-the-server-s-real-behaviour-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\f3-showcase-feature-scenar-b04dd-the-server-s-real-behaviour-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+
+[10/19] [chromium] › tests\e2e\f3-showcase.spec.js:106:1 › engineering evidence and research pages render every recorded section
+[11/19] [chromium] › tests\e2e\journey.spec.js:10:1 › customer journey from basket to delivered, with live tracking
+[WebServer] 9:27:07 pm [vite] http proxy error: /api/orders/88b0a270-573a-48f8-b315-37f92c8a7837/track
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+
+[12/19] [chromium] › tests\e2e\journey.spec.js:137:1 › paid order cancelled by the customer is refunded by the backend
+[13/19] [chromium] › tests\e2e\journey.spec.js:157:1 › a second payment click is a no-op duplicate, never a second charge
+[14/19] [chromium] › tests\e2e\visual-f2.spec.js:63:1 › capture the F2 workspaces at 1440/1024/390, light and dark
+[15/19] [chromium] › tests\e2e\visual-f3.spec.js:46:1 › capture: showcase pages at three widths
+[16/19] [chromium] › tests\e2e\visual-f3.spec.js:64:1 › capture: guided journey finished, desktop and phone
+[17/19] [chromium] › tests\e2e\visual-f3.spec.js:83:1 › primary workspaces have no horizontal overflow at three widths
+[18/19] [chromium] › tests\e2e\visual-f3.spec.js:118:1 › keyboard: showcase navigation and journey controls are reachable and operable
+[19/19] [chromium] › tests\e2e\visual.spec.js:30:1 › capture key screens at 1440/1024/390
+  1 failed
+    [chromium] › tests\e2e\f3-showcase.spec.js:56:1 › feature scenarios report the server's real behaviour 
+  18 passed (13.6m)
+exit=1
+# Attempt 1 FAILED (kept as evidence): the rate-limit scenario's 60 x GET /api/orders burst (order_read 20/s burst 40) did not exceed the budget because the browser sends ~6 requests at a time, so no 429 came back with FEATURE_RATE_LIMIT=true; the card then wrongly said rate limiting was off. Fixed: 24 x GET /api/riders/{id}/overview (offer_poll 5/s burst 10) and honest 'did not engage' wording; unit tests for both outcomes + negative control.
