@@ -99,7 +99,11 @@ export function LivePanel({ state, conn }) {
         ) : (
           <p className="flex items-center gap-2 text-muted">
             <Info className="size-4 shrink-0" aria-hidden="true" />
-            {state.order?.assignment?.active ? "No live rider position yet." : "Rider position appears once a rider is assigned and the order is ready."}
+            {v.kind === "final"
+              ? "Rider tracking ended with the order."
+              : state.order?.assignment?.active
+                ? "No live rider position yet."
+                : "Rider position appears once a rider is assigned and the order is ready."}
           </p>
         )}
       </div>

@@ -155,8 +155,8 @@ function Journey() {
   const riderPos = track.location ? { lat: track.location.lat, lng: track.location.lng, stale: track.location.stale } : null;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
-      <div className="grid min-w-0 gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
         <div className="card flex flex-wrap items-center gap-2 p-4" role="group" aria-label="Journey controls">
           <button type="button" className="btn btn-primary btn-sm" onClick={() => run(false)} disabled={running || finished} data-testid="tour-next">
             <Play className="size-4" aria-hidden="true" /> {failed ? "Retry step" : "Run next step"}
@@ -191,7 +191,7 @@ function Journey() {
         )}
       </div>
 
-      <aside className="grid min-w-0 gap-4" aria-label="Live view">
+      <aside className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4" aria-label="Live view">
         <section className="card grid gap-3 p-4" aria-labelledby="cast-title">
           <h2 id="cast-title" className="font-semibold">Demo accounts in this journey</h2>
           <p className="text-xs text-muted">Opening a workspace signs this tab in as that account with its own backend token.</p>
@@ -237,7 +237,7 @@ function Journey() {
 
 function CastRow({ icon: Icon, label, role, onOpen }) {
   return (
-    <li className="flex items-center justify-between gap-2">
+    <li className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
       <span className="flex min-w-0 items-center gap-2">
         <Icon className="size-4 shrink-0 text-tomato-strong" aria-hidden="true" />
         <span className="truncate">{label}</span>

@@ -123,7 +123,7 @@ export function AppShell() {
               </button>
             ) : (
               <>
-                <NavLink to="/showcase" className={navClass}>Showcase</NavLink>
+                <NavLink to="/showcase" className={(a) => `hidden sm:inline-flex ${navClass(a)}`}>Showcase</NavLink>
                 <Link to="/login" className="btn btn-dark btn-sm">Sign in</Link>
               </>
             )}
