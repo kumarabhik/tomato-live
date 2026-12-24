@@ -2,7 +2,7 @@
 
 **Branch:** `release/r1` from `integration/p1` @ `bac07a9`. **Go/application tree under test:** `26b06a3`. The commits after it change only documentation, deploy configuration and evidence. **Release image:** `tomato:r1`, `sha256:9a29d83018710267231528cf9497fc14ace27a6f4c0d7e59369a09d15a69d3ee` (`git archive 26b06a3 | docker build`).
 
-**RC SHA:** RC_SHA_PLACEHOLDER (local annotated tag `v1.0.0-rc1`). `integration/p1` is unchanged at `bac07a9` until owner approval.
+**RC SHA:** `6697d7f57437961153777c597d4a3fe7704a6d9f` (local annotated tag `v1.0.0-rc1`; the next commit only records this SHA). `integration/p1` is unchanged at `bac07a9` until owner approval.
 
 **Nothing was deployed or published.** Every result below is local, on one Windows 11 workstation whose Docker VM was shared with other agents' stacks.
 
