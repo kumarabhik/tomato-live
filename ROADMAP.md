@@ -292,6 +292,23 @@ The frontend is optional: the evaluator uses the backend on its own. It never we
 
 **Waiting for approval:** public repository, deployment and publication; LaDe ML; any FoodMatch change. None of these has started.
 
+## Release Preparation R1 (local; no deployment)
+
+Branch `release/r1` from `integration/p1` @ `bac07a9`. Evidence: `artifacts/release/R1/` (index: `artifacts/release/R1/README.md`).
+
+- [x] R1-01 (VERIFIED) Codex coordination and RC baseline. `codex/batch-11` @ `05eb23d` merged as `68f815d`: adds only Codex's files, no overlap, no overwrite. RC baseline: `release/r1` and the local tag `v1.0.0-rc1` (SHA in the evidence index). `integration/p1` is unchanged until approval.
+- [x] R1-02 (VERIFIED, with a recorded limitation) Challenge compliance: M1–M7, G1, G2 and the bonuses are mapped to code, tests and R1 evidence. The fixed contract (routes, hook, offers shape, order fields, webhook signature) was verified through Caddy. **The original brief is absent;** this is documented and requested, and nothing was invented (`compliance.md`).
+- [x] R1-03 (VERIFIED) Demo payment security review (D43). Every check passes; no defect; no code change. Rate limit kept on with `DEMO_PAYMENTS`. Live check in profile B (`demo-payment-review.md`, `gate/15`). Codex independent live run requested (`CODEX_HANDOFF.md`).
+- [x] R1-04 (VERIFIED) Dependencies and licences. `go mod tidy` fixed the indirect annotations (redis_rate, h3-go, x/time) with no version change; `go mod verify` OK. 50 modules in the release binary and 62 frontend runtime packages audited. **The project licence is an owner decision** (`dependencies.md`).
+- [x] R1-05 (VERIFIED) Two profiles, A (evaluator) and B (full demo), in `docs/RELEASE_PROFILES.md`. The demo overlay gained optional `osrm`/`metrics` profiles, `FEATURE_SURGE` on by default, and pass-throughs for routing, Prometheus and the solver timeout. Both profiles were rehearsed with the release image.
+- [x] R1-06 (VERIFIED as a document; nothing deployed) Provider-neutral procedure in `docs/DEPLOYMENT.md`: platform requirements, owner actions O1–O10, profiles A and B, secrets, backup/restore, rollback, verification.
+- [ ] R1-07 (IN PROGRESS) Final local release gate (`gate/`).
+- [x] R1-08 (VERIFIED) FoodMatch review: no demonstrated advantage, so nothing adopted. An optional, non-integrated offline proposal is written (`foodmatch-review.md`).
+- [x] R1-09 (VERIFIED) README finalized for an external evaluator; `docs/WALKTHROUGH.md` answers the ten questions.
+- [ ] R1-10 (IN PROGRESS) ROADMAP, checklist, evidence index, report.
+
+**Stop after R1 and wait for approval.** No deployment, publication, LaDe training, FoodMatch integration or backend expansion has started.
+
 ## Codex work reconciliation (CODEX-11 … CODEX-42, reviewed in batch 6)
 
 Sources: `artifacts/codex/batch-02/README.md`, `artifacts/codex/batch-03/README.md`, `artifacts/codex/batch-04/README.md`, and Codex's `docs/CODEX_STATUS.md` (from `codex/batch-05` @ `bfdec60`, merged into `integration/p1` in batch 6). Categories: **IMPL-LOCAL** implemented and locally verified by Codex; **INDEP** independent verification of Claude's backend; **INTEGRATED** used by the application or its test suite; **ISOLATED** standalone OSS spike, not application code; **PENDING**; **EXT-BLOCKED** externally blocked.
