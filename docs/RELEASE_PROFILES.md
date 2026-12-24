@@ -8,7 +8,7 @@ There are two deployment profiles. Both use the same verified architecture and t
 | Env template | `deploy/prod.env.example` → `deploy/prod.env` | `deploy/demo.env.example` → `deploy/demo.env` |
 | Host | its own host, database and Redis | a **different** host, with its own database and Redis |
 | `EVAL_MODE` | `true` (evaluator hook on) | `true` (demo accounts come from the hook) |
-| `PAYMENT_WEBHOOK_SECRET` | the evaluator's published test secret (see docs/EVAL_COMPATIBILITY.md �1) | a private random value; the browser never sees it |
+| `PAYMENT_WEBHOOK_SECRET` | the evaluator's published test secret (see docs/EVAL_COMPATIBILITY.md §1) | a private random value; the browser never sees it |
 | Bonus flags | **all off**: `FEATURE_RATE_LIMIT`, `FEATURE_SURGE_HEATMAP`, `FEATURE_SURGE`, `FEATURE_BATCHING`, `DEMO_PAYMENTS` are not set, so they default to false | **all on**: rate limiting, surge heatmap, surge-aware ordering, route-aware two-order batching, server-signed mock payment |
 | Optional services | none | `--profile vroom` (VROOM), `--profile osrm` (OSRM), `--profile metrics` (Prometheus) |
 | Web app | optional (`FRONTEND_DIST`); the API is unaffected without it | yes, with the public `/showcase` |
