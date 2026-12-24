@@ -48,6 +48,9 @@ func TestReadRoutesValidateQueries(t *testing.T) {
 	assertEnvelope(t, h.do("GET", "/api/orders?limit=1000", cust, nil), 400, "INVALID_REQUEST")
 	assertEnvelope(t, h.do("GET", "/api/orders?status=LOST", cust, nil), 400, "INVALID_REQUEST")
 	assertEnvelope(t, h.do("GET", "/api/orders?cursor=garbage", cust, nil), 400, "INVALID_REQUEST")
+	// Malformed encoding is rejected, never silently dropped as "no filter".
+	assertEnvelope(t, h.do("GET", "/api/orders?cursor=%%%", cust, nil), 400, "INVALID_REQUEST")
+	assertEnvelope(t, h.do("GET", "/api/orders?status=%zz", cust, nil), 400, "INVALID_REQUEST")
 	assertEnvelope(t, h.do("GET", "/api/orders?cohort="+uuid.NewString(), cust, nil), 403, "FORBIDDEN")
 	// Tokens are never read from URLs; unknown parameters are rejected.
 	assertEnvelope(t, h.do("GET", "/api/orders?access_token=x", cust, nil), 400, "INVALID_REQUEST")

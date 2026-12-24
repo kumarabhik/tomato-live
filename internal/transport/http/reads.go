@@ -3,6 +3,7 @@ package httpapi
 import (
 	"context"
 	"net/http"
+	"net/url"
 	"time"
 
 	"tomatolive/internal/application/apperr"
@@ -22,10 +23,26 @@ type MetricsQuerier interface {
 // verified principal, write the result. Authorization lives in readmodel
 // (role, ownership, rider self-scope) and in the route wrappers.
 
+// strictQuery decodes the query string and rejects malformed encoding.
+// r.URL.Query() silently drops a pair it cannot decode (for example
+// cursor=%%%), which would turn an invalid filter or cursor into "no filter".
+func strictQuery(r *http.Request) (url.Values, error) {
+	v, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, apperr.Invalid("query", "query string is not valid URL encoding")
+	}
+	return v, nil
+}
+
 // listOrders is GET /api/orders: the caller's own orders by role.
 func (s *Server) listOrders(w http.ResponseWriter, r *http.Request) {
 	p, _ := PrincipalFrom(r.Context())
-	q, err := readmodel.ParseOrderQuery(r.URL.Query(), order.Role(p.Role))
+	v, err := strictQuery(r)
+	if err != nil {
+		writeError(w, r, s.log, err)
+		return
+	}
+	q, err := readmodel.ParseOrderQuery(v, order.Role(p.Role))
 	if err != nil {
 		writeError(w, r, s.log, err)
 		return
@@ -72,7 +89,12 @@ func (s *Server) riderRoute(w http.ResponseWriter, r *http.Request) {
 
 // adminRiders is GET /api/admin/riders.
 func (s *Server) adminRiders(w http.ResponseWriter, r *http.Request) {
-	q, err := readmodel.ParseRiderQuery(r.URL.Query())
+	v, err := strictQuery(r)
+	if err != nil {
+		writeError(w, r, s.log, err)
+		return
+	}
+	q, err := readmodel.ParseRiderQuery(v)
 	if err != nil {
 		writeError(w, r, s.log, err)
 		return
@@ -88,7 +110,12 @@ func (s *Server) adminRiders(w http.ResponseWriter, r *http.Request) {
 
 // adminOverview is GET /api/admin/overview.
 func (s *Server) adminOverview(w http.ResponseWriter, r *http.Request) {
-	q, err := readmodel.ParseOverviewQuery(r.URL.Query())
+	v, err := strictQuery(r)
+	if err != nil {
+		writeError(w, r, s.log, err)
+		return
+	}
+	q, err := readmodel.ParseOverviewQuery(v)
 	if err != nil {
 		writeError(w, r, s.log, err)
 		return

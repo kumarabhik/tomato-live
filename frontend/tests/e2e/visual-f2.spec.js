@@ -22,19 +22,28 @@ async function setTheme(page, theme) {
   }
 }
 
-async function shoot(page, name, { widths = WIDTHS, themes = ["light", "dark"] } = {}) {
+// reopen: for shots of a modal (which makes the theme button inert), close
+// it, switch the theme on the page itself, then reopen it before capturing.
+async function shoot(page, name, { widths = WIDTHS, themes = ["light", "dark"], reopen } = {}) {
   for (const theme of themes) {
     for (const width of widths) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+      if (reopen) {
+        await page.keyboard.press("Escape");
+        await expect(page.getByRole("dialog")).toHaveCount(0);
+      }
       await setTheme(page, theme);
+      if (reopen) await reopen();
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.waitForTimeout(500);
       await noOverflow(page);
       await page.screenshot({ path: `${OUT}/${name}-${width}-${theme}.png`, fullPage: true });
     }
   }
+  if (reopen) await page.keyboard.press("Escape");
   await setTheme(page, "light");
   await page.setViewportSize({ width: 1440, height: 900 });
+  if (reopen) await reopen();
 }
 
 async function placeOrder(page, pay) {
@@ -72,8 +81,12 @@ test("capture the F2 workspaces at 1440/1024/390, light and dark", async ({ brow
   await expect(kp.getByRole("link", { name: "Skip to content" })).toBeFocused();
   await shoot(kp, "11-kitchen-queue");
   await kp.locator(`[data-testid=kitchen-order][data-order-id="${paidId}"]`).getByRole("button", { name: "Accept order" }).click();
-  await kp.locator(`[data-testid=kitchen-order][data-order-id="${paidId}"]`).getByRole("button", { name: "Details" }).click();
-  await shoot(kp, "12-kitchen-detail", { widths: [1440, 390] });
+  const openDetail = async () => {
+    await kp.locator(`[data-testid=kitchen-order][data-order-id="${paidId}"]`).getByRole("button", { name: "Details" }).click();
+    await expect(kp.getByRole("dialog")).toBeVisible();
+  };
+  await openDetail();
+  await shoot(kp, "12-kitchen-detail", { widths: [1440, 390], reopen: openDetail });
   await kp.keyboard.press("Escape");
 
   // Rider: sharing (simulated), then an offer, then the route.
