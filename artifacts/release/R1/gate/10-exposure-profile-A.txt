@@ -1,0 +1,21 @@
+# profile A published ports and exposure 2026-12-24T23:28:13+05:30
+claude-r1-eval-caddy-1	127.0.0.1:18980->80/tcp, 127.0.0.1:18943->443/tcp
+claude-r1-eval-worker-1	8080/tcp
+claude-r1-eval-api-1	8080/tcp
+claude-r1-eval-redis-1	6379/tcp
+claude-r1-eval-postgres-1	5432/tcp
+## metrics listener not reachable via Caddy:
+C:/Program Files/Git/metrics -> 200 text/html; charset=utf-8/n## /demo/* stub (DEMO_PAYMENTS off):
+{"error":{"code":"NOT_FOUND","message":"No such resource.","request_id":"31c3c534-5cb8-4f00-934d-e019b7c9906e","details":{}}}
+ [404]
+## security headers on /:
+Content-Security-Policy: default-src 'self'; script-src 'self'; worker-src 'self
+Strict-Transport-Security: max-age=31536000
+X-Frame-Options: DENY
+## running config line:
+{"time":"2026-12-24T17:46:56.743818333Z","level":"INFO","msg":"starting api","config":"addr=:8080 metrics_addr=:9090 eval_mode=true demo_payments=false offer_ttl=30s rider_offline=1m0s revoke_grace=10m0s auto_cancel_unpaid=false auto_cancel_unaccepted=false cors_origins=0 jwt_issuer=tomato-live jwt_audience=tomato-live-api routing=none support=none feature_rate_limit=false feature_surge=false feat
+{"time":"2026-12-24T17:46:56.805437003Z","level":"WARN","msg":"EVAL_MODE=true: evaluator actor hook is enabled; use only in an isolated environment"}
+## correction: the /metrics line above was mangled by Git Bash path conversion; rerun with MSYS_NO_PATHCONV=1:
+/metrics -> 200 text/html; charset=utf-8 prometheus_HELP_lines=0
+/api/metrics -> 404 application/json; charset=utf-8 prometheus_HELP_lines=0
+(the /metrics 200 is the SPA index.html fallback, not metrics; the metrics listener :9090 is not published and not proxied)

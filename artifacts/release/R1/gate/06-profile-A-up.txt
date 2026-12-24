@@ -1,0 +1,85 @@
+# sha=26b06a3 image tomato:r1 2026-12-24T23:16:18+05:30
+# docker compose -p claude-r1-eval -f deploy/compose.prod.yaml --env-file <scratch eval.env: DOMAIN=localhost, TLS_DIRECTIVE='tls internal', HTTP(S)_PORT=127.0.0.1:18480/18443, EVAL_MODE=true, evaluator webhook secret, generated DB/JWT secrets> up -d --wait
+ Network claude-r1-eval_backend Creating 
+ Network claude-r1-eval_backend Created 
+ Network claude-r1-eval_edge Creating 
+ Network claude-r1-eval_edge Created 
+ Volume claude-r1-eval_caddy_config Creating 
+ Volume claude-r1-eval_caddy_config Created 
+ Volume claude-r1-eval_pgdata Creating 
+ Volume claude-r1-eval_pgdata Created 
+ Volume claude-r1-eval_caddy_data Creating 
+ Volume claude-r1-eval_caddy_data Created 
+ Container claude-r1-eval-redis-1 Creating 
+ Container claude-r1-eval-postgres-1 Creating 
+ Container claude-r1-eval-postgres-1 Created 
+ Container claude-r1-eval-migrate-1 Creating 
+ Container claude-r1-eval-redis-1 Created 
+ Container claude-r1-eval-migrate-1 Created 
+ Container claude-r1-eval-worker-1 Creating 
+ Container claude-r1-eval-api-1 Creating 
+ Container claude-r1-eval-api-1 Created 
+ Container claude-r1-eval-caddy-1 Creating 
+ Container claude-r1-eval-worker-1 Created 
+ Container claude-r1-eval-caddy-1 Created 
+ Container claude-r1-eval-postgres-1 Starting 
+ Container claude-r1-eval-redis-1 Starting 
+ Container claude-r1-eval-postgres-1 Started 
+ Container claude-r1-eval-redis-1 Started 
+ Container claude-r1-eval-postgres-1 Healthy 
+ Container claude-r1-eval-migrate-1 Starting 
+ Container claude-r1-eval-migrate-1 Started 
+ Container claude-r1-eval-redis-1 Healthy 
+ Container claude-r1-eval-migrate-1 Exited 
+ Container claude-r1-eval-worker-1 Starting 
+ Container claude-r1-eval-migrate-1 Exited 
+ Container claude-r1-eval-api-1 Starting 
+ Container claude-r1-eval-worker-1 Started 
+ Container claude-r1-eval-api-1 Started 
+ Container claude-r1-eval-api-1 Healthy 
+ Container claude-r1-eval-caddy-1 Starting 
+Error response from daemon: ports are not available: exposing port TCP 127.0.0.1:18443 -> 127.0.0.1:0: listen tcp4 127.0.0.1:18443: bind: Only one usage of each socket address (protocol/network address/port) is normally permitted.
+exit=1
+api running Up 8 seconds (healthy) 8080/tcp
+postgres running Up 29 seconds (healthy) 5432/tcp
+redis running Up 29 seconds (healthy) 6379/tcp
+worker running Up 8 seconds 8080/tcp
+== migrate log
+migrations applied: [1 2 3 4 5 6 7 8 9 10]
+== effective config (secrets redacted by the app)
+"config":"addr=:8080 metrics_addr=:9090 eval_mode=true demo_payments=false offer_ttl=30s rider_offline=1m0s revoke_grace=10m0s auto_cancel_unpaid=false auto_cancel_unaccepted=false cors_origins=0 jwt_issuer=tomato-live jwt_audience=tomato-live-api routing=none support=none feature_rate_limit=false feature_surge=false feature_surge_heatmap=false surge_h3_res=8 feature_batching=false batching_engine=exact prometheus_configured=false secrets=redacted"
+
+# retry 2026-12-24T23:18:57+05:30: 18443 held by codex-batch11-caddy-tls (not touched); ports moved to 127.0.0.1:18980/18943
+ Container claude-r1-eval-redis-1 Running 
+ Container claude-r1-eval-postgres-1 Running 
+ Container claude-r1-eval-api-1 Running 
+ Container claude-r1-eval-worker-1 Running 
+ Container claude-r1-eval-caddy-1 Recreate 
+ Container claude-r1-eval-caddy-1 Recreated 
+ Container claude-r1-eval-postgres-1 Waiting 
+ Container claude-r1-eval-postgres-1 Healthy 
+ Container claude-r1-eval-migrate-1 Starting 
+ Container claude-r1-eval-migrate-1 Started 
+ Container claude-r1-eval-migrate-1 Waiting 
+ Container claude-r1-eval-redis-1 Waiting 
+ Container claude-r1-eval-migrate-1 Waiting 
+ Container claude-r1-eval-redis-1 Healthy 
+ Container claude-r1-eval-migrate-1 Exited 
+ Container claude-r1-eval-api-1 Waiting 
+ Container claude-r1-eval-migrate-1 Exited 
+ Container claude-r1-eval-api-1 Healthy 
+ Container claude-r1-eval-caddy-1 Starting 
+ Container claude-r1-eval-caddy-1 Started 
+ Container claude-r1-eval-postgres-1 Waiting 
+ Container claude-r1-eval-redis-1 Waiting 
+ Container claude-r1-eval-migrate-1 Waiting 
+ Container claude-r1-eval-api-1 Waiting 
+ Container claude-r1-eval-worker-1 Waiting 
+ Container claude-r1-eval-caddy-1 Waiting 
+ Container claude-r1-eval-redis-1 Healthy 
+ Container claude-r1-eval-api-1 Healthy 
+ Container claude-r1-eval-migrate-1 Exited 
+ Container claude-r1-eval-postgres-1 Healthy 
+ Container claude-r1-eval-caddy-1 Healthy 
+ Container claude-r1-eval-worker-1 Healthy 
+exit=0

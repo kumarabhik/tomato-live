@@ -1,0 +1,7 @@
+# sha=26b06a3 2026-12-24T22:46:49+05:30 go go1.26.3
+$ gofmt -l cmd internal tests spikes: 0 files
+go vet ./...: exit 0
+go vet -tags integration ./tests/...: exit 0
+all modules verified
+go mod verify: exit 0
+go build ./...: exit 0

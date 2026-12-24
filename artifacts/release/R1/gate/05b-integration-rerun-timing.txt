@@ -1,0 +1,31 @@
+# sha=26b06a3 2026-12-24T23:42:44+05:30 rerun of the 4 timing-sensitive failures from 05 (none of Claude's stacks running), -count=3
+=== RUN   TestConcurrentOldAndNewOfferAccepts
+--- PASS: TestConcurrentOldAndNewOfferAccepts (4.11s)
+=== RUN   TestAcceptAfterDeadlineExpiresAndRedispatches
+--- PASS: TestAcceptAfterDeadlineExpiresAndRedispatches (3.04s)
+=== RUN   TestThreeSuccessiveOffersSequenceAndVersions
+--- PASS: TestThreeSuccessiveOffersSequenceAndVersions (3.60s)
+=== RUN   TestOffersPollUsesPendingIndex
+    offers_read_test.go:76: offers poll plan:
+--- PASS: TestOffersPollUsesPendingIndex (10.60s)
+=== RUN   TestConcurrentOldAndNewOfferAccepts
+--- PASS: TestConcurrentOldAndNewOfferAccepts (4.02s)
+=== RUN   TestAcceptAfterDeadlineExpiresAndRedispatches
+--- PASS: TestAcceptAfterDeadlineExpiresAndRedispatches (3.37s)
+=== RUN   TestThreeSuccessiveOffersSequenceAndVersions
+--- PASS: TestThreeSuccessiveOffersSequenceAndVersions (4.05s)
+=== RUN   TestOffersPollUsesPendingIndex
+    offers_read_test.go:76: offers poll plan:
+--- PASS: TestOffersPollUsesPendingIndex (9.32s)
+=== RUN   TestConcurrentOldAndNewOfferAccepts
+--- PASS: TestConcurrentOldAndNewOfferAccepts (3.24s)
+=== RUN   TestAcceptAfterDeadlineExpiresAndRedispatches
+--- PASS: TestAcceptAfterDeadlineExpiresAndRedispatches (2.98s)
+=== RUN   TestThreeSuccessiveOffersSequenceAndVersions
+--- PASS: TestThreeSuccessiveOffersSequenceAndVersions (3.57s)
+=== RUN   TestOffersPollUsesPendingIndex
+    offers_read_test.go:76: offers poll plan:
+--- PASS: TestOffersPollUsesPendingIndex (9.01s)
+PASS
+ok  	tomatolive/tests/integration	61.639s
+exit=0

@@ -1,0 +1,92 @@
+# sha=26b06a3 image tomato:r1 profile B: compose.prod.yaml + compose.demo.yaml --profile vroom --profile osrm --profile metrics (synthetic OSRM grid renamed region.osrm) 2026-12-24T23:29:14+05:30
+ Network claude-r1-demo_backend Creating 
+ Network claude-r1-demo_backend Created 
+ Network claude-r1-demo_edge Creating 
+ Network claude-r1-demo_edge Created 
+ Volume claude-r1-demo_pgdata Creating 
+ Volume claude-r1-demo_pgdata Created 
+ Volume claude-r1-demo_caddy_data Creating 
+ Volume claude-r1-demo_caddy_data Created 
+ Volume claude-r1-demo_caddy_config Creating 
+ Volume claude-r1-demo_caddy_config Created 
+ Container claude-r1-demo-postgres-1 Creating 
+ Container claude-r1-demo-vroom-1 Creating 
+ Container claude-r1-demo-redis-1 Creating 
+ Container claude-r1-demo-osrm-1 Creating 
+ Container claude-r1-demo-prometheus-1 Creating 
+ Container claude-r1-demo-osrm-1 Created 
+ Container claude-r1-demo-prometheus-1 Created 
+ Container claude-r1-demo-vroom-1 Created 
+ Container claude-r1-demo-redis-1 Created 
+ Container claude-r1-demo-postgres-1 Created 
+ Container claude-r1-demo-migrate-1 Creating 
+ Container claude-r1-demo-migrate-1 Created 
+ Container claude-r1-demo-api-1 Creating 
+ Container claude-r1-demo-worker-1 Creating 
+ Container claude-r1-demo-worker-1 Created 
+ Container claude-r1-demo-api-1 Created 
+ Container claude-r1-demo-caddy-1 Creating 
+ Container claude-r1-demo-caddy-1 Created 
+ Container claude-r1-demo-vroom-1 Starting 
+ Container claude-r1-demo-prometheus-1 Starting 
+ Container claude-r1-demo-postgres-1 Starting 
+ Container claude-r1-demo-osrm-1 Starting 
+ Container claude-r1-demo-redis-1 Starting 
+ Container claude-r1-demo-redis-1 Started 
+ Container claude-r1-demo-postgres-1 Started 
+ Container claude-r1-demo-postgres-1 Waiting 
+ Container claude-r1-demo-prometheus-1 Started 
+ Container claude-r1-demo-vroom-1 Started 
+ Container claude-r1-demo-osrm-1 Started 
+ Container claude-r1-demo-postgres-1 Healthy 
+ Container claude-r1-demo-migrate-1 Starting 
+ Container claude-r1-demo-migrate-1 Started 
+ Container claude-r1-demo-migrate-1 Waiting 
+ Container claude-r1-demo-redis-1 Waiting 
+ Container claude-r1-demo-migrate-1 Waiting 
+ Container claude-r1-demo-redis-1 Healthy 
+ Container claude-r1-demo-migrate-1 Exited 
+ Container claude-r1-demo-api-1 Starting 
+ Container claude-r1-demo-migrate-1 Exited 
+ Container claude-r1-demo-worker-1 Starting 
+ Container claude-r1-demo-worker-1 Started 
+ Container claude-r1-demo-api-1 Started 
+ Container claude-r1-demo-api-1 Waiting 
+ Container claude-r1-demo-api-1 Healthy 
+ Container claude-r1-demo-caddy-1 Starting 
+ Container claude-r1-demo-caddy-1 Started 
+ Container claude-r1-demo-osrm-1 Waiting 
+ Container claude-r1-demo-api-1 Waiting 
+ Container claude-r1-demo-caddy-1 Waiting 
+ Container claude-r1-demo-vroom-1 Waiting 
+ Container claude-r1-demo-migrate-1 Waiting 
+ Container claude-r1-demo-redis-1 Waiting 
+ Container claude-r1-demo-worker-1 Waiting 
+ Container claude-r1-demo-prometheus-1 Waiting 
+ Container claude-r1-demo-postgres-1 Waiting 
+ Container claude-r1-demo-caddy-1 Healthy 
+ Container claude-r1-demo-postgres-1 Healthy 
+ Container claude-r1-demo-api-1 Healthy 
+ Container claude-r1-demo-redis-1 Healthy 
+ Container claude-r1-demo-osrm-1 Healthy 
+ Container claude-r1-demo-prometheus-1 Healthy 
+ Container claude-r1-demo-worker-1 Healthy 
+ Container claude-r1-demo-migrate-1 Exited 
+ Container claude-r1-demo-vroom-1 Healthy 
+exit=0
+claude-r1-demo-caddy-1	Up 12 seconds	127.0.0.1:18580->80/tcp, 127.0.0.1:18543->443/tcp
+claude-r1-demo-api-1	Up 22 seconds (healthy)	8080/tcp
+claude-r1-demo-worker-1	Up 22 seconds	8080/tcp
+claude-r1-demo-postgres-1	Up 47 seconds (healthy)	5432/tcp
+claude-r1-demo-redis-1	Up 47 seconds (healthy)	6379/tcp
+claude-r1-demo-vroom-1	Up 47 seconds (healthy)	3000/tcp
+claude-r1-demo-osrm-1	Up 47 seconds	5000/tcp
+claude-r1-demo-prometheus-1	Up 47 seconds	9090/tcp
+"config":"addr=:8080 metrics_addr=:9090 eval_mode=true demo_payments=true offer_ttl=30s rider_offline=1m0s revoke_grace=10m0s auto_cancel_unpaid=false auto_cancel_unaccepted=false cors_origins=0 jwt_issuer=tomato-live jwt_audience=tomato-live-api routing=osrm support=none feature_rate_limit=true feature_surge=true feature_surge_heatmap=true surge_h3_res=8 feature_batching=true batching_engine=vroom prometheus_configured=true secrets=redacted"
+"config":"addr=:8080 metrics_addr=:9090 eval_mode=true demo_payments=true offer_ttl=30s rider_offline=1m0s revoke_grace=10m0s auto_cancel_unpaid=false auto_cancel_unaccepted=false cors_origins=0 jwt_issuer=tomato-live jwt_audience=tomato-live-api routing=osrm support=none feature_rate_limit=true feature_surge=true feature_surge_heatmap=true surge_h3_res=8 feature_batching=true batching_engine=vroom prometheus_configured=true secrets=redacted"
+
+# 2026-12-24T23:35:50+05:30 recreate api/worker with BATCHING_SOLVER_TIMEOUT_MS=1500 (new demo overlay pass-through; default stays 250) after VROOM exceeded 250 ms on this loaded host
+ Container claude-r1-demo-redis-1 Healthy 
+ Container claude-r1-demo-worker-1 Healthy 
+ Container claude-r1-demo-api-1 Healthy 
+exit=0

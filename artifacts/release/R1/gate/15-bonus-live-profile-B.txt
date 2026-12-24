@@ -1,0 +1,79 @@
+# sha=26b06a3 profile B via Caddy https://localhost:18543 script artifacts/release/R1/gate/bonus_live.sh 2026-12-24T23:37:54+05:30
+PASS hook cohort -> 201
+== rate limit: 40 offer polls by one rider, 20 in parallel (offer_poll 5/s burst 10)
+     40 status=200
+FAIL some polls limited (429) -> got False, want True
+PASS within-burst polls allowed (>=10 x 200) -> True
+PASS every 429 carries Retry-After -> True
+FAIL 429 envelope code -> got , want RATE_LIMITED
+PASS after the window refills, a poll is allowed -> 200
+PASS the evaluator hook is not limited by a rider's burst (separate category) -> 201
+== demo payment route (DEMO_PAYMENTS=true): server-authoritative amount, fixed event id
+PASS order created -> 201
+PASS no token -> 401 -> 401
+PASS foreign customer -> 404 -> 404
+PASS restaurant (wrong role) -> 403 -> 403
+FAIL a client-supplied amount is ignored or refused (body {amount:1}) -> got False, want True
+first pay call status: 200
+FAIL order PAID at server total -> got PLACED, want PAID
+PASS repeat pay -> 200 duplicate, no effect -> 200 True
+# bonus live done: passed=10 failed=4
+ORDER_ID=6d9f3bb5-a988-476a-8a3e-75389e15f079
+exit=1
+
+# Run 1 analysis: (a) demo pay DID apply (DB: status PLACED, payment_status PAID, total 150.00, 1 receipt); the script wrongly asserted lifecycle status=PAID. (b) 40 TLS polls through Caddy on this loaded host spread long enough for the 5/s bucket to refill (all 200), so the burst now also runs from a container on the internal backend network as batch-9 poll_burst.sh did. Rerun 2026-12-24T23:39:23+05:30:
+PASS hook cohort -> 201
+== rate limit: offer_poll budget 5/s burst 10, one rider
+context: 40 polls via Caddy TLS took 5.4 s on this host:      33 status=200       7 status=429 
+burst from a container on the internal backend network straight to api:8080 (as batch 9 poll_burst.sh), 60 polls, 30 parallel:
+elapsed_s=3
+     38 retry-after: N status=429
+     22 status=200
+PASS some polls limited (429) -> True
+PASS within-burst polls allowed (>=10 x 200) -> True
+PASS every 429 carries Retry-After -> True
+PASS 429 envelope code -> RATE_LIMITED
+PASS after the window refills, a poll is allowed -> 200
+PASS the evaluator hook is not limited by a rider's burst (separate category) -> 201
+== demo payment route (DEMO_PAYMENTS=true): server-authoritative amount, fixed event id
+PASS order created -> 201
+PASS no token -> 401 -> 401
+PASS foreign customer -> 404 -> 404
+PASS restaurant (wrong role) -> 403 -> 403
+PASS pay with a client body {amount:1} -> 200 (body ignored) -> 200
+PASS first pay applied (not duplicate) -> False
+FAIL order payment_status PAID, lifecycle still PLACED, total 150.00 -> got PAID PLACED 150.0, want PAID PLACED 150.00
+PASS DB: one receipt at the server total (amount 1 never used) -> 1|150.00
+PASS repeat pay -> 200 duplicate, no effect -> 200 True
+# bonus live done: passed=15 failed=1
+ORDER_ID=bd2dc04f-ce8a-4180-a0d2-b7e4b315e27e
+exit=1
+
+# Run 2 FAIL was the script: Python json parses the number 150.00 as 150.0. The check now matches the raw wire text. Run 3 2026-12-24T23:40:05+05:30:
+PASS hook cohort -> 201
+== rate limit: offer_poll budget 5/s burst 10, one rider
+context: 40 polls via Caddy TLS took 5.4 s on this host:      32 status=200       8 status=429 
+burst from a container on the internal backend network straight to api:8080 (as batch 9 poll_burst.sh), 60 polls, 30 parallel:
+elapsed_s=2
+     39 retry-after: N status=429
+     21 status=200
+PASS some polls limited (429) -> True
+PASS within-burst polls allowed (>=10 x 200) -> True
+PASS every 429 carries Retry-After -> True
+PASS 429 envelope code -> RATE_LIMITED
+PASS after the window refills, a poll is allowed -> 200
+PASS the evaluator hook is not limited by a rider's burst (separate category) -> 201
+== demo payment route (DEMO_PAYMENTS=true): server-authoritative amount, fixed event id
+PASS order created -> 201
+PASS no token -> 401 -> 401
+PASS foreign customer -> 404 -> 404
+PASS restaurant (wrong role) -> 403 -> 403
+PASS pay with a client body {amount:1} -> 200 (body ignored) -> 200
+PASS first pay applied (not duplicate) -> False
+PASS order payment_status PAID, lifecycle still PLACED -> PAID PLACED
+PASS raw wire total is exactly 150.00 (no float rounding) -> 1
+PASS DB: one receipt at the server total (amount 1 never used) -> 1|150.00
+PASS repeat pay -> 200 duplicate, no effect -> 200 True
+# bonus live done: passed=17 failed=0
+ORDER_ID=10b968f2-fb84-4a0c-9986-6b6cedf036b1
+exit=0

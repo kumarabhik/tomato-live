@@ -1,0 +1,71 @@
+# profile B bonus evidence 2026-12-24T23:34:04+05:30
+== route_proposals (no coordinates)
+ engine | outcome | stops | marginal_s | fallback 
+--------+---------+-------+------------+----------
+ exact  | APPLIED |     4 | 908        | timeout
+(1 row)
+
+== route_plan_decided events
+ outcome | engine | stops_before 
+---------+--------+--------------
+ APPLIED | exact  | 2
+(1 row)
+
+== batch policy results in offer evidence
+  result   | count 
+-----------+-------
+ unchanged |     7
+(1 row)
+
+== assignment policy in offer evidence
+ policy | count 
+--------+-------
+        |     7
+(1 row)
+
+== internal metrics (bonus series), via a container on the backend network
+tomato_rate_limit_decisions_total{backend="local",category="eval_hook",result="allowed"} 1
+tomato_rate_limit_decisions_total{backend="redis",category="eval_hook",result="allowed"} 2
+tomato_rate_limit_decisions_total{backend="redis",category="offer_action",result="allowed"} 10
+tomato_rate_limit_decisions_total{backend="redis",category="offer_poll",result="allowed"} 23
+tomato_rate_limit_decisions_total{backend="redis",category="order_create",result="allowed"} 11
+tomato_rate_limit_decisions_total{backend="redis",category="order_read",result="allowed"} 9
+tomato_rate_limit_decisions_total{backend="redis",category="order_status",result="allowed"} 26
+tomato_rate_limit_decisions_total{backend="redis",category="rider_location",result="allowed"} 49
+tomato_rate_limit_decisions_total{backend="redis",category="support",result="allowed"} 5
+tomato_rate_limit_decisions_total{backend="redis",category="track_connect",result="allowed"} 2
+tomato_rate_limit_decisions_total{backend="redis",category="webhook",result="allowed"} 15
+tomato_surge_demand_orders 0
+tomato_surge_free_slots 0
+tomato_surge_max_smoothed_ratio 0
+tomato_surge_snapshot_timestamp_seconds 0
+tomato_surge_zero_supply_zones 0
+# ---- worker
+tomato_batch_planner_seconds_bucket{stage="engine",le="0.0001"} 0
+tomato_batch_planner_seconds_bucket{stage="engine",le="0.0005"} 0
+tomato_batch_planner_seconds_bucket{stage="engine",le="0.001"} 0
+tomato_batch_planner_seconds_bucket{stage="engine",le="0.005"} 0
+tomato_batch_planner_seconds_bucket{stage="engine",le="0.01"} 0
+tomato_batch_planner_seconds_bucket{stage="engine",le="0.025"} 0
+tomato_batch_planner_seconds_bucket{stage="engine",le="0.05"} 0
+tomato_batch_planner_seconds_bucket{stage="engine",le="0.1"} 0
+tomato_batch_planner_seconds_bucket{stage="engine",le="0.25"} 2
+tomato_batch_planner_seconds_bucket{stage="engine",le="0.5"} 10
+tomato_batch_planner_seconds_bucket{stage="engine",le="1"} 10
+tomato_batch_planner_seconds_bucket{stage="engine",le="+Inf"} 10
+tomato_batch_planner_seconds_sum{stage="engine"} 2.4040336
+tomato_batch_planner_seconds_count{stage="engine"} 10
+tomato_batch_planner_seconds_bucket{stage="matrix",le="0.0001"} 0
+tomato_batch_planner_seconds_bucket{stage="matrix",le="0.0005"} 0
+tomato_batch_planner_seconds_bucket{stage="matrix",le="0.001"} 0
+tomato_batch_planner_seconds_bucket{stage="matrix",le="0.005"} 1
+tomato_batch_planner_seconds_bucket{stage="matrix",le="0.01"} 1
+tomato_batch_planner_seconds_bucket{stage="matrix",le="0.025"} 4
+tomato_batch_planner_seconds_bucket{stage="matrix",le="0.05"} 8
+tomato_batch_planner_seconds_bucket{stage="matrix",le="0.1"} 10
+tomato_batch_planner_seconds_bucket{stage="matrix",le="0.25"} 10
+== prometheus readiness (internal)
+Prometheus Server is Ready.
+
+tomato-api up
+tomato-worker up

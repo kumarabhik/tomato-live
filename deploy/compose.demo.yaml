@@ -27,6 +27,9 @@ x-demo-env: &demo-env
   FEATURE_BATCHING: "true"
   BATCHING_ENGINE: ${BATCHING_ENGINE:-exact}
   VROOM_URL: ${VROOM_URL:-}
+  # Solver budget per plan; past it the exact planner answers (recorded as
+  # fallback=timeout). Default 250 ms, as in the backend config.
+  BATCHING_SOLVER_TIMEOUT_MS: ${BATCHING_SOLVER_TIMEOUT_MS:-250}
   ROUTING_PROVIDER: ${ROUTING_PROVIDER:-none}
   OSRM_URL: ${OSRM_URL:-}
   PROMETHEUS_URL: ${PROMETHEUS_URL:-}
