@@ -475,7 +475,7 @@ func runAPI() error {
 	defer func() { <-hubDone }()
 	handler, apiSrv := httpapi.New(httpapi.Deps{
 		Tracking: a.tracking, Bus: hub, Support: supportAdapter{a.support},
-		Log: log, Auth: authSvc, Eval: evalSvc, EvalMode: cfg.EvalMode,
+		Log: log, Auth: authSvc, Eval: evalSvc, EvalMode: cfg.EvalMode, DemoPayments: cfg.DemoPayments,
 		Orders: a.orders, Payments: a.payments, Location: a.location, Dispatch: a.dispatch, CORSOrigins: cfg.CORSAllowedOrigins,
 		Postgres:       httpapi.PingFunc(pool.Ping),
 		Redis:          httpapi.PingFunc(func(ctx context.Context) error { return rdb.Ping(ctx).Err() }),

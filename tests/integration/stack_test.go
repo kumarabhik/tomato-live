@@ -87,7 +87,10 @@ type stack struct {
 
 type stackOpts struct {
 	evalMode bool
-	presence eval.Presence // override (failure injection); default real Redis
+	// demoPayments registers the owner-only mock payment route (ADR D43);
+	// the server honours it only together with evalMode.
+	demoPayments bool
+	presence     eval.Presence // override (failure injection); default real Redis
 	// Auto-cancel delays; zero disables the policy (eval default).
 	autoCancelUnpaid, autoCancelUnaccepted time.Duration
 	provider                               payments.Provider // override (failure injection)
@@ -181,7 +184,7 @@ func newStack(t testing.TB, o stackOpts) *stack {
 	}
 	h, apiSrv := httpapi.New(httpapi.Deps{
 		Tracking: trackSvc, Bus: hub, Track: tc, Support: supportAdapter{supSvc},
-		Log: log, Auth: authSvc, Eval: es, EvalMode: o.evalMode,
+		Log: log, Auth: authSvc, Eval: es, EvalMode: o.evalMode, DemoPayments: o.demoPayments,
 		Orders: orderSvc, Payments: paySvc, Location: locSvc, Dispatch: dispSvc, CORSOrigins: o.cors,
 		Postgres:       httpapi.PingFunc(pool.Ping),
 		Redis:          httpapi.PingFunc(func(ctx context.Context) error { return rdb.Ping(ctx).Err() }),

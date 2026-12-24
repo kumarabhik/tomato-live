@@ -41,6 +41,13 @@ func TestDefaults(t *testing.T) {
 	if !c.EvalMode || c.AutoCancelUnpaid || c.AutoCancelUnaccepted {
 		t.Fatal("eval mode: auto-cancel must default off")
 	}
+	if c.DemoPayments {
+		t.Fatal("DEMO_PAYMENTS defaults off, also in eval mode")
+	}
+	m["DEMO_PAYMENTS"] = "true"
+	if c, err = LoadFrom(env(m)); err != nil || !c.DemoPayments {
+		t.Fatalf("DEMO_PAYMENTS with EVAL_MODE: %v %+v", err, c.DemoPayments)
+	}
 }
 
 func TestPolicyDurationsAndCORS(t *testing.T) {
@@ -85,6 +92,7 @@ func TestValidationErrors(t *testing.T) {
 		"RIDER_OFFLINE_SECONDS: short":   func(m map[string]string) { m["RIDER_OFFLINE_SECONDS"] = "10" },
 		"DISPATCH_RADII_KM: order":       func(m map[string]string) { m["DISPATCH_RADII_KM"] = "5,2" },
 		"DISPATCH_RADII_KM: junk":        func(m map[string]string) { m["DISPATCH_RADII_KM"] = "2,x" },
+		"DEMO_PAYMENTS: without eval":    func(m map[string]string) { m["DEMO_PAYMENTS"] = "true" },
 	}
 	for want, mutate := range cases {
 		m := base()

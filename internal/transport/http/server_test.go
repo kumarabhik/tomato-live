@@ -128,7 +128,7 @@ func newHarness(t *testing.T, evalMode bool, pgErr, redisErr error, opts ...func
 		es = &eval.Service{Store: fe, Presence: fe, Tokens: tk, TokenTTL: time.Hour, Log: log}
 	}
 	deps := httpapi.Deps{
-		Log: log, Auth: &auth.Service{Tokens: tk, Store: actors, TTL: time.Hour}, Eval: es, EvalMode: evalMode,
+		Log: log, Auth: &auth.Service{Tokens: tk, Store: actors, TTL: time.Hour}, Eval: es, EvalMode: evalMode, DemoPayments: evalMode,
 		Postgres: httpapi.PingFunc(func(context.Context) error { return pgErr }),
 		Redis:    httpapi.PingFunc(func(context.Context) error { return redisErr }),
 		OpenAPI:  api.OpenAPI, MaxBodyBytes: 4096, RequestTimeout: 5 * time.Second,

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Tomato Live API",
-    "version": "0.6.0-f2",
+    "version": "0.7.0-f3",
     "description": "Order dispatch and live tracking backend. Every route in this document is implemented (x-implementation-status=implemented). Request bodies other than the evaluator-specified actor hook, offers list and payment webhook are proposed shapes (see docs/EVAL_COMPATIBILITY.md). All errors use the single ErrorEnvelope. Optional bonus features (P4) are off by default: with FEATURE_RATE_LIMIT=true, rate-limited operations may answer 429 RATE_LIMITED with a Retry-After header (budgets are per authenticated actor; only login, the eval hook and the payment webhook are budgeted per client IP). GET /api/admin/surge reports the optional H3 surge heatmap (enabled=false unless FEATURE_SURGE_HEATMAP or FEATURE_SURGE is on)."
   },
   "servers": [
@@ -1515,6 +1515,71 @@
             "$ref": "#/components/responses/TooManyRequests"
           }
         }
+      }
+    },
+    "/api/demo/orders/{id}/pay": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "operationId": "demoPay",
+        "summary": "Public-demo MOCK payment for the caller's own order (DEMO_PAYMENTS only)",
+        "description": "Optional, default off (ADR D43). Registered only when DEMO_PAYMENTS=true, which the server refuses to start with unless EVAL_MODE=true; otherwise this path is an ordinary 404. Customer role only; the order must belong to the caller (another customer's order is 404, like an unknown one). No request body: the amount is the stored order total and the event id is fixed per order (evt_demo_<order id>), so a repeat is a fresh duplicate with no effect and an order gets at most one demo receipt. The event is signed inside the server and processed by exactly the same code path as POST /api/payments/webhook (signature, freshness, dedup, amount check, late-payment refunds). The signature is never returned. The evaluator webhook is unchanged. No real payment is made.",
+        "x-implementation-status": "implemented",
+        "x-roadmap-ticket": "F3-07",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrderId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Mock payment processed, or a duplicate with no effect",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/PaymentAck"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "mock"
+                      ],
+                      "properties": {
+                        "mock": {
+                          "type": "boolean",
+                          "const": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     }
   },
