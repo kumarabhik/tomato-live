@@ -3,6 +3,7 @@
 // config routes every backend path before the SPA fallback.
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 
 const html = readFileSync("index.html", "utf8");
 const caddy = readFileSync("../deploy/Caddyfile", "utf8");
@@ -25,6 +26,16 @@ describe("deployment packaging", () => {
     expect(csp).not.toMatch(/unsafe-inline|unsafe-eval|\*/);
     expect(csp).toMatch(/frame-ancestors 'none'/);
     expect(csp).toMatch(/object-src 'none'/);
+  });
+
+  it("allows only the exact inline styles the app injects, by hash", () => {
+    const csp = caddy.match(/Content-Security-Policy "([^"]+)"/)[1];
+    const style = csp.split(";").map((d) => d.trim()).find((d) => d.startsWith("style-src"));
+    const sha = (s) => `'sha256-${createHash("sha256").update(s, "utf8").digest("base64")}'`;
+    // sonner appends an empty <style>, then its CSS (node_modules/sonner).
+    const src = readFileSync("node_modules/sonner/dist/index.mjs", "utf8");
+    const css = JSON.parse(src.match(/__insertCSS\(("(?:[^"\\]|\\.)*")\)/)[1]);
+    expect(style).toBe(`style-src 'self' ${sha("")} ${sha(css)}`);
   });
 
   it("proxies every backend path before the SPA fallback", () => {

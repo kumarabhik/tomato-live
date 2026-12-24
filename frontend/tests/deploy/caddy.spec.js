@@ -4,19 +4,21 @@
 // runs under its CSP without a single violation.
 import { test, expect, request as pwRequest } from "@playwright/test";
 import { readdirSync } from "node:fs";
-import { BACKEND, call, createCohort } from "../e2e/helpers.js";
+import { BACKEND, adminToken, call, createCohort } from "../e2e/helpers.js";
 
 const NEAR = { lat: 12.9716, lng: 77.5946 };
 const isJSON = (r) => (r.headers()["content-type"] || "").startsWith("application/json");
 const isHTML = (r) => (r.headers()["content-type"] || "").startsWith("text/html");
 
 let demo;
+let admin;
 test.beforeAll(async () => {
   const api = await pwRequest.newContext({ baseURL: BACKEND });
   demo = await createCohort(api, { riders: 1, restaurants: 1, customers: 1, near: NEAR, city: "Deploy check" });
+  admin = { role: "admin", id: "operator", token: await adminToken(api), label: "Operator" };
   await api.dispose();
 });
-const who = (role) => demo.identities.find((i) => i.role === role);
+const who = (role) => (role === "admin" ? admin : demo.identities.find((i) => i.role === role));
 
 test("backend paths reach the API, never the SPA fallback", async ({ request }) => {
   const checks = [
@@ -111,13 +113,18 @@ test("the web app runs under its CSP with no violations", async ({ browser }) =>
     ["customer", "/customer/orders"],
     ["restaurant", "/kitchen"],
     ["rider", "/rider"],
+    ["admin", "/ops"],
+    ["admin", "/ops/surge"],
+    ["admin", "/ops/riders"],
+    ["admin", "/ops/health"],
   ];
   const violations = [];
   for (const [role, path] of pages) {
     const id = who(role);
     const ctx = await browser.newContext();
     const page = await ctx.newPage();
-    const session = { token: id.token, actorId: id.id, role: id.role, expiresAt: Date.now() + 3600_000, source: "demo", label: id.label };
+    const claims = JSON.parse(Buffer.from(id.token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8"));
+    const session = { token: id.token, actorId: claims.sub, role: id.role, expiresAt: new Date(claims.exp * 1000).toISOString(), source: role === "admin" ? "login" : "demo", label: id.label };
     await page.addInitScript((v) => {
       if (!sessionStorage.getItem("tl-session")) sessionStorage.setItem("tl-session", v);
       document.addEventListener("securitypolicyviolation", (e) => {
@@ -129,7 +136,12 @@ test("the web app runs under its CSP with no violations", async ({ browser }) =>
     });
     await page.goto(path);
     await page.waitForLoadState("networkidle").catch(() => {});
+    await page.waitForTimeout(1500); // maps load style, tiles and the worker
     await expect(page.locator("main, [role=main], #root > *").first()).toBeVisible();
+    // The role page itself rendered (no redirect to sign-in).
+    expect(new URL(page.url()).pathname).toBe(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    if (path === "/ops" || path === "/ops/surge") await expect(page.locator(".maplibregl-canvas, [data-testid=surge-disabled]").first()).toBeVisible();
     const seen = await page.evaluate(() => window.__csp || []);
     violations.push(...seen.map((v) => `${path}: ${v}`));
     await ctx.close();

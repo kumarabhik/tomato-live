@@ -63,7 +63,12 @@
 			# script is the same-origin /theme-init.js. MapLibre runs its
 			# worker from a blob: URL and loads the basemap (style, tiles,
 			# glyphs, sprites) from OpenFreeMap; the API is same-origin.
-			Content-Security-Policy "default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src blob:; style-src 'self'; img-src 'self' data: blob: https://tiles.openfreemap.org; font-src 'self'; connect-src 'self' https://tiles.openfreemap.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; manifest-src 'self'"
+			# style-src allows exactly two inline <style> contents by hash:
+			# the toast library (sonner 2.0.8) appends an empty <style> and
+			# then fills it with its CSS. No 'unsafe-inline'. The hashes are
+			# recomputed from node_modules by src/test/deployGuard.test.js,
+			# so a dependency upgrade fails the test instead of the styling.
+			Content-Security-Policy "default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src blob:; style-src 'self' 'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=' 'sha256-StEaX+se6YS7pqjzrzMIA0KaX9zF/8zAhvQXZAe5epY='; img-src 'self' data: blob: https://tiles.openfreemap.org; font-src 'self'; connect-src 'self' https://tiles.openfreemap.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; manifest-src 'self'"
 		}
 		try_files {path} /index.html
 		file_server

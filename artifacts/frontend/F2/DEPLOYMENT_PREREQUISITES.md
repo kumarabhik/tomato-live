@@ -22,7 +22,7 @@ Written for: the project owner and whoever packages the deployment (F3 or the P0
 
 ## 3. Required before a public frontend
 
-1. **CSP: done.** The theme script moved to `/theme-init.js`, so no inline script remains. The policy in `deploy/Caddyfile` is `script-src 'self'` and `style-src 'self'`, with `worker-src blob:` for MapLibre and OpenFreeMap allowed for the basemap. A real browser recorded no violations on the customer, kitchen and rider pages (`deploy-check/`). If self-hosted tiles replace OpenFreeMap, update `img-src` and `connect-src`.
+1. **CSP: done.** The theme script moved to `/theme-init.js`, so no inline script remains. The policy in `deploy/Caddyfile` is `script-src 'self'`, and `style-src 'self'` plus the two exact hashes of the toast library's injected `<style>` (no `'unsafe-inline'`), with `worker-src blob:` for MapLibre and OpenFreeMap allowed for the basemap. A real browser recorded no violations on the customer, kitchen and rider pages (`deploy-check/`). If self-hosted tiles replace OpenFreeMap, update `img-src` and `connect-src`.
 2. **Cache headers: done.** `/assets/*` is `public, max-age=31536000, immutable`; everything else is `no-cache`.
 3. **Source maps.** The build currently emits `.map` files. Decide whether to publish them; the secret scan covers them either way.
 4. **Secret scan gate.** Run `npm run scan:secrets` on `frontend/dist` before every publish. It must exit 0.
