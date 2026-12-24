@@ -30,6 +30,8 @@ test("backend paths reach the API, never the SPA fallback", async ({ request }) 
     ["GET", "/api/does-not-exist", 404, isJSON],
     ["GET", `/api/orders/${crypto.randomUUID()}/track`, 401, isJSON],
     ["POST", "/api/payments/webhook", 401, isJSON],
+    // F3 demo payment route (registered on tomato-fe: DEMO_PAYMENTS + EVAL_MODE): reaches the API, which demands a token.
+    ["POST", `/api/demo/orders/${crypto.randomUUID()}/pay`, 401, isJSON],
     ["POST", "/api/eval/actors", 400, isJSON],
     ["POST", "/api/auth/login", 400, isJSON],
   ];
@@ -52,7 +54,7 @@ test("backend paths reach the API, never the SPA fallback", async ({ request }) 
 });
 
 test("client routes fall back to index.html; assets are cached and real", async ({ request }) => {
-  for (const path of ["/", "/login", "/kitchen", "/rider", "/ops/surge", `/customer/orders/${crypto.randomUUID()}`, "/no/such/page"]) {
+  for (const path of ["/", "/login", "/kitchen", "/rider", "/ops/surge", `/customer/orders/${crypto.randomUUID()}`, "/showcase", "/showcase/journey", "/showcase/scenarios", "/showcase/engineering", "/showcase/research", "/no/such/page"]) {
     const r = await request.get(path);
     expect(r.status(), path).toBe(200);
     expect(isHTML(r), path).toBeTruthy();
@@ -117,6 +119,9 @@ test("the web app runs under its CSP with no violations", async ({ browser }) =>
     ["admin", "/ops/surge"],
     ["admin", "/ops/riders"],
     ["admin", "/ops/health"],
+    ["customer", "/showcase/engineering"],
+    ["customer", "/showcase/research"],
+    ["customer", "/showcase/journey"],
   ];
   const violations = [];
   for (const [role, path] of pages) {

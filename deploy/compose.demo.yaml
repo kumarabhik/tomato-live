@@ -1,0 +1,41 @@
+# BONUS DEMO profile overlay (frontend F3-08, ADR D43). Use ONLY on top of
+# compose.prod.yaml, on its own host with its own database and Redis:
+#
+#   docker compose -f deploy/compose.prod.yaml -f deploy/compose.demo.yaml \
+#     --env-file deploy/demo.env up -d --build
+#   # optional VROOM engine: add  --profile vroom  and set BATCHING_ENGINE=vroom
+#
+# The MANDATORY evaluator deployment is compose.prod.yaml alone (every
+# optional flag off, no extra services). This overlay turns on the public
+# showcase: the evaluator actor hook (EVAL_MODE=true, required for demo
+# accounts), the owner-only server-signed mock payment (DEMO_PAYMENTS), rate
+# limiting, the surge heatmap and route-aware batching (exact planner by
+# default). The config refuses DEMO_PAYMENTS without EVAL_MODE=true.
+x-demo-env: &demo-env
+  DEMO_PAYMENTS: "true"
+  FEATURE_RATE_LIMIT: "true"
+  FEATURE_SURGE_HEATMAP: "true"
+  FEATURE_SURGE: ${FEATURE_SURGE:-false}
+  FEATURE_BATCHING: "true"
+  BATCHING_ENGINE: ${BATCHING_ENGINE:-exact}
+  VROOM_URL: ${VROOM_URL:-}
+
+services:
+  api:
+    environment:
+      <<: *demo-env
+  worker:
+    environment:
+      <<: *demo-env
+  # Optional, unmodified VROOM v1.15.0 + vroom-express (BSD-2-Clause). Only on
+  # the internal backend network; started only with --profile vroom. Any
+  # failure falls back to the in-process exact planner.
+  vroom:
+    image: ghcr.io/vroom-project/vroom-docker:v1.15.0@sha256:247d5683d6745c755d718a156d16b16aac80baccc276a003a68b986c13883b08
+    profiles: ["vroom"]
+    read_only: false
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    deploy: {resources: {limits: {cpus: "1", memory: 256M}}}
+    networks: [backend]
+    restart: unless-stopped

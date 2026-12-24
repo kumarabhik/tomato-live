@@ -1,14 +1,18 @@
 # Overlay for the frontend E2E backend: an isolated compose project
 # (tomato-fe) running the image built from the exact backend commit
-# (TOMATO_FE_IMAGE, default tomato:fe-f2, see stack.sh). Never touches the
+# (TOMATO_FE_IMAGE, default tomato:fe-f3, see stack.sh). Never touches the
 # shared dev stack.
 services:
   migrate:
-    image: ${TOMATO_FE_IMAGE:-tomato:fe-f2}
+    image: ${TOMATO_FE_IMAGE:-tomato:fe-f3}
     pull_policy: never
   api:
-    image: ${TOMATO_FE_IMAGE:-tomato:fe-f2}
+    image: ${TOMATO_FE_IMAGE:-tomato:fe-f3}
     pull_policy: never
+    environment:
+      # The E2E stack always runs EVAL_MODE=true; the F3 showcase pays through
+      # the server's owner-only mock payment route (ADR D43).
+      DEMO_PAYMENTS: "true"
   worker:
-    image: ${TOMATO_FE_IMAGE:-tomato:fe-f2}
+    image: ${TOMATO_FE_IMAGE:-tomato:fe-f3}
     pull_policy: never

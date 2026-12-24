@@ -27,6 +27,7 @@ describe("api client", () => {
     await request("GET", "/api/orders/x", { token: "t" }).catch(() => {});
     await request("POST", "/api/auth/login", { body: {} }).catch(() => {});
     expect(h).toHaveBeenCalledTimes(1);
+    expect(h.mock.calls[0][1]).toBe("t"); // the rejected token is passed on
   });
 
   it("reports network failures as status 0", async () => {

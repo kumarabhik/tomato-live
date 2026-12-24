@@ -118,3 +118,15 @@ parcel-delivery research dataset/codebase that is not integrated. Metrics and
 domain-transfer limitations are recorded in
 `artifacts/codex/batch-09/CODEX-85-97-REPORT.md`.
 
+
+## Frontend F3 (2026-12-24): showcase research page; no new research
+
+- **No new repositories or papers were read for F3, and no new experiment was run.** No LaDe training, no FoodMatch change.
+- **The public `/showcase/research` page restates the verdicts above.** It keeps three groups apart: software that runs, ideas that were adapted, and references that were only read.
+- **Wording rules on that page:**
+  - **FoodMatch:** the published results are the authors' (Joshi et al., VLDB 2021), not ours. Our arm D is our own 30 s windowed variant in an offline benchmark.
+  - **Grubhub MDRP:** background only. The instances and evaluator have no license grant and were not run.
+  - **Traccar:** ideas adapted in earlier batches.
+  - **Fleetbase Fleet-Ops:** AGPL. Only the "engine with fallback" concept, no code.
+  - **Cainiao LaDe:** an offline research experiment. No model is deployed or used at runtime.
+- **The engineering evidence page (`/showcase/engineering`)** labels each recorded result by class: historical measurement, synthetic benchmark, independent verification, research only or projection. It presents 50 000 orders/day only as a projection.

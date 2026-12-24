@@ -25,6 +25,7 @@ export function WelcomePage() {
             <Link to="/demo" className="btn btn-primary">
               Try the demo city <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
+            <Link to="/showcase" className="btn btn-ghost">Guided showcase</Link>
             <Link to="/login" className="btn btn-ghost">Operator sign in</Link>
           </div>
           <p className="mt-4 flex items-center gap-2 text-sm text-muted">

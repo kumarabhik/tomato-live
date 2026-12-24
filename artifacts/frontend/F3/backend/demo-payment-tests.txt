@@ -1,0 +1,13 @@
+# F3-07 demo payment route (ADR D43) - real PostgreSQL/Redis (baseline tomato stack, 127.0.0.1:55432/56379; password not recorded)
+# go test -tags integration -count=1 -run 'TestDemoPayment|TestWebhookSignatureAndFreshness' -v ./tests/integration/
+--- PASS: TestDemoPayment (18.73s)
+    absent_unless_enabled / owner_pays_the_stored_total_once / late_payment_on_a_cancelled_order_is_refunded
+--- PASS: TestWebhookSignatureAndFreshness (2.46s)   (evaluator webhook unchanged)
+ok  	tomatolive/tests/integration	22.008s
+
+# Negative control: route roles widened customerOnly -> customerAdmin (temporary, reverted)
+--- FAIL: TestDemoPayment/owner_pays_the_stored_total_once
+    demopay_test.go:41: want 403 got 200: {"received":true,...,"outcome":"APPLIED","duplicate":false,"mock":true}
+=> the owner-only guard is enforced by the test. Source restored (diff verified empty).
+
+# go test ./internal/config/ ./internal/transport/http/   ok (DEMO_PAYMENTS refused without EVAL_MODE; OpenAPI route table matches)

@@ -1,0 +1,81 @@
+﻿# rev e4b6db1 2026-12-24T20:47:24.5189922+05:30
+$ npm run build
+
+> tomato-live-frontend@0.1.0 build
+> vite build
+
+vite v8.4.5 building client environment for production...
+transforming...
+✓ 2502 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                 0.73 kB │ gzip:   0.40 kB
+dist/assets/inter-vietnamese-wght-normal-DhWuCktV.woff2        10.30 kB
+dist/assets/inter-greek-ext-wght-normal-B3KD7d9_.woff2         11.33 kB
+dist/assets/fraunces-vietnamese-wght-normal-C9DpIQ5T.woff2     11.67 kB
+dist/assets/inter-cyrillic-wght-normal-2agz58b6.woff2          18.78 kB
+dist/assets/inter-greek-wght-normal-Cya7PFu9.woff2             18.90 kB
+dist/assets/inter-cyrillic-ext-wght-normal-msQlbvh4.woff2      25.98 kB
+dist/assets/fraunces-latin-ext-wght-normal-BEz0SrGU.woff2      33.50 kB
+dist/assets/fraunces-latin-wght-normal-rT_7SC_4.woff2          36.44 kB
+dist/assets/inter-latin-wght-normal-B-_oQOMI.woff2             48.36 kB
+dist/assets/inter-latin-ext-wght-normal-D1UEuuI2.woff2         85.16 kB
+dist/assets/maplibre-gl-worker-CLgqgpg1.mjs                   506.83 kB
+dist/assets/index-jwnEyWv7.css                                110.15 kB │ gzip:  19.11 kB
+dist/assets/maplibre-gl-worker-C-3zf4aV.js                      0.12 kB │ gzip:   0.12 kB │ map:     0.30 kB
+dist/assets/ShowcaseNav-CRV1zNlh.js                             0.69 kB │ gzip:   0.44 kB │ map:     1.78 kB
+dist/assets/simulation-DYGe91ew.js                              0.76 kB │ gzip:   0.47 kB │ map:     3.42 kB
+dist/assets/geo-Cgd2UgCR.js                                     0.81 kB │ gzip:   0.49 kB │ map:     3.44 kB
+dist/assets/CohortFilter-Bp5doiok.js                            1.26 kB │ gzip:   0.72 kB │ map:     3.33 kB
+dist/assets/useOpsData-NrrrxmOO.js                              1.34 kB │ gzip:   0.59 kB │ map:     4.45 kB
+dist/assets/BarChart-C760lAYp.js                                1.37 kB │ gzip:   0.71 kB │ map:     3.89 kB
+dist/assets/orderStatus-BaY5iG7K.js                             1.52 kB │ gzip:   0.78 kB │ map:     3.62 kB
+dist/assets/ShowcaseHome-B_ylYprb.js                            3.50 kB │ gzip:   1.67 kB │ map:     8.17 kB
+dist/assets/OpsOrdersPage-B_pNJmk_.js                           4.77 kB │ gzip:   2.00 kB │ map:    12.61 kB
+dist/assets/WorkspaceMap-BBQSOVL0.js                            4.87 kB │ gzip:   2.08 kB │ map:    14.99 kB
+dist/assets/OpsRidersPage-CO0tkxFB.js                           5.32 kB │ gzip:   2.28 kB │ map:    13.70 kB
+dist/assets/HealthPage-D5zY3e2d.js                              5.38 kB │ gzip:   2.07 kB │ map:    12.07 kB
+dist/assets/SurgePage-C3UVeLEu.js                               7.25 kB │ gzip:   2.67 kB │ map:    15.43 kB
+dist/assets/ResearchPage-BT95oH_p.js                            8.54 kB │ gzip:   3.50 kB │ map:    14.50 kB
+dist/assets/TourPage-BpkaVvPu.js                               11.67 kB │ gzip:   4.52 kB │ map:    32.61 kB
+dist/assets/journey-BksIXRNw.js                                12.16 kB │ gzip:   4.81 kB │ map:    31.12 kB
+dist/assets/KitchenPage-Ck8mcHCW.js                            13.69 kB │ gzip:   4.67 kB │ map:    35.08 kB
+dist/assets/ScenariosPage-D4SvelZW.js                          19.31 kB │ gzip:   7.57 kB │ map:    50.16 kB
+dist/assets/RiderPage-B_BQGU5b.js                              19.40 kB │ gzip:   6.51 kB │ map:    47.62 kB
+dist/assets/EvidencePage-BJm_iB9l.js                           26.25 kB │ gzip:   9.54 kB │ map:    48.33 kB
+dist/assets/ControlTowerPage-26az580c.js                      214.28 kB │ gzip:  67.56 kB │ map:   955.48 kB
+dist/assets/index-BZtBYq5z.js                                 541.72 kB │ gzip: 169.53 kB │ map: 2,534.91 kB
+dist/assets/maplibre-gl-Ct7yHBG6.js                         1,035.79 kB │ gzip: 272.94 kB │ map: 2,125.49 kB
+
+[plugin @tailwindcss/vite:generate:build] [SOURCEMAP_BROKEN] Sourcemap is likely to be incorrect: a plugin (@tailwindcss/vite:generate:build) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help: https://rolldown.rs/guide/troubleshooting#warning-sourcemap-is-likely-to-be-incorrect
+System.Management.Automation.RemoteException
+✓ built in 9.46s
+exit=0
+$ npm run lint:licenses
+
+> tomato-live-frontend@0.1.0 lint:licenses
+> node scripts/licenses.mjs
+
+ok   runtime @fontsource-variable/fraunces@5.3.2 OFL-1.1
+ok   runtime @fontsource-variable/inter@5.3.2 OFL-1.1
+ok   runtime @radix-ui/react-dialog@1.3.6 MIT
+ok   runtime @tanstack/react-query@5.108.9 MIT
+ok   runtime h3-js@4.5.0 Apache-2.0
+ok   runtime lucide-react@1.96.0 ISC
+ok   runtime maplibre-gl@6.23.1 BSD-3-Clause
+ok   runtime react@19.3.1 MIT
+ok   runtime react-dom@19.3.1 MIT
+ok   runtime react-router@8.5.5 MIT
+ok   runtime sonner@2.0.8 MIT
+ok   runtime zustand@5.1.1 MIT
+ok   dev     @playwright/test@1.66.1 Apache-2.0
+ok   dev     @tailwindcss/vite@4.3.5 MIT
+ok   dev     @testing-library/jest-dom@8.0.0 MIT
+ok   dev     @testing-library/react@16.3.3 MIT
+ok   dev     @testing-library/user-event@14.6.15 MIT
+ok   dev     @vitejs/plugin-react@6.4.0 MIT
+ok   dev     jsdom@29.1.1 MIT
+ok   dev     tailwindcss@4.3.5 MIT
+ok   dev     vite@8.4.5 MIT
+ok   dev     vitest@5.1.2 MIT
+exit=0

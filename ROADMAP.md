@@ -22,7 +22,8 @@
 | Current phase | P5 (batch 9: P5-01 … P5-03 and the local part of P5-05 verified locally; P5-04 documented future work), on explicit user authorization while G-P3 stays externally blocked. P3-08/P3-09 and the public parts of P0–P2 and P4-04 remain blocked, so G-P1 … G-P5 are not passed |
 | Last completed batch | **Batch 9: P5 (local)**, branch `p5-batch-09` from `integration/p1` @ `de90fcf`. Commits: `6502231` (Codex batch-6 evidence preserved), `751abaa` and `ec5a6e0` (planner, VROOM adapter, dispatch integration, migration 0009), `0f0f0e3` (P4 hardening, D39), `ba0cbc7` (LaDe experiment, not integrated), `5e28a2c` (offline benchmark), `cabb3e1` (docs, D38), `372587f`, `47f2269` (negative-control gap tests), plus the evidence commit. Evidence: `artifacts/P5/batch-09/README.md`; research audit `docs/RESEARCH_REFERENCES.md`; Codex handoff `artifacts/P5/batch-09/CODEX_HANDOFF.md`; checklist `docs/SUBMISSION_CHECKLIST.md`. |
 | Frontend F1 | **Frontend batch F1 (local)**, branch `frontend/f1` from `integration/p1` @ `e84ec41` (backend unchanged). Optional web app in `frontend/`: auth, customer journey, demo payment, live tracking. Evidence: `artifacts/frontend/F1/README.md`; coverage `FRONTEND_COVERAGE.md`; guide `FRONTEND_README.md`. Approved and merged into `integration/p1` (`3eaea4c`, fast-forwarded to `5148e0a` in F2-01). |
-| Frontend F2 | **Frontend batch F2 (local)**, branch `frontend/f2` from `integration/p1` @ `5148e0a`. Backend: role-scoped read APIs (ADR D40), signed request-bound page cursors and strict query parsing (D42). Frontend: kitchen, rider and operations workspaces, H3 surge, support chat, observability (D41). Deployment packaging prepared, not deployed (D42). Evidence: `artifacts/frontend/F2/README.md`. Stopped after F2; waiting for owner approval. F3, deployment and LaDe ML not started. |
+| Frontend F2 | **Frontend batch F2 (local)**, branch `frontend/f2` from `integration/p1` @ `5148e0a`. Backend: role-scoped read APIs (ADR D40), signed request-bound page cursors and strict query parsing (D42). Frontend: kitchen, rider and operations workspaces, H3 surge, support chat, observability (D41). Deployment packaging prepared, not deployed (D42). Evidence: `artifacts/frontend/F2/README.md`. Approved; merged into `integration/p1` (`2679d2a`). |
+| Frontend F3 | **Frontend batch F3 (local)**, branch `frontend/f3` from `integration/p1` @ `2679d2a`, with Codex's F1/F2 verification branches merged first. Backend: one addition, off by default: the owner-only server-signed mock payment route `POST /api/demo/orders/{id}/pay` (`DEMO_PAYMENTS`, requires `EVAL_MODE`; ADR D43). Frontend: public `/showcase` (12-step guided journey, live feature scenarios, labelled engineering evidence, research and OSS); evaluator and bonus demo compose profiles; visual and accessibility QA; full regression in both flag profiles; security review and secret scans; rollback procedure. Evidence: `artifacts/frontend/F3/README.md`. **Stopped after F3; waiting for owner approval.** Deployment, publication, LaDe ML and FoodMatch changes not started. |
 | Batch 8 | **Batch 8: P4-01 to P4-04 (local)**, branch `p4-batch-08` (`b9b5f2e` implementation, `493ddc6` docs/harness, plus the evidence commit), merged into `integration/p1` as `d475c9a`; `codex/batch-07` @ `c801621` merged after it as `063b3df` (no overlap). Combined regression in `artifacts/P4/batch-08/combined/`. Evidence: `artifacts/P4/batch-08/README.md`; ADRs D35/D36; Codex handoff `artifacts/P4/batch-08/CODEX_HANDOFF.md`. |
 | Batch 7 | **Batch 7: P3-01 to P3-09 (local)**, branch `p3-batch-07` (code `7cf92bb`, `00982ba`, `aae8bf0`, `5361ee1`, `7779e2e`; docs/evidence `a435797`, `e3ba103`), merged into `integration/p1` as `558572e`. Evidence: `artifacts/P3/batch-07/README.md`; results `docs/P3_RESULTS.md`; Codex handoff `artifacts/P3/batch-07/CODEX_HANDOFF.md`. `codex/batch-06` @ `c4b8e6c` NOT merged (conflicts in Codex-owned simulator files) |
 | Batch 5 | **Batch 5: checkpoint + P1-16 to P1-19 + P1-03 reconciler**, local branch `p1-batch-05` (code `5ef227d`, `e19a6b8`); integration branch `integration/p1` merges it with `codex/batch-02` @ `0af01c9` and the Kiro evidence. Evidence: `artifacts/P1/batch-05/README.md`. |
@@ -239,7 +240,57 @@ The frontend is optional: the evaluator uses the backend on its own. It never we
 - [x] F2-11 (VERIFIED) Tests: vitest, Go unit, race and integration on real PostgreSQL/Redis/OSRM/VROOM, and Playwright in both flag profiles (single-order and batching journeys, access control), secret scan, local Caddy packaging check.
 - [x] F2-12 (VERIFIED locally) Visual QA at 1440/1024/390 in light and dark for both profiles; docs; deployment prerequisites prepared. Not deployed.
 
-**Waiting for approval:** F3 (demo workflows, evidence pages, accessibility audit), public deployment and LaDe ML. None of these has started.
+### F3 — showcase, demo payment, packaging, regression, security (local)
+
+- [x] F3-01 (VERIFIED) Integration checkpoint: `frontend/f3` from `integration/p1` @ `2679d2a`. Merged `codex/frontend-f1-verification` @ `8880b63` (`c5af622`) and `codex/frontend-f2-verification` @ `091821d` (`97efa10`); each merge adds only Codex's own reports. No Codex-owned file was edited. `integration/p1` stays the stable baseline until the candidate passes.
+- [x] F3-02 (VERIFIED) Coverage audit and minimal fixes:
+  - the payment fallback happens only on 404;
+  - sign-out happens only when the rejected token is the current session's;
+  - a custom token source for tracking (the showcase follows the customer's order with the customer's token);
+  - the delivered-order rider note;
+  - the stale coverage observation about order listing.
+
+  No evaluator contract changed.
+- [x] F3-03 (VERIFIED) Guided journey, twelve server-confirmed steps:
+  1. order;
+  2. mock payment;
+  3. kitchen accepts;
+  4. READY;
+  5. asynchronous offer;
+  6. rider accepts within the database deadline;
+  7. labelled simulator moves the rider on the customer's map;
+  8. ETA over SSE;
+  9. pickup;
+  10. delivery;
+  11. capacity released;
+  12. DELIVERED.
+
+  Real JWTs per demo account and "Open workspace" for each actor. Browser test in both profiles, with an independent API re-read.
+- [x] F3-04 (VERIFIED) Scenarios on the real API, one at a time, with bounded request counts:
+  - idempotency, payment replay, offer expiry then the next eligible rider;
+  - full capacity, retention after pickup, and the two-order route plan with planner labels from `plan.*` (FIFO, exact or VROOM, VROOM fallback labelled);
+  - rate limits, SSE reconnect, grounded support, H3 heatmap and surge.
+- [x] F3-05 (VERIFIED) Engineering evidence page: charts, tables, chaos timeline and architecture, each item labelled by evidence class with its source. Spot-checked against `docs/P3_RESULTS.md`. 50 000 orders/day shown only as a projection.
+- [x] F3-06 (VERIFIED) Research and OSS page: software that runs (license and flag), frontend libraries, adapted ideas and references kept separate. FoodMatch results attributed to the authors; LaDe research only; no new training.
+- [x] F3-07 (VERIFIED) Demo payment design (ADR D43): owner-only route in the server's name, stored amount, fixed event id, unchanged webhook path. Absent unless `DEMO_PAYMENTS` and `EVAL_MODE`. Integration test plus negative control; Codex handoff written.
+- [x] F3-08 (VERIFIED locally) Packaging:
+  - evaluator profile (`compose.prod.yaml`, no optional flag);
+  - bonus overlay (`compose.demo.yaml`, optional `--profile vroom`);
+  - Caddy route precedence rechecked with the showcase and demo-payment routes.
+
+  Not deployed.
+- [x] F3-09 (VERIFIED) Visual and accessibility QA at 1440, 1024 and 390 px: no overflow on showcase pages or workspaces (390 px defects found and fixed), keyboard operation, compressed JPEG captures in `artifacts/frontend/F3/screens/`.
+- [x] F3-10 (VERIFIED) Full regression:
+  - Go unit and vet;
+  - host integration with real VROOM;
+  - full race and integration: 0 races;
+  - vitest 104/104; build; licenses;
+  - Playwright flags-off 19/19 and flags-on 19/19 (attempt 1 found a real rate-limit scenario defect; fixed in `e590b96`, both profiles rerun);
+  - Caddy check 5/5.
+- [x] F3-11 (VERIFIED) Security review and secret scans (files, bundle, reports, screenshots, every blob on every ref): no real credential. Blockers and the rollback and recovery procedure are in `docs/SUBMISSION_CHECKLIST.md`.
+- [x] F3-12 (VERIFIED) Documentation and evidence: `artifacts/frontend/F3/`; ADR D43; coverage; READMEs; deployment; checklist; OSS matrix; research references; notices.
+
+**Waiting for approval:** public repository, deployment and publication; LaDe ML; any FoodMatch change. None of these has started.
 
 ## Codex work reconciliation (CODEX-11 … CODEX-42, reviewed in batch 6)
 

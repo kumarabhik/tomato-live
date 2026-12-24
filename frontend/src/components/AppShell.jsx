@@ -122,7 +122,10 @@ export function AppShell() {
                 <span className="sr-only sm:hidden">Account and menu</span>
               </button>
             ) : (
-              <Link to="/login" className="btn btn-dark btn-sm">Sign in</Link>
+              <>
+                <NavLink to="/showcase" className={(a) => `hidden sm:inline-flex ${navClass(a)}`}>Showcase</NavLink>
+                <Link to="/login" className="btn btn-dark btn-sm">Sign in</Link>
+              </>
             )}
           </div>
         </div>
@@ -175,6 +178,7 @@ export function AppShell() {
               </Link>
             </section>
           )}
+          <Link to="/showcase" className="btn btn-ghost btn-sm" onClick={() => setOpen(false)}>Showcase and evidence</Link>
           <button type="button" className="btn btn-ghost mt-auto" onClick={doSignOut}>
             <LogOut className="size-4" aria-hidden="true" /> Sign out
           </button>
@@ -187,7 +191,12 @@ export function AppShell() {
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-5 text-xs text-muted sm:px-6">
           <span>Tomato Live · the backend is the source of truth for every order, payment and position shown here.</span>
-          <a className="underline underline-offset-2 hover:text-ink" href="/docs" target="_blank" rel="noreferrer">API docs</a>
+          <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <Link className="underline underline-offset-2 hover:text-ink" to="/showcase/journey">Guided journey</Link>
+            <Link className="underline underline-offset-2 hover:text-ink" to="/showcase/engineering">Engineering evidence</Link>
+            <Link className="underline underline-offset-2 hover:text-ink" to="/showcase/research">Research &amp; OSS</Link>
+            <a className="underline underline-offset-2 hover:text-ink" href="/docs" target="_blank" rel="noreferrer">API docs</a>
+          </nav>
         </div>
       </footer>
     </div>

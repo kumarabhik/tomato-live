@@ -19,6 +19,16 @@ Batch F2 adds:
 - **Support chat** on the order page, grounded in `POST /api/support/ask`.
 - Customer order history from the server instead of this browser.
 
+Batch F3 adds:
+
+- **Showcase** (`/showcase`, public):
+  - **Guided journey:** one order through twelve server-confirmed steps, with the customer's live map, ETA and a labelled rider simulator.
+  - **Feature scenarios:** idempotency, payment replay, offer expiry and the next rider, full capacity and the two-order route plan, rate limits, SSE recovery, grounded support and the H3 heatmap.
+  - **Engineering evidence:** recorded results, each labelled by evidence class and source.
+  - **Research and open source.**
+- **Server-signed mock payment** for isolated demo deployments: `POST /api/demo/orders/{id}/pay` (ADR D43). The web app uses it first and falls back to the dev signer only when the route does not exist.
+- **Deployment profiles:** the evaluator profile (`deploy/compose.prod.yaml`, every optional flag off) and a separate bonus demo overlay (`deploy/compose.demo.yaml`).
+
 [FRONTEND_COVERAGE.md](FRONTEND_COVERAGE.md) maps every backend capability to the UI, its status and its tests.
 
 ## Run it locally
@@ -43,6 +53,7 @@ How each kind of user gets in:
 - **Demo access** (`/demo`) needs a backend with `EVAL_MODE=true`. It calls the evaluator hook `POST /api/eval/actors` and signs in with the real tokens it returns.
 - **Operators** sign in at `/login` with an admin created by `tomato provision-admin --username <name>`. The password is read from `ADMIN_PASSWORD`.
 - **Without EVAL_MODE**, the demo page says demo access is turned off.
+- **Showcase** (`/showcase/journey`, `/showcase/scenarios`): "Create demo city" calls the same hook for a fresh cohort (2 customers, 5 kitchens, 4 riders), and every step runs as one of those accounts. The surge scenario also needs an operator sign-in. On a server without `EVAL_MODE` the page says the showcase is turned off.
 
 ## Architecture
 
@@ -95,7 +106,11 @@ Design choices:
 - **Tokens** live in `sessionStorage` for the current tab only. They are never put in a URL, cookie, localStorage or log. The tracking stream sends the token in the `Authorization` header, and the backend refuses query-string tokens anyway.
 - **Rider location-session tokens** are kept in memory only and used only for location pings. A 401 on one rotates or stops the location session; it never signs the rider out.
 - **Operations data** comes only through the admin APIs (`/api/admin/overview`, `/riders`, `/surge`, `/metrics`). The browser never reaches Prometheus, the metrics listener, PostgreSQL or Redis, and no feature flag can be changed from the UI.
-- **No secrets in the browser bundle.** The webhook secret is used only by the Node-side demo signer, which:
+- **Demo payment on a deployment (F3, ADR D43)** goes through the backend route `POST /api/demo/orders/{id}/pay`, which exists only with `DEMO_PAYMENTS=true` and `EVAL_MODE=true`.
+  - It accepts the order's owner only.
+  - The server signs its own canonical body, using the stored total and the fixed event id `evt_demo_<order>`, and passes it through the unchanged webhook path. A replay is a duplicate.
+  - It takes no input and returns no signature, so it is not a signing oracle.
+- **No secrets in the browser bundle.** In dev and preview, the webhook secret is used only by the Node-side demo signer, which:
   - is disabled unless configured;
   - checks that the caller can read the order, using their own token;
   - pays the backend's stored total, never a browser-supplied amount;
@@ -118,7 +133,7 @@ npm run lint:licenses            # direct dependency licenses against the allowl
 npm run build                    # production build
 
 # Live end-to-end against a REAL backend (PostgreSQL + Redis + API + worker):
-git -C .. archive <backend-sha> | docker build -t tomato:fe-f2 -   # exact backend commit (TOMATO_FE_IMAGE overrides)
+git -C .. archive <backend-sha> | docker build -t tomato:fe-f3 -   # exact backend commit (TOMATO_FE_IMAGE overrides)
 bash tests/e2e/stack.sh up flags-off   # isolated compose project "tomato-fe", ports 18190/55590/56590
 npx playwright install chromium        # first time only
 npx playwright test                    # builds, serves `vite preview`, runs the suite
@@ -147,6 +162,15 @@ What the live suite proves:
 - **Admin:** sign-in, lookup, live follow, role refusal and sign-out.
 - **Visual capture:** 1440, 1024 and 390 px, light and dark, with a no-horizontal-overflow assertion and real map markers (customer screens and, in `visual-f2.spec.js`, every workspace).
 - **F2 journeys** (`f2-journey.spec.js`): order → pay → kitchen accepts and marks ready → rider accepts the offer → simulated movement with real pings → customer sees it live → pickup → delivery, all through the UIs; and two orders batched onto one capacity-2 rider, where pickup keeps both slots and each delivery frees one.
+- **F3 showcase** (`f3-showcase.spec.js`):
+  - **Guided journey:** all twelve steps at x10 simulator speed, then an independent re-read of DELIVERED and PAID, the freed slot, no remaining stop, and the accepted pings.
+  - **Scenarios:**
+    - idempotency, replay, SSE, expiry (409 `OFFER_EXPIRED`) and capacity (2 of 2) pass;
+    - rate limit passes with the flag on and is "unavailable" with it off;
+    - support is observed;
+    - surge is unavailable without an operator, then observed or unavailable per flag.
+  - **Evidence and research pages:** render with no console errors.
+- **F3 visual QA** (`visual-f3.spec.js`): every showcase page and every workspace at 1440, 1024 and 390 px with no horizontal overflow (the failure names the offending elements); keyboard operation of the showcase; compressed JPEG captures in `artifacts/frontend/F3/screens/`.
 - **F2 access** (`f2-access.spec.js`): role scoping, redaction, cohort isolation, validation (including malformed query encoding) and pagination bounds of the read APIs, payment-gated acceptance, unauthorized access, decline/expiry refusals, sanitized metrics, and rate-limit feedback (flags-on only).
 
 ## Known limitations (backend gaps, stated in the UI)
@@ -156,7 +180,8 @@ What the live suite proves:
 - **Road geometry needs a self-hosted OSRM.** Without one, rider and operations maps draw labelled straight lines; the customer map always does.
 - **Device location is foreground-only.** Browsers pause it in the background; the simulator is labelled as simulated.
 - **No customer self-signup and no token revocation.**
-- **Demo payment** exists only in dev/preview, and only when the operator enables it.
+- **Demo payment** exists only in dev/preview when the operator enables the signer, or on a demo deployment with `DEMO_PAYMENTS=true` (never in the evaluator profile).
+- **Showcase evidence is recorded, not live.** The evidence and research pages show committed results with their sources. Only the journey and scenarios call the server.
 
 ## Third-party code and assets
 

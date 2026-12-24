@@ -10,6 +10,9 @@ x-app-env: &app-env
   JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:?set JWT_SIGNING_KEY in deploy/.env}
   PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:?set PAYMENT_WEBHOOK_SECRET in deploy/.env}
   EVAL_MODE: ${EVAL_MODE:-false}
+  # Owner-only server-signed mock payment for the public demo (ADR D43);
+  # refused by config unless EVAL_MODE=true. Off by default.
+  DEMO_PAYMENTS: ${DEMO_PAYMENTS:-false}
   OFFER_TTL_SECONDS: "30"
   RIDER_OFFLINE_SECONDS: "60"
   OFFLINE_REVOKE_GRACE_SECONDS: "600"

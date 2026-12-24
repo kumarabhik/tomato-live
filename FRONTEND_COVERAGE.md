@@ -2,9 +2,10 @@
 
 This document maps each backend capability to the frontend: which endpoint or event it uses, which role, where it appears in the UI, its status, and the test that verifies it.
 
-- **Scope:** frontend batches F1 and F2.
+- **Scope:** frontend batches F1, F2 and F3.
 - **Backend:** F1 used `integration/p1` @ `e84ec41`. F2 adds the role-scoped read APIs of ADR D40 (branch `frontend/f2`, OpenAPI `0.6.0-f2` in `api/openapi.json`). No evaluator route or shape changed.
-- **Frontend:** branch `frontend/f2`. The commits are recorded in `artifacts/frontend/F1/README.md` and `artifacts/frontend/F2/README.md`.
+- **F3 backend:** one addition, off by default: the owner-bound mock payment route `POST /api/demo/orders/{id}/pay` (ADR D43, OpenAPI `0.7.0-f3`), registered only with `DEMO_PAYMENTS=true` and `EVAL_MODE=true`. No evaluator route or shape changed.
+- **Frontend:** branch `frontend/f3`. The commits are recorded in `artifacts/frontend/F1/README.md`, `artifacts/frontend/F2/README.md` and `artifacts/frontend/F3/README.md`.
 
 Every endpoint and field below exists in `api/openapi.json` or in the Go source. No endpoint or field was invented. Where the backend has no API for something, the row says so; the UI states the gap rather than faking data.
 
@@ -12,8 +13,7 @@ Every endpoint and field below exists in `api/openapi.json` or in the Go source.
 
 | Status | Meaning |
 |---|---|
-| **F1** / **F2** | Built and verified in that batch |
-| **F3** | Planned for that batch; not built |
+| **F1** / **F2** / **F3** | Built and verified in that batch |
 | **GAP** | The backend has no API for it; the UI states the gap |
 | **N/A** | Deliberately not exposed in a browser (security or ops) |
 
@@ -25,7 +25,9 @@ Every endpoint and field below exists in `api/openapi.json` or in the Go source.
 | **C** | Component test with a scripted fetch (fixtures, not live) | `frontend/src/app/app.test.jsx` |
 | **C2** | F2 component test with a scripted fetch | `frontend/src/app/f2.test.jsx` |
 | **E** | Playwright end-to-end test against a real backend: PostgreSQL, Redis, API and worker, EVAL_MODE on. Run twice: **flags off** (evaluator baseline) and **flags on** (rate limit, surge heatmap, VROOM batching, self-hosted OSRM, private Prometheus) | `frontend/tests/e2e/*.spec.js` |
-| **G** | Go integration test on real PostgreSQL/Redis (and real OSRM where noted) | `tests/integration/reads_test.go` |
+| **S** | F3 showcase unit and component tests (fixtures, not live) | `frontend/src/features/showcase/*.test.*` |
+| **E3** | F3 Playwright specs on the real stack, both flag profiles | `frontend/tests/e2e/f3-showcase.spec.js`, `visual-f3.spec.js` |
+| **G** | Go integration test on real PostgreSQL/Redis (and real OSRM where noted) | `tests/integration/reads_test.go`, `tests/integration/demopay_test.go` |
 
 ## Authentication, roles, sessions
 
@@ -57,6 +59,7 @@ Every endpoint and field below exists in `api/openapi.json` or in the Go source.
 | Capability | Endpoint / event | Role | Frontend feature | Page / component | Status | Verification | Limitations |
 |---|---|---|---|---|---|---|---|
 | Mock payment webhook | `POST /api/payments/webhook`, `X-Signature: t=…,v1=HMAC-SHA256(secret,"<t>.<raw body>")`; ack `{received,event_id,outcome,duplicate}` | none in the browser | "Pay now" calls the **operator-side** signer `POST /demo/payments` (`frontend/server/demoPayment.js`, a Vite dev/preview middleware), which:<br>1. reads the order with the caller's token;<br>2. signs the backend's stored total server-side with a deterministic event id `evt_demo_<order>`;<br>3. returns the ack.<br>The webhook secret never reaches the browser | `OrderPage.jsx`, `frontend/server/demoPayment.js` | F1 | U: exact signature and body; disabled without a secret; caller-token pass-through; refusal stops payment. E: pay → PAID; a second click is a duplicate (no second receipt); another customer gets 404 | Exists only in dev/preview, and only when the operator sets `TOMATO_DEMO_WEBHOOK_SECRET`. Not part of a production build. No real payments |
+| Server-signed mock payment (isolated demo deployments) | `POST /api/demo/orders/{id}/pay`, no body → `PaymentAck` + `"mock": true` | customer (owner) | "Pay now" tries this route first; only a 404 (route not registered) falls back to the dev signer, never a 429 or other error. The server signs its own canonical body with the stored total and the fixed event id `evt_demo_<order>`; the browser never sees a secret or signature | `services/api.js` (`payWithDemoService`), `OrderPage.jsx`, `internal/transport/http/demopay.go` | F3 | G: absent unless `DEMO_PAYMENTS` and `EVAL_MODE`; 401/403/404 matrix; APPLIED with a receipt for the stored total; replay is a duplicate; late payment refunded once; negative control. C: backend route first, signer only on 404, no fallback on 429. E3: journey and scenarios pay through it | Only on a demo deployment (`compose.demo.yaml`); the evaluator profile never registers it. Mock money only (ADR D43) |
 | Payment state | `payment_status` PENDING / PAID / REFUND_PENDING / REFUNDED | customer, admin | Status pill. **PAID is shown only once `GET /api/orders/{id}` or a newer stream version says so**; the ack alone never flips it | `OrderPage.jsx` | F1 | C: the ack keeps PENDING until the backend reports PAID. E: pay → PAID; cancel → REFUNDED | — |
 | Extra and late payments | ack `outcome` EXTRA_PAYMENT / LATE_PAYMENT_CANCELLED | customer | Toast explaining the automatic refund | `OrderPage.jsx` | F1 (message only) | — | Not exercised live in F1 |
 
@@ -113,15 +116,26 @@ Every endpoint and field below exists in `api/openapi.json` or in the Go source.
 |---|---|---|---|---|---|---|---|
 | Grounded support chat | `POST /api/support/ask {order_id, question}` → `SupportAnswer{answer, mode provider|deterministic_fallback|deterministic, provider, model, fallback_reason, evidence, tool_calls, unverifiable_claims, as_of}` | customer (owner), admin | On the order page. Suggested questions; ≤2000 characters checked before sending; 20 s timeout; mode badge (AI / fallback / rules); evidence and only the tool calls the server reported; unverifiable claims stated; rate-limit, unavailable and invalid-input messages | `features/support/SupportChat.jsx` | F2 | C2: fallback labelled, tool calls exactly as returned, 429 retry delay, over-long refused. E: visual QA answer | No separate chatbot; answers only from the server |
 
+## Showcase (`/showcase`, public, F3)
+
+The journey and the scenarios act only through demo accounts that the server creates with the eval actor hook in a fresh cohort. Each account has its own backend JWT in this tab's sessionStorage. Every value shown is a server answer. Without `EVAL_MODE` the city gate says the showcase is turned off.
+
+| Capability | Endpoints | Role | Frontend feature | Page / component | Status | Verification | Limitations |
+|---|---|---|---|---|---|---|---|
+| Guided journey, 12 steps | `POST /api/eval/actors`, orders, demo payment, restaurant status, rider offers/accept, location session + pings, `GET /api/riders/{id}/overview`, rider status, SSE `/api/orders/{id}/track` | customer, restaurant, rider (demo) | Each step runs as the named account and passes only when the server confirms it. Run next, run all, stop, new order; labelled rider simulator at x4 or x10. The customer's map and ETA panel use the customer token. "Open workspace" signs this tab in as that account | `features/showcase/TourPage.jsx`, `journey.js`, `driver.js` | F3 | S: steps, driver, plan labels. E3: all 12 steps done in both profiles; independent re-read of DELIVERED and PAID, slot freed, no stop left, pings accepted | Simulated movement, labelled. Needs a demo deployment (EVAL_MODE) |
+| Feature scenarios | same as above, plus `GET /api/admin/surge`, `POST /api/support/ask` | demo accounts; admin session for surge | Idempotent checkout; payment replay; offer expiry then the next eligible rider; full capacity, retention after pickup and the two-order route plan (planner label from `plan.planner`/`outcome`/`metrics.fallback`); rate-limit 429; SSE reconnect with Last-Event-ID; grounded support; H3 heatmap. One at a time, each a small fixed request sequence, transcript of every call | `ScenariosPage.jsx`, `scenarios.js` | F3 | S: verdict logic. E3: idempotency, replay, SSE, expiry (409 `OFFER_EXPIRED`), capacity (2 of 2) pass; rate limit pass with the flag on and "unavailable" with it off; support observed; surge "unavailable" without admin, then observed or unavailable per flag | The surge scenario needs an operator sign-in; there is no demo admin. Nothing can generate open-ended load |
+| Engineering evidence | none (recorded data in `features/evidence/evidence.js`, each item with its source file) | public | Charts, tables, the chaos timeline and an architecture diagram, each labelled live, historical measurement, synthetic benchmark, independent verification, research only or projection | `features/evidence/EvidencePage.jsx` | F3 | E3: headings render with no console errors; visual QA at three widths | Recorded values, not live. 50 000 orders/day is a projection, not proven capacity |
+| Research and open source | none | public | Software that runs (with license and flag), frontend libraries, and references that were only read or adapted, kept apart | `features/evidence/ResearchPage.jsx` | F3 | E3 and visual QA | FoodMatch and MDRP results are the authors', not ours; LaDe is research only (no model deployed) |
+
 ## Not exposed in the browser
 
 | Capability | Status | Why |
 |---|---|---|
 | Runtime feature flags | GAP / N/A | Start-up environment only; shown read-only, never toggled |
 | Metrics listener, Prometheus, DB, Redis | N/A | Internal only; the browser reads the sanitized `/api/admin/metrics` |
-| Simulator and research evidence, load tests | F3 | Read-only documents; no load can be launched from a browser |
+| Simulator and research evidence, load tests | F3 | Read-only recorded pages (`/showcase/engineering`, `/showcase/research`); no load can be launched from a browser |
 | Health and API docs | F1 | Footer link to `/docs` |
-| Demo payment signer behind the production Caddy | N/A | `/demo/*` answers `DEMO_PAYMENTS_DISABLED`; the signer exists only in the Vite dev and preview server (ADR D42) |
+| Demo payment signer behind the production Caddy | N/A | `/demo/*` answers `DEMO_PAYMENTS_DISABLED`; the signer exists only in the Vite dev and preview server (ADR D42). A demo deployment pays through the backend route instead (ADR D43) |
 | Minimal backend tracker page `GET /track` (ADR D37) | unchanged | Kept as the dependency-free fallback |
 
 ## Observations recorded during F1 (backend not changed; it is frozen)
@@ -132,4 +146,4 @@ Every endpoint and field below exists in `api/openapi.json` or in the Go source.
 2. **The backend tracker page stops on any lifetime cap.**
    - `internal/transport/http/web/state.mjs` treats `LIFETIME_OR_TOKEN_EXPIRY` as final. A stream that only hit the maximum lifetime, with a still-valid token, therefore stops instead of resuming.
    - The new client resumes in that case. This is minor and optional: do not change the frozen backend for it.
-3. **The idempotency gap in practice.** The frontend can't list orders, so it can't prove "exactly one order" by listing. The E2E proves it instead: the dropped-response order id equals the retried response's id, and the same `Idempotency-Key` was sent both times.
+3. **The idempotency gap in practice (F1; superseded in F2).** In F1 the frontend couldn't list orders, so the E2E proved idempotency by id: the dropped-response order id equals the retried response's id, and the same `Idempotency-Key` was sent both times. F2 added `GET /api/orders` (ADR D40). The F3 scenario also checks the `Idempotent-Replayed` header and the `IDEMPOTENCY_KEY_CONFLICT` refusal for a changed basket.

@@ -41,6 +41,10 @@ type Config struct {
 	WebhookFutureSk time.Duration
 
 	EvalMode bool
+	// DemoPayments registers POST /api/demo/orders/{id}/pay (frontend F3-07,
+	// ADR D43): an owner-only, server-signed MOCK payment for the public
+	// demo. Allowed only with EVAL_MODE=true; default off.
+	DemoPayments bool
 
 	OfferTTL             time.Duration
 	RiderOffline         time.Duration
@@ -171,6 +175,7 @@ func LoadFrom(getenv func(string) string) (Config, error) {
 	c.JWTSigningKey = []byte(getenv("JWT_SIGNING_KEY"))
 	c.WebhookSecret = []byte(getenv("PAYMENT_WEBHOOK_SECRET"))
 	c.EvalMode = boolVar("EVAL_MODE", false)
+	c.DemoPayments = boolVar("DEMO_PAYMENTS", false)
 	c.JWTTTL = secs("JWT_TTL_SECONDS", 3600, 60)
 	c.EvalTokenTTL = secs("EVAL_TOKEN_TTL_SECONDS", 86400, 60)
 	c.WebhookMaxAge = secs("WEBHOOK_MAX_AGE_SECONDS", 300, 1)
@@ -367,6 +372,9 @@ func LoadFrom(getenv func(string) string) (Config, error) {
 	if string(c.WebhookSecret) == EvalWebhookSecret && !c.EvalMode {
 		errs = append(errs, errors.New("PAYMENT_WEBHOOK_SECRET: the evaluator test secret is only allowed with EVAL_MODE=true"))
 	}
+	if c.DemoPayments && !c.EvalMode {
+		errs = append(errs, errors.New("DEMO_PAYMENTS: only allowed with EVAL_MODE=true (an isolated demo deployment)"))
+	}
 	if len(c.JWTSigningKey) > 0 && string(c.JWTSigningKey) == string(c.WebhookSecret) {
 		errs = append(errs, errors.New("JWT_SIGNING_KEY: must be independent of PAYMENT_WEBHOOK_SECRET"))
 	}
@@ -383,8 +391,8 @@ func LoadFrom(getenv func(string) string) (Config, error) {
 
 // String renders non-secret configuration for startup logs.
 func (c Config) String() string {
-	return fmt.Sprintf("addr=%s metrics_addr=%s eval_mode=%t offer_ttl=%s rider_offline=%s revoke_grace=%s auto_cancel_unpaid=%t auto_cancel_unaccepted=%t cors_origins=%d jwt_issuer=%s jwt_audience=%s routing=%s support=%s feature_rate_limit=%t feature_surge=%t feature_surge_heatmap=%t surge_h3_res=%d feature_batching=%t batching_engine=%s prometheus_configured=%t secrets=redacted",
-		c.HTTPAddr, c.MetricsAddr, c.EvalMode, c.OfferTTL, c.RiderOffline, c.OfflineRevokeGrace,
+	return fmt.Sprintf("addr=%s metrics_addr=%s eval_mode=%t demo_payments=%t offer_ttl=%s rider_offline=%s revoke_grace=%s auto_cancel_unpaid=%t auto_cancel_unaccepted=%t cors_origins=%d jwt_issuer=%s jwt_audience=%s routing=%s support=%s feature_rate_limit=%t feature_surge=%t feature_surge_heatmap=%t surge_h3_res=%d feature_batching=%t batching_engine=%s prometheus_configured=%t secrets=redacted",
+		c.HTTPAddr, c.MetricsAddr, c.EvalMode, c.DemoPayments, c.OfferTTL, c.RiderOffline, c.OfflineRevokeGrace,
 		c.AutoCancelUnpaid, c.AutoCancelUnaccepted, len(c.CORSAllowedOrigins), c.JWTIssuer, c.JWTAudience, c.RoutingProvider, c.SupportProvider,
 		c.FeatureRateLimit, c.FeatureSurge, c.FeatureSurgeHeatmap, c.SurgeResolution, c.FeatureBatching, c.BatchingEngine, c.PrometheusURL != "")
 }

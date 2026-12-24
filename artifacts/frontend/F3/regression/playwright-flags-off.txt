@@ -1,0 +1,134 @@
+﻿# rev e590b96 (code = e590b96 + docs) backend image tomato:fe-f3 (git archive 59205f4) profile flags-off 2026-12-24T21:57:24.1617350+05:30
+$ npx playwright test --reporter=line
+
+
+
+
+
+
+
+
+Running 19 tests using 1 worker
+
+
+[1/19] [chromium] › tests\e2e\admin.spec.js:7:1 › wrong password is refused with the server's error
+[2/19] [chromium] › tests\e2e\admin.spec.js:15:1 › admin signs in, looks up a customer's order, follows it live, and signs out
+[3/19] [chromium] › tests\e2e\f2-access.spec.js:21:1 › read APIs are scoped, redacted, validated and bounded
+[4/19] [chromium] › tests\e2e\f2-access.spec.js:106:1 › offer decline and expiry are decided by the server and shown honestly
+[5/19] [chromium] › tests\e2e\f2-access.spec.js:162:1 › rate limiting answers 429 with a retry delay only when the flag is on
+[6/19] [chromium] › tests\e2e\f2-journey.spec.js:42:1 › one order through customer, kitchen and rider workspaces with live tracking
+[7/19] [chromium] › tests\e2e\f2-journey.spec.js:106:1 › two orders batched onto one capacity-2 rider with the server's route plan
+[8/19] [chromium] › tests\e2e\f3-showcase.spec.js:18:1 › guided journey: all twelve steps confirmed by the server
+[9/19] [chromium] › tests\e2e\f3-showcase.spec.js:56:1 › feature scenarios report the server's real behaviour
+[10/19] [chromium] › tests\e2e\f3-showcase.spec.js:106:1 › engineering evidence and research pages render every recorded section
+[11/19] [chromium] › tests\e2e\journey.spec.js:10:1 › customer journey from basket to delivered, with live tracking
+
+[WebServer] 10:03:14 pm [vite] http proxy error: /api/riders/cf4995b8-ef0a-448d-87df-35ac1a9c9030/overview
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 10:03:14 pm [vite] http proxy error: /api/riders/64232b90-9a59-46f6-a5ed-a93a72122bff/overview
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+
+[WebServer] 10:03:14 pm [vite] http proxy error: /api/orders/516ef957-88fb-4335-b5cd-42131219b8a5/track
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+
+[WebServer] 10:03:14 pm [vite] http proxy error: /api/riders/64232b90-9a59-46f6-a5ed-a93a72122bff/location
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+
+[WebServer] 10:03:14 pm [vite] http proxy error: /api/orders/2de9290f-4298-4eab-9098-52124c1a0240/track
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+
+[WebServer] 10:03:14 pm [vite] http proxy error: /api/orders/aa5dbf25-e3ef-4c3c-9a9e-3ff5fac06bb4/track
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 10:03:15 pm [vite] http proxy error: /api/riders/cf4995b8-ef0a-448d-87df-35ac1a9c9030/overview
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+
+[WebServer] 10:03:15 pm [vite] http proxy error: /api/riders/64232b90-9a59-46f6-a5ed-a93a72122bff/overview
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+
+[WebServer] 10:03:15 pm [vite] http proxy error: /api/orders/516ef957-88fb-4335-b5cd-42131219b8a5/track
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+
+[WebServer] 10:03:15 pm [vite] http proxy error: /api/riders/cf4995b8-ef0a-448d-87df-35ac1a9c9030/location
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+
+
+[WebServer] 10:03:15 pm [vite] http proxy error: /api/riders/aa18a751-2487-48a4-b860-989a848e893e/overview
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[WebServer] 10:03:16 pm [vite] http proxy error: /api/orders?limit=100&active=true
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+
+[WebServer] 10:03:16 pm [vite] http proxy error: /api/orders/2de9290f-4298-4eab-9098-52124c1a0240/track
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+
+[WebServer] 10:03:16 pm [vite] http proxy error: /api/orders/aa5dbf25-e3ef-4c3c-9a9e-3ff5fac06bb4/track
+
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[WebServer] 10:03:16 pm [vite] http proxy error: /api/riders/aa18a751-2487-48a4-b860-989a848e893e/overview
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+
+
+[WebServer] 10:03:17 pm [vite] http proxy error: /api/riders/cf4995b8-ef0a-448d-87df-35ac1a9c9030/overview
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 10:03:17 pm [vite] http proxy error: /api/riders/64232b90-9a59-46f6-a5ed-a93a72122bff/overview
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+
+
+[WebServer] 10:03:17 pm [vite] http proxy error: /api/orders?limit=100&active=true
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[12/19] [chromium] › tests\e2e\journey.spec.js:137:1 › paid order cancelled by the customer is refunded by the backend
+[13/19] [chromium] › tests\e2e\journey.spec.js:157:1 › a second payment click is a no-op duplicate, never a second charge
+[14/19] [chromium] › tests\e2e\visual-f2.spec.js:63:1 › capture the F2 workspaces at 1440/1024/390, light and dark
+[15/19] [chromium] › tests\e2e\visual-f3.spec.js:46:1 › capture: showcase pages at three widths
+[16/19] [chromium] › tests\e2e\visual-f3.spec.js:64:1 › capture: guided journey finished, desktop and phone
+[17/19] [chromium] › tests\e2e\visual-f3.spec.js:83:1 › primary workspaces have no horizontal overflow at three widths
+[18/19] [chromium] › tests\e2e\visual-f3.spec.js:118:1 › keyboard: showcase navigation and journey controls are reachable and operable
+[19/19] [chromium] › tests\e2e\visual.spec.js:30:1 › capture key screens at 1440/1024/390
+  19 passed (15.3m)
+exit=0
+# Proxy 'socket hang up' lines: 9, all inside journey.spec.js test 11 which restarts the API container on purpose.

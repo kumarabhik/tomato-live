@@ -1,0 +1,13 @@
+# rev e590b96 (code = e590b96) backend tomato:fe-f3 flags-off 2026-12-24T22:13:19+05:30
+$ bash tests/deploy/caddy-check.sh
+
+Running 5 tests using 1 worker
+
+  ok 1 [chromium] › tests\deploy\caddy.spec.js:23:1 › backend paths reach the API, never the SPA fallback (459ms)
+  ok 2 [chromium] › tests\deploy\caddy.spec.js:56:1 › client routes fall back to index.html; assets are cached and real (627ms)
+  ok 3 [chromium] › tests\deploy\caddy.spec.js:79:1 › demo payments are disabled behind Caddy (21ms)
+  ok 4 [chromium] › tests\deploy\caddy.spec.js:85:1 › SSE tracking streams through Caddy unbuffered (169ms)
+  ok 5 [chromium] › tests\deploy\caddy.spec.js:112:1 › the web app runs under its CSP with no violations (32.6s)
+
+  5 passed (37.0s)
+exit=0

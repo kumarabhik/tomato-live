@@ -1,6 +1,6 @@
 # Final deployment and submission checklist
 
-**Status:** prepared in Batch 9 (2026-12-23). **Nothing here has been executed against a public target.** Every step marked *(authorization)* needs explicit owner approval first. These are: creating the public repository, choosing a hosting provider and spending money, adding DNS records, running GitHub CI, and publishing the URL. Run each step only after its predecessors succeed. Record the real outputs under `artifacts/P0/<run-id>/` (or `artifacts/P3/…` for scenarios). Never record secrets.
+**Status:** prepared in Batch 9 (2026-12-23); updated in Frontend F3 (2026-12-24) for the web app, the demo profile and recovery. **Nothing here has been executed against a public target.** Every step marked *(authorization)* needs explicit owner approval first. These are: creating the public repository, choosing a hosting provider and spending money, adding DNS records, running GitHub CI, and publishing the URL. Run each step only after its predecessors succeed. Record the real outputs under `artifacts/P0/<run-id>/` (or `artifacts/P3/…` for scenarios). Never record secrets.
 
 ## A. Before anything is published
 
@@ -12,6 +12,9 @@
 | A4 | Secret hygiene: `deploy/.env` and `deploy/prod.env` are gitignored; no tokens in artifacts | `python -I scripts/p4/secret_scan.py`; `git ls-files deploy/` | DONE locally |
 | A5 | The evaluator profile is decided: `EVAL_MODE=true`, `PAYMENT_WEBHOOK_SECRET=whsec_aiopen_r2_test`, **all bonus flags off**: `FEATURE_RATE_LIMIT`, `FEATURE_SURGE_HEATMAP`, `FEATURE_SURGE`, `FEATURE_BATCHING` (A24). `ROUTING_PROVIDER=none` unless a self-hosted OSRM with licensed map data exists. `SUPPORT_PROVIDER=none` unless a key is provisioned | `deploy/prod.env.example`; `deploy/compose.prod.yaml` does not pass any `FEATURE_*`, so they default to off | READY |
 | A6 | Release tag at the reviewed `integration/p1` commit (local tag only until the repo exists) | `git tag -a v1.0.0-rc1 <sha>` | OPEN |
+| A7 | Frontend F3 local gate at the release commit: Go unit/vet/gofmt, host integration with real VROOM, full race (container), vitest, build, license check, Playwright flags off and flags on, Caddy check, secret scans of files, bundle, reports, screenshots and Git history | `artifacts/frontend/F3/README.md`, `artifacts/frontend/F3/regression/`, `artifacts/frontend/F3/security/` | DONE locally (F3) |
+| A8 | Web app decision: ship `frontend/dist` with the evaluator deployment (same origin, `/demo/*` disabled, no demo payment route) or serve the API alone. Either way the evaluator contract is the API's | `FRONTEND_DIST` in `deploy/prod.env`; the API is unaffected when no build is mounted | OPEN (owner) |
+| A9 | Source maps: the build emits them. Decide whether to publish them | `frontend/vite.config.js` `build.sourcemap` | OPEN (owner) |
 
 ## B. Public repository (P0-02) *(authorization)*
 
@@ -25,7 +28,7 @@
 1. Provision a Linux VM: 2 vCPU, 2 GB RAM or more, Docker 24+ and Compose v2, inbound 80/443 only, SSH restricted.
 2. DNS A/AAAA record → VM.
 3. Generate on the server: `POSTGRES_PASSWORD` and `JWT_SIGNING_KEY` (`openssl rand -hex 32`). Write `deploy/prod.env` from `prod.env.example` with `DOMAIN` set and the evaluator profile from A5.
-4. `docker compose -f deploy/compose.prod.yaml --env-file deploy/prod.env up -d --build`. The migrate log must show `[1 … 9]`.
+4. `docker compose -f deploy/compose.prod.yaml --env-file deploy/prod.env up -d --build`. The migrate log must show `[1 … 10]` (0010 is the F2 read-model indexes).
 5. Provision the operator admin with `migrate provision-admin` (never over HTTP; credentials kept outside the repository).
 6. Exposure check: only Caddy publishes 80/443; 5432 and 6379 are closed from outside; `/metrics` is not public.
 
@@ -41,11 +44,56 @@
 | D6 | Bonus demonstration **on a separate, non-evaluator deployment or after the evaluator window**: flags on (`FEATURE_RATE_LIMIT`, `FEATURE_SURGE`, `FEATURE_BATCHING`, optional VROOM overlay) | `scripts/p4/smoke_flags_on.sh <url>` plus the batching smoke in `artifacts/P5/batch-09/gate/` |
 | D7 | Record the URL, SHA, image digest and sanitized outputs; update README "Public URL" and ROADMAP statuses | manual |
 
+## D′. Bonus demo deployment (optional, F3) *(authorization)*
+
+Only on a **separate host with its own database and Redis**. Never on the evaluator deployment.
+
+1. Copy `deploy/demo.env.example` to `deploy/demo.env` (gitignored) and replace every value. Use a **private** `PAYMENT_WEBHOOK_SECRET`, not the evaluator's public test value. The browser never sees it.
+2. Start it:
+
+   ```
+   docker compose -f deploy/compose.prod.yaml -f deploy/compose.demo.yaml --env-file deploy/demo.env up -d --build
+   ```
+
+   Add `--profile vroom` and `BATCHING_ENGINE=vroom` only if VROOM is wanted.
+3. Check that the API logs show `demo_payments=true eval_mode=true`. The config refuses `DEMO_PAYMENTS` without `EVAL_MODE`.
+4. Walk `/showcase/journey` once, then the scenarios. Record the URL, SHA and outputs.
+5. The demo exposes the eval actor hook publicly, as the evaluator deployment does. Anyone can create demo accounts in their own cohort. Mock money only.
+
 ## E. Submission
 
 1. Submission form: public repository URL, public base URL, `/docs` URL, the hook endpoint path, and the admin walkthrough (credentials delivered privately, never in the repository).
 2. Final report: what is verified (with evidence paths), what is blocked or disclosed (DECISIONS.md), and which bonuses are live and how they were measured. Batch 9 batching is offline-benchmarked only unless D6 is done.
 3. Freeze: no deploys during the evaluation window except documented fixes. Any fix follows the AGENTS.md ADR protocol.
+
+## Rollback and recovery (F3-11)
+
+Nothing is deployed yet. These steps apply once a deployment exists. They never use `down -v`, never delete volumes and never rewrite Git history.
+
+- **Bad release (application).**
+  1. Note the previous good image digest and SHA (D7).
+  2. Check out the previous tag on the server, then run `docker compose -f deploy/compose.prod.yaml --env-file deploy/prod.env up -d --build api worker`. Postgres and Redis keep running.
+  3. Migrations are forward-only and additive (0001–0010; F3 adds none). No migration contains `DROP` or `RENAME`, but rolling the binary back across a migration has **not been tested**. Prefer rolling back to the previous tag at the same migration level. Do not run down migrations.
+  4. Rerun D1, D2 and D5.
+- **Bad web build only.** Point `FRONTEND_DIST` at the previous build directory and run `docker compose … up -d caddy`, or unset it to serve the API alone. The API, the evaluator hook and the webhook are unaffected.
+- **Demo profile misbehaving.** Restart the same host without the overlay (`compose.prod.yaml` alone). The demo payment route disappears (404) and every flag returns to off. The demo host never shares data with the evaluator host.
+- **Worker crash or restart.** Jobs are durable and leased. Restarting the worker resumes them. This was verified in the P3 chaos run: SIGKILL ×2, with 0 invariant violations (`docs/RECOVERY_MATRIX.md`).
+- **Redis loss or flush.** Location becomes UNKNOWN and nobody is revoked. Sessions rehydrate from PostgreSQL, and riders recover on the next ping (P3 chaos run). Rate limiting falls back per process.
+- **PostgreSQL.**
+  1. Take a scheduled `pg_dump` of the `postgres` service to storage off the host. Backups are not configured yet; this is an owner decision before go-live.
+  2. To restore, stop api and worker first, restore the dump into a fresh volume, then start migrate, api and worker, and rerun D1 and D2.
+- **Secret exposure.**
+  1. Rotate the affected value in `deploy/prod.env` and restart api and worker.
+  2. If it was `JWT_SIGNING_KEY`, every issued token and signed page cursor becomes invalid (D42), which is the intended effect: users sign in again.
+  3. If it was `PAYMENT_WEBHOOK_SECRET` on the evaluator host, the brief fixes the value; disclose it instead of rotating.
+  4. Never commit the new value.
+- **Local stable baseline.** `integration/p1` is only ever fast-forwarded. To return to a previous verified state, check out its recorded SHA (ROADMAP progress record) on a new branch. Do not reset the shared branch.
+
+## Known blockers (F3)
+
+- A1 (brief diff), A3 (project license), A8 and A9 (web app shipping and source maps), and every *(authorization)* step: repository, hosting, DNS, CI, publication.
+- Public verification of the web app (TLS, SSE through a real CDN or proxy, CSP on a real domain) is pending until an approved deployment exists. It was checked only locally, through Caddy (`artifacts/frontend/F2/deploy-check/`, rerun in F3).
+- The guided journey and scenarios need `EVAL_MODE=true`. They are not available on a deployment that disables the eval hook.
 
 ## Known limitations to disclose
 

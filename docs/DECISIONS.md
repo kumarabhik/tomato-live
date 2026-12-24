@@ -616,3 +616,41 @@ Status: accepted. Every item below is either additive (observability, tooling) o
 - **Decision (deployment):** same-origin serving. Caddy proxies `/api`, `/api/*`, `/health/*`, `/docs`, `/openapi.json`, `/track` and `/track/*` first (SSE unbuffered), so the SPA fallback can never answer an API, health, OpenAPI, SSE, webhook or evaluator request. Hashed `/assets/*` are immutable-cached and a missing asset is a real 404. Every other path is `try_files {path} /index.html`. `/demo/*` answers `404 DEMO_PAYMENTS_DISABLED`: the demo signer exists only in the Vite dev server, so a deployment never signs payments. The theme script moved to the same-origin `/theme-init.js`, so the SPA CSP is `script-src 'self'` with no `'unsafe-inline'`, no `'unsafe-eval'` and no hash to maintain. `style-src` is `'self'` plus exactly two hashes: the toast library (sonner 2.0.8) appends an empty `<style>` and then its CSS at load, which the real-browser check reported as the only violations. `'unsafe-inline'` is still not used, and the guard test recomputes both hashes from `node_modules`, so an upgrade fails the test instead of silently unstyling toasts. `worker-src blob:` is for MapLibre's worker, and the OpenFreeMap host is allowed for the basemap only. `/docs` and `/track` keep the CSP the backend sets. `compose.prod.yaml` mounts `${FRONTEND_DIST:-../frontend/dist}` read-only; with no build there is no web app and the API is unaffected. CORS stays empty.
 - **Not done:** nothing is deployed or published. Source maps are still emitted, and whether to publish them is an owner decision.
 - **Regression tests:** `frontend/src/test/deployGuard.test.js` (no inline script, strict script CSP, backend paths before the fallback, unbuffered SSE, no fallback for assets) and a local, unpublished Caddy run against the real `tomato-fe` stack with route checks and a browser CSP-violation check (`artifacts/frontend/F2/deploy-check/`).
+
+### D43: Frontend F3 — owner-bound mock payment route for isolated demos; separate evaluator and demo profiles; showcase on the real API
+
+- **Status:** accepted (local verification, Frontend F3). One small backend addition, off by default. No evaluator route or shape changed.
+- **Repro:** the web app paid a demo order through the Vite dev server's signer (`POST /demo/payments`). A Caddy deployment answers `/demo/*` with `404 DEMO_PAYMENTS_DISABLED` (D42). So a hosted demo could create orders but could not pay them without a real provider or handing the browser a webhook secret, and neither is acceptable.
+- **Decision (payment):** `POST /api/demo/orders/{id}/pay`, with no request body.
+  - **Registration.** The route exists only when `DEMO_PAYMENTS=true` **and** `EVAL_MODE=true`. Config refuses `DEMO_PAYMENTS` without `EVAL_MODE` ("only allowed with EVAL_MODE=true (an isolated demo deployment)"). The default is off, the evaluator profile (`compose.prod.yaml` + `prod.env.example`) does not set it, and an unregistered route is the ordinary 404.
+  - **Authorization.** Customer bearer JWT only: 401 without a token, 403 for restaurant, rider and admin. The order is read through `orders.Service.Get` with the caller's principal, so another customer's order is the same `404 NOT_FOUND` as an unknown one.
+  - **Amount and identity.** Both come from the server. The handler builds the canonical body `{"id":"evt_demo_<order id>","type":"payment.succeeded","data":{"order_id","amount":<stored total>}}`, signs it in-process with the configured webhook secret, and passes it to the unchanged `payments.Service.Handle`. Signature, freshness, dedup, the amount check, receipts and refunds therefore all follow the evaluator webhook's code path.
+  - **Replay.** The event id is fixed per order, so a repeat is a duplicate (200, no second receipt or event). A payment after cancellation is `LATE_PAYMENT_CANCELLED` with exactly one durable refund.
+  - **Not an oracle.** The caller cannot choose the body, event id, amount or timestamp, and never sees a signature or secret. The response is `PaymentAck` plus `"mock": true`, with `Cache-Control: no-store`. The route has the `OrderStatus` rate-limit category when `FEATURE_RATE_LIMIT` is on, and at most one receipt per order whatever the flag.
+  - **Web app.** It tries this route first and falls back to the dev signer only on a 404 (never on 429 or other errors). The payment button stays labelled as a mock payment.
+- **Decision (profiles):**
+  - **Evaluator profile** (unchanged): `compose.prod.yaml`, all optional flags off, `DEMO_PAYMENTS` off.
+  - **Demo profile:** `compose.demo.yaml` is an overlay on `compose.prod.yaml` for a separate, isolated deployment. It turns on `DEMO_PAYMENTS`, `FEATURE_RATE_LIMIT`, `FEATURE_SURGE_HEATMAP` and `FEATURE_BATCHING` (engine `exact` by default). `FEATURE_SURGE` comes from env. An optional `vroom` service is behind the `vroom` compose profile. `demo.env.example` tells the operator to use a private webhook secret rather than the public eval value (advice in the template; config does not enforce it, since the demo runs with `EVAL_MODE=true`).
+  - **Rules for both:** the two profiles must not share a database. The backend stays usable without the web app.
+- **Decision (showcase):** five public pages under `/showcase` (overview, guided journey, scenarios, engineering evidence, research and OSS).
+  - **Journey and scenarios** act only through demo accounts that the server creates with the eval actor hook in a fresh cohort, each with its own backend JWT kept in this tab's sessionStorage. Every step shows the server's answer. Movement is a labelled simulator that sends real authorized pings.
+  - **Labelling.** Ordinary capacity-two assignment is shown separately from route planning. Planner labels come only from `plan.planner`, `plan.outcome` and `plan.metrics.fallback` (VROOM fallback reads "VROOM requested, exact planner used").
+  - **Bounded controls.** One scenario at a time, each a small fixed request sequence; the largest burst is 24 reads by one demo rider to show 429 (the offer-poll budget, 5/s burst 10), and every wait is one read at a time (at most every 200 ms) with a timeout of 50 s or less. There are no load-generation or flag controls.
+  - **Recorded evidence.** The evidence and research pages show only recorded results, each labelled with its class (live, historical measurement, synthetic benchmark, independent verification, research only, projection) and its source file. 50 000 orders/day is shown as a projection, not as proven capacity.
+- **Alternatives:**
+  - Expose the signer through Caddy: it would be a signing oracle for arbitrary bodies.
+  - Ship the webhook secret to the browser: forbidden.
+  - A real payment sandbox: it needs provider credentials and is out of scope.
+  - A separate "demo-paid" state: it would bypass the receipt and refund invariants that the evaluator webhook enforces.
+- **Regression tests:**
+  - **Integration.** `tests/integration/demopay_test.go`:
+    - absent unless both flags are on;
+    - 401, 403 for each non-customer role, 404 for another customer and for unknown orders, 400 for a bad UUID;
+    - APPLIED with a receipt for the stored total;
+    - replay leaves one receipt and one event;
+    - late payment after cancellation is refunded once.
+  - **Negative control.** Allowing admins on the route made the 403 case fail.
+  - **Config.** `internal/config/config_test.go` (refused without eval).
+  - **OpenAPI.** The route-table match.
+  - **Frontend.** `frontend/src/app/app.test.jsx` (backend route first, signer only on 404, no fallback on 429).
+  - **Browser.** `frontend/tests/e2e/f3-showcase.spec.js` and `visual-f3.spec.js` in both flag profiles.

@@ -34,15 +34,18 @@ func (f PingFunc) Ping(ctx context.Context) error { return f(ctx) }
 
 // Deps are the server's collaborators, wired in cmd (composition root).
 type Deps struct {
-	Log            *slog.Logger
-	Auth           *auth.Service
-	Eval           *eval.Service // nil unless EVAL_MODE=true
-	Orders         *orders.Service
-	Payments       *payments.Service
-	Location       *location.Service
-	Dispatch       *dispatch.Service
-	CORSOrigins    []string // exact-match allowlist; empty disables CORS
-	EvalMode       bool
+	Log         *slog.Logger
+	Auth        *auth.Service
+	Eval        *eval.Service // nil unless EVAL_MODE=true
+	Orders      *orders.Service
+	Payments    *payments.Service
+	Location    *location.Service
+	Dispatch    *dispatch.Service
+	CORSOrigins []string // exact-match allowlist; empty disables CORS
+	EvalMode    bool
+	// DemoPayments registers the owner-only mock payment route (ADR D43);
+	// honoured only together with EvalMode.
+	DemoPayments   bool
 	Postgres       Pinger
 	Redis          Pinger
 	OpenAPI        []byte
@@ -150,6 +153,10 @@ func New(d Deps) (http.Handler, *Server) {
 	s.handle("POST", "/api/riders/{id}/offers/{offerId}/accept", true, s.requireAuth(riderOnly, s.riderScoped(rl(ratelimit.OfferAction, s.withPathUUID("offerId", s.riderAcceptOffer)))))
 	s.handle("POST", "/api/riders/{id}/offers/{offerId}/decline", true, s.requireAuth(riderOnly, s.riderScoped(rl(ratelimit.OfferAction, s.withPathUUID("offerId", s.riderDeclineOffer)))))
 	s.handle("POST", "/api/payments/webhook", true, rl(ratelimit.Webhook, s.paymentWebhook)) // signature-authenticated, no JWT
+	if d.DemoPayments && d.EvalMode && d.Payments != nil {
+		// Public-demo mock payment (ADR D43): absent (404) unless enabled.
+		s.handle("POST", "/api/demo/orders/{id}/pay", true, s.requireAuth(customerOnly, rl(ratelimit.OrderStatus, s.withPathUUID("id", s.demoPay))))
+	}
 	if d.Support != nil {
 		s.handle("POST", "/api/support/ask", true, s.requireAuth(customerAdmin, rl(ratelimit.Support, s.supportAsk)))
 	} else {
