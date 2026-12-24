@@ -1,0 +1,15 @@
+F3 combined regression on integration/f3-candidate @ 5abb06e (= integration/p1 2679d2a + --no-ff merge of frontend/f3 3e58fc8)
+Merge tree vs frontend/f3: 0 changed lines (0 = identical)
+go version go1.26.3 windows/amd64
+go build ./...                      exit 0
+go vet ./...                        exit 0
+gofmt -l .                          0 files
+go test -count=1 ./...              exit 0 (40 packages ok, 0 FAIL)
+node --test tests/web/tracker.test.mjs   exit 0 (pass 10 fail 0)
+api/openapi.json parses             ok (version 0.7.0-f3)
+frontend: npx vitest run            exit 0 (Tests  104 passed (104))
+frontend: npx vite build            exit 0
+frontend: node scripts/licenses.mjs exit 0
+frontend: npx playwright test --grep-invert capture   exit 0 (15 passed (7.0m)) vs tomato-fe flags-off, image tomato:fe-f3 sha256:a78967e0e1a1 (backend 59205f4 = final backend)
+frontend: npm run scan:secrets      exit 0 (secret-scan: no secrets found)
+Result: PASS. integration/p1 fast-forwarded to the candidate (merge 5abb06e + this record).
