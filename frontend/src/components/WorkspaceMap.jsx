@@ -213,7 +213,7 @@ export function WorkspaceMap({
     <figure className="relative overflow-hidden rounded-2xl border border-line">
       <div ref={box} className={`w-full ${className}`} aria-label={label} role="region" />
       {caption && (
-        <figcaption className="pointer-events-none absolute bottom-2 left-2 max-w-[calc(100%-1rem)] rounded-md bg-surface/90 px-2 py-1 text-[11px] leading-snug text-muted shadow-card">
+        <figcaption className="pointer-events-none absolute top-2 left-2 max-w-[calc(100%-3.75rem)] rounded-md bg-surface/90 px-2 py-1 text-[11px] leading-snug text-muted shadow-card">
           {caption}
         </figcaption>
       )}

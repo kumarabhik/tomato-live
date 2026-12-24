@@ -31,7 +31,7 @@ const lc = (rows) => (rows || []).map((r) => ({ label: labelText(r.labels), valu
 export function HealthPage() {
   const q = useMetrics();
   return (
-    <div className="grid gap-8">
+    <div className="grid grid-cols-1 gap-8">
       <PageHeader eyebrow="Operations" title="System health">
         <Freshness query={q} every={15} />
       </PageHeader>
@@ -71,9 +71,9 @@ function Prometheus({ p }) {
   const groups = {};
   for (const s of p.series) (groups[s.query] ||= []).push(s);
   return (
-    <section className="grid gap-4" aria-labelledby="prom-title" data-testid="prom-on">
+    <section className="grid min-w-0 grid-cols-1 gap-4" aria-labelledby="prom-title" data-testid="prom-on">
       <h2 id="prom-title" className="display text-xl">API and worker (Prometheus)</h2>
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {Object.entries(PROM).map(([id, meta]) => {
           const rows = groups[id] || [];
           const withValue = rows.filter((r) => r.value != null);
@@ -81,11 +81,11 @@ function Prometheus({ p }) {
             return <Stat key={id} label={meta.label} value={withValue[0] ? meta.fmt(withValue[0].value) : "no data"} hint={meta.hint} />;
           }
           return (
-            <div key={id} className="card grid content-start gap-2 p-4">
+            <div key={id} className="card grid grid-cols-1 content-start gap-2 p-4">
               <p className="text-xs font-medium text-muted">{meta.label} <span className="font-normal">({meta.hint})</span></p>
-              <ul className="grid gap-1 text-sm">
+              <ul className="grid grid-cols-1 gap-1 text-sm">
                 {rows.slice(0, 12).map((r, i) => (
-                  <li key={i} className="flex justify-between gap-3"><span className="truncate text-muted" title={labelText(r.labels)}>{labelText(r.labels)}</span><span className="tabular-nums font-medium">{r.value == null ? "no data" : meta.fmt(r.value)}</span></li>
+                  <li key={i} className="flex justify-between gap-3"><span className="min-w-0 truncate text-muted" title={labelText(r.labels)}>{labelText(r.labels)}</span><span className="tabular-nums font-medium">{r.value == null ? "no data" : meta.fmt(r.value)}</span></li>
                 ))}
               </ul>
             </div>
@@ -98,14 +98,14 @@ function Prometheus({ p }) {
 
 function Process({ p }) {
   return (
-    <section className="grid gap-4" aria-labelledby="proc-title" data-testid="process-metrics">
+    <section className="grid min-w-0 grid-cols-1 gap-4" aria-labelledby="proc-title" data-testid="process-metrics">
       <h2 id="proc-title" className="display text-xl">This API process</h2>
       <p className="-mt-2 text-xs text-muted">Totals since this process started; they reset on restart and exclude the worker.</p>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Open live-tracking streams" value={p.sse_connections ?? "—"} />
         {Object.entries(p.http_requests_by_status_class || {}).sort().map(([k, v]) => <Stat key={k} label={`HTTP ${k} responses`} value={v} />)}
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {[
           ["Rate-limit decisions", p.rate_limit_decisions],
           ["Offer outcomes", p.offer_outcomes],
@@ -115,7 +115,7 @@ function Process({ p }) {
           ["Live-tracking streams refused", p.track_streams_rejected],
           ["Payment webhooks", p.payment_webhooks],
         ].map(([t, rows]) => (
-          <div key={t} className="card grid content-start gap-2 p-4">
+          <div key={t} className="card grid grid-cols-1 content-start gap-2 p-4">
             <h3 className="text-sm font-semibold">{t}</h3>
             <BarChart label={t} rows={lc(rows)} empty="None since start." />
           </div>

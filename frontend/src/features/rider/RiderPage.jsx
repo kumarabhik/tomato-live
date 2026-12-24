@@ -355,10 +355,12 @@ function RouteSection({ overview: o, route, routeQ, theme, onStep, busy, sim }) 
               return (
                 <li key={`${s.order_id}-${s.type}`} className="card flex flex-wrap items-center gap-3 p-4" data-testid="route-stop" data-type={s.type} data-order-id={s.order_id}>
                   <span className={`grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold text-white ${s.type === "PICKUP" ? "bg-ink dark:bg-slate-600" : "bg-tomato"}`} aria-hidden="true">{i + 1}</span>
-                  <div className="min-w-0 flex-1">
-                    <p className="flex items-center gap-1.5 font-medium text-ink">
-                      {s.type === "PICKUP" ? <Package className="size-4" aria-hidden="true" /> : <MapPin className="size-4" aria-hidden="true" />}
-                      {s.type === "PICKUP" ? `Pick up at ${a?.restaurant_name || "the kitchen"}` : "Drop off"}
+                  <div className="min-w-0 flex-1 basis-48">
+                    <p className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 font-medium text-ink">
+                      <span className="inline-flex items-center gap-1.5">
+                        {s.type === "PICKUP" ? <Package className="size-4 shrink-0 self-center" aria-hidden="true" /> : <MapPin className="size-4 shrink-0 self-center" aria-hidden="true" />}
+                        {s.type === "PICKUP" ? `Pick up at ${a?.restaurant_name || "the kitchen"}` : "Drop off"}
+                      </span>
                       <span className="font-mono text-xs text-muted">#{shortId(s.order_id)}</span>
                     </p>
                     <p className="text-xs text-muted">
@@ -369,12 +371,12 @@ function RouteSection({ overview: o, route, routeQ, theme, onStep, busy, sim }) 
                     {i === 0 && sim.arrived && <p className="text-xs text-sky">The simulator reached this stop.</p>}
                   </div>
                   {canPickup && (
-                    <button type="button" className="btn btn-dark btn-sm" onClick={() => onStep(a, "PICKED_UP")} disabled={busy}>
+                    <button type="button" className="btn btn-dark btn-sm ml-auto" onClick={() => onStep(a, "PICKED_UP")} disabled={busy}>
                       <Bike className="size-4" aria-hidden="true" /> Confirm pickup
                     </button>
                   )}
                   {canDeliver && (
-                    <button type="button" className="btn btn-primary btn-sm" onClick={() => onStep(a, "DELIVERED")} disabled={busy}>
+                    <button type="button" className="btn btn-primary btn-sm ml-auto" onClick={() => onStep(a, "DELIVERED")} disabled={busy}>
                       <Check className="size-4" aria-hidden="true" /> Confirm delivery
                     </button>
                   )}

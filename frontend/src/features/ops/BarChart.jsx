@@ -24,14 +24,17 @@ export function BarChart({ rows, label, unit = "", empty = "No data in this wind
           );
         })}
       </svg>
-      <table className="sr-only">
-        <caption>{label}</caption>
-        <tbody>
-          {data.map((r) => (
-            <tr key={r.label}><th scope="row">{r.label}</th><td>{r.value}{unit}</td></tr>
-          ))}
-        </tbody>
-      </table>
+      {/* A table ignores width:1px, so the clipping box is a wrapper div. */}
+      <div className="sr-only">
+        <table>
+          <caption>{label}</caption>
+          <tbody>
+            {data.map((r) => (
+              <tr key={r.label}><th scope="row">{r.label}</th><td>{r.value}{unit}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </figure>
   );
 }
