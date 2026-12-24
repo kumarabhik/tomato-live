@@ -1,0 +1,78 @@
+﻿# sha=819b17e frontend: npm test (vitest), npm run build, lint:licenses, scan:secrets 2026-12-24T23:45:15.4435557+05:30
+## npm run test
+
+> tomato-live-frontend@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/Users/kumar/Downloads/XOXO/Accio-frontend/frontend
+
+
+ Test Files  13 passed (13)
+      Tests  104 passed (104)
+   Start at  23:45:21
+   Duration  23.27s (environment 64%, tests 14%, setup 12%, import 6%, transform 4%, worker 1%)
+
+exit=0
+## npm run build
+dist/assets/geo-Cgd2UgCR.js                                     0.81 kB │ gzip:   0.49 kB │ map:     3.44 kB
+dist/assets/CohortFilter-DwBvXLfg.js                            1.26 kB │ gzip:   0.72 kB │ map:     3.33 kB
+dist/assets/useOpsData-DSna9rak.js                              1.34 kB │ gzip:   0.59 kB │ map:     4.45 kB
+dist/assets/BarChart-DktfKBmf.js                                1.37 kB │ gzip:   0.70 kB │ map:     3.89 kB
+dist/assets/orderStatus-BaY5iG7K.js                             1.52 kB │ gzip:   0.78 kB │ map:     3.62 kB
+dist/assets/ShowcaseHome-CeoZKYK6.js                            3.50 kB │ gzip:   1.67 kB │ map:     8.17 kB
+dist/assets/OpsOrdersPage-K5i7DLKt.js                           4.77 kB │ gzip:   2.00 kB │ map:    12.61 kB
+dist/assets/WorkspaceMap-B0FQx2UZ.js                            4.87 kB │ gzip:   2.08 kB │ map:    14.99 kB
+dist/assets/OpsRidersPage-6CK5Rcab.js                           5.32 kB │ gzip:   2.28 kB │ map:    13.70 kB
+dist/assets/HealthPage-CNvwCfx_.js                              5.38 kB │ gzip:   2.06 kB │ map:    12.07 kB
+dist/assets/SurgePage-BOepalcg.js                               7.25 kB │ gzip:   2.67 kB │ map:    15.43 kB
+dist/assets/ResearchPage-IsdoXK1j.js                            8.54 kB │ gzip:   3.50 kB │ map:    14.50 kB
+dist/assets/TourPage-IkFVaohQ.js                               11.67 kB │ gzip:   4.52 kB │ map:    32.61 kB
+dist/assets/journey-BgIY5oKj.js                                12.16 kB │ gzip:   4.81 kB │ map:    31.12 kB
+dist/assets/KitchenPage-D7Sir7ZJ.js                            13.69 kB │ gzip:   4.67 kB │ map:    35.08 kB
+dist/assets/RiderPage-CaKE8AWT.js                              19.40 kB │ gzip:   6.51 kB │ map:    47.62 kB
+dist/assets/ScenariosPage-D0oIeNzL.js                          19.61 kB │ gzip:   7.70 kB │ map:    50.76 kB
+dist/assets/EvidencePage-CcFChAcH.js                           26.25 kB │ gzip:   9.53 kB │ map:    48.33 kB
+dist/assets/ControlTowerPage-Dc_dpjCC.js                      214.28 kB │ gzip:  67.56 kB │ map:   955.48 kB
+dist/assets/index-C9afs0tV.js                                 541.72 kB │ gzip: 169.54 kB │ map: 2,534.65 kB
+dist/assets/maplibre-gl-Ct7yHBG6.js                         1,035.79 kB │ gzip: 272.94 kB │ map: 2,125.49 kB
+
+[plugin @tailwindcss/vite:generate:build] [SOURCEMAP_BROKEN] Sourcemap is likely to be incorrect: a plugin (@tailwindcss/vite:generate:build) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help: https://rolldown.rs/guide/troubleshooting#warning-sourcemap-is-likely-to-be-incorrect
+
+✓ built in 8.45s
+exit=0
+## npm run lint:licenses
+> tomato-live-frontend@0.1.0 lint:licenses
+> node scripts/licenses.mjs
+
+ok   runtime @fontsource-variable/fraunces@5.3.2 OFL-1.1
+ok   runtime @fontsource-variable/inter@5.3.2 OFL-1.1
+ok   runtime @radix-ui/react-dialog@1.3.6 MIT
+ok   runtime @tanstack/react-query@5.108.9 MIT
+ok   runtime h3-js@4.5.0 Apache-2.0
+ok   runtime lucide-react@1.96.0 ISC
+ok   runtime maplibre-gl@6.23.1 BSD-3-Clause
+ok   runtime react@19.3.1 MIT
+ok   runtime react-dom@19.3.1 MIT
+ok   runtime react-router@8.5.5 MIT
+ok   runtime sonner@2.0.8 MIT
+ok   runtime zustand@5.1.1 MIT
+ok   dev     @playwright/test@1.66.1 Apache-2.0
+ok   dev     @tailwindcss/vite@4.3.5 MIT
+ok   dev     @testing-library/jest-dom@8.0.0 MIT
+ok   dev     @testing-library/react@16.3.3 MIT
+ok   dev     @testing-library/user-event@14.6.15 MIT
+ok   dev     @vitejs/plugin-react@6.4.0 MIT
+ok   dev     jsdom@29.1.1 MIT
+ok   dev     tailwindcss@4.3.5 MIT
+ok   dev     vite@8.4.5 MIT
+ok   dev     vitest@5.1.2 MIT
+exit=0
+## npm run scan:secrets
+
+> tomato-live-frontend@0.1.0 scan:secrets
+> node scripts/secret-scan.mjs
+
+secret-scan: 120 text files scanned in dist, test-results, playwright-report, ../artifacts/frontend; 4 stack secret values checked
+secret-scan: no secrets found
+exit=0

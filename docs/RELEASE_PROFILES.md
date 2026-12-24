@@ -55,6 +55,7 @@ There are two deployment profiles. Both use the same verified architecture and t
 - `FEATURE_SURGE` (default true);
 - `BATCHING_ENGINE` (`exact` or `vroom`);
 - `VROOM_URL`;
+- `BATCHING_SOLVER_TIMEOUT_MS` (default 250; past it the exact planner answers and the proposal records `fallback=timeout`. Raise it on a slow host: the R1 rehearsal needed 1500);
 - `ROUTING_PROVIDER`;
 - `OSRM_URL`;
 - `OSRM_DATA_DIR`;
@@ -84,4 +85,4 @@ docker compose -f deploy/compose.prod.yaml -f deploy/compose.demo.yaml --env-fil
   --profile vroom --profile metrics up -d --build      # --profile osrm only with a licensed extract
 ```
 
-Procedure, verification and rollback: `docs/DEPLOYMENT.md` and `docs/SUBMISSION_CHECKLIST.md`.
+Procedure, verification and rollback: `docs/DEPLOYMENT.md` and `docs/SUBMISSION_CHECKLIST.md`. Rehearsal results for both profiles: `docs/DEPLOYMENT.md` §8.

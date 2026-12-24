@@ -1,26 +1,77 @@
 # Tomato Live
 
-Order dispatch and live-tracking backend: a Go modular monolith with PostgreSQL as the transactional authority and Redis for GEO/presence.
+Tomato Live is a food-delivery dispatch and live-tracking backend: a Go modular monolith with **PostgreSQL as the transactional authority** and Redis for live location and presence. It implements the challenge API: authentication, the order state machine, idempotent ordering, the signed payment webhook, asynchronous rider dispatch with 30-second offers, offline detection, live SSE tracking with ETA, and grounded AI support. It also includes three optional bonuses (rate limiting, surge-aware assignment, route-aware two-order batching), a moving rider/order simulator and an optional web app.
 
-> **Status: P0 and P1 verified locally (Batches 1–5); Batch 6 implemented P2 locally — stop-aware ETA over the rider's route plan, the transactional outbox relay, live SSE tracking and grounded support (P2-01..P2-09; see ROADMAP for verification status). Public deployment, public repository and GitHub CI are pending authorization; there is no public URL.** Implemented: health, `/docs` and `/openapi.json`, JWT auth, the EVAL_MODE actor hook, orders (idempotent create, GET, legal transitions with the paid gate, cancellation with refunds), the signed payment webhook with receipts and durable mock refunds, the job worker, `READY` with asynchronous dispatch, rider location pings, rider session rotation, the exact offers list, accepting and declining offers, pickup and delivery by the assigned rider, automatic revocation of a known-offline rider before pickup, `GET /api/orders/{id}/track` (Server-Sent Events) and `POST /api/support/ask`. See [ROADMAP.md](ROADMAP.md), [docs/ROUTE_MAP.md](docs/ROUTE_MAP.md) and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+> **Status: release candidate R1, verified locally; not deployed.** Every mandatory requirement (M1–M7), both good-to-haves (G1, G2) and the three bonuses are implemented and verified on one workstation (`artifacts/release/R1/`). No public repository, hosting, DNS or CI has been authorized yet, so **there is no public URL**, and no public smoke or load result exists. The original challenge brief is not in this workspace. The contract below is the restatement in [docs/EVAL_COMPATIBILITY.md](docs/EVAL_COMPATIBILITY.md) (see [Known limitations](#known-limitations)).
 
-## Requirements
+**Contents:** [Architecture](#architecture) · [Quick start](#quick-start) · [API](#api-documentation) · [Auth](#authentication-and-roles) · [Evaluator hook](#evaluator-actor-hook-eval_modetrue-only) · [Payment webhook](#orders-and-the-signed-payment-webhook) · [Order lifecycle](#order-lifecycle) · [Dispatch](#dispatch-and-concurrency) · [Offline detection](#location-and-offline-detection) · [SSE and ETA](#live-tracking-sse-eta-and-ai-support) · [Bonuses](#optional-bonus-features-all-off-by-default) · [Simulator and performance](#simulator-and-measured-performance) · [Web app](#web-app-and-screenshots) · [Demo](#demo-instructions) · [OSS](#open-source-components-and-acknowledgements) · [Limitations](#known-limitations) · [Walkthrough](docs/WALKTHROUGH.md)
 
-- Go 1.26.3 (see `go.mod`)
-- Docker with Compose v2
+## Architecture
 
-## Quickstart (local)
-
-```sh
-cp deploy/.env.example deploy/.env      # then replace every value
-docker compose -f deploy/compose.yaml --env-file deploy/.env up -d --build --wait
-curl -s localhost:8080/health/ready
-open http://localhost:8080/docs
+```
+                 HTTPS (80/443, the only published ports)
+ evaluator / browser ──► Caddy ──┬─► /api/*, /health/*, /docs, /openapi.json, /track*  ──► api (tomato api, stateless, N replicas)
+                                 └─► everything else: optional web app (static files, SPA fallback)
+                                                                   │            │
+                         internal network only (no route to the internet)       │
+                                                                   ▼            ▼
+   worker (tomato worker) ◄── durable leased jobs ──►  PostgreSQL 17   ◄───►  Redis 7 (noeviction)
+   dispatch, 30 s expiry, wakes, refunds,               authority: orders,      live GEO positions, presence,
+   outbox relay, reconciler, surge aggregation           capacity slots, claims, sessions' sequence state,
+                                                         offers, receipts, jobs, rate-limit buckets, surge snapshot
+   optional (profile B only): VROOM solver · OSRM routing · Prometheus      events/outbox
 ```
 
-The stack runs `postgres`, `redis` (`maxmemory-policy noeviction`), a one-shot `migrate`, `api` and `worker`. PostgreSQL and Redis ports bind to `127.0.0.1` only. `bash scripts/smoke_local.sh` runs the end-to-end smoke against it (needs `EVAL_MODE=true` in `deploy/.env`).
+- **One binary, three roles:** `tomato api`, `tomato worker`, `tomato migrate`. Handlers stay thin; the application layer owns each transaction; the domain is pure; adapters talk to infrastructure.
+- **Correctness lives in PostgreSQL:**
+  - explicit per-rider capacity **slots**, with partial unique indexes (one live claim per order, one per physical slot);
+  - one universal lock order;
+  - offer deadlines checked against the DB clock;
+  - durable jobs with lease tokens and generation fences.
+- **Redis only holds what can be rebuilt.** If it is lost, locations become UNKNOWN; nothing is treated as offline because data is missing.
+- **Two release profiles:** A, the mandatory evaluator profile with every bonus off; B, the full demo. Details: [docs/RELEASE_PROFILES.md](docs/RELEASE_PROFILES.md). Module boundaries: [SYSTEM.md](SYSTEM.md). Design: [docs/design_doc_v1.1.md](docs/design_doc_v1.1.md).
 
-### Evaluator actor hook (EVAL_MODE=true only)
+## Quick start
+
+Requirements: Docker with Compose v2. Go 1.26.3 is needed only to run the tests.
+
+```sh
+cp deploy/.env.example deploy/.env      # then replace every value (set EVAL_MODE=true to use the evaluator hook)
+docker compose -f deploy/compose.yaml --env-file deploy/.env up -d --build --wait
+curl -s localhost:8080/health/ready     # {"status":"ok",...}
+open http://localhost:8080/docs         # Swagger UI over /openapi.json
+WEBHOOK_SECRET=<PAYMENT_WEBHOOK_SECRET from deploy/.env> bash scripts/smoke.sh http://localhost:8080   # M1–M7 end to end
+```
+
+The development stack runs `postgres`, `redis`, a one-shot `migrate`, `api` and `worker`. The PostgreSQL and Redis ports bind to `127.0.0.1` only. The production-shaped stack (Caddy, TLS, the internal network) is `deploy/compose.prod.yaml`; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+## API documentation
+
+- **Interactive:** `/docs` (Swagger UI, pinned with Subresource Integrity; falls back to a same-origin listing). **Machine-readable:** `/openapi.json` (Redocly: valid, 0 errors). Route-by-route notes: [docs/ROUTE_MAP.md](docs/ROUTE_MAP.md).
+- **Fixed evaluator contract** (exact paths, never renamed):
+
+| Method and path | Who | Notes |
+|---|---|---|
+| `POST /api/orders` | customer | `Idempotency-Key` header required |
+| `GET /api/orders/{id}` | parties to the order (ownership enforced) | always includes `id`, `status`, `total` |
+| `POST /api/orders/{id}/status` | role-dependent | `{"status":"ACCEPTED"}` etc.; legal transitions only |
+| `GET /api/orders/{id}/track` | owner, admin | Server-Sent Events; bearer header only |
+| `POST /api/riders/{id}/location` | that rider | `{"lat":…,"lng":…}` |
+| `GET /api/riders/{id}/offers` | that rider | exactly `{"offers":[{"offer_id","order_id"}]}` |
+| `POST /api/riders/{id}/offers/{offerId}/accept` | that rider | no body |
+| `POST /api/support/ask` | the order's customer | grounded answer with tool calls |
+| `POST /api/payments/webhook` | payment provider | `X-Signature` HMAC; no bearer |
+| `POST /api/eval/actors` | evaluator | only with `EVAL_MODE=true`; no auth header |
+| `GET /docs`, `GET /openapi.json` | anyone | |
+
+## Authentication and roles
+
+- **Tokens.** `Authorization: Bearer <JWT>` (HS256). Algorithm, issuer, audience, expiry and role are verified, and every resource checks ownership: a foreign order looks the same as a missing one (404). The signing key is independent of the webhook secret.
+- **Roles.** `customer`, `restaurant`, `rider` and `admin`. Evaluator actors get their tokens from the hook. Operators sign in at `POST /api/auth/login`.
+- **Admin accounts** are provisioned only out of band (see [Admin](#admin-operator-provisioned-never-via-http)). The hook never creates admins.
+- **The web app** never bypasses this. Its role screens call the same API with the same tokens, and tokens never appear in URLs.
+
+## Evaluator actor hook (EVAL_MODE=true only)
 
 ```sh
 curl -s -X POST localhost:8080/api/eval/actors -H 'Content-Type: application/json' \
@@ -29,7 +80,7 @@ curl -s -X POST localhost:8080/api/eval/actors -H 'Content-Type: application/jso
 
 With `EVAL_MODE=false` (the default), this path returns `404 NOT_FOUND`. The evaluator webhook secret `whsec_aiopen_r2_test` is refused unless `EVAL_MODE=true`.
 
-### Orders and payments
+## Orders and the signed payment webhook
 
 Use tokens returned by the hook (or `/api/auth/login`). Money is an exact decimal JSON number in one opaque unit (`499`, `499.0` and `499.00` are equal; at most 2 decimals; quoted numbers are rejected).
 
@@ -51,7 +102,22 @@ curl -s localhost:8080/api/orders/$ORDER_ID -H "Authorization: Bearer $CUSTOMER"
 
 A fresh redelivery of a processed event is `200` with `"duplicate":true` and no effect. Forged or stale signatures are `401`. The same id with different content is `409`. A wrong amount is `422`, audited, and does not consume the id. Each distinct valid event id is one mock receipt. Only one is applied per order; every other one (and the applied one, on a paid cancellation) is refunded once by the worker. Refunds go through a mock provider ledger: no real money moves.
 
-### Riders: location, offers and sessions (P1)
+## Order lifecycle
+
+```
+            pay (webhook)          restaurant           restaurant         assigned rider        assigned rider
+ PLACED ──────────────────► PLACED ──────────► ACCEPTED ──────────► READY ──────────────► PICKED_UP ──────────────► DELIVERED
+ payment PENDING            payment PAID                              │  (worker dispatches asynchronously;
+                                                                      │   offer → accept = assignment)
+   └─────────── cancel (customer / restaurant / admin), only before pickup ──────────► CANCELLED  (+ refund of every receipt)
+```
+
+- **Paid gate:** ACCEPTED needs an applied payment (`409 PAYMENT_REQUIRED` before it). Lifecycle `status` and `payment_status` are separate fields.
+- **Who moves what:** only the restaurant marks ACCEPTED and READY. Only the currently assigned rider marks PICKED_UP and DELIVERED. Nothing is cancelled after pickup.
+- **Replays:** every transition is idempotent for the same actor (a repeated terminal update returns 200 with no effect). Illegal transitions return 409.
+- **Versions:** every visible change increments the order's public `version`. That is the SSE event id, with no gaps (SQL invariant I11).
+
+## Dispatch and concurrency
 
 Marking an order `READY` commits the status change and a durable dispatch job in one transaction. The request does no dispatch work. A worker then reserves one capacity slot of the nearest eligible rider and creates a 30-second offer. Radii grow 2 km → 5 km → 10 km. If the offer expires, the slot is released and the order is redispatched, trying other riders first. Every capacity release (delivery, cancellation, expiry, decline, revocation) commits a durable wake event; the worker uses it to schedule the oldest waiting order within that rider's radius and cohort right away, and a rider reconnecting with a free slot triggers one coalesced hint. A short polling retry (≤ 2 s) remains the backstop, and a reconciler every 10 s restores missing jobs, expiry, wakes and refunds and expires overdue offers. Pickup never frees a slot; only delivery (or a release before pickup) does.
 
@@ -86,11 +152,25 @@ curl -s -X POST localhost:8080/api/orders/$ORDER_ID/status -H "Authorization: Be
 - **Pickup and delivery.** Only the currently assigned rider may move the order to `PICKED_UP` and `DELIVERED`. Delivery releases that exact capacity slot. A rider may send the optional fence `assignment_id` / `offer_id` in the status body; a stale one is `409 ASSIGNMENT_ENDED`.
 - **Offline revoke.** Before pickup, a rider known to be offline for longer than `OFFLINE_REVOKE_GRACE` (default 600 s) loses the assignment and the order is redispatched to someone else. Missing Redis data (`UNKNOWN`) never revokes, and nothing is revoked after pickup.
 
+**How double assignment and over-capacity are prevented.** The full argument is in [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md).
+
+- **Slots.** Each rider has `capacity` slot rows. A claim takes one specific slot.
+- **Unique indexes.** Partial unique indexes allow at most one live claim per order and per physical slot. A count can never drift.
+- **Lock order.** Locks are always taken as orders → riders → slots → offer/claim → route plan, in sorted order. Revalidation happens under the lock, and SQL uniqueness is the final guard.
+- **Accept.** The DB clock is read after the locks and compared strictly with the deadline. A late accept commits the expiry and the redispatch, then answers 409. An old offer can never come back to life.
+- **No network under locks.** No external call is made while business locks are held, and dispatch never runs inside the READY request.
+- **Evidence:**
+  - barrier-driven race tests on real PostgreSQL and Redis, run under `-race`, ×5 for the critical set;
+  - an independent SQL invariant checker for I01–I18;
+  - simulator saturation runs: 300 orders on 200 slots, 0 over capacity.
+
+## Location and offline detection
+
 - **Online and dispatchable.** A ping refreshes the rider's heartbeat even when the coordinates repeat. A rider is online while the last heartbeat is under 60 s old. A rider is offered new orders only if they are online *and* their last trustworthy fix is under 55 s old. A fix with `accuracy` above `LOCATION_MAX_ACCURACY_M` (default 100 m; `off` disables the filter) counts as a heartbeat only. Pings without `accuracy` (the evaluator's lat/lng) are always trusted. A rider with no Redis data is `UNKNOWN` (never treated as offline) and is not offered orders.
-- **Strict sessions.** Once a rider has rotated a session, pings with an older session token are `401 SESSION_SUPERSEDED`. Pings with a pre-session token are `401 SESSION_REQUIRED`, If the server loses a session's sequence state (Redis flush or eviction), session-aware pings get `401 SESSION_RECOVERY_REQUIRED` until the rider rotates the session again; an old sequence never becomes valid again. A non-increasing `seq` is `409 STALE_LOCATION_SAMPLE`. If Redis is unavailable the ping is `503 LOCATION_UNAVAILABLE`.
+- **Strict sessions.** Once a rider has rotated a session, pings with an older session token are `401 SESSION_SUPERSEDED`. Pings with a pre-session token are `401 SESSION_REQUIRED`. If the server loses a session's sequence state (Redis flush or eviction), session-aware pings get `401 SESSION_RECOVERY_REQUIRED` until the rider rotates the session again; an old sequence never becomes valid again. A non-increasing `seq` is `409 STALE_LOCATION_SAMPLE`. If Redis is unavailable the ping is `503 LOCATION_UNAVAILABLE`.
 - **Writes per ping.** Pings write only to Redis; no ping writes to PostgreSQL.
 
-### Live tracking and support (P2)
+## Live tracking (SSE), ETA and AI support
 
 ```sh
 # live tracking as the order's customer (Server-Sent Events; bearer header only, never a query token)
@@ -140,41 +220,7 @@ docker compose -f deploy/compose.yaml --env-file deploy/.env run --rm \
 curl -s -X POST localhost:8080/api/auth/login -d '{"username":"ops-admin","password":"<...>"}'
 ```
 
-## Development
-
-| Command | What it does |
-|---|---|
-| `make deps` | start PostgreSQL + Redis only |
-| `make test` | unit tests |
-| `make integration` | real PostgreSQL + Redis suite (`-tags integration`; fails if `TEST_DATABASE_URL`/`TEST_REDIS_URL` are missing) |
-| `make race` | integration suite under the Go race detector |
-| `make concurrency` | barrier-synchronized race suites ×5 under the race detector |
-| `make smoke` | end-to-end smoke against the local stack |
-| `make invariants` | independent P0 and P1 invariant SQL against the local stack database |
-| `make lint` | gofmt check + go vet |
-| `make up` / `make down` | full local stack |
-
-`TEST_DATABASE_URL` must point at a server where the test user can `CREATE DATABASE`. Each test gets a fresh database, migrated from scratch.
-
-## Observability, scenarios and operations (P3)
-
-- **Metrics and traces.** Each process serves `/metrics` on the internal `METRICS_ADDR` (never the public port). An optional local Prometheus and OTel collector overlay is in `deploy/compose.observability.yaml`. The metric catalogue, label policy and PromQL are in [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md).
-- **Simulator scenarios.** These run on a fresh, isolated compose project with its own volumes and ports. Afterwards they record DB accounting, invariants, resource and queue samples, Postgres wait events and a final metrics scrape, then remove only that project:
-
-  ```sh
-  bash scripts/p3/run_scenario.sh a artifacts/P3/<run>/a --seed 20261226 --riders 100 --orders 200 \
-    --duration 120s --delivery-duration 30s --drain-timeout 180s
-  bash scripts/p3/run_scenario.sh c artifacts/P3/<run>/c --seed 20261228 --riders 100 --orders 300 \
-    --duration 120s --no-delivery --accept-rate 1 --decline-rate 0 --timeout-rate 0
-  P3_CHAOS=scripts/p3/chaos_events.sh bash scripts/p3/run_scenario.sh chaos artifacts/P3/<run>/chaos ...  # process faults
-  ```
-
-  Simulator flags are listed by `go run ./cmd/simulator -h`. `failed_operations` carries a per-reason, per-endpoint breakdown, and requests cancelled when the harness stops are reported separately.
-- **Performance.** `scripts/p3/run_perf.sh <outdir>` runs stepped, open-loop k6 phases (orders, GPS, offer polls, order reads, support) plus an SSE stream test on a fresh project. Set the rate lists with `PERF_*_RATES`; an empty list skips that phase. The script checks the Docker engine before every step, and a phase stops at its first missed rate. Defaults are deliberately conservative for a shared Docker Desktop VM. Measured results and their limits are in [docs/P3_RESULTS.md](docs/P3_RESULTS.md).
-- **Recovery.** [docs/RECOVERY_MATRIX.md](docs/RECOVERY_MATRIX.md) lists the deterministic test and process-level evidence for each failure mode.
-- **Operations.** [docs/RUNBOOK.md](docs/RUNBOOK.md) covers alerts, recovery procedures and safe restarts. [docs/INVARIANT_MAP.md](docs/INVARIANT_MAP.md) maps I01–I18 to SQL, API and behavioural checks.
-
-## Optional bonus features (P4/P5, all off by default)
+## Optional bonus features (all off by default)
 
 Nothing below is enabled in the evaluator configuration. With every flag off, routes, responses, dispatch order and offer evidence are identical to the P3 baseline. Tests cover each flag in both states.
 
@@ -202,12 +248,100 @@ Nothing below is enabled in the evaluator configuration. With every flag off, ro
   # -> {"received":true,"event_id":"evt_demo_…","outcome":"APPLIED","duplicate":false,"mock":true}
   ```
 
-## Web app (optional)
+- **Seeing them live:** the full-demo profile turns all of them on ([docs/RELEASE_PROFILES.md](docs/RELEASE_PROFILES.md)). R1 rehearsal: 429 with `Retry-After` on a burst, a VROOM route proposal applied, the surge policy evaluating every offer, and the demo payment (`artifacts/release/R1/gate/`).
 
-`frontend/` contains an optional React web client that uses only the API above: customer, kitchen, rider and operations workspaces, plus a public `/showcase` with a guided journey, live feature scenarios and labelled recorded evidence. The backend does not depend on it.
+## Simulator and measured performance
 
-- **Profiles.** `deploy/compose.prod.yaml` serves the evaluator profile, with every optional flag off. The separate bonus demo overlay is `deploy/compose.demo.yaml`.
-- **Docs.** See [FRONTEND_README.md](FRONTEND_README.md) and [FRONTEND_COVERAGE.md](FRONTEND_COVERAGE.md).
+**Everything below was measured on one Windows 11 workstation** (Docker Desktop, a 6-CPU VM shared with other stacks; API limited to 2 CPU / 512 MiB, worker to 1 CPU / 256 MiB). Read each number as "achieved here, at this rate". None is a production capacity claim, and **no 50,000 orders/day claim is made**: no day-scale workload was run. Full tables and caveats: [docs/P3_RESULTS.md](docs/P3_RESULTS.md).
+
+**Moving simulator** (`cmd/simulator`, G2). Riders move and ping every 5 s; they accept 75%, decline 10%, ignore 10% (the offer expires) and go offline 5%. Capacity 2. Two seeds per scenario:
+
+| Scenario | Delivered / created | Over capacity | Invariant violations | READY→first offer p50 / p95 (ms) |
+|---|---|---|---|---|
+| A: 100 riders, 200 orders in 120 s | 200 / 200 (both runs) | 0 | 0 | 138–248 / 257–2990 |
+| B: 100 riders, 300 orders in 120 s | 300 / 300 (both runs) | 0 | 0 | 138–204 / 255–571 |
+| C: saturation, 300 orders on 200 slots, no deliveries | 0 / 300 by design; 198–200 live claims, 100–102 queued | 0 | 0 | 147–149 / 250–391 |
+
+**Open-loop HTTP load** (k6, 60 s per step, load generator on the same VM). Every step hit its target with 0 dropped iterations and 0 failed checks:
+
+| Operation | Rate held | p95 / p99 (ms) |
+|---|---|---|
+| order create + signed webhook | 25/s | 161 / 319 |
+| GPS ping | 250/s | 134 / 377 |
+| offer poll | 500/s | 441 / 856 |
+| order read | 100/s | 23 / 61 |
+| support (deterministic) | 10/s | 35 / 65 |
+| concurrent SSE streams | 250 held 60 s | first frame p95 318 |
+
+**Not achieved here, and not claimed:** 1k GPS writes/s, 1k SSE streams, 5k offer reads/s. The shared engine degraded above 500/s. The API's PostgreSQL pool (20) is the identified next tuning item.
+
+**Recovery.** In the P3 chaos run, worker SIGKILL ×2 left 0 invariant violations. Recovery from a Redis flush or outage is covered by integration tests ([docs/RECOVERY_MATRIX.md](docs/RECOVERY_MATRIX.md)).
+
+**Running it:**
+
+```sh
+bash scripts/p3/run_scenario.sh a artifacts/P3/<run>/a --seed 20261226 --riders 100 --orders 200 \
+  --duration 120s --delivery-duration 30s --drain-timeout 180s
+bash scripts/p3/run_scenario.sh c artifacts/P3/<run>/c --seed 20261228 --riders 100 --orders 300 \
+  --duration 120s --no-delivery --accept-rate 1 --decline-rate 0 --timeout-rate 0
+```
+
+Each scenario runs on a fresh, isolated compose project. Afterwards it records DB accounting, invariants, resources and a metrics scrape, then removes only that project. Simulator flags: `go run ./cmd/simulator -h`. HTTP load: `scripts/p3/run_perf.sh <outdir>` (stepped and conservative by default).
+
+## Web app and screenshots
+
+`frontend/` is an optional React client that uses only the public API.
+
+- **Workspaces:** customer, kitchen, rider and operations.
+- **`/showcase`:** a guided journey, live feature scenarios and clearly labelled recorded evidence.
+- **Independence:** the backend does not depend on it, and the evaluator profile does not need it.
+- **Docs:** [FRONTEND_README.md](FRONTEND_README.md), [FRONTEND_COVERAGE.md](FRONTEND_COVERAGE.md).
+- **Tests:** 104 vitest tests, Playwright suites with flags off and on, and a production-style Caddy check.
+
+| Customer: live order (SSE + ETA) | Rider: offer | Rider: route plan |
+|---|---|---|
+| ![Live order](artifacts/frontend/F2/screens/customer/08-order-live-1440-light.png) | ![Rider offer](artifacts/frontend/F2/screens/workspaces-flags-off/14-rider-offer-1440-light.png) | ![Rider route](artifacts/frontend/F2/screens/workspaces-flags-off/15-rider-route-1440-light.png) |
+| **Kitchen queue** | **Grounded support** | **Showcase: guided journey** |
+| ![Kitchen](artifacts/frontend/F2/screens/workspaces-flags-off/11-kitchen-queue-1440-light.png) | ![Support](artifacts/frontend/F2/screens/workspaces-flags-off/16-order-support-1440-light.png) | ![Journey](artifacts/frontend/F3/screens/journey-finished-1440-light.jpg) |
+
+These are screenshots of the real app against a local stack, taken by the Playwright suites. More are in `artifacts/frontend/F2/screens/` and `artifacts/frontend/F3/screens/`.
+
+## Demo instructions
+
+**Evaluator-style walkthrough (API only):** start the quick-start stack with `EVAL_MODE=true`, then follow [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md). It maps each requirement to one curl sequence and to the test that proves it. `scripts/smoke.sh` runs the same flow automatically (122 checks, including one real 30-second offer expiry).
+
+**Full demo with the web app and every bonus (profile B, local):**
+
+```sh
+(cd frontend && npm ci && npm run build)
+cp deploy/demo.env.example deploy/demo.env     # replace every value; PRIVATE webhook secret
+docker compose -f deploy/compose.prod.yaml -f deploy/compose.demo.yaml --env-file deploy/demo.env \
+  --profile vroom --profile metrics up -d --build --wait
+```
+
+Open `https://<DOMAIN>/showcase`. "Start the journey" creates demo accounts through the hook in their own cohort, then walks one order: pay (server-signed mock payment), kitchen, dispatch, rider, live tracking and support. `/showcase/scenarios` runs the bonus scenarios (the two-order route plan and rate-limit responses). `/ops/surge` shows the surge heatmap. Everything shown comes from the live API; recorded evidence is labelled as recorded.
+
+## Development
+
+| Command | What it does |
+|---|---|
+| `make deps` | start PostgreSQL + Redis only |
+| `make test` | unit tests |
+| `make integration` | real PostgreSQL + Redis suite (`-tags integration`; fails if `TEST_DATABASE_URL`/`TEST_REDIS_URL` are missing) |
+| `make race` | integration suite under the Go race detector |
+| `make concurrency` | barrier-synchronized race suites ×5 under the race detector |
+| `make smoke` | end-to-end smoke against the local stack |
+| `make invariants` | independent P0 and P1 invariant SQL against the local stack database |
+| `make lint` | gofmt check + go vet |
+| `make up` / `make down` | full local stack |
+
+`TEST_DATABASE_URL` must point at a server where the test user can `CREATE DATABASE`. Each test gets a fresh database, migrated from scratch.
+
+## Observability, scenarios and operations (P3)
+
+- **Metrics and traces.** Each process serves `/metrics` on the internal `METRICS_ADDR` (never the public port). An optional local Prometheus and OTel collector overlay is in `deploy/compose.observability.yaml`. The metric catalogue, label policy and PromQL are in [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md).
+- **Recovery.** [docs/RECOVERY_MATRIX.md](docs/RECOVERY_MATRIX.md) lists the deterministic test and process-level evidence for each failure mode.
+- **Operations.** [docs/RUNBOOK.md](docs/RUNBOOK.md) covers alerts, recovery procedures and safe restarts. [docs/INVARIANT_MAP.md](docs/INVARIANT_MAP.md) maps I01–I18 to SQL, API and behavioural checks.
 
 ## Configuration
 
@@ -240,6 +374,20 @@ No third-party upstream source code has been copied or adapted into this reposit
 
 Architectural references (not integrated source): [Traccar](https://github.com/traccar/traccar), for separating heartbeat freshness from position freshness (ADR D29); [Fleetbase Fleet-Ops](https://github.com/fleetbase/fleetops) (AGPL-3.0, no code used), for recording per-reason skip counts on each dispatch decision. The OSRM client follows Codex's `spikes/osrm` proof of concept, and SSE tests use Codex's independent parser (`internal/verification/sse.go`). Prometheus metrics and OpenTelemetry tracing are integrated (P3-07, [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md)); Codex's `spikes/observability` supplied the metric vocabulary, and its `otelhttp` wrapper was not adopted because it records raw paths, client addresses and user agents (ADR D34). redis_rate (with `x/time/rate` fallback) and H3 are integrated behind off-by-default bonus flags (P4, ADRs D35/D36). The rate-limit adapter and the H3 aggregation were moved from Codex's `spikes/rate` and `spikes/h3` (changes listed in THIRD_PARTY_NOTICES.md). VROOM v1.15.0 is integrated as an optional, unmodified engine behind `FEATURE_BATCHING` (P5, ADR D38). Per-component decisions, pins and inspected source files are in [docs/OSS_INTEGRATION_MATRIX.md](docs/OSS_INTEGRATION_MATRIX.md). The P5 research audit (FoodMatch, OR-Tools, MDRP, jsprit, vrp, Traccar, Fleet-Ops, LaDe), with licenses and verdicts, is in [docs/RESEARCH_REFERENCES.md](docs/RESEARCH_REFERENCES.md).
 
+**Research references** (studied, not integrated): FoodMatch, OR-Tools, MDRP, jsprit, vrp, LaDe. They are listed with licences and verdicts in [docs/RESEARCH_REFERENCES.md](docs/RESEARCH_REFERENCES.md). The R1 FoodMatch review (`artifacts/release/R1/foodmatch-review.md`) adopts nothing, because no advantage was demonstrated over the verified dispatch.
+
+## Known limitations
+
+- **No public deployment.** There is no public URL, public smoke, public load result or real ACME certificate. Hosting, DNS, the public repository and CI await owner authorization ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) §2).
+- **The original brief is absent.** The contract is the restatement in `docs/EVAL_COMPATIBILITY.md` §1. Three wire details (the replayed-create status, the webhook acknowledgement body, the unknown-restaurant status) are documented choices, not evaluator facts.
+- **No live LLM call has been made.** Support runs deterministically by default. The optional provider path is tested with fakes and falls back to the deterministic path.
+- **Single-workstation performance.** No horizontal scaling was tested. The upper P3 targets were not reached, and no day-scale capacity is claimed.
+- **Bonuses.** Batching gains were measured offline on synthetic workloads only; no live improvement is claimed. Not every batched route comes from VROOM: each proposal records its engine, and a timeout or error falls back to the exact planner. The surge A/B ran on the simulator, locally.
+- **Rate-limit fallback.** When Redis is down, the rate limit is per process, not global.
+- **ML ETA is research-only.** The LaDe residual-ETA experiment is not in the serving path ([docs/WALKTHROUGH.md](docs/WALKTHROUGH.md) Q10).
+- **Rollback and restore.** Rolling the binary back across a migration, and restoring a backup, have not been rehearsed.
+- **No project licence chosen yet.** That is an owner decision; third-party licences are complete ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
+
 ## Errors
 
 Every error uses one envelope:
@@ -250,4 +398,4 @@ Every error uses one envelope:
 
 ## Documents
 
-[AGENTS.md](AGENTS.md) · [SYSTEM.md](SYSTEM.md) · [ROADMAP.md](ROADMAP.md) · [docs/design_doc_v1.1.md](docs/design_doc_v1.1.md) · [docs/DECISIONS.md](docs/DECISIONS.md) · [docs/EVAL_COMPATIBILITY.md](docs/EVAL_COMPATIBILITY.md) · [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) · [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md) · [docs/RUNBOOK.md](docs/RUNBOOK.md) · [docs/INVARIANT_MAP.md](docs/INVARIANT_MAP.md) · [docs/P3_RESULTS.md](docs/P3_RESULTS.md) · [docs/RESEARCH_REFERENCES.md](docs/RESEARCH_REFERENCES.md) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) · [FRONTEND_README.md](FRONTEND_README.md) · [FRONTEND_COVERAGE.md](FRONTEND_COVERAGE.md) · [docs/SUBMISSION_CHECKLIST.md](docs/SUBMISSION_CHECKLIST.md)
+[AGENTS.md](AGENTS.md) · [SYSTEM.md](SYSTEM.md) · [ROADMAP.md](ROADMAP.md) · [docs/design_doc_v1.1.md](docs/design_doc_v1.1.md) · [docs/DECISIONS.md](docs/DECISIONS.md) · [docs/EVAL_COMPATIBILITY.md](docs/EVAL_COMPATIBILITY.md) · [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) · [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md) · [docs/RUNBOOK.md](docs/RUNBOOK.md) · [docs/INVARIANT_MAP.md](docs/INVARIANT_MAP.md) · [docs/P3_RESULTS.md](docs/P3_RESULTS.md) · [docs/RESEARCH_REFERENCES.md](docs/RESEARCH_REFERENCES.md) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) · [FRONTEND_README.md](FRONTEND_README.md) · [FRONTEND_COVERAGE.md](FRONTEND_COVERAGE.md) · [docs/SUBMISSION_CHECKLIST.md](docs/SUBMISSION_CHECKLIST.md) · [docs/RELEASE_PROFILES.md](docs/RELEASE_PROFILES.md) · [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md)
