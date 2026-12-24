@@ -1,0 +1,72 @@
+﻿# rev 553d9a6 backend image tomato:r1 (git archive 26b06a3, sha256:9a29d8301871) profile flags-off 2026-12-25T00:33:26.0321423+05:30
+$ npx playwright test --reporter=line
+
+[1/19] [chromium] › tests\e2e\admin.spec.js:7:1 › wrong password is refused with the server's error
+[2/19] [chromium] › tests\e2e\admin.spec.js:15:1 › admin signs in, looks up a customer's order, follows it live, and 
+signs out
+[3/19] [chromium] › tests\e2e\f2-access.spec.js:21:1 › read APIs are scoped, redacted, validated and bounded
+[4/19] [chromium] › tests\e2e\f2-access.spec.js:106:1 › offer decline and expiry are decided by the server and shown 
+honestly
+[5/19] [chromium] › tests\e2e\f2-access.spec.js:162:1 › rate limiting answers 429 with a retry delay only when the 
+flag is on
+[6/19] [chromium] › tests\e2e\f2-journey.spec.js:42:1 › one order through customer, kitchen and rider workspaces with 
+live tracking
+[7/19] [chromium] › tests\e2e\f2-journey.spec.js:106:1 › two orders batched onto one capacity-2 rider with the 
+server's route plan
+[8/19] [chromium] › tests\e2e\f3-showcase.spec.js:18:1 › guided journey: all twelve steps confirmed by the server
+[9/19] [chromium] › tests\e2e\f3-showcase.spec.js:56:1 › feature scenarios report the server's real behaviour
+[10/19] [chromium] › tests\e2e\f3-showcase.spec.js:106:1 › engineering evidence and research pages render every 
+recorded section
+[11/19] [chromium] › tests\e2e\journey.spec.js:10:1 › customer journey from basket to delivered, with live tracking
+[WebServer] 12:39:10 am [vite] http proxy error: /api/riders/a8b8b479-80f9-4516-a0a0-665ffee65e3b/location
+[WebServer] Error: socket hang up
+[WebServer] 12:39:10 am [vite] http proxy error: /api/riders/a8b8b479-80f9-4516-a0a0-665ffee65e3b/overview
+[WebServer] Error: socket hang up
+[WebServer] 12:39:10 am [vite] http proxy error: /api/orders/919fe3af-684e-4832-a8ee-582102623497/track
+[WebServer] Error: socket hang up
+[WebServer] 12:39:10 am [vite] http proxy error: /api/orders/c2e66b86-73b8-4193-9088-71a1ea41f055/track
+[WebServer] Error: socket hang up
+[WebServer] 12:39:11 am [vite] http proxy error: /api/orders/6fcddb49-b249-42e8-bfb9-760682c295cb/track
+[WebServer] Error: socket hang up
+[WebServer] 12:39:11 am [vite] http proxy error: /api/riders/cab40e78-ce66-4ee5-ac8a-c6f9d03681e2/location
+[WebServer] Error: socket hang up
+[WebServer] 12:39:11 am [vite] http proxy error: /api/riders/a8b8b479-80f9-4516-a0a0-665ffee65e3b/overview
+[WebServer] Error: socket hang up
+[WebServer] 12:39:11 am [vite] http proxy error: /api/riders/86f1a8f9-9fa5-414e-8745-ae4c209b212a/overview
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer] 12:39:12 am [vite] http proxy error: /api/orders?limit=100&active=true
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer] 12:39:12 am [vite] http proxy error: /api/riders/cab40e78-ce66-4ee5-ac8a-c6f9d03681e2/overview
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer] 12:39:12 am [vite] http proxy error: /api/orders/6fcddb49-b249-42e8-bfb9-760682c295cb/track
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer] 12:39:12 am [vite] http proxy error: /api/orders/919fe3af-684e-4832-a8ee-582102623497/track
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer] 12:39:12 am [vite] http proxy error: /api/orders/c2e66b86-73b8-4193-9088-71a1ea41f055/track
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer] 12:39:12 am [vite] http proxy error: /api/orders?limit=100&active=true
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer] 12:39:12 am [vite] http proxy error: /api/riders/86f1a8f9-9fa5-414e-8745-ae4c209b212a/overview
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer] 12:39:13 am [vite] http proxy error: /api/orders?limit=100&active=true
+[WebServer] Error: socket hang up
+[WebServer] 12:39:13 am [vite] http proxy error: /api/riders/cab40e78-ce66-4ee5-ac8a-c6f9d03681e2/overview
+[WebServer] Error: socket hang up
+[WebServer] 12:39:13 am [vite] http proxy error: /api/orders?limit=20&status=DELIVERED%2CCANCELLED
+[WebServer] Error: socket hang up
+[WebServer] 12:39:13 am [vite] http proxy error: /api/riders/a8b8b479-80f9-4516-a0a0-665ffee65e3b/overview
+[WebServer] Error: socket hang up
+[12/19] [chromium] › tests\e2e\journey.spec.js:137:1 › paid order cancelled by the customer is refunded by the backend
+[13/19] [chromium] › tests\e2e\journey.spec.js:157:1 › a second payment click is a no-op duplicate, never a second 
+charge
+[14/19] [chromium] › tests\e2e\visual-f2.spec.js:63:1 › capture the F2 workspaces at 1440/1024/390, light and dark
+[15/19] [chromium] › tests\e2e\visual-f3.spec.js:46:1 › capture: showcase pages at three widths
+[16/19] [chromium] › tests\e2e\visual-f3.spec.js:64:1 › capture: guided journey finished, desktop and phone
+[17/19] [chromium] › tests\e2e\visual-f3.spec.js:83:1 › primary workspaces have no horizontal overflow at three widths
+[18/19] [chromium] › tests\e2e\visual-f3.spec.js:118:1 › keyboard: showcase navigation and journey controls are 
+reachable and operable
+[19/19] [chromium] › tests\e2e\visual.spec.js:30:1 › capture key screens at 1440/1024/390
+  19 passed (14.9m)
+
+
+exit=0

@@ -1,0 +1,596 @@
+# sha=553d9a6 (Go tree = 26b06a3) container claude-r1-race --cpus 3: go test -race -tags integration -count=5 -p 2 -run '<make concurrency regex + batch-9 set>' ./... ; start 2026-12-25T00:03:52+05:30
+ok  	tomatolive/internal/application/apperr	1.125s [no tests to run]
+ok  	tomatolive/internal/application/auth	7.784s [no tests to run]
+--- PASS: TestExactPlannerByDefault (0.00s)
+--- PASS: TestEngineAnswerUsedWhenValid (0.00s)
+--- PASS: TestEngineFailuresFallBackToExact (0.05s)
+--- PASS: TestEngineInfeasibleIsRespected (0.00s)
+--- PASS: TestMatrixFailureUsesHeuristic (0.00s)
+--- PASS: TestExactPlannerByDefault (0.00s)
+--- PASS: TestEngineAnswerUsedWhenValid (0.00s)
+--- PASS: TestEngineFailuresFallBackToExact (0.06s)
+--- PASS: TestEngineInfeasibleIsRespected (0.00s)
+--- PASS: TestMatrixFailureUsesHeuristic (0.00s)
+--- PASS: TestExactPlannerByDefault (0.00s)
+--- PASS: TestEngineAnswerUsedWhenValid (0.00s)
+--- PASS: TestEngineFailuresFallBackToExact (0.05s)
+--- PASS: TestEngineInfeasibleIsRespected (0.00s)
+--- PASS: TestMatrixFailureUsesHeuristic (0.00s)
+--- PASS: TestExactPlannerByDefault (0.00s)
+--- PASS: TestEngineAnswerUsedWhenValid (0.00s)
+--- PASS: TestEngineFailuresFallBackToExact (0.05s)
+--- PASS: TestEngineInfeasibleIsRespected (0.00s)
+--- PASS: TestMatrixFailureUsesHeuristic (0.00s)
+--- PASS: TestExactPlannerByDefault (0.00s)
+--- PASS: TestEngineAnswerUsedWhenValid (0.00s)
+--- PASS: TestEngineFailuresFallBackToExact (0.06s)
+--- PASS: TestEngineInfeasibleIsRespected (0.00s)
+--- PASS: TestMatrixFailureUsesHeuristic (0.00s)
+ok  	tomatolive/internal/application/batching	1.446s
+    batchbench_test.go:494: opt-in research benchmark: BATCHBENCH=1
+--- SKIP: TestBatchingPolicyBenchmark (0.00s)
+    batchbench_test.go:494: opt-in research benchmark: BATCHBENCH=1
+--- SKIP: TestBatchingPolicyBenchmark (0.00s)
+    batchbench_test.go:494: opt-in research benchmark: BATCHBENCH=1
+--- SKIP: TestBatchingPolicyBenchmark (0.00s)
+    batchbench_test.go:494: opt-in research benchmark: BATCHBENCH=1
+--- SKIP: TestBatchingPolicyBenchmark (0.00s)
+    batchbench_test.go:494: opt-in research benchmark: BATCHBENCH=1
+--- SKIP: TestBatchingPolicyBenchmark (0.00s)
+ok  	tomatolive/internal/application/dispatch	8.454s
+ok  	tomatolive/internal/application/eval	7.522s [no tests to run]
+ok  	tomatolive/internal/application/location	8.255s [no tests to run]
+ok  	tomatolive/internal/application/orders	1.078s [no tests to run]
+ok  	tomatolive/internal/application/payments	1.096s [no tests to run]
+ok  	tomatolive/internal/application/ratelimit	1.108s [no tests to run]
+ok  	tomatolive/internal/application/readmodel	6.984s [no tests to run]
+--- PASS: TestDeterministicWhyLateReadyNoRider (0.00s)
+--- PASS: TestConcurrentStatusChangeIsRevalidated (0.00s)
+--- PASS: TestDeterministicWhyLateReadyNoRider (0.00s)
+--- PASS: TestConcurrentStatusChangeIsRevalidated (0.00s)
+--- PASS: TestDeterministicWhyLateReadyNoRider (0.00s)
+--- PASS: TestConcurrentStatusChangeIsRevalidated (0.00s)
+--- PASS: TestDeterministicWhyLateReadyNoRider (0.00s)
+--- PASS: TestConcurrentStatusChangeIsRevalidated (0.00s)
+--- PASS: TestDeterministicWhyLateReadyNoRider (0.00s)
+--- PASS: TestConcurrentStatusChangeIsRevalidated (0.00s)
+ok  	tomatolive/internal/application/support	1.212s
+ok  	tomatolive/internal/application/surge	1.043s [no tests to run]
+ok  	tomatolive/internal/application/tracking	1.089s [no tests to run]
+--- PASS: TestWakeDecisionTable (0.03s)
+--- PASS: TestWakeDecisionTable (0.04s)
+--- PASS: TestWakeDecisionTable (0.01s)
+--- PASS: TestWakeDecisionTable (0.07s)
+--- PASS: TestWakeDecisionTable (0.02s)
+ok  	tomatolive/internal/application/wake	1.363s
+ok  	tomatolive/internal/archtest	1.063s [no tests to run]
+ok  	tomatolive/internal/config	1.073s [no tests to run]
+ok  	tomatolive/internal/domain/batch	1.071s [no tests to run]
+ok  	tomatolive/internal/domain/delay	1.032s [no tests to run]
+ok  	tomatolive/internal/domain/dispatch	1.059s [no tests to run]
+ok  	tomatolive/internal/domain/eta	1.071s [no tests to run]
+ok  	tomatolive/internal/domain/geo	1.063s [no tests to run]
+ok  	tomatolive/internal/domain/money	1.062s [no tests to run]
+ok  	tomatolive/internal/domain/order	1.075s [no tests to run]
+ok  	tomatolive/internal/domain/presence	1.083s [no tests to run]
+ok  	tomatolive/internal/domain/surge	1.126s [no tests to run]
+ok  	tomatolive/internal/infrastructure/anthropic	1.059s [no tests to run]
+ok  	tomatolive/internal/infrastructure/jobs	1.090s [no tests to run]
+ok  	tomatolive/internal/infrastructure/osrm	7.081s [no tests to run]
+ok  	tomatolive/internal/infrastructure/postgres	6.346s [no tests to run]
+ok  	tomatolive/internal/infrastructure/promquery	1.085s [no tests to run]
+ok  	tomatolive/internal/infrastructure/redis	8.274s [no tests to run]
+ok  	tomatolive/internal/infrastructure/vroom	1.073s [no tests to run]
+ok  	tomatolive/internal/invariantcheck	1.067s [no tests to run]
+ok  	tomatolive/internal/observability	1.232s [no tests to run]
+--- PASS: TestRateLimitOffWiresNothing (0.08s)
+--- PASS: TestRateLimitedResponseHasRetryAfterAndEnvelope (0.02s)
+--- PASS: TestTrackSlowConsumerIsClosedByWriteDeadline (0.47s)
+--- PASS: TestTrackerPageAndAssetsServedWithStrictCSP (0.00s)
+--- PASS: TestTrackerAssetAllowlist (0.01s)
+--- PASS: TestTrackerPageReferencesOnlyServedAssets (0.03s)
+--- PASS: TestTrackerScriptsKeepTokenInMemoryAndNeverRenderHTML (0.02s)
+--- PASS: TestRateLimitOffWiresNothing (0.04s)
+--- PASS: TestRateLimitedResponseHasRetryAfterAndEnvelope (0.00s)
+--- PASS: TestTrackSlowConsumerIsClosedByWriteDeadline (0.47s)
+--- PASS: TestTrackerPageAndAssetsServedWithStrictCSP (0.00s)
+--- PASS: TestTrackerAssetAllowlist (0.00s)
+--- PASS: TestTrackerPageReferencesOnlyServedAssets (0.01s)
+--- PASS: TestTrackerScriptsKeepTokenInMemoryAndNeverRenderHTML (0.02s)
+--- PASS: TestRateLimitOffWiresNothing (0.02s)
+--- PASS: TestRateLimitedResponseHasRetryAfterAndEnvelope (0.00s)
+--- PASS: TestTrackSlowConsumerIsClosedByWriteDeadline (0.47s)
+--- PASS: TestTrackerPageAndAssetsServedWithStrictCSP (0.00s)
+--- PASS: TestTrackerAssetAllowlist (0.00s)
+--- PASS: TestTrackerPageReferencesOnlyServedAssets (0.01s)
+--- PASS: TestTrackerScriptsKeepTokenInMemoryAndNeverRenderHTML (0.03s)
+--- PASS: TestRateLimitOffWiresNothing (0.03s)
+--- PASS: TestRateLimitedResponseHasRetryAfterAndEnvelope (0.00s)
+--- PASS: TestTrackSlowConsumerIsClosedByWriteDeadline (0.46s)
+--- PASS: TestTrackerPageAndAssetsServedWithStrictCSP (0.00s)
+--- PASS: TestTrackerAssetAllowlist (0.00s)
+--- PASS: TestTrackerPageReferencesOnlyServedAssets (0.01s)
+--- PASS: TestTrackerScriptsKeepTokenInMemoryAndNeverRenderHTML (0.02s)
+--- PASS: TestRateLimitOffWiresNothing (0.03s)
+--- PASS: TestRateLimitedResponseHasRetryAfterAndEnvelope (0.00s)
+--- PASS: TestTrackSlowConsumerIsClosedByWriteDeadline (0.48s)
+--- PASS: TestTrackerPageAndAssetsServedWithStrictCSP (0.00s)
+--- PASS: TestTrackerAssetAllowlist (0.01s)
+--- PASS: TestTrackerPageReferencesOnlyServedAssets (0.01s)
+--- PASS: TestTrackerScriptsKeepTokenInMemoryAndNeverRenderHTML (0.03s)
+ok  	tomatolive/internal/transport/http	10.207s
+ok  	tomatolive/internal/verification	1.083s [no tests to run]
+ok  	tomatolive/spikes/osrm	1.051s [no tests to run]
+ok  	tomatolive/tests/blackbox	1.060s [no tests to run]
+--- PASS: TestConcurrentAcceptsSameOffer (5.72s)
+    assignment_concurrency_test.go:112: boundary races: 5 accepted, 5 expired
+--- PASS: TestAcceptVersusExpiryAtDeadline (7.94s)
+--- PASS: TestAcceptAcquiringLocksAfterDeadlineIsExpired (2.51s)
+--- PASS: TestConcurrentOldAndNewOfferAccepts (3.00s)
+    assignment_concurrency_test.go:225: cancel vs accept: accept first in 0/10
+--- PASS: TestCancelVersusAccept (3.70s)
+    assignment_concurrency_test.go:269: pickup vs revoke: pickup won 4/10
+--- PASS: TestPickupVersusRevoke (4.43s)
+--- PASS: TestCancelVersusPickup (4.43s)
+--- PASS: TestConcurrentDuplicateDelivery (2.02s)
+--- PASS: TestBatchingOffKeepsBaseline (1.57s)
+--- PASS: TestBatchingCompatibleOrdersShareRoute (1.74s)
+--- PASS: TestBatchingRejectsExcessiveDetour (1.84s)
+--- PASS: TestBatchingAgeGuardPreventsStarvation (1.69s)
+--- PASS: TestBatchingThirdOrderCannotExceedCapacity (1.51s)
+--- PASS: TestBatchingStaleProposalAtAcceptUsesFIFO (1.48s)
+--- PASS: TestBatchingCancelBeforeAcceptUsesFIFO (1.93s)
+--- PASS: TestBatchingStaleProposalAtReserveIsRefused (1.86s)
+    batching_test.go:481: accept vs pickup outcomes: map[APPLIED:4 STALE_FIFO:2]
+--- PASS: TestBatchingAcceptRacesPickup (6.19s)
+--- PASS: TestBatchingSolverUnavailableFallsBack (1.73s)
+    batching_test.go:510: TEST_VROOM_URL not set: real VROOM solver not exercised
+--- SKIP: TestBatchingWithRealVROOM (0.00s)
+--- PASS: TestBatchingDuplicateDispatchJobs (1.76s)
+--- PASS: TestBatchingSSEReflectsRouteChange (3.35s)
+--- PASS: TestBatchingMalformedProposalAtAcceptUsesFIFO (7.13s)
+--- PASS: TestPickupKeepsCapacityUntilDelivery (2.66s)
+--- PASS: TestCohortIsolationGhostRiders (1.33s)
+    concurrency_test.go:92: same-key creates: requests=100 all_201=100 distinct_orders=1 orders=1 idempotency=1 events=1 outbox=1
+--- PASS: TestConcurrentSameKeyCreates (1.86s)
+    concurrency_test.go:129: mixed payloads: winner_201=30 loser_409=30 orders=1
+--- PASS: TestConcurrentSameKeyDifferentPayloads (1.94s)
+--- PASS: TestConcurrentEquivalentPayloads (1.70s)
+--- PASS: TestConcurrentDistinctCreates (3.48s)
+    concurrency_test.go:210: duplicate webhooks: requests=50 fresh=1 duplicate=49 events=1 receipts=1
+--- PASS: TestConcurrentDuplicateWebhooks (1.83s)
+    concurrency_test.go:243: distinct events: requests=20 applied=1 extra=19 refunds_completed=19 net=499.00
+--- PASS: TestConcurrentDistinctPaymentEvents (3.76s)
+    concurrency_test.go:288: payment vs cancel: rounds=25 pay_first=18 cancel_first=7 net_nonzero=0
+--- PASS: TestConcurrentPaymentVersusCancel (5.09s)
+    concurrency_test.go:327: accept vs payment: rounds=25 accepted=16 payment_required=9 unpaid_accepted=0
+--- PASS: TestConcurrentAcceptVersusPayment (3.01s)
+--- PASS: TestConcurrentCancelsRefundOnce (1.81s)
+--- PASS: TestDeterministicPaymentRaceOrderings (1.70s)
+--- PASS: TestConcurrentDispatchJobsSameOrder (2.17s)
+--- PASS: TestOrdersCompeteForRiderCapacity (8.37s)
+--- PASS: TestConcurrentReservationsLastFreeSlot (3.10s)
+--- PASS: TestReservationLockWaitFallsThroughToNextRider (2.57s)
+--- PASS: TestWorkerCrashBeforeReservationCommit (2.04s)
+--- PASS: TestWorkerCrashAfterReservationCommitBeforeAck (1.25s)
+--- PASS: TestOfferExpiryRedispatchesUntriedThenReuses (4.53s)
+--- PASS: TestEvalCohortIsolationAndGlobalCoordinates (1.43s)
+--- PASS: TestRotateHydrateInterleaving (7.78s)
+--- PASS: TestRedisFlushAndRecovery (1.47s)
+--- PASS: TestSweeperCountsActualRemovalsBeyondBatch (1.52s)
+--- PASS: TestSessionSequenceStateNotResurrected (1.48s)
+--- PASS: TestColdHydrateUnderLockContentionFailsClosed (2.95s)
+--- PASS: TestRefundRetriesAfterProviderFailure (1.28s)
+--- PASS: TestRefundRecoversFromWorkerInterruption (1.18s)
+--- PASS: TestRefundDuplicateJobsAreIdempotent (2.03s)
+--- PASS: TestRateLimitGCRAOnRealRedis (0.24s)
+--- PASS: TestRateLimitIsGlobalAcrossInstancesUnderConcurrency (1.77s)
+--- PASS: TestRateLimitRedisOutageUsesBoundedFallbackThenRecovers (0.29s)
+--- PASS: TestSharedEvaluatorIPIsNotRateLimited (8.17s)
+--- PASS: TestRateLimitOnPreservesOrderPaymentDispatchFlow (5.68s)
+    ratelimit_test.go:381: cold burst: allowed=25 local_decisions=17 of 100
+--- PASS: TestRateLimitColdBurstStaysBounded (1.17s)
+    ratelimit_test.go:420: after a Redis-exhausted burst of 5, the local fallback admitted 0 of 20 immediate requests
+--- PASS: TestRateLimitFallbackDoesNotGrantFreshBurstAfterRedisUse (0.02s)
+--- PASS: TestReconcilerRestoresMissingAndDeadDispatchJobs (1.62s)
+--- PASS: TestReconcilerRepairsMissingAndOverdueExpiry (2.85s)
+--- PASS: TestReconcilerRestoresMissingWakeAndRefundWork (1.67s)
+--- PASS: TestOutboxRelayAtLeastOnceCrashAndRetry (2.99s)
+--- PASS: TestOutboxConcurrentRelaysNeverDoubleLease (2.26s)
+--- PASS: TestTrackLifecycleSnapshotLiveStatusTerminal (3.03s)
+--- PASS: TestTrackReplayAndDuplicatePublication (2.77s)
+--- PASS: TestTrackAuthorizationAndMultipleSubscribers (1.41s)
+--- PASS: TestTrackNeverLeaksRevokedOrSupersededRider (4.10s)
+--- PASS: TestTrackRedisOutage (1.99s)
+--- PASS: TestTrackBoundsAndTokenExpiry (3.82s)
+--- PASS: TestTrackServerShutdownEndsStreams (1.32s)
+--- PASS: TestTrackStreamEndsOnAuthorizationRevocation (2.08s)
+--- PASS: TestConcurrentWakeSchedulesNeverShareAJob (8.26s)
+--- PASS: TestWakeSchedulesOldestEligibleWithinRadius (2.45s)
+--- PASS: TestWakeRetriesWhileCandidateRunningOrLocked (3.02s)
+    wake_test.go:282: distinct jobs scheduled by 20 consumed wakes: 20
+    wake_test.go:287: fast path (wakes only): 20/20 slots refilled; 20 wakes consumed
+    wake_test.go:299: delivery wakes CONSUMED:SCHEDULED = 20
+--- PASS: TestConcurrentDeliveriesRefillFromWaitingBacklog (15.82s)
+--- PASS: TestReconnectEmitsCoalescedWakeHint (1.87s)
+--- PASS: TestWakeFailureRetryDeadAndLeaseExpiry (2.25s)
+--- PASS: TestConcurrentWakesScheduleDistinctJobs (2.19s)
+--- PASS: TestConcurrentAcceptsSameOffer (4.91s)
+    assignment_concurrency_test.go:112: boundary races: 3 accepted, 7 expired
+--- PASS: TestAcceptVersusExpiryAtDeadline (8.28s)
+--- PASS: TestAcceptAcquiringLocksAfterDeadlineIsExpired (2.41s)
+--- PASS: TestConcurrentOldAndNewOfferAccepts (2.36s)
+    assignment_concurrency_test.go:225: cancel vs accept: accept first in 1/10
+--- PASS: TestCancelVersusAccept (3.28s)
+    assignment_concurrency_test.go:269: pickup vs revoke: pickup won 7/10
+--- PASS: TestPickupVersusRevoke (4.15s)
+--- PASS: TestCancelVersusPickup (4.02s)
+--- PASS: TestConcurrentDuplicateDelivery (2.11s)
+--- PASS: TestBatchingOffKeepsBaseline (1.69s)
+--- PASS: TestBatchingCompatibleOrdersShareRoute (2.16s)
+--- PASS: TestBatchingRejectsExcessiveDetour (2.20s)
+--- PASS: TestBatchingAgeGuardPreventsStarvation (1.88s)
+--- PASS: TestBatchingThirdOrderCannotExceedCapacity (1.73s)
+--- PASS: TestBatchingStaleProposalAtAcceptUsesFIFO (1.52s)
+--- PASS: TestBatchingCancelBeforeAcceptUsesFIFO (1.52s)
+--- PASS: TestBatchingStaleProposalAtReserveIsRefused (1.55s)
+    batching_test.go:481: accept vs pickup outcomes: map[APPLIED:2 STALE_FIFO:4]
+--- PASS: TestBatchingAcceptRacesPickup (6.27s)
+--- PASS: TestBatchingSolverUnavailableFallsBack (1.29s)
+    batching_test.go:510: TEST_VROOM_URL not set: real VROOM solver not exercised
+--- SKIP: TestBatchingWithRealVROOM (0.00s)
+--- PASS: TestBatchingDuplicateDispatchJobs (1.66s)
+--- PASS: TestBatchingSSEReflectsRouteChange (2.76s)
+--- PASS: TestBatchingMalformedProposalAtAcceptUsesFIFO (6.64s)
+--- PASS: TestPickupKeepsCapacityUntilDelivery (2.42s)
+--- PASS: TestCohortIsolationGhostRiders (1.11s)
+    concurrency_test.go:92: same-key creates: requests=100 all_201=100 distinct_orders=1 orders=1 idempotency=1 events=1 outbox=1
+--- PASS: TestConcurrentSameKeyCreates (2.42s)
+    concurrency_test.go:129: mixed payloads: winner_201=30 loser_409=30 orders=1
+--- PASS: TestConcurrentSameKeyDifferentPayloads (1.93s)
+--- PASS: TestConcurrentEquivalentPayloads (1.56s)
+--- PASS: TestConcurrentDistinctCreates (3.12s)
+    concurrency_test.go:210: duplicate webhooks: requests=50 fresh=1 duplicate=49 events=1 receipts=1
+--- PASS: TestConcurrentDuplicateWebhooks (2.47s)
+    concurrency_test.go:243: distinct events: requests=20 applied=1 extra=19 refunds_completed=19 net=499.00
+--- PASS: TestConcurrentDistinctPaymentEvents (3.48s)
+    concurrency_test.go:288: payment vs cancel: rounds=25 pay_first=22 cancel_first=3 net_nonzero=0
+--- PASS: TestConcurrentPaymentVersusCancel (3.35s)
+    concurrency_test.go:327: accept vs payment: rounds=25 accepted=21 payment_required=4 unpaid_accepted=0
+--- PASS: TestConcurrentAcceptVersusPayment (2.74s)
+--- PASS: TestConcurrentCancelsRefundOnce (2.35s)
+--- PASS: TestDeterministicPaymentRaceOrderings (1.86s)
+--- PASS: TestConcurrentDispatchJobsSameOrder (2.44s)
+--- PASS: TestOrdersCompeteForRiderCapacity (8.37s)
+--- PASS: TestConcurrentReservationsLastFreeSlot (3.17s)
+--- PASS: TestReservationLockWaitFallsThroughToNextRider (1.67s)
+--- PASS: TestWorkerCrashBeforeReservationCommit (1.54s)
+--- PASS: TestWorkerCrashAfterReservationCommitBeforeAck (1.34s)
+--- PASS: TestOfferExpiryRedispatchesUntriedThenReuses (4.72s)
+--- PASS: TestEvalCohortIsolationAndGlobalCoordinates (1.14s)
+--- PASS: TestRotateHydrateInterleaving (8.86s)
+--- PASS: TestRedisFlushAndRecovery (1.43s)
+--- PASS: TestSweeperCountsActualRemovalsBeyondBatch (1.54s)
+--- PASS: TestSessionSequenceStateNotResurrected (1.25s)
+--- PASS: TestColdHydrateUnderLockContentionFailsClosed (3.14s)
+--- PASS: TestRefundRetriesAfterProviderFailure (1.32s)
+--- PASS: TestRefundRecoversFromWorkerInterruption (1.19s)
+--- PASS: TestRefundDuplicateJobsAreIdempotent (1.23s)
+--- PASS: TestRateLimitGCRAOnRealRedis (0.23s)
+--- PASS: TestRateLimitIsGlobalAcrossInstancesUnderConcurrency (1.43s)
+--- PASS: TestRateLimitRedisOutageUsesBoundedFallbackThenRecovers (0.29s)
+--- PASS: TestSharedEvaluatorIPIsNotRateLimited (8.15s)
+--- PASS: TestRateLimitOnPreservesOrderPaymentDispatchFlow (7.44s)
+    ratelimit_test.go:381: cold burst: allowed=25 local_decisions=66 of 100
+--- PASS: TestRateLimitColdBurstStaysBounded (1.18s)
+    ratelimit_test.go:420: after a Redis-exhausted burst of 5, the local fallback admitted 0 of 20 immediate requests
+--- PASS: TestRateLimitFallbackDoesNotGrantFreshBurstAfterRedisUse (0.04s)
+--- PASS: TestReconcilerRestoresMissingAndDeadDispatchJobs (1.75s)
+--- PASS: TestReconcilerRepairsMissingAndOverdueExpiry (2.64s)
+--- PASS: TestReconcilerRestoresMissingWakeAndRefundWork (1.64s)
+--- PASS: TestOutboxRelayAtLeastOnceCrashAndRetry (2.78s)
+--- PASS: TestOutboxConcurrentRelaysNeverDoubleLease (2.21s)
+--- PASS: TestTrackLifecycleSnapshotLiveStatusTerminal (3.10s)
+--- PASS: TestTrackReplayAndDuplicatePublication (2.96s)
+--- PASS: TestTrackAuthorizationAndMultipleSubscribers (1.32s)
+--- PASS: TestTrackNeverLeaksRevokedOrSupersededRider (4.41s)
+--- PASS: TestTrackRedisOutage (2.15s)
+--- PASS: TestTrackBoundsAndTokenExpiry (4.12s)
+--- PASS: TestTrackServerShutdownEndsStreams (1.06s)
+--- PASS: TestTrackStreamEndsOnAuthorizationRevocation (2.20s)
+--- PASS: TestConcurrentWakeSchedulesNeverShareAJob (6.48s)
+--- PASS: TestWakeSchedulesOldestEligibleWithinRadius (1.99s)
+--- PASS: TestWakeRetriesWhileCandidateRunningOrLocked (2.16s)
+    wake_test.go:282: distinct jobs scheduled by 20 consumed wakes: 20
+    wake_test.go:287: fast path (wakes only): 20/20 slots refilled; 20 wakes consumed
+    wake_test.go:299: delivery wakes CONSUMED:SCHEDULED = 20
+--- PASS: TestConcurrentDeliveriesRefillFromWaitingBacklog (17.68s)
+--- PASS: TestReconnectEmitsCoalescedWakeHint (1.45s)
+--- PASS: TestWakeFailureRetryDeadAndLeaseExpiry (2.06s)
+--- PASS: TestConcurrentWakesScheduleDistinctJobs (2.91s)
+--- PASS: TestConcurrentAcceptsSameOffer (4.46s)
+    assignment_concurrency_test.go:112: boundary races: 2 accepted, 8 expired
+--- PASS: TestAcceptVersusExpiryAtDeadline (7.89s)
+--- PASS: TestAcceptAcquiringLocksAfterDeadlineIsExpired (2.10s)
+--- PASS: TestConcurrentOldAndNewOfferAccepts (2.28s)
+    assignment_concurrency_test.go:225: cancel vs accept: accept first in 3/10
+--- PASS: TestCancelVersusAccept (4.15s)
+    assignment_concurrency_test.go:269: pickup vs revoke: pickup won 2/10
+--- PASS: TestPickupVersusRevoke (3.66s)
+--- PASS: TestCancelVersusPickup (4.27s)
+--- PASS: TestConcurrentDuplicateDelivery (2.88s)
+--- PASS: TestBatchingOffKeepsBaseline (1.30s)
+--- PASS: TestBatchingCompatibleOrdersShareRoute (1.51s)
+--- PASS: TestBatchingRejectsExcessiveDetour (1.62s)
+--- PASS: TestBatchingAgeGuardPreventsStarvation (2.37s)
+--- PASS: TestBatchingThirdOrderCannotExceedCapacity (2.12s)
+--- PASS: TestBatchingStaleProposalAtAcceptUsesFIFO (2.43s)
+--- PASS: TestBatchingCancelBeforeAcceptUsesFIFO (2.00s)
+--- PASS: TestBatchingStaleProposalAtReserveIsRefused (1.46s)
+    batching_test.go:481: accept vs pickup outcomes: map[APPLIED:3 STALE_FIFO:3]
+--- PASS: TestBatchingAcceptRacesPickup (6.48s)
+--- PASS: TestBatchingSolverUnavailableFallsBack (1.44s)
+    batching_test.go:510: TEST_VROOM_URL not set: real VROOM solver not exercised
+--- SKIP: TestBatchingWithRealVROOM (0.00s)
+--- PASS: TestBatchingDuplicateDispatchJobs (1.53s)
+--- PASS: TestBatchingSSEReflectsRouteChange (2.84s)
+--- PASS: TestBatchingMalformedProposalAtAcceptUsesFIFO (6.60s)
+--- PASS: TestPickupKeepsCapacityUntilDelivery (1.92s)
+--- PASS: TestCohortIsolationGhostRiders (1.52s)
+    concurrency_test.go:92: same-key creates: requests=100 all_201=100 distinct_orders=1 orders=1 idempotency=1 events=1 outbox=1
+--- PASS: TestConcurrentSameKeyCreates (2.39s)
+    concurrency_test.go:129: mixed payloads: winner_201=30 loser_409=30 orders=1
+--- PASS: TestConcurrentSameKeyDifferentPayloads (1.73s)
+--- PASS: TestConcurrentEquivalentPayloads (1.55s)
+--- PASS: TestConcurrentDistinctCreates (2.36s)
+    concurrency_test.go:210: duplicate webhooks: requests=50 fresh=1 duplicate=49 events=1 receipts=1
+--- PASS: TestConcurrentDuplicateWebhooks (2.20s)
+    concurrency_test.go:243: distinct events: requests=20 applied=1 extra=19 refunds_completed=19 net=499.00
+--- PASS: TestConcurrentDistinctPaymentEvents (3.99s)
+    concurrency_test.go:288: payment vs cancel: rounds=25 pay_first=24 cancel_first=1 net_nonzero=0
+--- PASS: TestConcurrentPaymentVersusCancel (3.33s)
+    concurrency_test.go:327: accept vs payment: rounds=25 accepted=19 payment_required=6 unpaid_accepted=0
+--- PASS: TestConcurrentAcceptVersusPayment (2.82s)
+--- PASS: TestConcurrentCancelsRefundOnce (2.61s)
+--- PASS: TestDeterministicPaymentRaceOrderings (1.39s)
+--- PASS: TestConcurrentDispatchJobsSameOrder (1.96s)
+--- PASS: TestOrdersCompeteForRiderCapacity (8.60s)
+--- PASS: TestConcurrentReservationsLastFreeSlot (2.92s)
+--- PASS: TestReservationLockWaitFallsThroughToNextRider (2.31s)
+--- PASS: TestWorkerCrashBeforeReservationCommit (2.17s)
+--- PASS: TestWorkerCrashAfterReservationCommitBeforeAck (1.67s)
+--- PASS: TestOfferExpiryRedispatchesUntriedThenReuses (4.70s)
+--- PASS: TestEvalCohortIsolationAndGlobalCoordinates (1.22s)
+--- PASS: TestRotateHydrateInterleaving (6.69s)
+--- PASS: TestRedisFlushAndRecovery (1.88s)
+--- PASS: TestSweeperCountsActualRemovalsBeyondBatch (1.55s)
+--- PASS: TestSessionSequenceStateNotResurrected (1.70s)
+--- PASS: TestColdHydrateUnderLockContentionFailsClosed (2.98s)
+--- PASS: TestRefundRetriesAfterProviderFailure (0.98s)
+--- PASS: TestRefundRecoversFromWorkerInterruption (1.39s)
+--- PASS: TestRefundDuplicateJobsAreIdempotent (2.09s)
+--- PASS: TestRateLimitGCRAOnRealRedis (0.23s)
+--- PASS: TestRateLimitIsGlobalAcrossInstancesUnderConcurrency (0.86s)
+--- PASS: TestRateLimitRedisOutageUsesBoundedFallbackThenRecovers (0.28s)
+--- PASS: TestSharedEvaluatorIPIsNotRateLimited (8.22s)
+--- PASS: TestRateLimitOnPreservesOrderPaymentDispatchFlow (5.50s)
+    ratelimit_test.go:381: cold burst: allowed=25 local_decisions=18 of 100
+--- PASS: TestRateLimitColdBurstStaysBounded (1.17s)
+    ratelimit_test.go:420: after a Redis-exhausted burst of 5, the local fallback admitted 0 of 20 immediate requests
+--- PASS: TestRateLimitFallbackDoesNotGrantFreshBurstAfterRedisUse (0.05s)
+--- PASS: TestReconcilerRestoresMissingAndDeadDispatchJobs (2.07s)
+--- PASS: TestReconcilerRepairsMissingAndOverdueExpiry (2.85s)
+--- PASS: TestReconcilerRestoresMissingWakeAndRefundWork (1.49s)
+--- PASS: TestOutboxRelayAtLeastOnceCrashAndRetry (2.83s)
+--- PASS: TestOutboxConcurrentRelaysNeverDoubleLease (2.52s)
+--- PASS: TestTrackLifecycleSnapshotLiveStatusTerminal (2.79s)
+--- PASS: TestTrackReplayAndDuplicatePublication (3.10s)
+--- PASS: TestTrackAuthorizationAndMultipleSubscribers (1.19s)
+--- PASS: TestTrackNeverLeaksRevokedOrSupersededRider (4.02s)
+--- PASS: TestTrackRedisOutage (1.90s)
+--- PASS: TestTrackBoundsAndTokenExpiry (4.48s)
+--- PASS: TestTrackServerShutdownEndsStreams (0.88s)
+--- PASS: TestTrackStreamEndsOnAuthorizationRevocation (2.21s)
+--- PASS: TestConcurrentWakeSchedulesNeverShareAJob (6.77s)
+--- PASS: TestWakeSchedulesOldestEligibleWithinRadius (1.66s)
+--- PASS: TestWakeRetriesWhileCandidateRunningOrLocked (2.57s)
+    wake_test.go:282: distinct jobs scheduled by 20 consumed wakes: 20
+    wake_test.go:287: fast path (wakes only): 20/20 slots refilled; 20 wakes consumed
+    wake_test.go:299: delivery wakes CONSUMED:SCHEDULED = 20
+--- PASS: TestConcurrentDeliveriesRefillFromWaitingBacklog (16.49s)
+--- PASS: TestReconnectEmitsCoalescedWakeHint (1.55s)
+--- PASS: TestWakeFailureRetryDeadAndLeaseExpiry (2.49s)
+--- PASS: TestConcurrentWakesScheduleDistinctJobs (2.99s)
+--- PASS: TestConcurrentAcceptsSameOffer (4.17s)
+    assignment_concurrency_test.go:112: boundary races: 4 accepted, 6 expired
+--- PASS: TestAcceptVersusExpiryAtDeadline (8.80s)
+--- PASS: TestAcceptAcquiringLocksAfterDeadlineIsExpired (2.68s)
+--- PASS: TestConcurrentOldAndNewOfferAccepts (2.77s)
+    assignment_concurrency_test.go:225: cancel vs accept: accept first in 1/10
+--- PASS: TestCancelVersusAccept (4.05s)
+    assignment_concurrency_test.go:269: pickup vs revoke: pickup won 6/10
+--- PASS: TestPickupVersusRevoke (6.81s)
+--- PASS: TestCancelVersusPickup (4.89s)
+--- PASS: TestConcurrentDuplicateDelivery (3.10s)
+--- PASS: TestBatchingOffKeepsBaseline (1.80s)
+--- PASS: TestBatchingCompatibleOrdersShareRoute (2.20s)
+--- PASS: TestBatchingRejectsExcessiveDetour (1.75s)
+--- PASS: TestBatchingAgeGuardPreventsStarvation (1.41s)
+--- PASS: TestBatchingThirdOrderCannotExceedCapacity (2.14s)
+--- PASS: TestBatchingStaleProposalAtAcceptUsesFIFO (2.06s)
+--- PASS: TestBatchingCancelBeforeAcceptUsesFIFO (2.36s)
+--- PASS: TestBatchingStaleProposalAtReserveIsRefused (1.58s)
+    batching_test.go:481: accept vs pickup outcomes: map[APPLIED:5 STALE_FIFO:1]
+--- PASS: TestBatchingAcceptRacesPickup (7.97s)
+--- PASS: TestBatchingSolverUnavailableFallsBack (2.87s)
+    batching_test.go:510: TEST_VROOM_URL not set: real VROOM solver not exercised
+--- SKIP: TestBatchingWithRealVROOM (0.00s)
+--- PASS: TestBatchingDuplicateDispatchJobs (3.00s)
+--- PASS: TestBatchingSSEReflectsRouteChange (3.47s)
+--- PASS: TestBatchingMalformedProposalAtAcceptUsesFIFO (7.63s)
+--- PASS: TestPickupKeepsCapacityUntilDelivery (2.05s)
+--- PASS: TestCohortIsolationGhostRiders (1.32s)
+    concurrency_test.go:92: same-key creates: requests=100 all_201=100 distinct_orders=1 orders=1 idempotency=1 events=1 outbox=1
+--- PASS: TestConcurrentSameKeyCreates (1.78s)
+    concurrency_test.go:129: mixed payloads: winner_201=30 loser_409=30 orders=1
+--- PASS: TestConcurrentSameKeyDifferentPayloads (1.82s)
+--- PASS: TestConcurrentEquivalentPayloads (2.49s)
+--- PASS: TestConcurrentDistinctCreates (3.09s)
+    concurrency_test.go:210: duplicate webhooks: requests=50 fresh=1 duplicate=49 events=1 receipts=1
+--- PASS: TestConcurrentDuplicateWebhooks (1.46s)
+    concurrency_test.go:243: distinct events: requests=20 applied=1 extra=19 refunds_completed=19 net=499.00
+--- PASS: TestConcurrentDistinctPaymentEvents (2.87s)
+    concurrency_test.go:288: payment vs cancel: rounds=25 pay_first=19 cancel_first=6 net_nonzero=0
+--- PASS: TestConcurrentPaymentVersusCancel (4.36s)
+    concurrency_test.go:327: accept vs payment: rounds=25 accepted=19 payment_required=6 unpaid_accepted=0
+--- PASS: TestConcurrentAcceptVersusPayment (2.75s)
+--- PASS: TestConcurrentCancelsRefundOnce (1.94s)
+--- PASS: TestDeterministicPaymentRaceOrderings (2.72s)
+--- PASS: TestConcurrentDispatchJobsSameOrder (2.41s)
+--- PASS: TestOrdersCompeteForRiderCapacity (8.90s)
+--- PASS: TestConcurrentReservationsLastFreeSlot (3.54s)
+--- PASS: TestReservationLockWaitFallsThroughToNextRider (1.91s)
+--- PASS: TestWorkerCrashBeforeReservationCommit (1.63s)
+--- PASS: TestWorkerCrashAfterReservationCommitBeforeAck (1.76s)
+--- PASS: TestOfferExpiryRedispatchesUntriedThenReuses (4.84s)
+--- PASS: TestEvalCohortIsolationAndGlobalCoordinates (1.03s)
+--- PASS: TestRotateHydrateInterleaving (9.06s)
+--- PASS: TestRedisFlushAndRecovery (1.18s)
+--- PASS: TestSweeperCountsActualRemovalsBeyondBatch (1.43s)
+--- PASS: TestSessionSequenceStateNotResurrected (1.60s)
+--- PASS: TestColdHydrateUnderLockContentionFailsClosed (3.25s)
+--- PASS: TestRefundRetriesAfterProviderFailure (1.30s)
+--- PASS: TestRefundRecoversFromWorkerInterruption (1.18s)
+--- PASS: TestRefundDuplicateJobsAreIdempotent (1.18s)
+--- PASS: TestRateLimitGCRAOnRealRedis (0.23s)
+--- PASS: TestRateLimitIsGlobalAcrossInstancesUnderConcurrency (0.70s)
+--- PASS: TestRateLimitRedisOutageUsesBoundedFallbackThenRecovers (0.33s)
+--- PASS: TestSharedEvaluatorIPIsNotRateLimited (8.59s)
+--- PASS: TestRateLimitOnPreservesOrderPaymentDispatchFlow (6.67s)
+    ratelimit_test.go:381: cold burst: allowed=25 local_decisions=22 of 100
+--- PASS: TestRateLimitColdBurstStaysBounded (1.17s)
+    ratelimit_test.go:420: after a Redis-exhausted burst of 5, the local fallback admitted 0 of 20 immediate requests
+--- PASS: TestRateLimitFallbackDoesNotGrantFreshBurstAfterRedisUse (0.01s)
+--- PASS: TestReconcilerRestoresMissingAndDeadDispatchJobs (1.41s)
+--- PASS: TestReconcilerRepairsMissingAndOverdueExpiry (2.13s)
+--- PASS: TestReconcilerRestoresMissingWakeAndRefundWork (1.92s)
+--- PASS: TestOutboxRelayAtLeastOnceCrashAndRetry (3.14s)
+--- PASS: TestOutboxConcurrentRelaysNeverDoubleLease (1.82s)
+--- PASS: TestTrackLifecycleSnapshotLiveStatusTerminal (1.93s)
+--- PASS: TestTrackReplayAndDuplicatePublication (2.89s)
+--- PASS: TestTrackAuthorizationAndMultipleSubscribers (1.60s)
+--- PASS: TestTrackNeverLeaksRevokedOrSupersededRider (3.85s)
+--- PASS: TestTrackRedisOutage (2.09s)
+--- PASS: TestTrackBoundsAndTokenExpiry (4.18s)
+--- PASS: TestTrackServerShutdownEndsStreams (1.08s)
+--- PASS: TestTrackStreamEndsOnAuthorizationRevocation (1.94s)
+--- PASS: TestConcurrentWakeSchedulesNeverShareAJob (7.63s)
+--- PASS: TestWakeSchedulesOldestEligibleWithinRadius (2.13s)
+--- PASS: TestWakeRetriesWhileCandidateRunningOrLocked (1.77s)
+    wake_test.go:282: distinct jobs scheduled by 19 consumed wakes: 19
+    wake_test.go:287: fast path (wakes only): 19/20 slots refilled; 19 wakes consumed
+    wake_test.go:299: delivery wakes CONSUMED:SCHEDULED = 19
+    wake_test.go:299: delivery wakes OBSOLETE:RIDER_FULL = 1
+--- PASS: TestConcurrentDeliveriesRefillFromWaitingBacklog (15.43s)
+--- PASS: TestReconnectEmitsCoalescedWakeHint (1.56s)
+--- PASS: TestWakeFailureRetryDeadAndLeaseExpiry (1.96s)
+--- PASS: TestConcurrentWakesScheduleDistinctJobs (2.47s)
+--- PASS: TestConcurrentAcceptsSameOffer (9.21s)
+    assignment_concurrency_test.go:112: boundary races: 5 accepted, 5 expired
+--- PASS: TestAcceptVersusExpiryAtDeadline (7.95s)
+--- PASS: TestAcceptAcquiringLocksAfterDeadlineIsExpired (2.81s)
+--- PASS: TestConcurrentOldAndNewOfferAccepts (2.58s)
+    assignment_concurrency_test.go:225: cancel vs accept: accept first in 2/10
+--- PASS: TestCancelVersusAccept (3.64s)
+    assignment_concurrency_test.go:269: pickup vs revoke: pickup won 4/10
+--- PASS: TestPickupVersusRevoke (3.69s)
+--- PASS: TestCancelVersusPickup (3.23s)
+--- PASS: TestConcurrentDuplicateDelivery (2.13s)
+--- PASS: TestBatchingOffKeepsBaseline (1.89s)
+--- PASS: TestBatchingCompatibleOrdersShareRoute (2.08s)
+--- PASS: TestBatchingRejectsExcessiveDetour (1.83s)
+--- PASS: TestBatchingAgeGuardPreventsStarvation (1.41s)
+--- PASS: TestBatchingThirdOrderCannotExceedCapacity (1.56s)
+--- PASS: TestBatchingStaleProposalAtAcceptUsesFIFO (1.83s)
+--- PASS: TestBatchingCancelBeforeAcceptUsesFIFO (2.25s)
+--- PASS: TestBatchingStaleProposalAtReserveIsRefused (1.63s)
+    batching_test.go:481: accept vs pickup outcomes: map[APPLIED:3 STALE_FIFO:3]
+--- PASS: TestBatchingAcceptRacesPickup (4.86s)
+--- PASS: TestBatchingSolverUnavailableFallsBack (1.85s)
+    batching_test.go:510: TEST_VROOM_URL not set: real VROOM solver not exercised
+--- SKIP: TestBatchingWithRealVROOM (0.00s)
+--- PASS: TestBatchingDuplicateDispatchJobs (2.24s)
+--- PASS: TestBatchingSSEReflectsRouteChange (2.37s)
+--- PASS: TestBatchingMalformedProposalAtAcceptUsesFIFO (7.39s)
+--- PASS: TestPickupKeepsCapacityUntilDelivery (2.30s)
+--- PASS: TestCohortIsolationGhostRiders (2.27s)
+    concurrency_test.go:92: same-key creates: requests=100 all_201=100 distinct_orders=1 orders=1 idempotency=1 events=1 outbox=1
+--- PASS: TestConcurrentSameKeyCreates (2.40s)
+    concurrency_test.go:129: mixed payloads: winner_201=30 loser_409=30 orders=1
+--- PASS: TestConcurrentSameKeyDifferentPayloads (3.88s)
+--- PASS: TestConcurrentEquivalentPayloads (1.97s)
+--- PASS: TestConcurrentDistinctCreates (3.67s)
+    concurrency_test.go:210: duplicate webhooks: requests=50 fresh=1 duplicate=49 events=1 receipts=1
+--- PASS: TestConcurrentDuplicateWebhooks (1.49s)
+    concurrency_test.go:243: distinct events: requests=20 applied=1 extra=19 refunds_completed=19 net=499.00
+--- PASS: TestConcurrentDistinctPaymentEvents (2.45s)
+    concurrency_test.go:288: payment vs cancel: rounds=25 pay_first=19 cancel_first=6 net_nonzero=0
+--- PASS: TestConcurrentPaymentVersusCancel (4.02s)
+    concurrency_test.go:327: accept vs payment: rounds=25 accepted=20 payment_required=5 unpaid_accepted=0
+--- PASS: TestConcurrentAcceptVersusPayment (2.90s)
+--- PASS: TestConcurrentCancelsRefundOnce (1.91s)
+--- PASS: TestDeterministicPaymentRaceOrderings (1.58s)
+--- PASS: TestConcurrentDispatchJobsSameOrder (2.04s)
+--- PASS: TestOrdersCompeteForRiderCapacity (8.77s)
+--- PASS: TestConcurrentReservationsLastFreeSlot (4.06s)
+--- PASS: TestReservationLockWaitFallsThroughToNextRider (1.94s)
+--- PASS: TestWorkerCrashBeforeReservationCommit (1.14s)
+--- PASS: TestWorkerCrashAfterReservationCommitBeforeAck (1.30s)
+--- PASS: TestOfferExpiryRedispatchesUntriedThenReuses (4.41s)
+--- PASS: TestEvalCohortIsolationAndGlobalCoordinates (1.55s)
+--- PASS: TestRotateHydrateInterleaving (8.97s)
+--- PASS: TestRedisFlushAndRecovery (3.31s)
+--- PASS: TestSweeperCountsActualRemovalsBeyondBatch (1.53s)
+--- PASS: TestSessionSequenceStateNotResurrected (1.08s)
+--- PASS: TestColdHydrateUnderLockContentionFailsClosed (3.33s)
+--- PASS: TestRefundRetriesAfterProviderFailure (1.35s)
+--- PASS: TestRefundRecoversFromWorkerInterruption (1.32s)
+--- PASS: TestRefundDuplicateJobsAreIdempotent (2.41s)
+--- PASS: TestRateLimitGCRAOnRealRedis (0.23s)
+--- PASS: TestRateLimitIsGlobalAcrossInstancesUnderConcurrency (0.86s)
+--- PASS: TestRateLimitRedisOutageUsesBoundedFallbackThenRecovers (0.28s)
+--- PASS: TestSharedEvaluatorIPIsNotRateLimited (9.17s)
+--- PASS: TestRateLimitOnPreservesOrderPaymentDispatchFlow (7.78s)
+    ratelimit_test.go:381: cold burst: allowed=39 local_decisions=71 of 100
+--- PASS: TestRateLimitColdBurstStaysBounded (1.26s)
+    ratelimit_test.go:420: after a Redis-exhausted burst of 5, the local fallback admitted 0 of 20 immediate requests
+--- PASS: TestRateLimitFallbackDoesNotGrantFreshBurstAfterRedisUse (0.06s)
+--- PASS: TestReconcilerRestoresMissingAndDeadDispatchJobs (2.52s)
+--- PASS: TestReconcilerRepairsMissingAndOverdueExpiry (3.00s)
+--- PASS: TestReconcilerRestoresMissingWakeAndRefundWork (2.03s)
+--- PASS: TestOutboxRelayAtLeastOnceCrashAndRetry (3.85s)
+--- PASS: TestOutboxConcurrentRelaysNeverDoubleLease (3.17s)
+--- PASS: TestTrackLifecycleSnapshotLiveStatusTerminal (2.80s)
+--- PASS: TestTrackReplayAndDuplicatePublication (3.80s)
+--- PASS: TestTrackAuthorizationAndMultipleSubscribers (2.61s)
+--- PASS: TestTrackNeverLeaksRevokedOrSupersededRider (5.26s)
+--- PASS: TestTrackRedisOutage (2.31s)
+--- PASS: TestTrackBoundsAndTokenExpiry (4.77s)
+--- PASS: TestTrackServerShutdownEndsStreams (1.26s)
+--- PASS: TestTrackStreamEndsOnAuthorizationRevocation (2.61s)
+--- PASS: TestConcurrentWakeSchedulesNeverShareAJob (5.73s)
+--- PASS: TestWakeSchedulesOldestEligibleWithinRadius (2.28s)
+--- PASS: TestWakeRetriesWhileCandidateRunningOrLocked (2.37s)
+    wake_test.go:282: distinct jobs scheduled by 19 consumed wakes: 19
+    wake_test.go:287: fast path (wakes only): 19/20 slots refilled; 19 wakes consumed
+    wake_test.go:299: delivery wakes CONSUMED:SCHEDULED = 19
+    wake_test.go:299: delivery wakes OBSOLETE:RIDER_FULL = 1
+--- PASS: TestConcurrentDeliveriesRefillFromWaitingBacklog (16.62s)
+--- PASS: TestReconnectEmitsCoalescedWakeHint (1.62s)
+--- PASS: TestWakeFailureRetryDeadAndLeaseExpiry (2.09s)
+--- PASS: TestConcurrentWakesScheduleDistinctJobs (2.15s)
+ok  	tomatolive/tests/integration	1153.826s
+ok  	tomatolive/tests/property	1.046s [no tests to run]
+ok  	tomatolive/tests/simulator	1.109s [no tests to run]
+exit=0 end 2026-12-25T00:32:29+05:30
+# summary: 41 packages ok; 91 distinct tests x5 = 455 '--- PASS', 0 FAIL, 0 'DATA RACE'; skips:  5 --- SKIP: TestBatchingPolicyBenchmark; 5 --- SKIP: TestBatchingWithRealVROOM; (env-gated)

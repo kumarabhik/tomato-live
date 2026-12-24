@@ -1,0 +1,19 @@
+# sha=553d9a6 real-engine tests, verbose: TEST_OSRM_URL=127.0.0.1:15590 (synthetic grid), TEST_VROOM_URL=127.0.0.1:13100 (claude-r1-vroom, v1.15.0) 2026-12-25T00:04:34+05:30
+    client_test.go:95: real OSRM legs (synthetic grid): [166 186] s
+--- PASS: TestLegsAgainstRealEngine (0.06s)
+    table_test.go:86: real OSRM table (synthetic grid): durations [[0 132 204] [129 0 186] [201 183 0]] distances [[0 877 1377] [877 0 1253] [1377 1253 0]]
+--- PASS: TestTableAgainstRealEngine (0.10s)
+ok  	tomatolive/internal/infrastructure/osrm	1.046s
+    client_test.go:173: VROOM v1.15.0 vs exact on 200 random problems: both feasible 143 (equal duration 138, VROOM longer 0, VROOM shorter but worse objective 5), both infeasible 57, exact-only feasible 0, VROOM-only 0; latency p50 62.1253ms p95 165.8817ms max 345.9392ms
+--- PASS: TestRealVROOMAgreesWithExactPlanner (14.81s)
+ok  	tomatolive/internal/infrastructure/vroom	17.307s
+--- PASS: TestBatchingWithRealVROOM (5.79s)
+    osrm_real_network_test.go:26: TEST_OSRM_REAL_URL not set (self-hosted OSRM with the Monaco extract)
+--- SKIP: TestOSRMRealRoadNetworkMonaco (0.00s)
+    reads_test.go:420: osrm line: 9 points, 1614 m
+--- PASS: TestRiderRouteGeometryWithRealOSRM (2.96s)
+    route_eta_test.go:119: engine: eta_seconds=268 method=osrm
+    route_eta_test.go:119: unreachable falls back: eta_seconds=339 method=heuristic
+--- PASS: TestRoutePlanETAWithRealOSRM (5.31s)
+ok  	tomatolive/tests/integration	14.829s
+exit=0

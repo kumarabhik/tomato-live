@@ -48,7 +48,8 @@
 | Batch 2 results | gofmt clean; vet clean; unit 45/45; unit+integration 91/91 (+13 subtests); race (linux/amd64 container) 91/91, 0 data races; concurrency/refund suites ×5 under race 75/75, 0 data races; migrations fresh `[1 2 3]` and existing-DB upgrade `[3]` then `[]`; Redocly 0 errors / 5 warnings; local compose smoke 52/52; prod-shaped TLS rehearsal smoke 52/52; invariant SQL 38 checks / 0 violations on 307 API-created orders, 365 payment events, 161 refunds (negative control detects 8/8 planted violations); batch-1 regression 50/50 tests still pass |
 | Carried forward to P1 (from batch 2; resolved in batch 3 where noted) | READY dispatch wired in P1-04 (resolved); cancellation releases live claims and ends stops; delivery releases the exact claim (resolved in batch 4, P1-13); `dispatch_jobs` (0003) is the shared queue P1 extends (offer_id FK added with offers in P1-01). Worker has no health endpoint yet (process liveness only). The original challenge brief is not in the workspace (recorded in docs/EVAL_COMPATIBILITY.md §5; requested from the user). |
 | Local dev facts | Docker Desktop must be running. The Windows host cgo toolchain fails `go test -race`, so run race suites in `golang:1.26.3-bookworm` on network `tomato_default` (command in `artifacts/P0/batch-02/README.md`). Windows curl is schannel: TLS rehearsal uses a curlrc with `cacert` + `ssl-no-revoke`. |
-| Next recommended batch | Await user approval of batch 9. Then: Codex independent verification of P5 (CODEX-82, `artifacts/P5/batch-09/CODEX_HANDOFF.md`); public repo, hosting and CI when authorized, following `docs/SUBMISSION_CHECKLIST.md` (P0-02/P0-15/P0-17 → P3-08/P3-09, public P4-04/P5-05, gates). No further features: deployment readiness first. |
+| Release R1 | **Release Preparation R1 (local)**, branch `release/r1` from `integration/p1` @ `bac07a9`, with `codex/batch-11` merged (`68f815d`). RC tag `v1.0.0-rc1` (local). Evidence: `artifacts/release/R1/README.md`. **Stopped after R1; waiting for owner approval.** No deployment or publication. |
+| Next recommended batch | After R1 approval: fast-forward `integration/p1` to the RC; then, when authorized, the public repository, hosting and CI (`docs/DEPLOYMENT.md` O1–O10). Earlier text: await user approval of batch 9. Then: Codex independent verification of P5 (CODEX-82, `artifacts/P5/batch-09/CODEX_HANDOFF.md`); public repo, hosting and CI when authorized, following `docs/SUBMISSION_CHECKLIST.md` (P0-02/P0-15/P0-17 → P3-08/P3-09, public P4-04/P5-05, gates). No further features: deployment readiness first. |
 
 ## Evidence and gate protocol
 
@@ -302,10 +303,21 @@ Branch `release/r1` from `integration/p1` @ `bac07a9`. Evidence: `artifacts/rele
 - [x] R1-04 (VERIFIED) Dependencies and licences. `go mod tidy` fixed the indirect annotations (redis_rate, h3-go, x/time) with no version change; `go mod verify` OK. 50 modules in the release binary and 62 frontend runtime packages audited. **The project licence is an owner decision** (`dependencies.md`).
 - [x] R1-05 (VERIFIED) Two profiles, A (evaluator) and B (full demo), in `docs/RELEASE_PROFILES.md`. The demo overlay gained optional `osrm`/`metrics` profiles, `FEATURE_SURGE` on by default, and pass-throughs for routing, Prometheus and the solver timeout. Both profiles were rehearsed with the release image.
 - [x] R1-06 (VERIFIED as a document; nothing deployed) Provider-neutral procedure in `docs/DEPLOYMENT.md`: platform requirements, owner actions O1–O10, profiles A and B, secrets, backup/restore, rollback, verification.
-- [ ] R1-07 (IN PROGRESS) Final local release gate (`gate/`).
+- [x] R1-07 (VERIFIED locally) Final local release gate (`gate/`):
+  - static checks, unit (40), image, Redocly (0 errors);
+  - host integration (4 load-timing failures; isolated rerun 12/12);
+  - full race: 41 packages, 370 PASS, 0 races;
+  - concurrency ×5: 455/455, 0 races;
+  - real OSRM/VROOM: 6 PASS;
+  - profile A and B production-style rehearsals through Caddy TLS: smoke 122 + 1 explained each, SSE reconnect 15/15, bonus live 17/17, batching demo 18/18, invariants 0;
+  - vitest 104/104, build, licences;
+  - Playwright flags-off 19/19 and flags-on 19/19;
+  - Caddy check 5/5;
+  - secret scans clean.
+  No product defect found.
 - [x] R1-08 (VERIFIED) FoodMatch review: no demonstrated advantage, so nothing adopted. An optional, non-integrated offline proposal is written (`foodmatch-review.md`).
 - [x] R1-09 (VERIFIED) README finalized for an external evaluator; `docs/WALKTHROUGH.md` answers the ten questions.
-- [ ] R1-10 (IN PROGRESS) ROADMAP, checklist, evidence index, report.
+- [x] R1-10 (VERIFIED) ROADMAP, `docs/SUBMISSION_CHECKLIST.md` (RC rows, deployment blockers), evidence index `artifacts/release/R1/README.md`, final report.
 
 **Stop after R1 and wait for approval.** No deployment, publication, LaDe training, FoodMatch integration or backend expansion has started.
 
@@ -335,16 +347,16 @@ Sources: `artifacts/codex/batch-02/README.md`, `artifacts/codex/batch-03/README.
 
 | Requirement | Phase | Evidence artifact | Status |
 |---|---|---|---|
-| M1 exact API/auth/docs | P0–P2 | artifacts/P0/batch-01, batch-02, P1/batch-04, P2/batch-06 (every route implemented; OpenAPI 0.4.0-p2) | IN PROGRESS |
-| M2 FSM/idempotency | P0/P1 | artifacts/P0/batch-02 (P0 transitions, paid gate, idempotent create incl. 100-way race); artifacts/P1/batch-04 (accept/pickup/delivery, replays, fence) | IN PROGRESS |
-| M3 location & age | P1 | artifacts/P1/batch-03 (ingest, freshness split, sessions, sweeper, Redis flush/down) | IN PROGRESS (public check pending) |
-| M4 concurrency/expiry | P1/P3 | artifacts/P1/batch-03 (reservation races, 30 s expiry + redispatch); artifacts/P1/batch-04 (100 accepts one offer, accept vs expiry boundary, old vs new offer, cancel/pickup/revoke races) | IN PROGRESS |
-| M5 tracking ETA | P2 | artifacts/P2/batch-06 (SSE lifecycle/replay/privacy/outage tests, stop-aware ETA, local smoke M1–M7) | IN PROGRESS (local verified; public check pending) |
-| M6 webhook | P0 | artifacts/P0/batch-02 (HMAC/freshness/dedup/receipts/refunds verified locally; public check pending P0-15) | IN PROGRESS |
-| M7 grounded support | P2 | artifacts/P2/batch-06 (tools, delay taxonomy, false premise/injection/cross-order tests, local smoke) | IN PROGRESS (local verified; no live model call; public check pending) |
-| G1 race integration | P1/P3 | artifacts/P1/batch-03, batch-04, batch-05, P3/batch-07 (race ×5, invariants, mutation control, wake/refill/reconcile, apperr race fix) | IN PROGRESS |
-| G2 moving simulator | P3 | artifacts/P3/batch-07 (scenarios A/B/C ×2 seeds, chaos run, perf; docs/P3_RESULTS.md) | IN PROGRESS (local verified; public run pending) |
-| Bonus flags | P4/P5 | artifacts/P4/batch-08 (rate limit, surge A/B, flags-on smoke); artifacts/P5/batch-09 (batching, VROOM, flags-on smoke with live batching, offline benchmark) | IN PROGRESS (local verified; off for the evaluator; public demonstration pending) |
+| M1 exact API/auth/docs | P0–P2 | artifacts/P0/batch-01, batch-02, P1/batch-04, P2/batch-06; R1 `artifacts/release/R1/compliance.md`, gate/07 | VERIFIED locally (public pending) |
+| M2 FSM/idempotency | P0/P1 | artifacts/P0/batch-02 (P0 transitions, paid gate, idempotent create incl. 100-way race); artifacts/P1/batch-04 (accept/pickup/delivery, replays, fence) | VERIFIED locally at R1 (`artifacts/release/R1/`); public check pending |
+| M3 location & age | P1 | artifacts/P1/batch-03 (ingest, freshness split, sessions, sweeper, Redis flush/down) | VERIFIED locally at R1 (`artifacts/release/R1/`); public check pending |
+| M4 concurrency/expiry | P1/P3 | artifacts/P1/batch-03 (reservation races, 30 s expiry + redispatch); artifacts/P1/batch-04 (100 accepts one offer, accept vs expiry boundary, old vs new offer, cancel/pickup/revoke races) | VERIFIED locally at R1 (`artifacts/release/R1/`); public check pending |
+| M5 tracking ETA | P2 | artifacts/P2/batch-06 (SSE lifecycle/replay/privacy/outage tests, stop-aware ETA, local smoke M1–M7) | VERIFIED locally at R1 (`artifacts/release/R1/`); public check pending |
+| M6 webhook | P0 | artifacts/P0/batch-02 (HMAC/freshness/dedup/receipts/refunds verified locally; public check pending P0-15) | VERIFIED locally at R1 (`artifacts/release/R1/`); public check pending |
+| M7 grounded support | P2 | artifacts/P2/batch-06 (tools, delay taxonomy, false premise/injection/cross-order tests, local smoke) | VERIFIED locally at R1 (`artifacts/release/R1/`); public check pending |
+| G1 race integration | P1/P3 | artifacts/P1/batch-03, batch-04, batch-05, P3/batch-07 (race ×5, invariants, mutation control, wake/refill/reconcile, apperr race fix) | VERIFIED locally at R1 (`artifacts/release/R1/`); public check pending |
+| G2 moving simulator | P3 | artifacts/P3/batch-07 (scenarios A/B/C ×2 seeds, chaos run, perf; docs/P3_RESULTS.md) | VERIFIED locally at R1 (`artifacts/release/R1/`); public check pending |
+| Bonus flags | P4/P5 | artifacts/P4/batch-08 (rate limit, surge A/B, flags-on smoke); artifacts/P5/batch-09 (batching, VROOM, flags-on smoke with live batching, offline benchmark) | VERIFIED locally at R1 (`artifacts/release/R1/`); public check pending |
 | Live public validation | P0–P3 | pending | NOT STARTED |
 
 **Next action:** Batch 9 (P5, local) is finished and waiting for user approval. Codex: verify P5 (CODEX-82) at the integration commit in `artifacts/P5/batch-09/combined/README.md`. `codex/batch-06`'s evidence is preserved, but its simulator change is superseded and must not be merged blindly. Still awaiting authorization for the public repo (P0-02), a hosting target (P0-15/P0-16) and GitHub CI (P0-17), plus the original challenge brief. Then follow `docs/SUBMISSION_CHECKLIST.md`.
