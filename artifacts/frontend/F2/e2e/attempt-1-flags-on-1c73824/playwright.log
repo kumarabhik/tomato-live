@@ -1,0 +1,226 @@
+﻿node.exe : [WebServer] (node:38796) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+At line:1 char:1
++ & "C:\nvm4w\nodejs/node.exe" "C:\nvm4w\nodejs/node_modules/npm/bin/np ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([WebServer] (no... env being set.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:30584) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:39080) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [plugin @tailwindcss/vite:generate:build] [SOURCEMAP_BROKEN] Sourcemap is likely to be incorrect: a plugin 
+(@tailwindcss/vite:generate:build) was used to transform files, but didn't generate a sourcemap for the 
+transformation. Consult the plugin documentation for help: 
+https://rolldown.rs/guide/troubleshooting#warning-sourcemap-is-likely-to-be-incorrect
+[WebServer] 
+[WebServer] [PLUGIN_TIMINGS] JavaScript callbacks ran for 2.9s of the 9.4s build (31%).
+[WebServer] 
+[WebServer]   total  %build  calls   avg   max  callback
+[WebServer]    2.2s     23%      1  2.2s  2.2s  plugin vite:asset · load
+[WebServer]    1.5s     16%      1  1.5s  1.5s  plugin vite:css · transform
+[WebServer] 
+[WebServer] Some callbacks overlapped, so the rows add up to more than 2.9s.
+[WebServer] 
+[WebServer] Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+[WebServer] 
+[WebServer] (node:4696) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:34692) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:6816) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 12 tests using 1 worker
+
+(node:3056) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 [chromium] › tests\e2e\admin.spec.js:7:1 › wrong password is refused with the server's error (3.7s)
+  ok  2 [chromium] › tests\e2e\admin.spec.js:15:1 › admin signs in, looks up a customer's order, follows it live, and signs out (14.9s)
+  x   3 [chromium] › tests\e2e\f2-access.spec.js:21:1 › read APIs are scoped, redacted, validated and bounded (6.5s)
+(node:9124) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  4 [chromium] › tests\e2e\f2-access.spec.js:98:1 › offer decline and expiry are decided by the server and shown honestly (39.5s)
+  ok  5 [chromium] › tests\e2e\f2-access.spec.js:141:1 › rate limiting answers 429 with a retry delay only when the flag is on (1.3s)
+  ok  6 [chromium] › tests\e2e\f2-journey.spec.js:42:1 › one order through customer, kitchen and rider workspaces with live tracking (37.7s)
+  ok  7 [chromium] › tests\e2e\f2-journey.spec.js:106:1 › two orders batched onto one capacity-2 rider with the server's route plan (1.1m)
+[WebServer] 2:29:43 pm [vite] http proxy error: /api/orders/341e9a85-db31-416f-b75f-658722fa5803/track
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 2:29:43 pm [vite] http proxy error: /api/riders/1f5b5e83-21b6-4adb-b4ef-d26182b78b5c/overview
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[WebServer] 2:29:43 pm [vite] http proxy error: /api/orders/a3b3c14b-6e8f-4df6-8af3-d98bab0c7904/track
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[WebServer] 2:29:43 pm [vite] http proxy error: /api/riders/868e72f8-b500-4480-bc48-003d76444160/location
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[WebServer] 2:29:43 pm [vite] http proxy error: /api/orders?limit=100&active=true
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[WebServer] 2:29:43 pm [vite] http proxy error: /api/riders/9a2f1d9c-52b4-4a86-953f-064f8ad0a28f/overview
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[WebServer] 2:29:44 pm [vite] http proxy error: /api/riders/1f5b5e83-21b6-4adb-b4ef-d26182b78b5c/location
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[WebServer] 2:29:44 pm [vite] http proxy error: /api/riders/868e72f8-b500-4480-bc48-003d76444160/overview
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[WebServer] 2:29:44 pm [vite] http proxy error: /api/riders/1f5b5e83-21b6-4adb-b4ef-d26182b78b5c/overview
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 2:29:44 pm [vite] http proxy error: /api/orders?limit=100&active=true
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 2:29:44 pm [vite] http proxy error: /api/orders/341e9a85-db31-416f-b75f-658722fa5803/track
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 2:29:44 pm [vite] http proxy error: /api/riders/9a2f1d9c-52b4-4a86-953f-064f8ad0a28f/overview
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 2:29:45 pm [vite] http proxy error: /api/riders/868e72f8-b500-4480-bc48-003d76444160/overview
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+  ok  8 [chromium] › tests\e2e\journey.spec.js:10:1 › customer journey from basket to delivered, with live tracking (18.5s)
+  ok  9 [chromium] › tests\e2e\journey.spec.js:137:1 › paid order cancelled by the customer is refunded by the backend (6.2s)
+  ok 10 [chromium] › tests\e2e\journey.spec.js:157:1 › a second payment click is a no-op duplicate, never a second charge (3.8s)
+  x  11 [chromium] › tests\e2e\visual-f2.spec.js:54:1 › capture the F2 workspaces at 1440/1024/390, light and dark (10.0m)
+(node:20816) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 12 [chromium] › tests\e2e\visual.spec.js:30:1 › capture key screens at 1440/1024/390 (1.0m)
+
+
+  1) [chromium] › tests\e2e\f2-access.spec.js:21:1 › read APIs are scoped, redacted, validated and bounded 
+
+    Error: cursor=%%%
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 200
+
+      61 |   for (const [q, code] of [["limit=101", 400], ["limit=0", 400], ["cursor=%%%", 400], ["unknown=1", 400], ["status=NOPE", 400], [`cohort=${bCohort}`, 403]]) {
+      62 |     const r = await call(api, "GET", `/api/orders?${q}`, cust1.token);
+    > 63 |     expect(r.status, q).toBe(code);
+         |                         ^
+      64 |     expect(r.body.error.code, q).toBeTruthy();
+      65 |   }
+      66 |   const p1 = (await call(api, "GET", "/api/orders?limit=1", admin)).body;
+        at C:\Users\kumar\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\f2-access.spec.js:63:25
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\f2-access-read-APIs-are-sc-7c414-acted-validated-and-bounded-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\f2-access-read-APIs-are-sc-7c414-acted-validated-and-bounded-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\f2-access-read-APIs-are-sc-7c414-acted-validated-and-bounded-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\f2-access-read-APIs-are-sc-7c414-acted-validated-and-bounded-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › tests\e2e\visual-f2.spec.js:54:1 › capture the F2 workspaces at 1440/1024/390, light and dark 
+
+    Test timeout of 600000ms exceeded.
+
+    Error: locator.click: Test ended.
+    Call log:
+      - waiting for getByRole('button', { name: /Switch to (light|dark) theme/ })
+
+
+      18 |   const dark = await page.evaluate(() => document.documentElement.classList.contains("dark"));
+      19 |   if (dark !== (theme === "dark")) {
+    > 20 |     await page.getByRole("button", { name: /Switch to (light|dark) theme/ }).click();
+         |                                                                              ^
+      21 |     await page.waitForTimeout(1500); // maps rebuild with the other basemap
+      22 |   }
+      23 | }
+        at setTheme (C:\Users\kumar\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\visual-f2.spec.js:20:78)
+        at shoot (C:\Users\kumar\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\visual-f2.spec.js:29:7)
+        at C:\Users\kumar\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\visual-f2.spec.js:76:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\test-failed-8.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\test-failed-11.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #4: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\test-failed-9.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #5: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\test-failed-10.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #6: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #7: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\test-failed-6.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #8: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\test-failed-5.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #9: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\test-failed-4.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #10: screenshot (image/png) ─────────────────────────────────────────────────────────
+    test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #11: screenshot (image/png) ─────────────────────────────────────────────────────────
+    test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\test-failed-7.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\error-context.md
+
+    attachment #13: trace (application/zip) ────────────────────────────────────────────────────────
+    test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  Slow test file: [chromium] › tests\e2e\visual-f2.spec.js (10.0m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  2 failed
+    [chromium] › tests\e2e\f2-access.spec.js:21:1 › read APIs are scoped, redacted, validated and bounded 
+    [chromium] › tests\e2e\visual-f2.spec.js:54:1 › capture the F2 workspaces at 1440/1024/390, light and dark 
+  10 passed (17.4m)
+playwright exit=1

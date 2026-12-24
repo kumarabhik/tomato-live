@@ -21,7 +21,8 @@
 |---|---|
 | Current phase | P5 (batch 9: P5-01 … P5-03 and the local part of P5-05 verified locally; P5-04 documented future work), on explicit user authorization while G-P3 stays externally blocked. P3-08/P3-09 and the public parts of P0–P2 and P4-04 remain blocked, so G-P1 … G-P5 are not passed |
 | Last completed batch | **Batch 9: P5 (local)**, branch `p5-batch-09` from `integration/p1` @ `de90fcf`. Commits: `6502231` (Codex batch-6 evidence preserved), `751abaa` and `ec5a6e0` (planner, VROOM adapter, dispatch integration, migration 0009), `0f0f0e3` (P4 hardening, D39), `ba0cbc7` (LaDe experiment, not integrated), `5e28a2c` (offline benchmark), `cabb3e1` (docs, D38), `372587f`, `47f2269` (negative-control gap tests), plus the evidence commit. Evidence: `artifacts/P5/batch-09/README.md`; research audit `docs/RESEARCH_REFERENCES.md`; Codex handoff `artifacts/P5/batch-09/CODEX_HANDOFF.md`; checklist `docs/SUBMISSION_CHECKLIST.md`. |
-| Frontend F1 | **Frontend batch F1 (local)**, branch `frontend/f1` from `integration/p1` @ `e84ec41` (backend unchanged). Optional web app in `frontend/`: auth, customer journey, demo payment, live tracking. Evidence: `artifacts/frontend/F1/README.md`; coverage `FRONTEND_COVERAGE.md`; guide `FRONTEND_README.md`. Waiting for user approval; not merged into `integration/p1`. F2/F3 not started. |
+| Frontend F1 | **Frontend batch F1 (local)**, branch `frontend/f1` from `integration/p1` @ `e84ec41` (backend unchanged). Optional web app in `frontend/`: auth, customer journey, demo payment, live tracking. Evidence: `artifacts/frontend/F1/README.md`; coverage `FRONTEND_COVERAGE.md`; guide `FRONTEND_README.md`. Approved and merged into `integration/p1` (`3eaea4c`, fast-forwarded to `5148e0a` in F2-01). |
+| Frontend F2 | **Frontend batch F2 (local)**, branch `frontend/f2` from `integration/p1` @ `5148e0a`. Backend: role-scoped read APIs (ADR D40), signed request-bound page cursors and strict query parsing (D42). Frontend: kitchen, rider and operations workspaces, H3 surge, support chat, observability (D41). Deployment packaging prepared, not deployed (D42). Evidence: `artifacts/frontend/F2/README.md`. Stopped after F2; waiting for owner approval. F3, deployment and LaDe ML not started. |
 | Batch 8 | **Batch 8: P4-01 to P4-04 (local)**, branch `p4-batch-08` (`b9b5f2e` implementation, `493ddc6` docs/harness, plus the evidence commit), merged into `integration/p1` as `d475c9a`; `codex/batch-07` @ `c801621` merged after it as `063b3df` (no overlap). Combined regression in `artifacts/P4/batch-08/combined/`. Evidence: `artifacts/P4/batch-08/README.md`; ADRs D35/D36; Codex handoff `artifacts/P4/batch-08/CODEX_HANDOFF.md`. |
 | Batch 7 | **Batch 7: P3-01 to P3-09 (local)**, branch `p3-batch-07` (code `7cf92bb`, `00982ba`, `aae8bf0`, `5361ee1`, `7779e2e`; docs/evidence `a435797`, `e3ba103`), merged into `integration/p1` as `558572e`. Evidence: `artifacts/P3/batch-07/README.md`; results `docs/P3_RESULTS.md`; Codex handoff `artifacts/P3/batch-07/CODEX_HANDOFF.md`. `codex/batch-06` @ `c4b8e6c` NOT merged (conflicts in Codex-owned simulator files) |
 | Batch 5 | **Batch 5: checkpoint + P1-16 to P1-19 + P1-03 reconciler**, local branch `p1-batch-05` (code `5ef227d`, `e19a6b8`); integration branch `integration/p1` merges it with `codex/batch-02` @ `0af01c9` and the Kiro evidence. Evidence: `artifacts/P1/batch-05/README.md`. |
@@ -223,7 +224,22 @@ The frontend is optional: the evaluator uses the backend on its own. It never we
 - [x] F1-11 (VERIFIED) Vitest unit/component suite plus a Playwright suite against an isolated real backend (`tomato-fe`, flags off).
 - [x] F1-12 (VERIFIED locally) Visual QA captures inspected and fixed; docs; commit. Not deployed.
 
-**Waiting for approval:** F2 (restaurant, rider and operations workspaces, H3/analytics, support, role tests) and F3 (demo workflows, evidence pages, accessibility/performance, deployment packaging).
+### F2 — role workspaces, read APIs, operations, support (local)
+
+- [x] F2-01 (VERIFIED) Integration checkpoint: F1 reviewed, combined regression passed, `integration/p1` fast-forwarded to `5148e0a` (F1 + codex/batch-09). Codex verified F1 independently (CODEX-106).
+- [x] F2-02 (VERIFIED) Minimal backend read APIs (ADR D40): `GET /api/orders` per role, `/api/riders/{id}/overview` and `/route`, `/api/admin/riders`, `/overview`, `/metrics`; migration 0010 (indexes only). After Codex review (CODEX-100..105), signed request-bound cursors and strict query encoding (D42). Evaluator routes unchanged.
+- [x] F2-03 (VERIFIED) Restaurant workspace: lanes, search, prep timers, payment state, server-limited actions (never PICKED_UP), detail sheet, history; tablet and desktop.
+- [x] F2-04 (VERIFIED) Rider offers, mobile first: presence, slots, server deadlines, accept/decline/expiry, reconciliation.
+- [x] F2-05 (VERIFIED) Rider route: stops, pickup and delivery, capacity kept after pickup and freed on delivery, two-order batching, geometry labelled by source (OSRM road route or illustrative).
+- [x] F2-06 (VERIFIED) Location: session epochs and seq, recovery, labelled simulation sending real authorized pings, honest device-GPS wording.
+- [x] F2-07 (VERIFIED) Admin control tower: map layers, KPIs, exceptions, orders and riders tables, real data only.
+- [x] F2-08 (VERIFIED) H3 surge view on `/api/admin/surge`, batching and engine read-out, honest flags-off state, no toggles.
+- [x] F2-09 (VERIFIED) Grounded support chat with mode labels (AI / fallback / rules), evidence and reported tool calls only.
+- [x] F2-10 (VERIFIED) Observability through `/api/admin/metrics` only; live values never mixed with benchmarks.
+- [x] F2-11 (VERIFIED) Tests: vitest, Go unit, race and integration on real PostgreSQL/Redis/OSRM/VROOM, and Playwright in both flag profiles (single-order and batching journeys, access control), secret scan, local Caddy packaging check.
+- [x] F2-12 (VERIFIED locally) Visual QA at 1440/1024/390 in light and dark for both profiles; docs; deployment prerequisites prepared. Not deployed.
+
+**Waiting for approval:** F3 (demo workflows, evidence pages, accessibility audit), public deployment and LaDe ML. None of these has started.
 
 ## Codex work reconciliation (CODEX-11 … CODEX-42, reviewed in batch 6)
 

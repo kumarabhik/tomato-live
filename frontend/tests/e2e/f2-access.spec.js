@@ -127,8 +127,18 @@ test("offer decline and expiry are decided by the server and shown honestly", as
   const reoffered = await next.waitFor({ timeout: 60_000 }).then(() => true).catch(() => false);
   if (reoffered) {
     const id2 = await next.getAttribute("data-offer-id");
-    await expect(next.getByRole("timer")).toHaveText(/Expired/, { timeout: 45_000 });
-    await expect(next.getByRole("button", { name: /Accept/ })).toHaveCount(0);
+    // Pin to this offer: when it expires the server may re-offer at once,
+    // and .first() would jump to the new offer. At zero the card shows
+    // "Expired" with no Accept button until the next 2 s refresh drops it.
+    const pinned = rp.locator(`[data-testid=offer][data-offer-id="${id2}"]`);
+    await expect
+      .poll(async () => {
+        if ((await pinned.count()) === 0) return "removed";
+        const t = (await pinned.getByRole("timer").textContent().catch(() => "")) || "";
+        if (!/Expired/.test(t)) return "counting";
+        return (await pinned.getByRole("button", { name: /Accept/ }).count()) === 0 ? "expired" : "expired-but-acceptable";
+      }, { timeout: 45_000, intervals: [250] })
+      .toMatch(/^(expired|removed)$/);
     const late = await call(api, "POST", `/api/riders/${r.id}/offers/${id2}/accept`, r.token);
     expect(late.status).toBe(409);
     expect(late.body.error.code).toBe("OFFER_EXPIRED");

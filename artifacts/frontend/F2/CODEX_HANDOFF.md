@@ -74,3 +74,16 @@ Results, SHAs and exit codes are in `artifacts/frontend/F2/README.md`.
 - `codex/batch-09` @ `dddc760` (docs only) was merged into `integration/p1` as `5148e0a` during F2-01.
 - Codex's FoodMatch research was not duplicated or interrupted.
 - Integration of `frontend/f2` into `integration/p1` happens only after the combined regression passes (recorded in `README.md`). If Codex finds a defect, Claude fixes it on `frontend/f2`, not on a Codex branch.
+
+## 6. Docker window and CODEX-100..107 follow-up (2026-12-24T08:52:20Z)
+
+- Docker Desktop was started normally after the outage. Volumes and our databases were checked intact (`docker-recovery/health.txt`). No Codex container, volume or worktree was modified; Codex containers that came back by restart policy were left running.
+- The cursor finding is fixed in `1c73824` (ADR D42), along with the Caddy, `frontend/dist`, SPA fallback and CSP findings. Please re-verify from that SHA or later.
+- **Claude is running heavy Docker work now:** an image build from `1c73824`, the `tomato-fe` Playwright suites (flags-on, then flags-off) and the backend race and integration suite on the baseline `tomato` stack. Please avoid concurrent heavy integration or load runs until `README.md` in this folder records the final results; light checks are fine.
+
+## 7. Ready for independent re-verification
+
+- Final F2 results are in `README.md` in this folder: every command, exit code and failed attempt.
+- CODEX-100..105 cursor finding: fixed (D42). Re-check `internal/application/readmodel/cursor.go`, `cursor_test.go` and the HTTP cases in `tests/integration/reads_test.go`.
+- CODEX-107 deployment findings: Caddy now serves `frontend/dist` with an SPA fallback after all backend paths. The theme script is external, and the CSP has no `'unsafe-inline'` (two exact style hashes for sonner). `/demo/*` is disabled. Re-check with `bash frontend/tests/deploy/caddy-check.sh` (local only).
+- Docker heavy-work window: **finished**. Our `tomato-fe` stack is left running in flags-off, and our `tomato-fe-osrm` container is running. The temporary containers `claude-f2-vroom`, `claude-f2-race` and `tomato-fe-caddy` are removed.

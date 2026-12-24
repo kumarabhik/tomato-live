@@ -1,0 +1,220 @@
+﻿node.exe : [WebServer] (node:38968) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+At line:1 char:1
++ & "C:\nvm4w\nodejs/node.exe" "C:\nvm4w\nodejs/node_modules/npm/bin/np ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([WebServer] (no... env being set.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:37268) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:5164) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [plugin @tailwindcss/vite:generate:build] [SOURCEMAP_BROKEN] Sourcemap is likely to be incorrect: a plugin 
+(@tailwindcss/vite:generate:build) was used to transform files, but didn't generate a sourcemap for the 
+transformation. Consult the plugin documentation for help: 
+https://rolldown.rs/guide/troubleshooting#warning-sourcemap-is-likely-to-be-incorrect
+[WebServer] 
+[WebServer] (node:28696) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:13612) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:29700) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 12 tests using 1 worker
+
+(node:39968) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 [chromium] › tests\e2e\admin.spec.js:7:1 › wrong password is refused with the server's error (1.2s)
+  ok  2 [chromium] › tests\e2e\admin.spec.js:15:1 › admin signs in, looks up a customer's order, follows it live, and signs out (14.0s)
+  ok  3 [chromium] › tests\e2e\f2-access.spec.js:21:1 › read APIs are scoped, redacted, validated and bounded (5.7s)
+  x   4 [chromium] › tests\e2e\f2-access.spec.js:98:1 › offer decline and expiry are decided by the server and shown honestly (56.8s)
+(node:32968) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  5 [chromium] › tests\e2e\f2-access.spec.js:141:1 › rate limiting answers 429 with a retry delay only when the flag is on (1.3s)
+  ok  6 [chromium] › tests\e2e\f2-journey.spec.js:42:1 › one order through customer, kitchen and rider workspaces with live tracking (37.0s)
+  ok  7 [chromium] › tests\e2e\f2-journey.spec.js:106:1 › two orders batched onto one capacity-2 rider with the server's route plan (26.8s)
+[WebServer] 3:35:09 pm [vite] http proxy error: /api/riders/3cdce997-16f3-4071-b844-9f49c8d04631/location
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 3:35:09 pm [vite] http proxy error: /api/riders/3cdce997-16f3-4071-b844-9f49c8d04631/overview
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[WebServer] 3:35:09 pm [vite] http proxy error: /api/orders?limit=100&active=true
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[WebServer] 3:35:09 pm [vite] http proxy error: /api/riders/ba530279-0a1f-475c-b1a7-88c1ac104c09/location
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[WebServer] 3:35:09 pm [vite] http proxy error: /api/riders/ba530279-0a1f-475c-b1a7-88c1ac104c09/overview
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[WebServer] 3:35:09 pm [vite] http proxy error: /api/orders/bc62abdc-9ba5-4f43-9b55-cea4db4e66ae/track
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[WebServer] 3:35:10 pm [vite] http proxy error: /api/riders/3cdce997-16f3-4071-b844-9f49c8d04631/overview
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 3:35:10 pm [vite] http proxy error: /api/orders?limit=100&active=true
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 3:35:10 pm [vite] http proxy error: /api/riders/ba530279-0a1f-475c-b1a7-88c1ac104c09/overview
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+  ok  8 [chromium] › tests\e2e\journey.spec.js:10:1 › customer journey from basket to delivered, with live tracking (16.9s)
+  ok  9 [chromium] › tests\e2e\journey.spec.js:137:1 › paid order cancelled by the customer is refunded by the backend (5.3s)
+  ok 10 [chromium] › tests\e2e\journey.spec.js:157:1 › a second payment click is a no-op duplicate, never a second charge (3.5s)
+  ok 11 [chromium] › tests\e2e\visual-f2.spec.js:63:1 › capture the F2 workspaces at 1440/1024/390, light and dark (2.8m)
+  ok 12 [chromium] › tests\e2e\visual.spec.js:30:1 › capture key screens at 1440/1024/390 (1.2m)
+
+
+  1) [chromium] › tests\e2e\f2-access.spec.js:98:1 › offer decline and expiry are decided by the server and shown honestly 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByTestId('offer').first().getByRole('timer')
+    Expected pattern: /Expired/
+    Received string:  "16 suntil 03:34 PM"
+    Timeout: 45000ms
+
+    Call log:
+      - Expect "toHaveText" getByTestId('offer').first().getByRole('timer') with timeout 45000ms
+      - waiting for getByTestId('offer').first().getByRole('timer')
+        6 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+          - unexpected value "28 suntil 03:33 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+          - unexpected value "27 suntil 03:33 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+          - unexpected value "26 suntil 03:33 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+          - unexpected value "25 suntil 03:33 PM"
+        - locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+        - unexpected value "24 suntil 03:33 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+          - unexpected value "23 suntil 03:33 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+          - unexpected value "22 suntil 03:33 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+          - unexpected value "21 suntil 03:33 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+          - unexpected value "20 suntil 03:33 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+          - unexpected value "19 suntil 03:33 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+          - unexpected value "18 suntil 03:33 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+          - unexpected value "17 suntil 03:33 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+          - unexpected value "16 suntil 03:33 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+          - unexpected value "15 suntil 03:33 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+          - unexpected value "14 suntil 03:33 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+          - unexpected value "13 suntil 03:33 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+          - unexpected value "12 suntil 03:33 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+          - unexpected value "11 suntil 03:33 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-tomato-strong">…</p>
+          - unexpected value "10 suntil 03:33 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-tomato-strong">…</p>
+          - unexpected value "9 suntil 03:33 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-tomato-strong">…</p>
+          - unexpected value "8 suntil 03:33 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-tomato-strong">…</p>
+          - unexpected value "7 suntil 03:33 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-tomato-strong">…</p>
+          - unexpected value "6 suntil 03:33 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-tomato-strong">…</p>
+          - unexpected value "5 suntil 03:33 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-tomato-strong">…</p>
+          - unexpected value "4 suntil 03:33 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-tomato-strong">…</p>
+          - unexpected value "3 suntil 03:33 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-tomato-strong">…</p>
+          - unexpected value "2 suntil 03:33 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-tomato-strong">…</p>
+          - unexpected value "1 suntil 03:33 PM"
+        - locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+        - unexpected value "31 suntil 03:34 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+          - unexpected value "30 suntil 03:34 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+          - unexpected value "29 suntil 03:34 PM"
+        - locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+        - unexpected value "28 suntil 03:34 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+          - unexpected value "27 suntil 03:34 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+          - unexpected value "26 suntil 03:34 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+          - unexpected value "25 suntil 03:34 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+          - unexpected value "24 suntil 03:34 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+          - unexpected value "23 suntil 03:34 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+          - unexpected value "22 suntil 03:34 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+          - unexpected value "21 suntil 03:34 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+          - unexpected value "20 suntil 03:34 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+          - unexpected value "19 suntil 03:34 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+          - unexpected value "18 suntil 03:34 PM"
+        2 × locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+          - unexpected value "17 suntil 03:34 PM"
+        - locator resolved to <p role="timer" aria-live="off" class="text-right text-sm font-semibold tabular-nums text-ink">…</p>
+        - unexpected value "16 suntil 03:34 PM"
+
+
+      128 |   if (reoffered) {
+      129 |     const id2 = await next.getAttribute("data-offer-id");
+    > 130 |     await expect(next.getByRole("timer")).toHaveText(/Expired/, { timeout: 45_000 });
+          |                                           ^
+      131 |     await expect(next.getByRole("button", { name: /Accept/ })).toHaveCount(0);
+      132 |     const late = await call(api, "POST", `/api/riders/${r.id}/offers/${id2}/accept`, r.token);
+      133 |     expect(late.status).toBe(409);
+        at C:\Users\kumar\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\f2-access.spec.js:130:43
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\f2-access-offer-decline-an-09294-e-server-and-shown-honestly-chromium\test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\f2-access-offer-decline-an-09294-e-server-and-shown-honestly-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\f2-access-offer-decline-an-09294-e-server-and-shown-honestly-chromium\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\f2-access-offer-decline-an-09294-e-server-and-shown-honestly-chromium\error-context.md
+
+    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\f2-access-offer-decline-an-09294-e-server-and-shown-honestly-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\f2-access-offer-decline-an-09294-e-server-and-shown-honestly-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests\e2e\f2-access.spec.js:98:1 › offer decline and expiry are decided by the server and shown honestly 
+  11 passed (7.2m)
+playwright exit=1

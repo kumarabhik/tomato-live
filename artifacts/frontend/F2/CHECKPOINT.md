@@ -1,5 +1,7 @@
 # Frontend F2 checkpoint (paused: Docker Desktop engine unresponsive)
 
+> **Superseded.** Docker recovered on 2026-12-24 and all the work below was completed. Final results are in `README.md`; this file is kept as the record of the pause.
+
 Date: 2026-12-24. Branch `frontend/f2` (worktree `Accio-frontend`). Not merged into `integration/p1`.
 
 ## Committed

@@ -102,7 +102,12 @@ Design choices:
   - uses one deterministic event id per order, so retries are fresh duplicates.
 - **Role guards are presentation only.** The backend authorizes every call, and the UI has no client-side role switch. Switching demo identity swaps in another real backend-issued token.
 - **Rendering:** no `dangerouslySetInnerHTML`. The map markers' `innerHTML` uses static SVG constants only.
-- **Production CSP:** `index.html` has one small inline script that applies the theme before first paint. A strict CSP would need its hash; nothing is published yet (F3 deployment packaging).
+- **Page cursors** from `GET /api/orders` and `GET /api/admin/riders` are signed and bound to the caller, role, endpoint, cohort and filters (ADR D42). The app treats them as opaque and only sends them back with the same filters; changing a filter restarts from page one.
+- **Production packaging (prepared, not deployed; ADR D42):**
+  - `deploy/Caddyfile` serves `frontend/dist` on the API's origin. Backend paths (`/api`, `/api/*`, `/health/*`, `/docs`, `/openapi.json`, `/track`, `/track/*`) are proxied first, so the SPA fallback never answers them; SSE is unbuffered.
+  - `/demo/*` reports demo payments disabled. The demo signer exists only in the Vite dev and preview server.
+  - The theme script is the same-origin `/theme-init.js`. The CSP is `script-src 'self'`, and `style-src 'self'` plus the two exact hashes of the toast library's injected `<style>`. There is no `'unsafe-inline'` or `'unsafe-eval'`.
+  - `npm test` recomputes those hashes (`src/test/deployGuard.test.js`). `bash tests/deploy/caddy-check.sh` rehearses the packaging locally (127.0.0.1, plain HTTP) against the real `tomato-fe` API, including a real-browser CSP-violation check on every role page.
 
 ## Tests
 
@@ -120,6 +125,7 @@ npx playwright test                    # builds, serves `vite preview`, runs the
 bash tests/e2e/stack.sh up flags-on    # same project, recreated with the optional features on
 npx playwright test
 npm run scan:secrets                   # bundle, reports and evidence must contain no secrets
+bash tests/deploy/caddy-check.sh       # production Caddyfile + dist in front of tomato-fe (local only)
 bash tests/e2e/stack.sh down           # removes only tomato-fe and its own volumes
 ```
 
@@ -141,7 +147,7 @@ What the live suite proves:
 - **Admin:** sign-in, lookup, live follow, role refusal and sign-out.
 - **Visual capture:** 1440, 1024 and 390 px, light and dark, with a no-horizontal-overflow assertion and real map markers (customer screens and, in `visual-f2.spec.js`, every workspace).
 - **F2 journeys** (`f2-journey.spec.js`): order → pay → kitchen accepts and marks ready → rider accepts the offer → simulated movement with real pings → customer sees it live → pickup → delivery, all through the UIs; and two orders batched onto one capacity-2 rider, where pickup keeps both slots and each delivery frees one.
-- **F2 access** (`f2-access.spec.js`): role scoping, redaction, cohort isolation, validation and pagination bounds of the read APIs, payment-gated acceptance, unauthorized access, decline/expiry refusals, sanitized metrics, and rate-limit feedback (flags-on only).
+- **F2 access** (`f2-access.spec.js`): role scoping, redaction, cohort isolation, validation (including malformed query encoding) and pagination bounds of the read APIs, payment-gated acceptance, unauthorized access, decline/expiry refusals, sanitized metrics, and rate-limit feedback (flags-on only).
 
 ## Known limitations (backend gaps, stated in the UI)
 
