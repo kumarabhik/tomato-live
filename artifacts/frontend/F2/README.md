@@ -40,7 +40,7 @@ The Docker Desktop engine stopped responding during the first batching E2E run. 
 | E2E flags-on, `f2-access` after the fix | (`e2e/flags-on/f2-access-rerun.log`) | 3/3; exit 0; the expiry branch ran (no "not re-offered" annotation) |
 | Caddy packaging, flags-off | `bash tests/deploy/caddy-check.sh` (`deploy-check/caddy-check.log`) | 5/5; exit 0 |
 | Caddy packaging, flags-on | same (`deploy-check/caddy-check-flags-on.log`) | 5/5; exit 0 |
-| Secret scan | `npm run scan:secrets` | **exit 0**: 76 text files in `dist`, `test-results`, `playwright-report` and `artifacts/frontend`; no secrets (`secret-scan.txt`). The first scan flagged a `postgres://tomato:***@` placeholder in my own log header; it was reworded, not whitelisted. The baseline DB password, which the scanner does not know, was checked separately: 0 files. JWT-shaped strings: 0 files. |
+| Secret scan | `npm run scan:secrets` | **exit 0**: 76 text files in `dist`, `test-results`, `playwright-report` and `artifacts/frontend`; no secrets (`secret-scan.txt`). The first scan flagged a redacted password placeholder written in user-and-password URL form in my own log header; the header was reworded, and the scanner rule was not relaxed. The baseline DB password, which the scanner does not know, was checked separately: 0 files. JWT-shaped strings: 0 files. |
 
 ### Attempts that failed, kept as evidence
 
