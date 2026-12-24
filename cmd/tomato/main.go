@@ -528,7 +528,10 @@ func runAPI() error {
 // newReads builds the role-scoped read APIs (frontend F2-02, ADR D40).
 func newReads(cfg config.Config, pool *pgxpool.Pool, a app, log *slog.Logger) *readmodel.Service {
 	r := &readmodel.Service{Store: &postgres.ReadStore{Pool: pool}, Presence: a.locCache, Log: log,
-		Delay: delayAdapter{a: a, pool: pool},
+		// Page cursors are signed with a key derived one-way from the JWT
+		// signing key (ADR D42); no new secret, nothing reversible.
+		CursorKey: readmodel.DeriveCursorKey(cfg.JWTSigningKey),
+		Delay:     delayAdapter{a: a, pool: pool},
 		// Read-only startup configuration shown to operators: flag values
 		// only, never secrets or URLs. There is no runtime toggle API.
 		Features: map[string]any{

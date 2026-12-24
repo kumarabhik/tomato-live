@@ -1,0 +1,83 @@
+# Docker recovery check, 2026-12-24T08:39:13Z
+Normal start of Docker Desktop (no reset, no prune, no deletion).
+server=29.2.1 containers=77 running=53 images=30 cpus=6 mem_bytes=10431340544
+
+## volumes
+0e5ff5d2ea8a561a36af0431a83ba3c59090deb408b922a52327b0fcfd27203c
+2e3bf695b9eb95358cc0b8f080c053c6416b38f4501b7358f7b803856ae4cb27
+3c93eb3bd4cb7126d48f273180f7d5a86f07a809d290f8138072bd366cae6c38
+51428641d5ebdf00dc17cde0ee51f880dcaec28a476eb266a6279937e0df43d3
+5f479d32e10bd020d2f6c8869d30e17104dc121fc77a8cee2fb60c4b6b76f1d6
+73ea3bda587c407a28540d28b5b5ae07731264c4f8a51ce628ac473e0847c379
+88bacdd3074466b01d41f21d8e6f29ba6087b61d8be1390fdda6bd1b630df833
+8d1ff35a016ad3e06042769259e8fe7eb3ef624da8ba9e7cd103acabfb47dbe8
+98a213ef9abef370175b97d99940baf0d855cddacf10dbbb8c486ab51d50665f
+bffece0847caeb9e03373ebfd80793a4578f153a732f45f231a1e23865dbed03
+codex-batch03_pgdata
+codex-batch05_pgdata
+codex-batch05c_pgdata
+codex-batch06_pgdata
+codex-batch06a_pgdata
+codex86-p5_pgdata
+d1ed9469cad8e9a48e41bc1f7e661a8a0b5f0a24dec77b40025c4b489b741ea0
+ddd9daf8310d0f15dd37390122f5fa9597f916355225e9203c568d7b42be3f00
+fcb503cd1d60f568a7d1af552a9f163ac56712a12698985d488dfbab09295a30
+tomato-fe_pgdata
+tomato-gomod
+tomato-p3-otel_otel-data
+tomato-p3-perf_pgdata
+tomato-qa-kiro_pgdata
+tomato_pgdata
+
+## containers (status only; other agents' resources not modified)
+codex-batch03-api-1	Up About a minute (healthy)
+codex-batch03-migrate-1	Exited (0) 41 hours ago
+codex-batch03-postgres-1	Up About a minute (healthy)
+codex-batch03-redis-1	Up About a minute (healthy)
+codex-batch03-worker-1	Up About a minute
+codex-batch05-api-1	Exited (0) 39 hours ago
+codex-batch05-migrate-1	Exited (0) 40 hours ago
+codex-batch05-postgres-1	Exited (0) 39 hours ago
+codex-batch05-redis-1	Exited (0) 39 hours ago
+codex-batch05-worker-1	Exited (0) 39 hours ago
+codex-batch05c-api-1	Exited (0) 39 hours ago
+codex-batch05c-migrate-1	Exited (0) 39 hours ago
+codex-batch05c-postgres-1	Exited (137) 39 hours ago
+codex-batch05c-redis-1	Exited (0) 39 hours ago
+codex-batch05c-worker-1	Exited (0) 39 hours ago
+codex-batch06-api-1	Up About a minute (healthy)
+codex-batch06-migrate-1	Exited (0) 37 hours ago
+codex-batch06-osrm	Exited (0) 36 hours ago
+codex-batch06-postgres-1	Up About a minute (healthy)
+codex-batch06-redis-1	Up About a minute (healthy)
+codex-batch06-worker-1	Up About a minute
+codex-batch06a-api-1	Up About a minute (healthy)
+codex-batch06a-migrate-1	Exited (0) 37 hours ago
+codex-batch06a-postgres-1	Up About a minute (healthy)
+codex-batch06a-redis-1	Up About a minute (healthy)
+codex-batch06a-worker-1	Up About a minute
+tomato-api-1	Up About a minute (healthy)
+tomato-fe-api-1	Up About a minute (healthy)
+tomato-fe-migrate-1	Exited (0) 13 hours ago
+tomato-fe-osrm	Exited (255) About a minute ago
+tomato-fe-osrm-1	Up About a minute
+tomato-fe-postgres-1	Up About a minute (healthy)
+tomato-fe-prometheus-1	Up About a minute
+tomato-fe-redis-1	Up About a minute (healthy)
+tomato-fe-vroom-1	Up About a minute (healthy)
+tomato-fe-worker-1	Up About a minute
+tomato-migrate-1	Exited (0) 19 hours ago
+tomato-p3-perf-api-1	Exited (0) 34 hours ago
+tomato-p3-perf-migrate-1	Exited (0) 35 hours ago
+tomato-p3-perf-postgres-1	Exited (0) 34 hours ago
+tomato-p3-perf-redis-1	Exited (0) 34 hours ago
+tomato-p3-perf-worker-1	Exited (0) 34 hours ago
+tomato-postgres-1	Up About a minute (healthy)
+tomato-qa-kiro-postgres-1	Exited (137) 40 hours ago
+tomato-qa-kiro-redis-1	Exited (0) 40 hours ago
+tomato-redis-1	Up About a minute (healthy)
+tomato-worker-1	Up About a minute
+
+## read-only DB checks (our stacks)
+tomato-postgres-1: read_only=off orders=732 riders=2310 migration=9 bytes=30895251
+tomato-fe-postgres-1: read_only=off orders=8 riders=36 migration=10 bytes=10128531

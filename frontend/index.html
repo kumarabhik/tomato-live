@@ -8,16 +8,7 @@
     <meta name="description" content="Tomato Live: order food and follow it live, from kitchen to door." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>Tomato Live</title>
-    <script>
-      // Apply the saved theme before first paint (no flash). Values: light | dark | system.
-      (function () {
-        try {
-          var t = localStorage.getItem("tl-theme") || "system";
-          var dark = t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
-          document.documentElement.classList.toggle("dark", dark);
-        } catch (e) {}
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>

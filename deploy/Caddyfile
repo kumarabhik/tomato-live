@@ -1,22 +1,74 @@
-# TLS reverse proxy for the public deployment (design §15).
+# TLS reverse proxy for the public deployment (design §15) and static host for
+# the optional web app (frontend/dist, ADR D42).
 # DOMAIN is the public host name; Caddy obtains and renews a certificate
 # automatically when DNS points at this host and ports 80/443 are reachable.
 # TLS_DIRECTIVE is empty in production; set it to "tls internal" only for the
 # local TLS rehearsal (self-signed local CA).
+#
+# Routing is explicit and the backend always wins: every backend path is
+# proxied before the SPA fallback is considered, so the fallback can never
+# answer an API, health, OpenAPI, docs, SSE, webhook or evaluator request.
 {
 	admin off
 }
 
 {$DOMAIN} {
 	{$TLS_DIRECTIVE}
-	# SSE (/api/orders/{id}/track, P2) must not be buffered.
-	reverse_proxy api:8080 {
-		flush_interval -1
-	}
+
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		-Server
 	}
+
+	# Backend: the evaluator contract and every server route, unchanged.
+	# /api covers orders, SSE tracking (/api/orders/{id}/track), the payment
+	# webhook, the eval actor hook, rider and admin APIs, support.
+	@backend path /api /api/* /health/* /docs /openapi.json /track /track/*
+	handle @backend {
+		# SSE must not be buffered.
+		reverse_proxy api:8080 {
+			flush_interval -1
+		}
+	}
+
+	# The demo payment signer exists only in the Vite dev server. A deployment
+	# never signs payments in the browser's name: answer like the unconfigured
+	# signer so the web app shows its normal "not configured" message.
+	handle /demo/* {
+		header Content-Type "application/json"
+		header Cache-Control "no-store"
+		respond `{"error":{"code":"DEMO_PAYMENTS_DISABLED","message":"The demo payment service is not available on this deployment.","request_id":"","details":{}}}` 404
+	}
+
+	# Hashed build assets: long-lived cache, and a missing file is a real 404
+	# (never index.html, which would hide a broken deploy behind a blank page).
+	handle /assets/* {
+		root * /srv/web
+		header Cache-Control "public, max-age=31536000, immutable"
+		header X-Content-Type-Options "nosniff"
+		file_server
+	}
+
+	# Web app: static files, then the SPA fallback for client-side routes.
+	handle {
+		root * /srv/web
+		encode zstd gzip
+		header {
+			Cache-Control "no-cache"
+			X-Content-Type-Options "nosniff"
+			X-Frame-Options "DENY"
+			Referrer-Policy "strict-origin-when-cross-origin"
+			Permissions-Policy "geolocation=(self), camera=(), microphone=(), payment=()"
+			# No 'unsafe-inline' and no 'unsafe-eval' for scripts: the theme
+			# script is the same-origin /theme-init.js. MapLibre runs its
+			# worker from a blob: URL and loads the basemap (style, tiles,
+			# glyphs, sprites) from OpenFreeMap; the API is same-origin.
+			Content-Security-Policy "default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src blob:; style-src 'self'; img-src 'self' data: blob: https://tiles.openfreemap.org; font-src 'self'; connect-src 'self' https://tiles.openfreemap.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; manifest-src 'self'"
+		}
+		try_files {path} /index.html
+		file_server
+	}
+
 	log {
 		output stdout
 		format json

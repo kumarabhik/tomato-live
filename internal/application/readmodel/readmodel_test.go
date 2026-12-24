@@ -66,15 +66,12 @@ func TestParseOrderQueryValidation(t *testing.T) {
 	}
 }
 
-func TestCursorRoundTrip(t *testing.T) {
-	c := Cursor{CreatedAt: time.Date(2026, 12, 24, 1, 2, 3, 456789000, time.UTC), ID: uuid.New()}
-	got, err := DecodeCursor(c.Encode())
-	if err != nil || !got.CreatedAt.Equal(c.CreatedAt) || got.ID != c.ID {
-		t.Fatalf("round trip: %+v %v", got, err)
-	}
-	q, err := ParseOrderQuery(url.Values{"cursor": {c.Encode()}, "status": {"READY,READY"}}, order.RoleRestaurant)
-	if err != nil || q.Cursor == nil || len(q.Statuses) != 1 {
-		t.Fatalf("parse: %+v %v", q, err)
+func TestParseKeepsCursorForServiceVerification(t *testing.T) {
+	s := &Service{}
+	tok := s.sealCursor("ctx", "pos")
+	q, err := ParseOrderQuery(url.Values{"cursor": {tok}, "status": {"READY,READY"}}, order.RoleRestaurant)
+	if err != nil || q.CursorToken != tok || q.Cursor != nil || len(q.Statuses) != 1 {
+		t.Fatalf("parse must keep the raw token and leave the position to the service: %+v %v", q, err)
 	}
 }
 
@@ -82,8 +79,8 @@ func TestParseRiderAndOverviewQueries(t *testing.T) {
 	if _, err := ParseRiderQuery(url.Values{"limit": {"201"}}); code(err) != "INVALID_REQUEST" {
 		t.Fatal("rider limit over 200 accepted")
 	}
-	q, err := ParseRiderQuery(url.Values{"cursor": {riderCursor(uuid.Nil)}})
-	if err != nil || q.After == nil || q.Limit != DefaultRiderLimit {
+	q, err := ParseRiderQuery(url.Values{"cursor": {(&Service{}).sealCursor("ctx", uuid.Nil.String())}})
+	if err != nil || q.CursorToken == "" || q.After != nil || q.Limit != DefaultRiderLimit {
 		t.Fatalf("rider cursor: %+v %v", q, err)
 	}
 	if _, err := ParseOverviewQuery(url.Values{"window": {"7d"}}); code(err) != "INVALID_REQUEST" {
@@ -130,6 +127,8 @@ func TestRedactPerRole(t *testing.T) {
 type fakeStore struct {
 	rows      []OrderRow
 	gotScope  Scope
+	gotQuery  OrderQuery
+	gotRiders RiderQuery
 	ws        Workspace
 	plan      RouteView
 	riders    []RiderRow
@@ -142,15 +141,35 @@ type fakeStore struct {
 func (f *fakeStore) ListOrders(_ context.Context, sc Scope, q OrderQuery) ([]OrderRow, time.Time, error) {
 	f.listCalls++
 	f.gotScope = sc
-	n := min(len(f.rows), q.Limit+1)
-	return f.rows[:n], time.Now(), nil
+	f.gotQuery = q
+	rows := f.rows // newest first, like (created_at, id) desc
+	if q.Cursor != nil {
+		rows = nil
+		for _, r := range f.rows {
+			if r.CreatedAt.Before(q.Cursor.CreatedAt) || r.CreatedAt.Equal(q.Cursor.CreatedAt) && r.ID.String() < q.Cursor.ID.String() {
+				rows = append(rows, r)
+			}
+		}
+	}
+	n := min(len(rows), q.Limit+1)
+	return rows[:n], time.Now(), nil
 }
 func (f *fakeStore) Workspace(context.Context, uuid.UUID) (Workspace, error) { return f.ws, nil }
 func (f *fakeStore) Plan(context.Context, uuid.UUID) (RouteView, time.Time, error) {
 	return f.plan, time.Now(), f.planErr
 }
 func (f *fakeStore) Riders(_ context.Context, q RiderQuery) ([]RiderRow, time.Time, error) {
-	return f.riders[:min(len(f.riders), q.Limit+1)], time.Now(), nil
+	f.gotRiders = q
+	rows := f.riders // ordered by id
+	if q.After != nil {
+		rows = nil
+		for _, r := range f.riders {
+			if r.RiderID.String() > q.After.String() {
+				rows = append(rows, r)
+			}
+		}
+	}
+	return rows[:min(len(rows), q.Limit+1)], time.Now(), nil
 }
 func (f *fakeStore) RiderIDs(context.Context, *uuid.UUID, int) ([]uuid.UUID, error) {
 	return f.riderIDs, nil
@@ -210,9 +229,9 @@ func TestListOrdersScopesAndPaginates(t *testing.T) {
 	if len(page.Orders) != 2 || page.NextCursor == nil {
 		t.Fatalf("page of 2 with next cursor expected: %d %v", len(page.Orders), page.NextCursor)
 	}
-	c, err := DecodeCursor(*page.NextCursor)
-	if err != nil || c.ID != st.rows[1].ID {
-		t.Fatalf("cursor must point at the last returned row: %v", err)
+	next, err := s.ListOrders(context.Background(), p, OrderQuery{Limit: 2, CursorToken: *page.NextCursor})
+	if err != nil || st.gotQuery.Cursor == nil || st.gotQuery.Cursor.ID != st.rows[1].ID || len(next.Orders) != 1 || next.Orders[0].ID != st.rows[2].ID {
+		t.Fatalf("cursor must continue after the last returned row: %+v %v", next, err)
 	}
 	page, _ = s.ListOrders(context.Background(), p, OrderQuery{Limit: 3})
 	if page.NextCursor != nil || len(page.Orders) != 3 {

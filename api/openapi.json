@@ -512,10 +512,10 @@
             "name": "cursor",
             "in": "query",
             "required": false,
-            "description": "Opaque next_cursor from the previous page.",
+            "description": "Opaque next_cursor from the previous page. Signed and bound to the caller, role, endpoint, cohort and filters (ADR D42); reusing it in any other context returns 400 INVALID_REQUEST. The page size may change between pages.",
             "schema": {
               "type": "string",
-              "maxLength": 200
+              "maxLength": 256
             }
           },
           {
@@ -1344,10 +1344,10 @@
             "name": "cursor",
             "in": "query",
             "required": false,
-            "description": "Opaque next_cursor from the previous page.",
+            "description": "Opaque next_cursor from the previous page. Signed and bound to the caller, role, endpoint, cohort and filters (ADR D42); reusing it in any other context returns 400 INVALID_REQUEST. The page size may change between pages.",
             "schema": {
               "type": "string",
-              "maxLength": 200
+              "maxLength": 256
             }
           },
           {

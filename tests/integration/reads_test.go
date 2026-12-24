@@ -5,6 +5,7 @@ package integration
 import (
 	"encoding/json"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -123,7 +124,45 @@ func TestReadOrdersRoleScopingRedactionAndPagination(t *testing.T) {
 	for k := range ids(p) {
 		seen[k] = true
 	}
-	s.getJSON(t, "/api/orders?limit=2&cursor="+*p.NextCursor, w.Customer.Token, 200, &p)
+	c1 := *p.NextCursor
+
+	// The cursor is bound to its caller, role, endpoint and filters (ADR
+	// D42): replayed in any other context it is rejected with the standard
+	// envelope, before any row is read.
+	rejected := func(name, path, token string) {
+		t.Helper()
+		st, b, err := s.raw("GET", path, token, nil, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var env struct {
+			Error struct {
+				Code      string `json:"code"`
+				RequestID string `json:"request_id"`
+			} `json:"error"`
+		}
+		_ = json.Unmarshal(b, &env)
+		if st != 400 || env.Error.Code != "INVALID_REQUEST" || env.Error.RequestID == "" {
+			t.Fatalf("%s: status %d body %s, want 400 INVALID_REQUEST envelope", name, st, b)
+		}
+	}
+	rejected("cross-user", "/api/orders?limit=2&cursor="+c1, w.Customer2.Token)
+	rejected("cross-role", "/api/orders?limit=2&cursor="+c1, w.Restaurant.Token)
+	rejected("cross-role admin", "/api/orders?limit=2&cursor="+c1, w.Admin.Token)
+	rejected("changed filter", "/api/orders?limit=2&active=true&cursor="+c1, w.Customer.Token)
+	rejected("changed status", "/api/orders?limit=2&status=PLACED&cursor="+c1, w.Customer.Token)
+	rejected("cross-endpoint", "/api/admin/riders?limit=2&cursor="+c1, w.Admin.Token)
+	rejected("malformed", "/api/orders?limit=2&cursor=1.AAAA.AAAA", w.Customer.Token)
+	rejected("legacy unsigned", "/api/orders?limit=2&cursor=MjAyNi0xMi0yNFQwMDowMDowMFp8MDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAw", w.Customer.Token)
+	// An admin cursor for one cohort is not valid for another.
+	var ap listPage
+	s.getJSON(t, "/api/orders?limit=1", w.Admin.Token, 200, &ap)
+	if ap.NextCursor == nil {
+		t.Fatal("admin first page must have a cursor")
+	}
+	rejected("cross-cohort", "/api/orders?limit=1&cohort="+uuid.NewString()+"&cursor="+*ap.NextCursor, w.Admin.Token)
+
+	s.getJSON(t, "/api/orders?limit=2&cursor="+c1, w.Customer.Token, 200, &p)
 	if len(p.Orders) != 1 || p.NextCursor != nil || seen[p.Orders[0].ID] || p.Orders[0].ID != mine[0] {
 		t.Fatalf("second page: %+v", p)
 	}
@@ -437,6 +476,18 @@ func TestAdminRidersAndOverviewAreMeasured(t *testing.T) {
 	}
 	if len(seen) != total {
 		t.Fatalf("paged %d riders, single page had %d", len(seen), total)
+	}
+	// A riders cursor is bound to its endpoint, cohort and operator.
+	s.getJSON(t, "/api/admin/riders?limit=1", w.Admin.Token, 200, &rp)
+	if rp.NextCursor != nil {
+		for name, path := range map[string]string{
+			"riders cursor on /api/orders": "/api/orders?limit=1&cursor=" + *rp.NextCursor,
+			"riders cursor, other cohort":  "/api/admin/riders?limit=1&cohort=" + uuid.NewString() + "&cursor=" + *rp.NextCursor,
+		} {
+			if st, b, _ := s.raw("GET", path, w.Admin.Token, nil, nil); st != 400 || !strings.Contains(string(b), "INVALID_REQUEST") {
+				t.Fatalf("%s: %d %s", name, st, b)
+			}
+		}
 	}
 
 	var ov struct {

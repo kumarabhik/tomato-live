@@ -108,6 +108,10 @@ services:
       - "${HTTPS_PORT:-443}:443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Optional web app (ADR D42): build it first with
+      #   (cd frontend && npm ci && npm run build)
+      # An empty or missing build serves no web app; the API is unaffected.
+      - ${FRONTEND_DIST:-../frontend/dist}:/srv/web:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:

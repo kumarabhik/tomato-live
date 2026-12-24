@@ -74,6 +74,9 @@ type Service struct {
 	// (flag values only; never secrets).
 	Features map[string]any
 	Log      *slog.Logger
+	// CursorKey signs page cursors (DeriveCursorKey of a server secret).
+	// Empty: a random per-process key (cursors do not survive a restart).
+	CursorKey []byte
 
 	// DelayLimit bounds one delay classification run (default 200) and
 	// DelayTTL caches it (default 15 s) so polling operators do not
@@ -116,6 +119,18 @@ func (s *Service) ListOrders(ctx context.Context, p auth.Principal, q OrderQuery
 	if q.Limit < 1 || q.Limit > MaxOrderLimit {
 		return OrderPage{}, apperr.Invalid("limit", "limit out of range")
 	}
+	cctx := cursorContext(endpointOrders, sortOrders, p, q.filterKey())
+	if q.CursorToken != "" {
+		pos, err := s.openCursor(cctx, q.CursorToken)
+		if err != nil {
+			return OrderPage{}, err
+		}
+		c, err := parseOrderPosition(pos)
+		if err != nil {
+			return OrderPage{}, err
+		}
+		q.Cursor = &c
+	}
 	rows, asOf, err := s.Store.ListOrders(ctx, Scope{Role: role, ActorID: p.ID}, q)
 	if err != nil {
 		return OrderPage{}, err
@@ -124,7 +139,7 @@ func (s *Service) ListOrders(ctx context.Context, p auth.Principal, q OrderQuery
 	if len(rows) > q.Limit {
 		rows = rows[:q.Limit]
 		last := rows[len(rows)-1]
-		c := Cursor{CreatedAt: last.CreatedAt, ID: last.ID}.Encode()
+		c := s.sealCursor(cctx, orderPosition(Cursor{CreatedAt: last.CreatedAt, ID: last.ID}))
 		page.NextCursor = &c
 	}
 	for _, r := range rows {
@@ -328,6 +343,18 @@ func (s *Service) AdminRiders(ctx context.Context, p auth.Principal, q RiderQuer
 	if roleOf(p) != order.RoleAdmin {
 		return RiderPage{}, errForbidden
 	}
+	cctx := cursorContext(endpointRiders, sortRiders, p, q.filterKey())
+	if q.CursorToken != "" {
+		pos, err := s.openCursor(cctx, q.CursorToken)
+		if err != nil {
+			return RiderPage{}, err
+		}
+		after, err := parseRiderPosition(pos)
+		if err != nil {
+			return RiderPage{}, err
+		}
+		q.After = &after
+	}
 	rows, asOf, err := s.Store.Riders(ctx, q)
 	if err != nil {
 		return RiderPage{}, err
@@ -335,7 +362,7 @@ func (s *Service) AdminRiders(ctx context.Context, p auth.Principal, q RiderQuer
 	page := RiderPage{Riders: make([]RiderSummary, 0, len(rows)), Limit: q.Limit, AsOf: asOf.UTC()}
 	if len(rows) > q.Limit {
 		rows = rows[:q.Limit]
-		c := riderCursor(rows[len(rows)-1].RiderID)
+		c := s.sealCursor(cctx, rows[len(rows)-1].RiderID.String())
 		page.NextCursor = &c
 	}
 	ids := make([]uuid.UUID, len(rows))

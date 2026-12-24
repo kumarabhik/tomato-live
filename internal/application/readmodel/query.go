@@ -12,7 +12,6 @@
 package readmodel
 
 import (
-	"encoding/base64"
 	"fmt"
 	"net/url"
 	"strconv"
@@ -33,51 +32,24 @@ const (
 	DefaultRiderLimit = 100
 )
 
-// Cursor is a keyset position: the last row of the previous page.
+// Cursor is a keyset position: the last row of the previous page. It is
+// carried in a signed, request-bound cursor token (cursor.go, ADR D42).
 type Cursor struct {
 	CreatedAt time.Time
 	ID        uuid.UUID
 }
 
-// Encode returns the opaque cursor string.
-func (c Cursor) Encode() string {
-	raw := c.CreatedAt.UTC().Format(time.RFC3339Nano) + "|" + c.ID.String()
-	return base64.RawURLEncoding.EncodeToString([]byte(raw))
-}
-
-// DecodeCursor parses an opaque cursor; any malformed value is INVALID_REQUEST.
-func DecodeCursor(s string) (Cursor, error) {
-	bad := apperr.Invalid("cursor", "cursor is not a value returned by this API")
-	if len(s) == 0 || len(s) > 200 {
-		return Cursor{}, bad
-	}
-	raw, err := base64.RawURLEncoding.DecodeString(s)
-	if err != nil {
-		return Cursor{}, bad
-	}
-	ts, id, ok := strings.Cut(string(raw), "|")
-	if !ok {
-		return Cursor{}, bad
-	}
-	t, err := time.Parse(time.RFC3339Nano, ts)
-	if err != nil {
-		return Cursor{}, bad
-	}
-	u, err := uuid.Parse(id)
-	if err != nil || len(id) != 36 {
-		return Cursor{}, bad
-	}
-	return Cursor{CreatedAt: t.UTC(), ID: u}, nil
-}
-
 // OrderQuery is a validated GET /api/orders query.
 type OrderQuery struct {
-	Limit    int
-	Cursor   *Cursor
-	Statuses []order.Status // empty: all
-	Active   *bool          // true: non-terminal only; false: terminal only
-	Since    *time.Time     // created_at >= Since
-	Cohort   *uuid.UUID     // admin only: restaurant's eval cohort
+	Limit int
+	// CursorToken is the raw cursor; the service verifies it against the
+	// caller and this query's filters and fills Cursor.
+	CursorToken string
+	Cursor      *Cursor
+	Statuses    []order.Status // empty: all
+	Active      *bool          // true: non-terminal only; false: terminal only
+	Since       *time.Time     // created_at >= Since
+	Cohort      *uuid.UUID     // admin only: restaurant's eval cohort
 }
 
 var allStatuses = map[string]order.Status{
@@ -138,11 +110,10 @@ func ParseOrderQuery(v url.Values, role order.Role) (OrderQuery, error) {
 		return q, err
 	}
 	if s := v.Get("cursor"); s != "" {
-		c, err := DecodeCursor(s)
-		if err != nil {
+		if err := CheckCursorShape(s); err != nil {
 			return q, err
 		}
-		q.Cursor = &c
+		q.CursorToken = s
 	}
 	if s := v.Get("status"); s != "" {
 		seen := map[order.Status]bool{}
@@ -187,9 +158,10 @@ func ParseOrderQuery(v url.Values, role order.Role) (OrderQuery, error) {
 
 // RiderQuery is a validated GET /api/admin/riders query.
 type RiderQuery struct {
-	Limit  int
-	After  *uuid.UUID // keyset: rider ids greater than After
-	Cohort *uuid.UUID
+	Limit       int
+	CursorToken string     // raw cursor; verified by the service
+	After       *uuid.UUID // keyset: rider ids greater than After
+	Cohort      *uuid.UUID
 }
 
 // ParseRiderQuery validates GET /api/admin/riders parameters.
@@ -203,21 +175,15 @@ func ParseRiderQuery(v url.Values) (RiderQuery, error) {
 		return q, err
 	}
 	if s := v.Get("cursor"); s != "" {
-		raw, derr := base64.RawURLEncoding.DecodeString(s)
-		u, perr := uuid.Parse(string(raw))
-		if derr != nil || perr != nil || len(raw) != 36 {
-			return q, apperr.Invalid("cursor", "cursor is not a value returned by this API")
+		if err := CheckCursorShape(s); err != nil {
+			return q, err
 		}
-		q.After = &u
+		q.CursorToken = s
 	}
 	if q.Cohort, err = parseUUIDParam(v, "cohort"); err != nil {
 		return q, err
 	}
 	return q, nil
-}
-
-func riderCursor(id uuid.UUID) string {
-	return base64.RawURLEncoding.EncodeToString([]byte(id.String()))
 }
 
 // Windows accepted by the operations overview.
