@@ -107,4 +107,4 @@ The research and solver repositories audited for P5 (FoodMatch, VROOM, OR-Tools,
   - references that were only read or whose ideas were adapted.
 
   It makes no claim beyond these files.
-- **Minor finding, not changed.** `go.mod` marks `github.com/go-redis/redis_rate/v10` and `github.com/uber/h3-go/v4` as `// indirect` although `internal/` imports them directly. `go mod tidy -diff` shows only the marker change, with the same versions. `go.mod` is shared with Codex's spikes, so the fix is left for a coordinated change (recorded in `artifacts/frontend/F3/CODEX_HANDOFF.md`).
+- **Minor finding, resolved in R1-04.** `go.mod` marked `github.com/go-redis/redis_rate/v10`, `github.com/uber/h3-go/v4` and `golang.org/x/time` as `// indirect` although `internal/` imports them directly. `go mod tidy` (release `release/r1`) moved them to the direct block and dropped two unused `go.sum` lines for `golang.org/x/time v0.5.0`. No version changed and `go mod verify` passes (`artifacts/release/R1/dependencies.md`).
