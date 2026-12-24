@@ -7,13 +7,13 @@
 #   flags-off (default): every optional feature flag off (evaluator baseline).
 #   flags-on: compose.fe.flags.yaml adds rate limiting, surge heatmap, VROOM
 #   batching, a self-hosted OSRM on a synthetic grid and a private Prometheus.
-# TOMATO_FE_IMAGE selects the backend image (default tomato:fe-f2), built from
-# an exact commit: git archive <sha> | docker build -t tomato:fe-f2 -
+# TOMATO_FE_IMAGE selects the backend image (default tomato:fe-f3), built from
+# an exact commit: git archive <sha> | docker build -t tomato:fe-f3 -
 set -euo pipefail
 cd "$(dirname "$0")/../.."               # frontend/
 ROOT="$(cd .. && pwd)"
 ENV_FILE=".e2e/stack.env"
-IMAGE="${TOMATO_FE_IMAGE:-tomato:fe-f2}"
+IMAGE="${TOMATO_FE_IMAGE:-tomato:fe-f3}"
 PROFILE="${2:-flags-off}"
 OSRM_DIR="$(pwd)/.e2e/osrm"
 OSRM_IMAGE="ghcr.io/project-osrm/osrm-backend:v6.0.0"

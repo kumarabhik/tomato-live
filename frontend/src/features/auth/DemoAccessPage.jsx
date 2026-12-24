@@ -6,21 +6,9 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useMutation } from "@tanstack/react-query";
 import { MapPin, Store, Bike, UserRound } from "lucide-react";
-import { createEvalActors } from "../../services/api.js";
-import { useSession, buildDemo, demoIdentities, ROLE_HOME, ROLE_LABEL } from "./session.js";
-import { RESTAURANTS } from "../customer/catalog.js";
+import { useSession, demoIdentities, ROLE_HOME, ROLE_LABEL } from "./session.js";
+import { CITIES, COHORT, createDemoCity } from "./demoCity.js";
 import { DemoFlag, ErrorNote, PageHeader, fmtDateTime } from "../../components/ui.jsx";
-
-export const CITIES = [
-  { id: "blr", name: "Bengaluru", area: "Indiranagar", near: { lat: 12.9719, lng: 77.6412 } },
-  { id: "bom", name: "Mumbai", area: "Bandra West", near: { lat: 19.0596, lng: 72.8295 } },
-  { id: "del", name: "Delhi", area: "Hauz Khas", near: { lat: 28.5494, lng: 77.2001 } },
-];
-
-// One kitchen per demo restaurant, a few riders with two-order capacity, and
-// two customers so ownership (one customer cannot see another's order) can be
-// demonstrated.
-export const COHORT = { riders: 4, restaurants: RESTAURANTS.length, customers: 2, rider_capacity: 2 };
 
 const ICON = { customer: UserRound, restaurant: Store, rider: Bike };
 
@@ -32,10 +20,7 @@ export function DemoAccessPage() {
   const [city, setCity] = useState(CITIES[0].id);
 
   const m = useMutation({
-    mutationFn: () => {
-      const c = CITIES.find((x) => x.id === city);
-      return createEvalActors({ ...COHORT, near: c.near }).then((res) => buildDemo(res, c.near, `${c.area}, ${c.name}`));
-    },
+    mutationFn: () => createDemoCity(city),
     onSuccess: (d) => setDemo(d),
   });
 

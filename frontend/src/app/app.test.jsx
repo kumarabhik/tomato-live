@@ -162,6 +162,8 @@ describe("order page", () => {
     const be = fakeBackend([
       ["GET", /\/api\/orders\/[^/]+$/, () => json(200, order(paid ? { payment_status: "PAID", version: 2, paid_at: "2026-12-23T10:01:00Z" } : {}))],
       ["GET", /\/track$/, () => sseResponse()],
+      // Server demo route off (plain 404) -> the development signer is used.
+      ["POST", /^\/api\/demo\/orders\/[^/]+\/pay$/, () => json(404, { error: { code: "NOT_FOUND", message: "No such resource." } })],
       ["POST", /^\/demo\/payments$/, () => json(200, { received: true, event_id: "evt_demo", outcome: "APPLIED", duplicate: false })],
     ]);
     renderApp(`/customer/orders/${IDS.order}`);
@@ -174,6 +176,39 @@ describe("order page", () => {
     paid = true;
     await waitFor(() => expect(screen.getByTestId("payment-status")).toHaveAttribute("data-status", "PAID"), { timeout: 4000 });
     expect(be.calls.find((c) => c.path === "/demo/payments").headers.Authorization).toBe("Bearer tok-c1");
+  });
+
+  it("pays through the backend demo route when the server offers it", async () => {
+    signIn("customer");
+    const be = fakeBackend([
+      ["GET", /\/api\/orders\/[^/]+$/, () => json(200, order({}))],
+      ["GET", /\/track$/, () => sseResponse()],
+      ["POST", /^\/api\/demo\/orders\/[^/]+\/pay$/, () => json(200, { received: true, event_id: "evt_demo", outcome: "APPLIED", duplicate: false, mock: true })],
+    ]);
+    renderApp(`/customer/orders/${IDS.order}`);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Pay now" }));
+    await waitFor(() => expect(be.calls.some((c) => c.path.startsWith("/api/demo/orders/"))).toBe(true));
+    const call = be.calls.find((c) => c.path.startsWith("/api/demo/orders/"));
+    expect(call.path).toBe(`/api/demo/orders/${IDS.order}/pay`);
+    expect(call.body).toBeUndefined(); // no browser-supplied amount
+    expect(call.headers.Authorization).toBe("Bearer tok-c1");
+    expect(be.calls.some((c) => c.path === "/demo/payments")).toBe(false);
+    expect(screen.getByTestId("payment-status")).toHaveAttribute("data-status", "PENDING");
+  });
+
+  it("does not fall back to the signer when the server refuses for another reason", async () => {
+    signIn("customer");
+    const be = fakeBackend([
+      ["GET", /\/api\/orders\/[^/]+$/, () => json(200, order({}))],
+      ["GET", /\/track$/, () => sseResponse()],
+      ["POST", /^\/api\/demo\/orders\/[^/]+\/pay$/, () => json(429, { error: { code: "RATE_LIMITED", message: "slow down" } })],
+    ]);
+    renderApp(`/customer/orders/${IDS.order}`);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Pay now" }));
+    await waitFor(() => expect(be.calls.some((c) => c.path.startsWith("/api/demo/orders/"))).toBe(true));
+    expect(be.calls.some((c) => c.path === "/demo/payments")).toBe(false);
   });
 
   it("renders another customer's order as unavailable (backend 404)", async () => {

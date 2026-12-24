@@ -15,7 +15,8 @@ export class ApiError extends Error {
 
 let unauthorizedHandler = null;
 // onUnauthorized registers the session's reaction to a 401 on an
-// authenticated call (token expired, revoked or replaced).
+// authenticated call (token expired, revoked or replaced). The handler gets
+// the rejected token, so it can ignore calls made with another actor's token.
 export function onUnauthorized(fn) {
   unauthorizedHandler = fn;
 }
@@ -51,7 +52,7 @@ export async function request(method, path, { token, body, headers = {}, signal,
       requestId: e?.request_id || null,
       details: e?.details || {},
     });
-    if (res.status === 401 && token && !sessionToken && unauthorizedHandler) unauthorizedHandler(err);
+    if (res.status === 401 && token && !sessionToken && unauthorizedHandler) unauthorizedHandler(err, token);
     throw err;
   }
   return { data, headers: res.headers, status: res.status };
@@ -81,9 +82,20 @@ export async function setOrderStatus(token, id, status) {
   return (await request("POST", `/api/orders/${encodeURIComponent(id)}/status`, { token, body: { status } })).data;
 }
 
-// Operator-side demo payment signer (frontend/server/demoPayment.js), not a
-// backend route. Returns the backend webhook acknowledgement.
+// Mock payment for the demo (never a real payment). Preferred path: the
+// backend's own owner-only route POST /api/demo/orders/{id}/pay (ADR D43),
+// present only on a demo deployment (DEMO_PAYMENTS + EVAL_MODE); the server
+// signs it internally and takes the amount from the stored order. When that
+// route is absent (404) it falls back to the local development signer
+// (frontend/server/demoPayment.js, Vite dev/preview only; the production
+// Caddy answers DEMO_PAYMENTS_DISABLED there). The fallback cannot grant more:
+// it reads the order with the caller's own token. Returns the webhook ack.
 export async function payWithDemoService(token, orderId) {
+  try {
+    return (await request("POST", `/api/demo/orders/${encodeURIComponent(orderId)}/pay`, { token })).data;
+  } catch (e) {
+    if (!(e instanceof ApiError) || e.status !== 404) throw e;
+  }
   return (await request("POST", "/demo/payments", { token, body: { order_id: orderId } })).data;
 }
 

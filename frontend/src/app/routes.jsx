@@ -24,6 +24,14 @@ const OpsOrdersPage = named(() => import("../features/ops/OpsOrdersPage.jsx"), "
 const OpsRidersPage = named(() => import("../features/ops/OpsRidersPage.jsx"), "OpsRidersPage");
 const SurgePage = named(() => import("../features/ops/SurgePage.jsx"), "SurgePage");
 const HealthPage = named(() => import("../features/ops/HealthPage.jsx"), "HealthPage");
+// Public showcase (F3): live demo pages and recorded evidence. No role guard:
+// the live pages act only with demo tokens the evaluator hook issued, and the
+// evidence pages are static documents.
+const ShowcaseHome = named(() => import("../features/showcase/ShowcaseHome.jsx"), "ShowcaseHome");
+const TourPage = named(() => import("../features/showcase/TourPage.jsx"), "TourPage");
+const ScenariosPage = named(() => import("../features/showcase/ScenariosPage.jsx"), "ScenariosPage");
+const EvidencePage = named(() => import("../features/evidence/EvidencePage.jsx"), "EvidencePage");
+const ResearchPage = named(() => import("../features/evidence/ResearchPage.jsx"), "ResearchPage");
 const page = (el) => <Suspense fallback={<Loading rows={3} label="Loading workspace" />}>{el}</Suspense>;
 
 function Home() {
@@ -38,6 +46,11 @@ export const routes = [
       { path: "/", element: <Home /> },
       { path: "/login", element: <LoginPage /> },
       { path: "/demo", element: <DemoAccessPage /> },
+      { path: "/showcase", element: page(<ShowcaseHome />) },
+      { path: "/showcase/journey", element: page(<TourPage />) },
+      { path: "/showcase/scenarios", element: page(<ScenariosPage />) },
+      { path: "/showcase/engineering", element: page(<EvidencePage />) },
+      { path: "/showcase/research", element: page(<ResearchPage />) },
       {
         element: <RequireRole roles={["customer"]} />,
         children: [
