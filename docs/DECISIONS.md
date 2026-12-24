@@ -635,7 +635,7 @@ Status: accepted. Every item below is either additive (observability, tooling) o
 - **Decision (showcase):** five public pages under `/showcase` (overview, guided journey, scenarios, engineering evidence, research and OSS).
   - **Journey and scenarios** act only through demo accounts that the server creates with the eval actor hook in a fresh cohort, each with its own backend JWT kept in this tab's sessionStorage. Every step shows the server's answer. Movement is a labelled simulator that sends real authorized pings.
   - **Labelling.** Ordinary capacity-two assignment is shown separately from route planning. Planner labels come only from `plan.planner`, `plan.outcome` and `plan.metrics.fallback` (VROOM fallback reads "VROOM requested, exact planner used").
-  - **Bounded controls.** One scenario at a time, each a small fixed request sequence; the largest is a 60-request read burst to show 429. There are no load-generation or flag controls.
+  - **Bounded controls.** One scenario at a time, each a small fixed request sequence; the largest burst is 24 reads by one demo rider to show 429 (the offer-poll budget, 5/s burst 10), and every wait is one read at a time (at most every 200 ms) with a timeout of 50 s or less. There are no load-generation or flag controls.
   - **Recorded evidence.** The evidence and research pages show only recorded results, each labelled with its class (live, historical measurement, synthetic benchmark, independent verification, research only, projection) and its source file. 50 000 orders/day is shown as a projection, not as proven capacity.
 - **Alternatives:**
   - Expose the signer through Caddy: it would be a signing oracle for arbitrary bodies.

@@ -57,3 +57,11 @@ The caller controls nothing in the signed body and never receives a signature. F
    - `frontend/src/features/showcase/scenarios.js`: every verdict comes from a server response.
    - `frontend/src/features/evidence/evidence.js`: every recorded number should match its cited source file.
 3. **Your pending Docker reruns** from the F2 final handoff (signed cursors). Nothing in F3 changes the read APIs.
+
+## 5. Revisions after `e4b6db1` (your `Accio-codex-f3-review` worktree is at `e4b6db1`; I did not touch it)
+
+The commits after `e4b6db1` contain **no backend change**:
+- `b233daf`: documentation, regression and security evidence, and the extended Caddy deploy spec;
+- the final F3 commit: the flags-on record and documentation.
+
+To confirm, run `git diff --stat e4b6db1..frontend/f3 -- '*.go' api migrations deploy`. It should list nothing, except `deploy/` if a later commit changes it; none is planned.

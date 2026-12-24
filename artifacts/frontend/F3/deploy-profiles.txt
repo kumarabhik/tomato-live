@@ -1,0 +1,47 @@
+# rev b233daf 2026-12-24T21:21:53+05:30: docker compose config, rendered with the committed *.env.example templates (placeholder values only). Only service names and flag lines are kept.
+
+## evaluator: docker compose -f deploy/compose.prod.yaml --env-file deploy/prod.env.example  config
+services: api caddy migrate postgres redis worker 
+      2       EVAL_MODE: "false"
+      1   EVAL_MODE: "false"
+exit=0
+
+## demo: docker compose -f deploy/compose.prod.yaml -f deploy/compose.demo.yaml --env-file deploy/demo.env.example  config
+services: api caddy migrate postgres redis worker 
+      2       BATCHING_ENGINE: exact
+      2       DEMO_PAYMENTS: "true"
+      2       EVAL_MODE: "true"
+      2       FEATURE_BATCHING: "true"
+      2       FEATURE_RATE_LIMIT: "true"
+      2       FEATURE_SURGE: "false"
+      2       FEATURE_SURGE_HEATMAP: "true"
+      2       VROOM_URL: ""
+      1   BATCHING_ENGINE: exact
+      1   DEMO_PAYMENTS: "true"
+      1   EVAL_MODE: "true"
+      1   FEATURE_BATCHING: "true"
+      1   FEATURE_RATE_LIMIT: "true"
+      1   FEATURE_SURGE: "false"
+      1   FEATURE_SURGE_HEATMAP: "true"
+      1   VROOM_URL: ""
+exit=0
+
+## demo+vroom: docker compose -f deploy/compose.prod.yaml -f deploy/compose.demo.yaml --env-file deploy/demo.env.example --profile vroom config
+services: api caddy migrate postgres redis vroom worker 
+      2       BATCHING_ENGINE: exact
+      2       DEMO_PAYMENTS: "true"
+      2       EVAL_MODE: "true"
+      2       FEATURE_BATCHING: "true"
+      2       FEATURE_RATE_LIMIT: "true"
+      2       FEATURE_SURGE: "false"
+      2       FEATURE_SURGE_HEATMAP: "true"
+      2       VROOM_URL: ""
+      1   BATCHING_ENGINE: exact
+      1   DEMO_PAYMENTS: "true"
+      1   EVAL_MODE: "true"
+      1   FEATURE_BATCHING: "true"
+      1   FEATURE_RATE_LIMIT: "true"
+      1   FEATURE_SURGE: "false"
+      1   FEATURE_SURGE_HEATMAP: "true"
+      1   VROOM_URL: ""
+exit=0
