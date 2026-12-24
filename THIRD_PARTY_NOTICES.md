@@ -114,6 +114,7 @@ The web app is a separate, optional build (`frontend/`, Vite). Its npm dependenc
 | sonner | 2.0.8 | toasts | MIT | Copyright (c) 2023 Emil Kowalski |
 | lucide-react | 1.96.0 | icons | ISC | Copyright (c) 2026 Lucide Icons and Contributors |
 | maplibre-gl | 6.23.1 | vector map rendering (lazy-loaded; worker emitted as an asset) | BSD-3-Clause | Copyright (c) 2023, MapLibre contributors |
+| h3-js | 4.5.0 (H3 core 4.5.0, compiled to JS) | H3 cell boundaries for the operations surge heatmap (F2-08; operations bundle only, loaded on demand) | Apache-2.0 | Copyright 2017-2021 Uber Technologies, Inc. (from the package NOTICE file, which Apache-2.0 §4(d) requires to be carried; reproduced here) |
 | @fontsource-variable/inter | 5.3.2 | Inter variable font (self-hosted) | OFL-1.1 | Copyright 2016 The Inter Project Authors |
 | @fontsource-variable/fraunces | 5.3.2 | Fraunces variable font (self-hosted) | OFL-1.1 | Copyright 2020 The Fraunces Project Authors |
 

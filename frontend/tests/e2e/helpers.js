@@ -83,3 +83,67 @@ export async function orderFromUI(page, { dishes = ["Margherita"], restaurant = 
   await page.waitForURL(/\/customer\/orders\/[0-9a-f-]{36}$/);
   return page.url().split("/").pop();
 }
+
+// ---- F2: open a role workspace in its own browser context -------------------
+
+function expiryOf(token) {
+  const part = token.split(".")[1];
+  const claims = JSON.parse(Buffer.from(part.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8"));
+  return new Date(claims.exp * 1000).toISOString();
+}
+
+// openAs opens `path` in a fresh context signed in as `identity` (a real
+// backend-issued demo token), exactly as the app's own identity switch does:
+// the session lives in that tab's sessionStorage, never in a URL.
+export async function openAs(browser, demo, identity, path, { viewport } = {}) {
+  const ctx = await browser.newContext(viewport ? { viewport } : {});
+  const page = await ctx.newPage();
+  const session = { token: identity.token, actorId: identity.id, role: identity.role, expiresAt: expiryOf(identity.token), source: "demo", label: identity.label };
+  const value = JSON.stringify({ state: { session, demo }, version: 0 });
+  await page.addInitScript((v) => {
+    if (!sessionStorage.getItem("tl-session")) sessionStorage.setItem("tl-session", v);
+  }, value);
+  await page.goto(path);
+  return page;
+}
+
+// createCohort calls the evaluator hook directly (EVAL_MODE stack) and
+// returns a demo object shaped like the app's own (buildDemo).
+export async function createCohort(api, { riders = 4, restaurants = 5, customers = 2, capacity = 2, near, city = "E2E grid" }) {
+  const res = await api.fetch("/api/eval/actors", { method: "POST", headers: { "Content-Type": "application/json" }, data: JSON.stringify({ riders, restaurants, customers, rider_capacity: capacity, near }) });
+  expect(res.status(), await res.text()).toBe(201);
+  const b = await res.json();
+  const identities = [];
+  b.customers.forEach((c, i) => identities.push({ role: "customer", id: c.id, token: c.token, label: `Demo customer ${i + 1}` }));
+  b.restaurants.forEach((r, i) => identities.push({ role: "restaurant", id: r.id, token: r.token, label: `Demo kitchen ${i + 1}` }));
+  b.riders.forEach((r, i) => identities.push({ role: "rider", id: r.id, token: r.token, label: `Demo rider ${i + 1}`, capacity: r.capacity }));
+  return { createdAt: new Date().toISOString(), near, city, identities };
+}
+
+// riderWithOffer polls (read-only) until some rider holds a pending offer
+// for the order. Bounded: ~60 s.
+export async function riderWithOffer(api, riders, orderId) {
+  const deadline = Date.now() + 60_000;
+  while (Date.now() < deadline) {
+    for (const r of riders) {
+      const o = await call(api, "GET", `/api/riders/${r.id}/offers`, r.token);
+      if (o.body?.offers?.some((x) => x.order_id === orderId)) return r;
+    }
+    await new Promise((res) => setTimeout(res, 700));
+  }
+  throw new Error("no rider was offered the order within 60 s");
+}
+
+export async function adminToken(api) {
+  const env = stackEnv();
+  const r = await api.fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, data: JSON.stringify({ username: env.ADMIN_USERNAME, password: env.ADMIN_PASSWORD }) });
+  expect(r.status()).toBe(200);
+  return (await r.json()).token;
+}
+
+// features reads the server's start-up flags (admin overview), so specs can
+// assert the flags-on and flags-off behaviour separately.
+export async function features(api) {
+  const t = await adminToken(api);
+  return (await call(api, "GET", "/api/admin/overview", t)).body.features;
+}

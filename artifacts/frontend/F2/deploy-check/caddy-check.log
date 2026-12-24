@@ -1,0 +1,11 @@
+
+Running 5 tests using 1 worker
+
+  ok 1 [chromium] › tests\deploy\caddy.spec.js:23:1 › backend paths reach the API, never the SPA fallback (251ms)
+  ok 2 [chromium] › tests\deploy\caddy.spec.js:54:1 › client routes fall back to index.html; assets are cached and real (331ms)
+  ok 3 [chromium] › tests\deploy\caddy.spec.js:77:1 › demo payments are disabled behind Caddy (29ms)
+  ok 4 [chromium] › tests\deploy\caddy.spec.js:83:1 › SSE tracking streams through Caddy unbuffered (233ms)
+  ok 5 [chromium] › tests\deploy\caddy.spec.js:110:1 › the web app runs under its CSP with no violations (23.0s)
+
+  5 passed (26.3s)
+caddy-check exit=0

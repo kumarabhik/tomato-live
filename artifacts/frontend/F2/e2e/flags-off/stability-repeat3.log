@@ -1,0 +1,81 @@
+[WebServer] [plugin @tailwindcss/vite:generate:build] [SOURCEMAP_BROKEN] Sourcemap is likely to be incorrect: a plugin (@tailwindcss/vite:generate:build) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help: https://rolldown.rs/guide/troubleshooting#warning-sourcemap-is-likely-to-be-incorrect
+[WebServer] 
+
+Running 15 tests using 1 worker
+
+  x   1 [chromium] › tests\e2e\f2-access.spec.js:21:1 › read APIs are scoped, redacted, validated and bounded (5.4s)
+  ok  2 [chromium] › tests\e2e\f2-access.spec.js:98:1 › offer decline and expiry are decided by the server and shown honestly (38.0s)
+  ok  3 [chromium] › tests\e2e\f2-access.spec.js:154:1 › rate limiting answers 429 with a retry delay only when the flag is on (2.2s)
+  ok  4 [chromium] › tests\e2e\f2-journey.spec.js:42:1 › one order through customer, kitchen and rider workspaces with live tracking (1.1m)
+  ok  5 [chromium] › tests\e2e\f2-journey.spec.js:106:1 › two orders batched onto one capacity-2 rider with the server's route plan (1.0m)
+  ok  6 [chromium] › tests\e2e\f2-access.spec.js:21:1 › read APIs are scoped, redacted, validated and bounded (6.7s)
+  ok  7 [chromium] › tests\e2e\f2-access.spec.js:98:1 › offer decline and expiry are decided by the server and shown honestly (36.9s)
+  ok  8 [chromium] › tests\e2e\f2-access.spec.js:154:1 › rate limiting answers 429 with a retry delay only when the flag is on (2.1s)
+  ok  9 [chromium] › tests\e2e\f2-journey.spec.js:42:1 › one order through customer, kitchen and rider workspaces with live tracking (1.6m)
+  ok 10 [chromium] › tests\e2e\f2-journey.spec.js:106:1 › two orders batched onto one capacity-2 rider with the server's route plan (30.4s)
+  x  11 [chromium] › tests\e2e\f2-access.spec.js:21:1 › read APIs are scoped, redacted, validated and bounded (4.9s)
+  ok 12 [chromium] › tests\e2e\f2-access.spec.js:98:1 › offer decline and expiry are decided by the server and shown honestly (37.9s)
+  ok 13 [chromium] › tests\e2e\f2-access.spec.js:154:1 › rate limiting answers 429 with a retry delay only when the flag is on (2.3s)
+  ok 14 [chromium] › tests\e2e\f2-journey.spec.js:42:1 › one order through customer, kitchen and rider workspaces with live tracking (1.7m)
+  ok 15 [chromium] › tests\e2e\f2-journey.spec.js:106:1 › two orders batched onto one capacity-2 rider with the server's route plan (35.5s)
+
+
+  1) [chromium] › tests\e2e\f2-access.spec.js:21:1 › read APIs are scoped, redacted, validated and bounded 
+
+    TypeError: Cannot read properties of undefined (reading 'cohort_id')
+
+      54 |   // Another cohort's kitchen and the admin's cohort filter.
+      55 |   expect((await call(api, "GET", "/api/orders", ids(b, "restaurant")[0].token)).body.orders.map((o) => o.id)).not.toContain(orderId);
+    > 56 |   const bCohort = (await call(api, "GET", `/api/admin/riders?limit=200`, admin)).body.riders.find((r) => r.rider_id === ids(b, "rider")[0].id).cohort_id;
+         |                                                                                                                                               ^
+      57 |   const filtered = (await call(api, "GET", `/api/orders?cohort=${bCohort}`, admin)).body.orders;
+      58 |   expect(filtered.map((o) => o.id)).not.toContain(orderId);
+      59 |
+        at C:\Users\kumar\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\f2-access.spec.js:56:143
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\f2-access-read-APIs-are-sc-7c414-acted-validated-and-bounded-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\f2-access-read-APIs-are-sc-7c414-acted-validated-and-bounded-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\f2-access-read-APIs-are-sc-7c414-acted-validated-and-bounded-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\f2-access-read-APIs-are-sc-7c414-acted-validated-and-bounded-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › tests\e2e\f2-access.spec.js:21:1 › read APIs are scoped, redacted, validated and bounded 
+
+    TypeError: Cannot read properties of undefined (reading 'cohort_id')
+
+      54 |   // Another cohort's kitchen and the admin's cohort filter.
+      55 |   expect((await call(api, "GET", "/api/orders", ids(b, "restaurant")[0].token)).body.orders.map((o) => o.id)).not.toContain(orderId);
+    > 56 |   const bCohort = (await call(api, "GET", `/api/admin/riders?limit=200`, admin)).body.riders.find((r) => r.rider_id === ids(b, "rider")[0].id).cohort_id;
+         |                                                                                                                                               ^
+      57 |   const filtered = (await call(api, "GET", `/api/orders?cohort=${bCohort}`, admin)).body.orders;
+      58 |   expect(filtered.map((o) => o.id)).not.toContain(orderId);
+      59 |
+        at C:\Users\kumar\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\f2-access.spec.js:56:143
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\f2-access-read-APIs-are-sc-7c414-acted-validated-and-bounded-chromium-repeat2\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\f2-access-read-APIs-are-sc-7c414-acted-validated-and-bounded-chromium-repeat2\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\f2-access-read-APIs-are-sc-7c414-acted-validated-and-bounded-chromium-repeat2\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\f2-access-read-APIs-are-sc-7c414-acted-validated-and-bounded-chromium-repeat2\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [chromium] › tests\e2e\f2-access.spec.js:21:1 › read APIs are scoped, redacted, validated and bounded 
+    [chromium] › tests\e2e\f2-access.spec.js:21:1 › read APIs are scoped, redacted, validated and bounded 
+  13 passed (9.3m)
+playwright exit=1

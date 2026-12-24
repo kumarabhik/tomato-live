@@ -1,0 +1,294 @@
+﻿node.exe : [WebServer] (node:39308) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+At line:1 char:1
++ & "C:\nvm4w\nodejs/node.exe" "C:\nvm4w\nodejs/node_modules/npm/bin/np ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([WebServer] (no... env being set.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:20220) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:38116) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [plugin @tailwindcss/vite:generate:build] [SOURCEMAP_BROKEN] Sourcemap is likely to be incorrect: a plugin 
+(@tailwindcss/vite:generate:build) was used to transform files, but didn't generate a sourcemap for the 
+transformation. Consult the plugin documentation for help: 
+https://rolldown.rs/guide/troubleshooting#warning-sourcemap-is-likely-to-be-incorrect
+[WebServer] 
+[WebServer] [PLUGIN_TIMINGS] JavaScript callbacks ran for 4.9s of the 14.0s build (35%).
+[WebServer] 
+[WebServer]   total  %build  calls   avg   max  callback
+[WebServer]    2.9s     21%      1  2.9s  2.9s  plugin vite:asset · load
+[WebServer]    2.9s     21%      1  2.9s  2.9s  plugin vite:css · transform
+[WebServer] 
+[WebServer] Some callbacks overlapped, so the rows add up to more than 4.9s.
+[WebServer] 
+[WebServer] Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+[WebServer] 
+[WebServer] (node:34676) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:33808) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:21004) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 12 tests using 1 worker
+
+(node:9160) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 [chromium] › tests\e2e\admin.spec.js:7:1 › wrong password is refused with the server's error (2.8s)
+  ok  2 [chromium] › tests\e2e\admin.spec.js:15:1 › admin signs in, looks up a customer's order, follows it live, and signs out (12.3s)
+  ok  3 [chromium] › tests\e2e\f2-access.spec.js:21:1 › read APIs are scoped, redacted, validated and bounded (6.0s)
+  ok  4 [chromium] › tests\e2e\f2-access.spec.js:98:1 › offer decline and expiry are decided by the server and shown honestly (42.6s)
+  ok  5 [chromium] › tests\e2e\f2-access.spec.js:141:1 › rate limiting answers 429 with a retry delay only when the flag is on (1.5s)
+  ok  6 [chromium] › tests\e2e\f2-journey.spec.js:42:1 › one order through customer, kitchen and rider workspaces with live tracking (1.7m)
+  ok  7 [chromium] › tests\e2e\f2-journey.spec.js:106:1 › two orders batched onto one capacity-2 rider with the server's route plan (1.1m)
+[WebServer] 2:56:04 pm [vite] http proxy error: /api/riders/e03dc52b-cebc-4fbe-8b9b-7ed73e2a378a/location
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 2:56:04 pm [vite] http proxy error: /api/riders/e03dc52b-cebc-4fbe-8b9b-7ed73e2a378a/overview
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 2:56:04 pm [vite] http proxy error: /api/riders/96a28007-8ca1-41ac-8941-836f12406a39/overview
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 2:56:05 pm [vite] http proxy error: /api/riders/219c6cbe-892d-412f-8847-095c2e5d22bc/overview
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 2:56:05 pm [vite] http proxy error: /api/orders/495caaa5-67e9-4bcd-bc4e-167c910ba809/track
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 2:56:05 pm [vite] http proxy error: /api/orders/23dedcec-bc63-49f7-88d8-c560ca9743a8/track
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 2:56:05 pm [vite] http proxy error: /api/orders/89d7ed14-88e2-474c-b66e-2b612e226a9d/track
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 2:56:05 pm [vite] http proxy error: /api/riders/96a28007-8ca1-41ac-8941-836f12406a39/location
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 2:56:05 pm [vite] http proxy error: /api/riders/e03dc52b-cebc-4fbe-8b9b-7ed73e2a378a/overview
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 2:56:05 pm [vite] http proxy error: /api/orders?limit=100&active=true
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 2:56:05 pm [vite] http proxy error: /api/riders/96a28007-8ca1-41ac-8941-836f12406a39/overview
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 2:56:06 pm [vite] http proxy error: /api/riders/219c6cbe-892d-412f-8847-095c2e5d22bc/overview
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 2:56:06 pm [vite] http proxy error: /api/orders/23dedcec-bc63-49f7-88d8-c560ca9743a8/track
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[WebServer] 2:56:06 pm [vite] http proxy error: /api/orders?limit=100&active=true
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[WebServer] 2:56:06 pm [vite] http proxy error: /api/orders/89d7ed14-88e2-474c-b66e-2b612e226a9d/track
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[WebServer] 2:56:06 pm [vite] http proxy error: /api/orders/495caaa5-67e9-4bcd-bc4e-167c910ba809/track
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[WebServer] 2:56:07 pm [vite] http proxy error: /api/orders?limit=100&active=true
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[WebServer] 2:56:07 pm [vite] http proxy error: /api/riders/e03dc52b-cebc-4fbe-8b9b-7ed73e2a378a/overview
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[WebServer] 2:56:07 pm [vite] http proxy error: /api/riders/96a28007-8ca1-41ac-8941-836f12406a39/overview
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[WebServer] 2:56:08 pm [vite] http proxy error: /api/riders/219c6cbe-892d-412f-8847-095c2e5d22bc/overview
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[WebServer] 2:56:08 pm [vite] http proxy error: /api/orders?limit=100&active=true
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[WebServer] 2:56:08 pm [vite] http proxy error: /api/riders/e03dc52b-cebc-4fbe-8b9b-7ed73e2a378a/location
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[WebServer] 2:56:08 pm [vite] http proxy error: /api/orders?limit=20&status=DELIVERED%2CCANCELLED
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[WebServer] 2:56:08 pm [vite] http proxy error: /api/orders?limit=100&active=true
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:18190
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[WebServer] 2:56:09 pm [vite] http proxy error: /api/orders/23dedcec-bc63-49f7-88d8-c560ca9743a8/track
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 2:56:09 pm [vite] http proxy error: /api/riders/96a28007-8ca1-41ac-8941-836f12406a39/location
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 2:56:09 pm [vite] http proxy error: /api/orders/89d7ed14-88e2-474c-b66e-2b612e226a9d/track
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 2:56:09 pm [vite] http proxy error: /api/orders?limit=20&status=DELIVERED%2CCANCELLED
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 2:56:09 pm [vite] http proxy error: /api/orders/495caaa5-67e9-4bcd-bc4e-167c910ba809/track
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 2:56:09 pm [vite] http proxy error: /api/riders/e03dc52b-cebc-4fbe-8b9b-7ed73e2a378a/overview
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 2:56:09 pm [vite] http proxy error: /api/riders/96a28007-8ca1-41ac-8941-836f12406a39/overview
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+  ok  8 [chromium] › tests\e2e\journey.spec.js:10:1 › customer journey from basket to delivered, with live tracking (32.3s)
+  ok  9 [chromium] › tests\e2e\journey.spec.js:137:1 › paid order cancelled by the customer is refunded by the backend (8.4s)
+  ok 10 [chromium] › tests\e2e\journey.spec.js:157:1 › a second payment click is a no-op duplicate, never a second charge (4.7s)
+  x  11 [chromium] › tests\e2e\visual-f2.spec.js:63:1 › capture the F2 workspaces at 1440/1024/390, light and dark (3.6m)
+(node:22572) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 12 [chromium] › tests\e2e\visual.spec.js:30:1 › capture key screens at 1440/1024/390 (1.1m)
+
+
+  1) [chromium] › tests\e2e\visual-f2.spec.js:63:1 › capture the F2 workspaces at 1440/1024/390, light and dark 
+
+    Error: horizontal overflow (px)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 0
+    Received:    115
+
+      12 | async function noOverflow(page) {
+      13 |   const o = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    > 14 |   expect(o, "horizontal overflow (px)").toBeLessThanOrEqual(0);
+         |                                         ^
+      15 | }
+      16 |
+      17 | async function setTheme(page, theme) {
+        at noOverflow (C:\Users\kumar\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\visual-f2.spec.js:14:41)
+        at shoot (C:\Users\kumar\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\visual-f2.spec.js:39:7)
+        at C:\Users\kumar\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\visual-f2.spec.js:140:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\test-failed-8.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\test-failed-13.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #4: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\test-failed-4.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #5: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #6: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\test-failed-14.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #7: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #8: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\test-failed-11.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #9: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\test-failed-10.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #10: screenshot (image/png) ─────────────────────────────────────────────────────────
+    test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\test-failed-7.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #11: screenshot (image/png) ─────────────────────────────────────────────────────────
+    test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\test-failed-12.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #12: screenshot (image/png) ─────────────────────────────────────────────────────────
+    test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\test-failed-9.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #13: screenshot (image/png) ─────────────────────────────────────────────────────────
+    test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\test-failed-6.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #14: screenshot (image/png) ─────────────────────────────────────────────────────────
+    test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\test-failed-5.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\error-context.md
+
+    attachment #16: trace (application/zip) ────────────────────────────────────────────────────────
+    test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests\e2e\visual-f2.spec.js:63:1 › capture the F2 workspaces at 1440/1024/390, light and dark 
+  11 passed (10.7m)
+playwright exit=1

@@ -1,5 +1,6 @@
 // Operator sign-in with a real provisioned admin (stack.sh provisions it),
-// role routing, order lookup and admin tracking, and logout.
+// role routing, the control tower pages, order lookup and admin tracking,
+// and logout.
 import { test, expect } from "@playwright/test";
 import { stackEnv, createDemoCity, orderFromUI } from "./helpers.js";
 
@@ -26,16 +27,19 @@ test("admin signs in, looks up a customer's order, follows it live, and signs ou
   await page.getByLabel("Username").fill(env.ADMIN_USERNAME);
   await page.getByLabel("Password").fill(env.ADMIN_PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("heading", { name: "Order lookup" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Control tower" })).toBeVisible();
+  await expect(page.getByTestId("ops-kpis")).toBeVisible();
 
   // Token is not in any URL.
   expect(page.url()).not.toMatch(/token|eyJ/);
 
-  await page.getByLabel("Order id").fill("not-a-uuid");
-  await page.getByRole("button", { name: "Open order" }).click();
-  await expect(page.getByText("Enter a full order id")).toBeVisible();
-  await page.getByLabel("Order id").fill(orderId);
-  await page.getByRole("button", { name: "Open order" }).click();
+  // Orders table (GET /api/orders as operator) lists the new order.
+  await page.goto("/ops/orders");
+  await expect(page.getByTestId("ops-orders").getByRole("link", { name: `#${orderId.slice(0, 8)}` })).toBeVisible();
+  await page.getByLabel("Open an order by id").fill("not-a-uuid");
+  await expect(page.getByRole("button", { name: "Open", exact: true })).toBeDisabled();
+  await page.getByLabel("Open an order by id").fill(orderId);
+  await page.getByRole("button", { name: "Open", exact: true }).click();
   await expect(page.getByTestId("order-status")).toHaveAttribute("data-status", "PLACED");
   await expect(page.getByTestId("conn")).toHaveAttribute("data-phase", "live");
   await expect(page.getByRole("button", { name: "Pay now" })).toHaveCount(0); // operators don't pay
@@ -44,7 +48,17 @@ test("admin signs in, looks up a customer's order, follows it live, and signs ou
   await page.goto("/customer");
   await expect(page.getByRole("heading", { name: /for Customer accounts/ })).toBeVisible();
 
-  await page.getByRole("button", { name: /Operations/ }).click();
+  // The other control tower views render real server data or say why not.
+  await page.goto("/ops/riders");
+  await expect(page.getByTestId("ops-riders")).toBeVisible();
+  await page.goto("/ops/surge");
+  await expect(page.getByTestId("surge-enabled").or(page.getByTestId("surge-disabled"))).toBeVisible();
+  await expect(page.getByTestId("batching")).toBeVisible();
+  await page.goto("/ops/health");
+  await expect(page.getByTestId("process-metrics")).toBeVisible();
+  await expect(page.getByTestId("prom-on").or(page.getByTestId("prom-off"))).toBeVisible();
+
+  await page.getByRole("button", { name: /Operations|Account and menu/ }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByText("You've signed out.")).toBeVisible();
   await page.goto("/ops");

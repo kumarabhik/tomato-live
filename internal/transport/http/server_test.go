@@ -24,6 +24,7 @@ import (
 	"tomatolive/internal/application/location"
 	"tomatolive/internal/application/orders"
 	"tomatolive/internal/application/payments"
+	"tomatolive/internal/application/readmodel"
 	"tomatolive/internal/application/tracking"
 	httpapi "tomatolive/internal/transport/http"
 )
@@ -145,6 +146,10 @@ func newHarness(t *testing.T, evalMode bool, pgErr, redisErr error, opts ...func
 		// stream behaviour is covered against real PostgreSQL/Redis.
 		Tracking: &tracking.Service{Orders: oneOrder{}, Store: noStore{}, Presence: noPresence{}},
 		Support:  echoSupport{},
+		// Read APIs without a store: unit tests cover authorization and
+		// query validation, which precede persistence; reads themselves are
+		// covered against real PostgreSQL/Redis in tests/integration.
+		Reads: &readmodel.Service{},
 	}
 	for _, o := range opts {
 		o(&deps)

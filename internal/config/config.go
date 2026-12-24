@@ -72,8 +72,12 @@ type Config struct {
 	// deterministic heuristic only; "osrm" adds a SELF-HOSTED OSRM engine.
 	RoutingProvider string
 	OSRMURL         string
-	OSRMTimeout     time.Duration
-	ETAPredictions  bool
+	// PrometheusURL is the optional PRIVATE Prometheus server queried by the
+	// admin metrics view with fixed queries only (frontend F2-10). Empty:
+	// the view reports Prometheus as not configured.
+	PrometheusURL  string
+	OSRMTimeout    time.Duration
+	ETAPredictions bool
 	// Support (P2-07). SupportProvider "none" = deterministic grounded
 	// answers only; "anthropic" adds model tool orchestration.
 	SupportProvider string
@@ -253,6 +257,12 @@ func LoadFrom(getenv func(string) string) (Config, error) {
 	} else {
 		c.OSRMTimeout = time.Duration(ms) * time.Millisecond
 	}
+	c.PrometheusURL = strings.TrimSpace(get("PROMETHEUS_URL", ""))
+	if c.PrometheusURL != "" {
+		if u, err := url.Parse(c.PrometheusURL); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.User != nil {
+			errs = append(errs, errors.New("PROMETHEUS_URL: http(s) URL of a private Prometheus server, without credentials"))
+		}
+	}
 	c.ETAPredictions = get("ETA_PREDICTIONS", "true") != "false"
 	c.SupportProvider = strings.ToLower(get("SUPPORT_PROVIDER", "none"))
 	c.AnthropicAPIKey = []byte(get("ANTHROPIC_API_KEY", ""))
@@ -373,8 +383,8 @@ func LoadFrom(getenv func(string) string) (Config, error) {
 
 // String renders non-secret configuration for startup logs.
 func (c Config) String() string {
-	return fmt.Sprintf("addr=%s metrics_addr=%s eval_mode=%t offer_ttl=%s rider_offline=%s revoke_grace=%s auto_cancel_unpaid=%t auto_cancel_unaccepted=%t cors_origins=%d jwt_issuer=%s jwt_audience=%s routing=%s support=%s feature_rate_limit=%t feature_surge=%t feature_surge_heatmap=%t surge_h3_res=%d feature_batching=%t batching_engine=%s secrets=redacted",
+	return fmt.Sprintf("addr=%s metrics_addr=%s eval_mode=%t offer_ttl=%s rider_offline=%s revoke_grace=%s auto_cancel_unpaid=%t auto_cancel_unaccepted=%t cors_origins=%d jwt_issuer=%s jwt_audience=%s routing=%s support=%s feature_rate_limit=%t feature_surge=%t feature_surge_heatmap=%t surge_h3_res=%d feature_batching=%t batching_engine=%s prometheus_configured=%t secrets=redacted",
 		c.HTTPAddr, c.MetricsAddr, c.EvalMode, c.OfferTTL, c.RiderOffline, c.OfflineRevokeGrace,
 		c.AutoCancelUnpaid, c.AutoCancelUnaccepted, len(c.CORSAllowedOrigins), c.JWTIssuer, c.JWTAudience, c.RoutingProvider, c.SupportProvider,
-		c.FeatureRateLimit, c.FeatureSurge, c.FeatureSurgeHeatmap, c.SurgeResolution, c.FeatureBatching, c.BatchingEngine)
+		c.FeatureRateLimit, c.FeatureSurge, c.FeatureSurgeHeatmap, c.SurgeResolution, c.FeatureBatching, c.BatchingEngine, c.PrometheusURL != "")
 }

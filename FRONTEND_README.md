@@ -11,7 +11,15 @@ Batch F1 covers:
 - The customer journey: browse, basket, idempotent checkout, demo payment, order details, cancellation and history.
 - Live tracking: an authenticated stream, reconnect and resume, a map, and ETA freshness.
 
-The restaurant, rider and operations workspaces are planned for F2. [FRONTEND_COVERAGE.md](FRONTEND_COVERAGE.md) maps every backend capability to the UI, its status and its tests.
+Batch F2 adds:
+
+- **Kitchen** (`/kitchen`): the restaurant's order queue by stage, prep timers, payment and rider state, accept / mark ready / cancel only.
+- **Rider** (`/rider`, mobile first): presence, capacity slots, offers with the database deadline, accept/decline, stops in the server's order with pickup and delivery confirmation, a route map labelled by geometry source, and location sharing (device or a labelled simulator) over the real session protocol.
+- **Operations** (`/ops`): control tower with measured KPIs and a layered map, orders and riders tables, H3 surge heatmap and batching, system health from sanitized metrics.
+- **Support chat** on the order page, grounded in `POST /api/support/ask`.
+- Customer order history from the server instead of this browser.
+
+[FRONTEND_COVERAGE.md](FRONTEND_COVERAGE.md) maps every backend capability to the UI, its status and its tests.
 
 ## Run it locally
 
@@ -43,17 +51,22 @@ frontend/
   index.html               theme pre-paint script, root
   server/demoPayment.js    Vite dev/preview middleware: POST /demo/payments (Node only)
   src/
-    app/                   providers (TanStack Query, toasts), routes, welcome/404/planned pages
-    components/            AppShell (responsive header, role nav, account sheet), shared UI primitives
+    app/                   providers (TanStack Query, toasts), routes (role workspaces lazy-loaded), welcome/404
+    components/            AppShell (responsive header, role nav, account sheet), shared UI primitives,
+                           data tiles/freshness/tabs (data.jsx), WorkspaceMap (GeoJSON points/lines/H3 polygons)
     features/
       auth/                session store (sessionStorage), RequireRole guard, login, demo access
       customer/            demo catalogue, basket, checkout, order page, history
       tracking/            reducer (from state.mjs), useOrderTracking, LivePanel, TrackingMap
-      operations/          admin order lookup
+      kitchen/             order queue, stage logic and allowed actions (lanes.js)
+      rider/               workspace, location session protocol, device/simulated location driver
+      ops/                 control tower, orders, riders, surge & batching, system health, bounded data hooks
+      support/             grounded support chat
+      shared/              order/payment/presence vocabulary and map colours
     hooks/useTheme.js      shared light/dark/system theme store
     services/              api client + error mapping, jwt helpers, SSE parser, stream client, MapLibre loader
     styles/index.css       design tokens and components (Tailwind v4 @theme)
-    utils/                 integer-cents money, checkout idempotency keys
+    utils/                 integer-cents money, checkout idempotency keys, server-anchored time, geo helpers
   tests/e2e/               Playwright suite + isolated real backend (stack.sh)
 ```
 
@@ -73,11 +86,15 @@ Design choices:
 - **Maps:**
   - MapLibre GL JS 6 is loaded lazily. Its worker is emitted as a Vite asset and registered with `setWorkerUrl`; without that, the map stays blank.
   - Tiles are OpenFreeMap vector tiles (positron/dark).
-  - The backend exposes no route geometry. The only line drawn is a dashed straight connection, captioned "for illustration, not a road route".
+  - The customer map draws a dashed straight connection, captioned "for illustration, not a road route".
+  - Rider and operations maps draw a solid road line only when `GET /api/riders/{id}/route` returns `geometry.source = osrm` from the server's self-hosted OSRM; otherwise a dashed line captioned "not a road route" with the server's reason.
+- **Workspaces refresh, they are not pushed:** kitchen every 5 s, rider every 2 s, operations every 5–15 s, each with a freshness badge. Countdowns and ages are anchored to the server's clock (ADR D41).
 
 ## Security
 
 - **Tokens** live in `sessionStorage` for the current tab only. They are never put in a URL, cookie, localStorage or log. The tracking stream sends the token in the `Authorization` header, and the backend refuses query-string tokens anyway.
+- **Rider location-session tokens** are kept in memory only and used only for location pings. A 401 on one rotates or stops the location session; it never signs the rider out.
+- **Operations data** comes only through the admin APIs (`/api/admin/overview`, `/riders`, `/surge`, `/metrics`). The browser never reaches Prometheus, the metrics listener, PostgreSQL or Redis, and no feature flag can be changed from the UI.
 - **No secrets in the browser bundle.** The webhook secret is used only by the Node-side demo signer, which:
   - is disabled unless configured;
   - checks that the caller can read the order, using their own token;
@@ -85,7 +102,12 @@ Design choices:
   - uses one deterministic event id per order, so retries are fresh duplicates.
 - **Role guards are presentation only.** The backend authorizes every call, and the UI has no client-side role switch. Switching demo identity swaps in another real backend-issued token.
 - **Rendering:** no `dangerouslySetInnerHTML`. The map markers' `innerHTML` uses static SVG constants only.
-- **Production CSP:** `index.html` has one small inline script that applies the theme before first paint. A strict CSP would need its hash; nothing is published yet (F3 deployment packaging).
+- **Page cursors** from `GET /api/orders` and `GET /api/admin/riders` are signed and bound to the caller, role, endpoint, cohort and filters (ADR D42). The app treats them as opaque and only sends them back with the same filters; changing a filter restarts from page one.
+- **Production packaging (prepared, not deployed; ADR D42):**
+  - `deploy/Caddyfile` serves `frontend/dist` on the API's origin. Backend paths (`/api`, `/api/*`, `/health/*`, `/docs`, `/openapi.json`, `/track`, `/track/*`) are proxied first, so the SPA fallback never answers them; SSE is unbuffered.
+  - `/demo/*` reports demo payments disabled. The demo signer exists only in the Vite dev and preview server.
+  - The theme script is the same-origin `/theme-init.js`. The CSP is `script-src 'self'`, and `style-src 'self'` plus the two exact hashes of the toast library's injected `<style>`. There is no `'unsafe-inline'` or `'unsafe-eval'`.
+  - `npm test` recomputes those hashes (`src/test/deployGuard.test.js`). `bash tests/deploy/caddy-check.sh` rehearses the packaging locally (127.0.0.1, plain HTTP) against the real `tomato-fe` API, including a real-browser CSP-violation check on every role page.
 
 ## Tests
 
@@ -96,17 +118,24 @@ npm run lint:licenses            # direct dependency licenses against the allowl
 npm run build                    # production build
 
 # Live end-to-end against a REAL backend (PostgreSQL + Redis + API + worker):
-git -C .. archive <backend-sha> | docker build -t tomato:fe-f1 -   # exact backend commit
-bash tests/e2e/stack.sh up       # isolated compose project "tomato-fe", ports 18190/55590/56590
-npx playwright install chromium  # first time only
-npx playwright test              # builds, serves `vite preview`, runs the suite
-bash tests/e2e/stack.sh down     # removes only tomato-fe and its own volumes
+git -C .. archive <backend-sha> | docker build -t tomato:fe-f2 -   # exact backend commit (TOMATO_FE_IMAGE overrides)
+bash tests/e2e/stack.sh up flags-off   # isolated compose project "tomato-fe", ports 18190/55590/56590
+npx playwright install chromium        # first time only
+npx playwright test                    # builds, serves `vite preview`, runs the suite
+bash tests/e2e/stack.sh up flags-on    # same project, recreated with the optional features on
+npx playwright test
+npm run scan:secrets                   # bundle, reports and evidence must contain no secrets
+bash tests/deploy/caddy-check.sh       # production Caddyfile + dist in front of tomato-fe (local only)
+bash tests/e2e/stack.sh down           # removes only tomato-fe and its own volumes
 ```
 
 About the live stack:
 
 - `stack.sh` generates random per-stack secrets into `frontend/.e2e/stack.env` (gitignored, never printed) and provisions an operator account.
-- It runs with EVAL_MODE on and **all optional feature flags off**. F1 has no flags-on tests; they will live in a separate set in F2.
+- It always runs with EVAL_MODE on.
+  - **flags-off** (default): every optional feature flag off, the evaluator baseline.
+  - **flags-on**: `compose.fe.flags.yaml` adds rate limiting, the surge heatmap (display; the assignment policy stays nearest), VROOM batching, a self-hosted OSRM on the synthetic grid from `deploy/osrm/make_grid.py` (no map data) and a private Prometheus. None of those services has a host port.
+  - Specs read the server's start-up flags from `/api/admin/overview` and assert the matching behaviour, so the same suite runs in both profiles.
 - It never touches the shared `tomato` dev stack.
 
 What the live suite proves:
@@ -116,13 +145,16 @@ What the live suite proves:
 - **Refunds:** a paid order is cancelled and then REFUNDED.
 - **Payments:** a duplicate payment has no effect.
 - **Admin:** sign-in, lookup, live follow, role refusal and sign-out.
-- **Visual capture:** 1440, 1024 and 390 px, light and dark, with a no-horizontal-overflow assertion and real map markers.
+- **Visual capture:** 1440, 1024 and 390 px, light and dark, with a no-horizontal-overflow assertion and real map markers (customer screens and, in `visual-f2.spec.js`, every workspace).
+- **F2 journeys** (`f2-journey.spec.js`): order → pay → kitchen accepts and marks ready → rider accepts the offer → simulated movement with real pings → customer sees it live → pickup → delivery, all through the UIs; and two orders batched onto one capacity-2 rider, where pickup keeps both slots and each delivery frees one.
+- **F2 access** (`f2-access.spec.js`): role scoping, redaction, cohort isolation, validation (including malformed query encoding) and pagination bounds of the read APIs, payment-gated acceptance, unauthorized access, decline/expiry refusals, sanitized metrics, and rate-limit feedback (flags-on only).
 
 ## Known limitations (backend gaps, stated in the UI)
 
 - **No catalogue API.** Kitchens and menus are labelled demo content, bound to real restaurant actors.
-- **No order-list endpoints.** Customer history shows only orders placed from this browser, and operators look orders up by id.
-- **No route geometry.** The map draws a straight illustrative line only.
+- **No push channel for kitchens, riders or operators.** Their views refresh on a timer and show when they were last updated.
+- **Road geometry needs a self-hosted OSRM.** Without one, rider and operations maps draw labelled straight lines; the customer map always does.
+- **Device location is foreground-only.** Browsers pause it in the background; the simulator is labelled as simulated.
 - **No customer self-signup and no token revocation.**
 - **Demo payment** exists only in dev/preview, and only when the operator enables it.
 

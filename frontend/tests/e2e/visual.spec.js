@@ -1,10 +1,11 @@
-// Visual QA captures (F1-12): real pages, real backend data, three widths,
-// light and dark. Output goes to ../artifacts/frontend/F1/screens/ for review.
+// Visual QA captures of the customer screens (F1-12, re-run as F2-12
+// regression): real pages, real backend data, three widths,
+// light and dark. Output goes to ../artifacts/frontend/F2/screens/customer/.
 // Also asserts no horizontal overflow at any width.
 import { test, expect } from "@playwright/test";
 import { backend, demoFromPage, ids, setStatus, ping, acceptOfferFor, towards, createDemoCity, call } from "./helpers.js";
 
-const OUT = "../artifacts/frontend/F1/screens";
+const OUT = "../artifacts/frontend/F2/screens/customer";
 const WIDTHS = [1440, 1024, 390];
 
 async function noOverflow(page) {

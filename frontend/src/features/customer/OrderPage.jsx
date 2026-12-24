@@ -19,6 +19,7 @@ import { ConfirmDialog, DemoFlag, ErrorNote, fmtClock, fmtDateTime } from "../..
 import { errorText } from "../../services/errors.js";
 import { formatTotal } from "../../utils/money.js";
 import { useTheme } from "../../hooks/useTheme.js";
+import { SupportChat } from "../support/SupportChat.jsx";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CANCELLABLE = new Set(["PLACED", "ACCEPTED", "READY"]);
@@ -127,7 +128,7 @@ export function OrderPage({ operator = false }) {
     return q.error.status === 404 ? <Missing operator={operator} text={errorText(q.error)} /> : <ErrorNote error={q.error} />;
   }
 
-  const r = bySlug(orderSlug(session.actorId, id));
+  const r = bySlug(orderSlug(session.actorId, id)) || (order.restaurant_name ? { name: order.restaurant_name } : null);
   const pm = PAYMENT[view.payment_status] || { label: view.payment_status, tone: "pill-neutral" };
   const rider = track.location ? { lat: track.location.lat, lng: track.location.lng, stale: track.location.stale } : null;
   const canCancel = CANCELLABLE.has(view.status) && (session.role === "customer" || session.role === "admin");
@@ -136,8 +137,8 @@ export function OrderPage({ operator = false }) {
 
   return (
     <div className="grid gap-6">
-      <Link to={operator ? "/ops" : "/customer/orders"} className="inline-flex w-fit items-center gap-1 text-sm text-muted hover:text-ink">
-        <ArrowLeft className="size-4" aria-hidden="true" /> {operator ? "Order lookup" : "Your orders"}
+      <Link to={operator ? "/ops/orders" : "/customer/orders"} className="inline-flex w-fit items-center gap-1 text-sm text-muted hover:text-ink">
+        <ArrowLeft className="size-4" aria-hidden="true" /> {operator ? "All orders" : "Your orders"}
       </Link>
 
       {location.state?.placed && view.payment_status === "PENDING" && view.status !== "CANCELLED" && (
@@ -232,6 +233,9 @@ export function OrderPage({ operator = false }) {
               <span className="tabular-nums" data-testid="order-total">{formatTotal(order.total)}</span>
             </div>
           </section>
+          <div className="order-5 lg:order-none">
+            <SupportChat token={session.token} orderId={order.id} />
+          </div>
           {canCancel && (
             <div className="order-5 lg:order-none">
               <ErrorNote error={cancel.error} className="mb-3" />
@@ -265,7 +269,7 @@ function Missing({ text, operator }) {
       <p className="eyebrow">Order unavailable</p>
       <h1 className="display mt-2 text-3xl">We can't show this order</h1>
       <p className="mt-3 text-muted">{text}</p>
-      <Link to={operator ? "/ops" : "/customer/orders"} className="btn btn-primary mt-6">{operator ? "Look up another order" : "Your orders"}</Link>
+      <Link to={operator ? "/ops/orders" : "/customer/orders"} className="btn btn-primary mt-6">{operator ? "All orders" : "Your orders"}</Link>
     </section>
   );
 }

@@ -1,0 +1,15 @@
+F2 combined regression on integration/f2-candidate @ d4e5d3b (= integration/p1 5148e0a + --no-ff merge of frontend/f2 a18f414)
+Merge tree vs frontend/f2: 0 changed lines (0 = identical)
+go version go1.26.3 windows/amd64
+go build ./...                      exit 0
+go vet ./...                        exit 0
+gofmt -l .                          0 files
+go test -count=1 ./...              exit 0 (40 packages ok, 0 FAIL)
+node --test tests/web/tracker.test.mjs   exit 0 (pass 10 fail 0 )
+api/openapi.json parses             ok
+frontend: npx vitest run            exit 0 (Tests  82 passed (82))
+frontend: npx vite build            exit 0
+frontend: node scripts/licenses.mjs exit 0
+frontend: npx playwright test --grep-invert capture   exit 0 (10 passed (4.2m)) vs tomato-fe flags-off, image tomato:fe-f2 sha256:87fcd10a3b23 (backend 94e902b = final backend)
+frontend: npm run scan:secrets      exit 1
+Result: FAILED at the secret scan (README.md quoted a redacted placeholder in user-and-password URL form). Fixed on frontend/f2; candidate rebuilt and the regression re-run (combined-regression.txt).

@@ -30,7 +30,10 @@ async function parse(res) {
   }
 }
 
-export async function request(method, path, { token, body, headers = {}, signal } = {}) {
+// sessionToken: true marks a rider location-session token. A 401 on it means
+// the location session needs rotating, not that the user's sign-in ended, so
+// it never triggers the global sign-out.
+export async function request(method, path, { token, body, headers = {}, signal, sessionToken = false } = {}) {
   const h = { Accept: "application/json", ...headers };
   if (body !== undefined) h["Content-Type"] = "application/json";
   if (token) h.Authorization = `Bearer ${token}`;
@@ -48,7 +51,7 @@ export async function request(method, path, { token, body, headers = {}, signal 
       requestId: e?.request_id || null,
       details: e?.details || {},
     });
-    if (res.status === 401 && token && unauthorizedHandler) unauthorizedHandler(err);
+    if (res.status === 401 && token && !sessionToken && unauthorizedHandler) unauthorizedHandler(err);
     throw err;
   }
   return { data, headers: res.headers, status: res.status };
@@ -86,4 +89,83 @@ export async function payWithDemoService(token, orderId) {
 
 export async function health() {
   return (await request("GET", "/health/ready")).data;
+}
+
+// ---- F2 workspace reads and rider actions (api/openapi.json, ADR D40) --------
+
+function qs(params = {}) {
+  const u = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v === undefined || v === null || v === "" || (Array.isArray(v) && v.length === 0)) continue;
+    u.set(k, Array.isArray(v) ? v.join(",") : String(v));
+  }
+  const s = u.toString();
+  return s ? `?${s}` : "";
+}
+
+const rid = (id) => encodeURIComponent(id);
+
+// GET /api/orders: role-scoped by the server (customer: own; restaurant: own
+// kitchen; rider: confirmed assignments; admin: all). Keyset paginated.
+export async function listOrders(token, { limit, cursor, status, active, since, cohort } = {}, signal) {
+  return (await request("GET", `/api/orders${qs({ limit, cursor, status, active, since, cohort })}`, { token, signal })).data;
+}
+
+// Rider fence (A12): naming the assignment makes a stale tab fail with 409
+// ASSIGNMENT_ENDED instead of acting on an order that moved on.
+export async function setRiderOrderStatus(token, id, status, assignmentId) {
+  const body = { status };
+  if (assignmentId) body.assignment_id = assignmentId;
+  return (await request("POST", `/api/orders/${encodeURIComponent(id)}/status`, { token, body })).data;
+}
+
+export async function riderOverview(token, riderId, signal) {
+  return (await request("GET", `/api/riders/${rid(riderId)}/overview`, { token, signal })).data;
+}
+
+export async function riderRoute(token, riderId, signal) {
+  return (await request("GET", `/api/riders/${rid(riderId)}/route`, { token, signal })).data;
+}
+
+export async function acceptOffer(token, riderId, offerId) {
+  return (await request("POST", `/api/riders/${rid(riderId)}/offers/${rid(offerId)}/accept`, { token })).data;
+}
+
+export async function declineOffer(token, riderId, offerId) {
+  return (await request("POST", `/api/riders/${rid(riderId)}/offers/${rid(offerId)}/decline`, { token })).data;
+}
+
+// POST /session rotates to a session-aware token bound to a new durable epoch;
+// pings sent with it must carry a strictly increasing seq.
+export async function startLocationSession(token, riderId) {
+  return (await request("POST", `/api/riders/${rid(riderId)}/session`, { token })).data;
+}
+
+export async function sendLocation(sessionToken, riderId, { lat, lng, seq, accuracy }) {
+  const body = { lat, lng };
+  if (seq != null) body.seq = seq;
+  if (accuracy != null) body.accuracy = accuracy;
+  return (await request("POST", `/api/riders/${rid(riderId)}/location`, { token: sessionToken, body, sessionToken: true })).data;
+}
+
+export async function adminRiders(token, { limit, cursor, cohort } = {}, signal) {
+  return (await request("GET", `/api/admin/riders${qs({ limit, cursor, cohort })}`, { token, signal })).data;
+}
+
+export async function adminOverview(token, { window, cohort } = {}, signal) {
+  return (await request("GET", `/api/admin/overview${qs({ window, cohort })}`, { token, signal })).data;
+}
+
+export async function adminMetrics(token, signal) {
+  return (await request("GET", "/api/admin/metrics", { token, signal })).data;
+}
+
+export async function adminSurge(token, signal) {
+  return (await request("GET", "/api/admin/surge", { token, signal })).data;
+}
+
+export async function askSupport(token, { orderId, question }, signal) {
+  const body = { question };
+  if (orderId) body.order_id = orderId;
+  return (await request("POST", "/api/support/ask", { token, body, signal })).data;
 }

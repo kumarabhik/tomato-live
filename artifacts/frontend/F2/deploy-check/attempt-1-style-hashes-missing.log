@@ -1,0 +1,68 @@
+
+Running 5 tests using 1 worker
+
+  ok 1 [chromium] › tests\deploy\caddy.spec.js:21:1 › backend paths reach the API, never the SPA fallback (261ms)
+  ok 2 [chromium] › tests\deploy\caddy.spec.js:52:1 › client routes fall back to index.html; assets are cached and real (431ms)
+  ok 3 [chromium] › tests\deploy\caddy.spec.js:75:1 › demo payments are disabled behind Caddy (22ms)
+  ok 4 [chromium] › tests\deploy\caddy.spec.js:81:1 › SSE tracking streams through Caddy unbuffered (172ms)
+  x  5 [chromium] › tests\deploy\caddy.spec.js:108:1 › the web app runs under its CSP with no violations (5.0s)
+
+
+  1) [chromium] › tests\deploy\caddy.spec.js:108:1 › the web app runs under its CSP with no violations 
+
+    Error: /customer: Applying inline style violates the following Content Security Policy directive 'style-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.
+    /customer: Applying inline style violates the following Content Security Policy directive 'style-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-StEaX+se6YS7pqjzrzMIA0KaX9zF/8zAhvQXZAe5epY='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.
+    /customer: style-src-elem inline
+    /customer: style-src-elem inline
+    /customer/orders: Applying inline style violates the following Content Security Policy directive 'style-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.
+    /customer/orders: Applying inline style violates the following Content Security Policy directive 'style-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-StEaX+se6YS7pqjzrzMIA0KaX9zF/8zAhvQXZAe5epY='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.
+    /customer/orders: style-src-elem inline
+    /customer/orders: style-src-elem inline
+    /kitchen: Applying inline style violates the following Content Security Policy directive 'style-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.
+    /kitchen: Applying inline style violates the following Content Security Policy directive 'style-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-StEaX+se6YS7pqjzrzMIA0KaX9zF/8zAhvQXZAe5epY='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.
+    /kitchen: style-src-elem inline
+    /kitchen: style-src-elem inline
+    /rider: Applying inline style violates the following Content Security Policy directive 'style-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.
+    /rider: Applying inline style violates the following Content Security Policy directive 'style-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-StEaX+se6YS7pqjzrzMIA0KaX9zF/8zAhvQXZAe5epY='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.
+    /rider: style-src-elem inline
+    /rider: style-src-elem inline
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 18
+
+    - Array []
+    + Array [
+    +   "/customer: Applying inline style violates the following Content Security Policy directive 'style-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+    +   "/customer: Applying inline style violates the following Content Security Policy directive 'style-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-StEaX+se6YS7pqjzrzMIA0KaX9zF/8zAhvQXZAe5epY='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+    +   "/customer: style-src-elem inline",
+    +   "/customer: style-src-elem inline",
+    +   "/customer/orders: Applying inline style violates the following Content Security Policy directive 'style-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+    +   "/customer/orders: Applying inline style violates the following Content Security Policy directive 'style-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-StEaX+se6YS7pqjzrzMIA0KaX9zF/8zAhvQXZAe5epY='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+    +   "/customer/orders: style-src-elem inline",
+    +   "/customer/orders: style-src-elem inline",
+    +   "/kitchen: Applying inline style violates the following Content Security Policy directive 'style-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+    +   "/kitchen: Applying inline style violates the following Content Security Policy directive 'style-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-StEaX+se6YS7pqjzrzMIA0KaX9zF/8zAhvQXZAe5epY='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+    +   "/kitchen: style-src-elem inline",
+    +   "/kitchen: style-src-elem inline",
+    +   "/rider: Applying inline style violates the following Content Security Policy directive 'style-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+    +   "/rider: Applying inline style violates the following Content Security Policy directive 'style-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-StEaX+se6YS7pqjzrzMIA0KaX9zF/8zAhvQXZAe5epY='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+    +   "/rider: style-src-elem inline",
+    +   "/rider: style-src-elem inline",
+    + ]
+
+      141 |   expect(await page.evaluate(() => document.documentElement.classList.contains("dark"))).toBe(true);
+      142 |   await ctx.close();
+    > 143 |   expect(violations, violations.join("\n")).toEqual([]);
+          |                                             ^
+      144 | });
+      145 |
+        at C:\Users\kumar\Downloads\XOXO\Accio-frontend\frontend\tests\deploy\caddy.spec.js:143:45
+
+    Error Context: test-results\caddy-the-web-app-runs-under-its-CSP-with-no-violations-chromium\error-context.md
+
+  1 failed
+    [chromium] › tests\deploy\caddy.spec.js:108:1 › the web app runs under its CSP with no violations 
+  4 passed (8.0s)
+caddy-check exit=1

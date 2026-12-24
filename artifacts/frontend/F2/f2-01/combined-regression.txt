@@ -1,0 +1,14 @@
+F2-01 combined regression on integration/f1-candidate @ 5148e0a (= integration/p1 after ff)
+Inputs: integration/p1 @ e84ec41 + frontend/f1 @ 3b75cce (merge 3eaea4c) + codex/batch-09 @ dddc760 (merge 5148e0a)
+Backend diff vs e84ec41 outside frontend/ and artifacts/: docs only (7 .md files)
+Frontend tree diff vs 3b75cce: 0 files
+go version go1.26.3 windows/amd64
+go build ./...                      exit 0
+go vet ./...                        exit 0
+go test -count=1 ./...              exit 0 (all packages ok)
+node --test tests/web/tracker.test.mjs   10 pass / 0 fail
+frontend: npx vitest run            exit 0 (7 files, 57/57)
+frontend: npx vite build            exit 0
+frontend: node scripts/licenses.mjs exit 0
+frontend: npx playwright test --grep-invert visual   exit 0 (5 passed, 1.5m) vs tomato-fe stack image sha256:cab30106ad8e (backend e84ec41)
+Result: integration/p1 fast-forwarded to 5148e0a
