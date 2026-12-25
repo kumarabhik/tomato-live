@@ -17,11 +17,15 @@ x-app-env: &app-env
   OFFLINE_REVOKE_GRACE_SECONDS: "600"
   CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
   LOG_LEVEL: ${LOG_LEVEL:-info}
-  # Optional AI provider for grounded support (default none = deterministic
-  # templates over the same tool evidence). The key is a secret: env file only.
+  # Optional AI provider for grounded support: none (default, deterministic
+  # templates over the same tool evidence), anthropic or groq (GroqCloud).
+  # Keys are secrets: deploy/ai.env only. An empty SUPPORT_MODEL means the
+  # selected provider's default (claude-opus-5-5 / openai/gpt-oss-20b).
+  # Provider base URLs are deliberately not passed through.
   SUPPORT_PROVIDER: ${SUPPORT_PROVIDER:-none}
   ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
-  SUPPORT_MODEL: ${SUPPORT_MODEL:-claude-opus-5-5}
+  GROQ_API_KEY: ${GROQ_API_KEY:-}
+  SUPPORT_MODEL: ${SUPPORT_MODEL:-}
   SUPPORT_TIMEOUT_MS: ${SUPPORT_TIMEOUT_MS:-8000}
 
 x-hardening: &hardening

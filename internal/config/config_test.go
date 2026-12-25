@@ -115,6 +115,38 @@ func TestStringRedactsSecrets(t *testing.T) {
 	}
 }
 
+// TestSupportModelDefaults: an empty SUPPORT_MODEL resolves to the selected
+// provider's default, so the compose file can leave it blank for both.
+func TestSupportModelDefaults(t *testing.T) {
+	cases := []struct {
+		env  map[string]string
+		want string
+	}{
+		{nil, DefaultAnthropicModel},
+		{map[string]string{"SUPPORT_PROVIDER": "anthropic", "ANTHROPIC_API_KEY": "k"}, DefaultAnthropicModel},
+		{map[string]string{"SUPPORT_PROVIDER": "anthropic", "ANTHROPIC_API_KEY": "k", "SUPPORT_MODEL": "claude-fable-5-2"}, "claude-fable-5-2"},
+		{map[string]string{"SUPPORT_PROVIDER": "groq", "GROQ_API_KEY": "gsk_test"}, DefaultGroqModel},
+		{map[string]string{"SUPPORT_PROVIDER": "groq", "GROQ_API_KEY": "gsk_test", "SUPPORT_MODEL": " "}, DefaultGroqModel},
+		{map[string]string{"SUPPORT_PROVIDER": "groq", "GROQ_API_KEY": "gsk_test", "SUPPORT_MODEL": "openai/gpt-oss-120b"}, "openai/gpt-oss-120b"},
+	}
+	for _, c := range cases {
+		m := base()
+		for k, v := range c.env {
+			m[k] = v
+		}
+		cfg, err := LoadFrom(env(m))
+		if err != nil {
+			t.Fatalf("%v: %v", c.env, err)
+		}
+		if cfg.SupportModel != c.want {
+			t.Fatalf("%v: model %q want %q", c.env, cfg.SupportModel, c.want)
+		}
+		if c.env["GROQ_API_KEY"] != "" && strings.Contains(cfg.String(), c.env["GROQ_API_KEY"]) {
+			t.Fatal("String() leaks GROQ_API_KEY")
+		}
+	}
+}
+
 func TestLocationAccuracyFilter(t *testing.T) {
 	c, err := LoadFrom(env(base()))
 	if err != nil || c.LocationMaxAccuracyM != 100 {
@@ -151,6 +183,13 @@ func TestRoutingAndSupportConfig(t *testing.T) {
 		{"osrm timeout bounds", map[string]string{"OSRM_TIMEOUT_MS": "10"}, false},
 		{"anthropic needs key", map[string]string{"SUPPORT_PROVIDER": "anthropic"}, false},
 		{"anthropic with key", map[string]string{"SUPPORT_PROVIDER": "anthropic", "ANTHROPIC_API_KEY": "k"}, true},
+		{"groq needs key", map[string]string{"SUPPORT_PROVIDER": "groq"}, false},
+		{"groq anthropic key is not enough", map[string]string{"SUPPORT_PROVIDER": "groq", "ANTHROPIC_API_KEY": "k"}, false},
+		{"groq with key", map[string]string{"SUPPORT_PROVIDER": "GROQ", "GROQ_API_KEY": "gsk_test"}, true},
+		{"groq alternative model", map[string]string{"SUPPORT_PROVIDER": "groq", "GROQ_API_KEY": "gsk_test", "SUPPORT_MODEL": "openai/gpt-oss-120b"}, true},
+		{"groq refuses a claude model", map[string]string{"SUPPORT_PROVIDER": "groq", "GROQ_API_KEY": "gsk_test", "SUPPORT_MODEL": "claude-opus-5-5"}, false},
+		{"groq refuses odd model id", map[string]string{"SUPPORT_PROVIDER": "groq", "GROQ_API_KEY": "gsk_test", "SUPPORT_MODEL": "openai/gpt oss?x=1"}, false},
+		{"unknown support provider", map[string]string{"SUPPORT_PROVIDER": "grok"}, false},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -165,7 +204,7 @@ func TestRoutingAndSupportConfig(t *testing.T) {
 			if (err == nil) != c.ok {
 				t.Fatalf("err=%v want ok=%v", err, c.ok)
 			}
-			if err == nil && strings.Contains(cfg.String(), "ANTHROPIC") {
+			if err == nil && (strings.Contains(cfg.String(), "ANTHROPIC") || strings.Contains(cfg.String(), "gsk_test")) {
 				t.Fatal("secrets must not appear in String()")
 			}
 		})

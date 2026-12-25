@@ -43,6 +43,7 @@ import (
 	"tomatolive/internal/domain/eta"
 	"tomatolive/internal/domain/surge"
 	anthropicx "tomatolive/internal/infrastructure/anthropic"
+	groqx "tomatolive/internal/infrastructure/groq"
 	"tomatolive/internal/infrastructure/jobs"
 	"tomatolive/internal/infrastructure/osrm"
 	"tomatolive/internal/infrastructure/postgres"
@@ -223,6 +224,11 @@ func services(cfg config.Config, pool *pgxpool.Pool, rdb *redis.Client, tokens *
 		// Optional model routing; answers stay template-composed and fall back
 		// deterministically on any provider failure.
 		supSvc.Provider = anthropicx.New(anthropicx.Config{APIKey: string(cfg.AnthropicAPIKey), Model: cfg.SupportModel, Timeout: cfg.SupportTimeout})
+	}
+	if cfg.SupportProvider == "groq" {
+		// Optional GroqCloud routing (AI-03) behind the same port: same tools,
+		// templates and deterministic fallback. Fixed production host.
+		supSvc.Provider = groqx.New(groqx.Config{APIKey: string(cfg.GroqAPIKey), Model: cfg.SupportModel, Timeout: cfg.SupportTimeout})
 	}
 	var surgeSvc *appsurge.Service
 	if cfg.FeatureSurgeHeatmap {

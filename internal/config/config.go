@@ -20,6 +20,27 @@ import (
 // permitted when EVAL_MODE=true.
 const EvalWebhookSecret = "whsec_aiopen_r2_test"
 
+// Default support models per provider (SUPPORT_MODEL overrides).
+const (
+	DefaultAnthropicModel = "claude-opus-5-5"
+	DefaultGroqModel      = "openai/gpt-oss-20b"
+)
+
+// validGroqModel accepts a GroqCloud model id: 1..128 characters of
+// [A-Za-z0-9._/-], and not a Claude model id left over from another provider.
+func validGroqModel(m string) bool {
+	if m == "" || len(m) > 128 || strings.HasPrefix(strings.ToLower(m), "claude") {
+		return false
+	}
+	for _, r := range m {
+		ok := r == '.' || r == '_' || r == '/' || r == '-' || (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9')
+		if !ok {
+			return false
+		}
+	}
+	return true
+}
+
 // Config holds validated runtime settings. Secret fields are never printed by
 // String().
 type Config struct {
@@ -83,9 +104,12 @@ type Config struct {
 	OSRMTimeout    time.Duration
 	ETAPredictions bool
 	// Support (P2-07). SupportProvider "none" = deterministic grounded
-	// answers only; "anthropic" adds model tool orchestration.
+	// answers only; "anthropic" or "groq" (GroqCloud, AI-02) adds model tool
+	// orchestration over the same read-only tools. SupportTimeout is the one
+	// overall deadline for a provider call, across every tool round.
 	SupportProvider string
 	AnthropicAPIKey []byte // secret: never logged
+	GroqAPIKey      []byte // secret: never logged (SUPPORT_PROVIDER=groq)
 	SupportModel    string
 	SupportTimeout  time.Duration
 	PromiseBuffer   time.Duration
@@ -271,15 +295,34 @@ func LoadFrom(getenv func(string) string) (Config, error) {
 	c.ETAPredictions = get("ETA_PREDICTIONS", "true") != "false"
 	c.SupportProvider = strings.ToLower(get("SUPPORT_PROVIDER", "none"))
 	c.AnthropicAPIKey = []byte(get("ANTHROPIC_API_KEY", ""))
-	c.SupportModel = get("SUPPORT_MODEL", "claude-opus-5-5")
+	c.GroqAPIKey = []byte(get("GROQ_API_KEY", ""))
+	// SUPPORT_MODEL is shared by both providers; an empty value means the
+	// selected provider's default, so a Claude model id never reaches Groq.
+	c.SupportModel = get("SUPPORT_MODEL", "")
 	switch c.SupportProvider {
 	case "none":
+		if c.SupportModel == "" {
+			c.SupportModel = DefaultAnthropicModel
+		}
 	case "anthropic":
 		if len(c.AnthropicAPIKey) == 0 {
 			errs = append(errs, errors.New("ANTHROPIC_API_KEY: required when SUPPORT_PROVIDER=anthropic"))
 		}
+		if c.SupportModel == "" {
+			c.SupportModel = DefaultAnthropicModel
+		}
+	case "groq":
+		if len(c.GroqAPIKey) == 0 {
+			errs = append(errs, errors.New("GROQ_API_KEY: required when SUPPORT_PROVIDER=groq"))
+		}
+		if c.SupportModel == "" {
+			c.SupportModel = DefaultGroqModel
+		}
+		if !validGroqModel(c.SupportModel) {
+			errs = append(errs, errors.New("SUPPORT_MODEL: a GroqCloud model id (for example openai/gpt-oss-20b), not a Claude model"))
+		}
 	default:
-		errs = append(errs, errors.New("SUPPORT_PROVIDER: none or anthropic"))
+		errs = append(errs, errors.New("SUPPORT_PROVIDER: none, anthropic or groq"))
 	}
 	if ms, err := strconv.Atoi(get("SUPPORT_TIMEOUT_MS", "8000")); err != nil || ms < 500 || ms > 30000 {
 		errs = append(errs, errors.New("SUPPORT_TIMEOUT_MS: integer 500..30000"))

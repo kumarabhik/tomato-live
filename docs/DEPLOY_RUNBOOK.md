@@ -67,7 +67,8 @@ TLS_DIRECTIVE=
 FRONTEND_DIST=../frontend/dist
 SUPPORT_PROVIDER=none
 ANTHROPIC_API_KEY=
-SUPPORT_MODEL=claude-opus-5-5
+GROQ_API_KEY=
+SUPPORT_MODEL=
 SUPPORT_TIMEOUT_MS=8000
 EOF
 chmod 600 deploy/prod.env
@@ -171,7 +172,8 @@ OSRM_DATA_DIR=./osrm/data
 PROMETHEUS_URL=http://prometheus:9090
 SUPPORT_PROVIDER=none
 ANTHROPIC_API_KEY=
-SUPPORT_MODEL=claude-opus-5-5
+GROQ_API_KEY=
+SUPPORT_MODEL=
 SUPPORT_TIMEOUT_MS=8000
 EOF
 chmod 600 deploy/demo.env
@@ -219,17 +221,31 @@ Then run the demo-payment checks in `artifacts/release/R2/gate/demopay_live.sh` 
 
 The deterministic support path is the verified one. A live provider changes only how the question is routed: the model picks read-only tools and an intent, the server composes every answer from tool results, and any provider error, timeout or refusal falls back to the deterministic answer, labelled `deterministic_fallback`.
 
+Two providers are supported behind the same interface: `anthropic` (Anthropic Messages API) and `groq` (GroqCloud, `https://api.groq.com/openai/v1`, default model `openai/gpt-oss-20b`; `openai/gpt-oss-120b` via `SUPPORT_MODEL`). Pick one. GroqCloud is not xAI Grok.
+
 **C1. Before enabling** (owner actions)
-- Create a **dedicated** API key for this deployment only, in a workspace with a monthly spend limit. Do not reuse a personal or shared key.
+- Create a **dedicated** API key for this deployment only, in a workspace or organisation with a monthly spend or usage limit. Do not reuse a personal or shared key.
+- For GroqCloud, check the account's rate limits; a rate-limited request (HTTP 429) is not retried and the answer falls back to the deterministic one.
 - Decide whether customer questions may be sent to the provider. The question text, plus the order's status, payment status, promised time, assignment flag, location state and its timestamp, ETA, timeline and delay class, leave the host. No names, addresses, coordinates or tokens are sent.
 - Prefer profile B for a public live provider. There `FEATURE_RATE_LIMIT=true` bounds support questions to 1 per second (burst 5) per user. Profile A keeps every bonus flag off, so only authentication, the 2,000-character limit and the per-request timeout bound it.
 
 **C2. Store the key in its own file** (mode 600, gitignored, never in the main env file, a command line or the repository)
 
+Anthropic:
+
 ```sh
 umask 077
 read -rs -p "provider API key: " K; echo
 printf 'SUPPORT_PROVIDER=anthropic\nANTHROPIC_API_KEY=%s\n' "$K" > deploy/ai.env; unset K
+chmod 600 deploy/ai.env
+```
+
+GroqCloud (add `SUPPORT_MODEL=openai/gpt-oss-120b` as a third line for the larger model):
+
+```sh
+umask 077
+read -rs -p "GroqCloud API key: " K; echo
+printf 'SUPPORT_PROVIDER=groq\nGROQ_API_KEY=%s\n' "$K" > deploy/ai.env; unset K
 chmod 600 deploy/ai.env
 ```
 
@@ -239,7 +255,7 @@ Values in a later `--env-file` override earlier ones, so `deploy/ai.env` switche
 
 ```sh
 docker compose -f deploy/compose.prod.yaml --env-file deploy/prod.env --env-file deploy/ai.env up -d --wait api
-docker compose -f deploy/compose.prod.yaml --env-file deploy/prod.env --env-file deploy/ai.env logs api | grep '"starting api"'   # support=anthropic, secrets=redacted
+docker compose -f deploy/compose.prod.yaml --env-file deploy/prod.env --env-file deploy/ai.env logs api | grep '"starting api"'   # support=anthropic or support=groq, secrets=redacted
 ```
 
 **C4. Verify one live call** before claiming one: ask a support question as a customer (`POST /api/support/ask`). The response must show `"mode":"provider"` and a non-null `model`. `"mode":"deterministic_fallback"` with a `fallback_reason` means the provider was not used for that answer.
@@ -249,7 +265,8 @@ docker compose -f deploy/compose.prod.yaml --env-file deploy/prod.env --env-file
 - startup logs print `secrets=redacted`, and the failure log records only a reason class;
 - provider errors never carry the key or the upstream message, even when the upstream echoes the key;
 - the browser bundle contains no key or provider variable (the frontend has no access to server env);
-- `ANTHROPIC_BASE_URL` is not passed by the compose file, so the endpoint cannot be redirected through the env file.
+- `ANTHROPIC_BASE_URL` is not passed by the compose file, so the endpoint cannot be redirected through the env file;
+- the GroqCloud endpoint is a constant in the code (no environment variable at all), and the adapter refuses HTTP redirects, so the key cannot be sent to another host (`artifacts/ai/batch-01/`).
 
 **Rotate or revoke:** create a new key, rewrite `deploy/ai.env`, and run C3 again; then revoke the old key in the provider console. To switch the provider off, delete `deploy/ai.env` and run `up -d --wait api` without it.
 

@@ -29,7 +29,7 @@ There are two deployment profiles. Both use the same verified architecture and t
 | Prometheus (B, optional) | `--profile metrics`, set `PROMETHEUS_URL=http://prometheus:9090` | `backend` only, no port | — | Feeds the operations health page. Without it the page says "not configured" |
 | VROOM (B, optional) | `--profile vroom`, set `BATCHING_ENGINE=vroom` and `VROOM_URL=http://vroom:3000` | `backend` only | — | Any failure falls back to the in-process exact planner, which is also the default engine |
 | OSRM (B, optional) | `--profile osrm`, set `ROUTING_PROVIDER=osrm`, `OSRM_URL=http://osrm:5000` and `OSRM_DATA_DIR` | `backend` only | — | Needs an operator-supplied, preprocessed (MLD) extract named `region.osrm.*`, of map data you are licensed to use (OpenStreetMap: ODbL). No map data is shipped. Without OSRM, ETAs use the built-in heuristic |
-| AI support provider (optional, both) | `SUPPORT_PROVIDER=anthropic` + `ANTHROPIC_API_KEY` (secret) | outbound HTTPS from the API | — | Default `none`: deterministic answers over the same tool evidence. No live provider call has been verified (no key provisioned) |
+| AI support provider (optional, both) | `SUPPORT_PROVIDER=anthropic` + `ANTHROPIC_API_KEY`, or `SUPPORT_PROVIDER=groq` + `GROQ_API_KEY` (secrets, `deploy/ai.env`) | outbound HTTPS from the API | — | Default `none`: deterministic answers over the same tool evidence. No live provider call has been verified for either provider (no key provisioned) |
 
 ## Environment variables
 
@@ -47,7 +47,7 @@ There are two deployment profiles. Both use the same verified architecture and t
 - `CORS_ALLOWED_ORIGINS`: keep empty (same origin);
 - `LOG_LEVEL`;
 - `IMAGE_TAG`;
-- `SUPPORT_PROVIDER` / `ANTHROPIC_API_KEY`.
+- `SUPPORT_PROVIDER` / `ANTHROPIC_API_KEY` / `GROQ_API_KEY` / `SUPPORT_MODEL`.
 
 **Fixed by the compose file (contract values):** `OFFER_TTL_SECONDS=30`, `RIDER_OFFLINE_SECONDS=60`, `OFFLINE_REVOKE_GRACE_SECONDS=600`. Startup rejects any other TTL.
 

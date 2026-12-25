@@ -39,7 +39,7 @@ Profile B adds VROOM, optional OSRM (its memory depends on the extract) and opti
 | O4 | Open inbound 80/443; restrict SSH to the operator | Provider firewall access |
 | O5 | Create the public GitHub repository `tomato-live` and push `main` and the tags (no force push; `artifacts/release/PUB/sanitization-proposal.md` §3) | GitHub account; the brief's visibility rule |
 | O6 | Enable GitHub Actions CI | Repository admin |
-| O7 | Optional: provision an LLM API key for `SUPPORT_PROVIDER=anthropic` | Provider account and spending limit; key stored only in the server env file or secret store |
+| O7 | Optional: provision an LLM API key for `SUPPORT_PROVIDER=anthropic` or `SUPPORT_PROVIDER=groq` (GroqCloud) | Provider account and spending limit; key stored only in the server env file or secret store |
 | O8 | Optional: choose an OSRM extract of map data you are licensed to use (OpenStreetMap: ODbL attribution) | Licence decision |
 | O9 | Choose the project licence (`LICENSE` at the root) | Owner decision; MIT proposed (`artifacts/release/PUB/license-proposal.md`) |
 | O10 | Publish the URLs in the README and the submission | Owner approval |
@@ -92,10 +92,11 @@ Profile A does **not** need OSRM, VROOM, Prometheus, an LLM key or the web app. 
 **Optional AI provider** (off by default; the deterministic answers are the verified path):
 
 ```sh
-#   SUPPORT_PROVIDER=anthropic
-#   ANTHROPIC_API_KEY=<from the owner's provider account; env file or secret store only>
-#   SUPPORT_MODEL=claude-opus-5-5        (default)
-#   SUPPORT_TIMEOUT_MS=8000              (default; 500..30000)
+#   SUPPORT_PROVIDER=anthropic | groq
+#   ANTHROPIC_API_KEY=<anthropic only; owner's provider account; deploy/ai.env or secret store only>
+#   GROQ_API_KEY=<groq only (GroqCloud); deploy/ai.env or secret store only>
+#   SUPPORT_MODEL=                       (empty = provider default: claude-opus-5-5 / openai/gpt-oss-20b)
+#   SUPPORT_TIMEOUT_MS=8000              (default; 500..30000; one deadline across all tool rounds)
 ```
 
 The model only chooses read-only tools and an intent. Any provider error, timeout or refusal is answered deterministically and labelled `deterministic_fallback`. After enabling it, ask one support question and confirm `"mode":"provider"` and a non-null `model` before claiming a live LLM call.

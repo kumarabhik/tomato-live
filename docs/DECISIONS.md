@@ -664,3 +664,31 @@ Status: accepted. Every item below is either additive (observability, tooling) o
 - **Alternatives.** Keep lowercase-only and document it: rejected, because the brief's grammar admits either case and a valid evaluator signature must not be refused. Normalize the header with `strings.ToLower`: equivalent, but the regex change is the smaller diff.
 - **Regression test.** `internal/application/payments/payments_test.go` (`TestVerifySignature`): an uppercase and a mixed-case encoding of a valid HMAC verify; an uppercase encoding of a forged HMAC and a non-hex digest are still `INVALID_SIGNATURE`. **Negative control:** restoring the old regex makes the test fail (`artifacts/release/R2/gate/01-webhook-hex-case.txt`).
 - **Outcome.** Webhook verification at `v1.0.0-rc2` (release R2); `api/openapi.json` notes that either case is accepted.
+
+### D45: AI batch 1 — GroqCloud as a second support provider behind the existing port
+
+- **Status:** accepted 2026-12-25 (AI-01 … AI-04). Owner-requested feature, not a deviation from the frozen design: design §12 already allows an optional tool-orchestrating provider, and invariant I14 (support read-only, grounded) is unchanged.
+- **Decision.** `internal/infrastructure/groq` implements the existing `support.Provider` interface against GroqCloud's OpenAI-compatible `POST /chat/completions`, using only `net/http` and `encoding/json`. The support service, its five argument-free read-only tools (`support.ToolSpecs`), the server-side order binding and authorization, the deterministic templates, revalidation and the fallback classes are reused unchanged. There is no second service and no second tool registry: every model call goes through `ProviderRequest.Exec`. Like the Anthropic adapter, the model finishes with a `respond` function whose arguments are the closed intent and claim enums; `tool_choice: "required"`, so the model never writes customer-facing text, and no `response_format` is combined with the tools.
+- **Wire choices.**
+  - `max_completion_tokens` (1024), not `max_tokens`; `parallel_tool_calls: false`; `stream: false`.
+  - Assistant `tool_calls` are preserved verbatim, and each result answers its `tool_call_id`. `messages[].name` is never used, and reasoning is never sent back.
+  - `reasoning_effort: "low"` and `include_reasoning: false` go only to `openai/gpt-oss-*` models. `reasoning_format` is never sent: GroqCloud's reasoning documentation says GPT-OSS does not support it, and that `include_reasoning` controls the reasoning field instead (checked 2026-12-25). This differs from the owner's illustrative request, which had `reasoning_format: "hidden"`.
+  - No `disable_tool_validation`: provider-side tool validation stays on, and a `400 tool_use_failed` maps to `MALFORMED_OUTPUT`.
+- **Argument policy.** The tools take no arguments, so arguments must be exactly an empty JSON object. An `order_id` or any other argument is rejected (`MALFORMED_OUTPUT`) and never used. Ownership is enforced by the server before the provider runs (`support.Service.resolve`), and again by every tool through the bound principal.
+- **Bounds** (reconciled with the verified support budget):
+  - one overall deadline across all rounds: the service's `SUPPORT_TIMEOUT_MS` (default 8 s, as proposed) plus the same value inside the adapter;
+  - at most 3 rounds that execute tools plus 1 final `respond` round, which equals the Anthropic adapter's 4 turns;
+  - at most 5 tool executions per question;
+  - responses capped at 1 MiB and tool results at 64 KiB;
+  - every call in a round is validated before any of them executes;
+  - no retry, so an HTTP 429 or 5xx falls back at once with `PROVIDER_UNAVAILABLE`.
+
+  The limits are code constants, not new environment variables, to avoid duplicate configuration.
+- **Configuration.**
+  - `SUPPORT_PROVIDER=none|anthropic|groq`; `GROQ_API_KEY` is a separate secret, kept in `deploy/ai.env` as in the publication runbook.
+  - `SUPPORT_MODEL` is shared: empty means the provider default (`claude-opus-5-5` or `openai/gpt-oss-20b`), and a Claude model id is refused for `groq`. The compose default for `SUPPORT_MODEL` changed from `claude-opus-5-5` to empty, which resolves to the same value for `none` and `anthropic`.
+  - The Groq base URL is a code constant, never read from the environment, and redirects are refused, so the key reaches only `api.groq.com`.
+  - Evaluator profile A stays `SUPPORT_PROVIDER=none`.
+- **Alternatives.** An OpenAI or Groq Go SDK: rejected, a new dependency for one endpoint. An agent framework: rejected by the owner and unnecessary. Passing the order id as a tool argument, as in the illustrative example: rejected, because the server-bound, argument-free tools are the I14 grounding guarantee.
+- **Regression tests.** `internal/infrastructure/groq/provider_test.go` and `service_test.go` (fake endpoint); config cases in `internal/config/config_test.go`; the existing support and Anthropic tests are unchanged and green. Evidence: `artifacts/ai/batch-01/`.
+- **Outcome.** Locally verified with fake endpoints only. **No live GroqCloud call has been made.** That needs an owner-approved key and data-sharing consent (AI-10).
