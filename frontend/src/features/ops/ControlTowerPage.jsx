@@ -16,6 +16,8 @@ import { useActiveOrders, useOverview, useRiders, useSurge } from "./useOpsData.
 import { zonePolygons } from "./surgeCells.js";
 import { BarChart } from "./BarChart.jsx";
 import { CohortFilter, useCohort } from "./CohortFilter.jsx";
+import { OpsCopilot } from "./OpsCopilot.jsx";
+import { useSession } from "../auth/session.js";
 
 const WINDOWS = ["15m", "1h", "6h", "24h"];
 const READY_WAIT_S = 120;
@@ -28,6 +30,7 @@ export function ControlTowerPage() {
   const [layers, setLayers] = useState({ orders: true, riders: true, surge: false });
   const [sel, setSel] = useState(null);
   const { resolved } = useTheme();
+  const { token } = useSession((s) => s.session);
   const now = useNow(1000);
 
   const ov = useOverview(win, cohort);
@@ -78,6 +81,8 @@ export function ControlTowerPage() {
       <QueryState query={ov} rows={2}>
         {({ data: d }) => <Kpis d={d} />}
       </QueryState>
+
+      <OpsCopilot token={token} window={win} cohort={cohort} />
 
       <section aria-labelledby="map-title" className="grid gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">

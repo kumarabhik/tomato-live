@@ -176,6 +176,15 @@ export async function adminSurge(token, signal) {
   return (await request("GET", "/api/admin/surge", { token, signal })).data;
 }
 
+// Operations copilot (COPILOT-04, admin only, read-only, advisory). 404
+// means the server has it switched off (FEATURE_OPS_COPILOT or EVAL_MODE).
+export async function askOpsCopilot(token, { question, window, cohort }, signal) {
+  const body = { question };
+  if (window) body.window = window;
+  if (cohort) body.cohort_id = cohort;
+  return (await request("POST", "/api/admin/copilot/ask", { token, body, signal })).data;
+}
+
 export async function askSupport(token, { orderId, question }, signal) {
   const body = { question };
   if (orderId) body.order_id = orderId;
