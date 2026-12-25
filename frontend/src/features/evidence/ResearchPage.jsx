@@ -62,7 +62,7 @@ const RESEARCH = [
   },
   {
     name: "Cainiao LaDe dataset", kind: "benchmark",
-    text: "Apache-2.0 dataset card. One offline residual-ETA experiment (scikit-learn, temporal split) improved mean and median error but made p90/p95 worse, and parcel delivery does not transfer to food delivery. Not deployed; no data is redistributed. The LaDe code repository has no license and was not used.",
+    text: "Apache-2.0 dataset card (research use). Our offline acceptance-time ETA experiments (scikit-learn, then LightGBM direct, residual and P50/P90 quantile models with a protocol frozen before results) were evaluated on Jilin and on an untouched Yantai holdout. No model met every frozen gate, so none was adopted; the service keeps its deterministic ETA. No data or model weights are redistributed. The LaDe code repository has no license and was not used.",
   },
 ];
 
@@ -132,9 +132,9 @@ export function ResearchPage() {
         </ul>
         <p className="text-sm text-muted">
           Results for the benchmark and the LaDe experiment are on <Link className="underline underline-offset-2" to="/showcase/engineering#batching">Engineering evidence</Link>.
-          No new ML training was run for this showcase.
+          No model runs in the service; the ML results there are offline experiments that were not adopted.
         </p>
-        <p className="text-xs text-muted">Source: docs/RESEARCH_REFERENCES.md, artifacts/P5/batch-09/benchmark/README.md, artifacts/P5/batch-09/ml/README.md</p>
+        <p className="text-xs text-muted">Source: docs/RESEARCH_REFERENCES.md, artifacts/P5/batch-09/benchmark/README.md, artifacts/P5/batch-09/ml/README.md, artifacts/ml/batch-02/BENCHMARK.md</p>
       </section>
     </section>
   );

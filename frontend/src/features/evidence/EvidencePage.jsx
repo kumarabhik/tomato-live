@@ -7,7 +7,7 @@ import { PageHeader } from "../../components/ui.jsx";
 import { BarChart } from "../ops/BarChart.jsx";
 import { ShowcaseNav } from "../showcase/ShowcaseNav.jsx";
 import {
-  BENCH, CHAOS_TIMELINE, CLASSES, INDEPENDENT, K6_STEPS, MACHINE, ML, MUTATIONS, RACE_RUNS, SCENARIO_RUNS, SURGE_AB, VROOM_AGREEMENT,
+  BENCH, CHAOS_TIMELINE, CLASSES, INDEPENDENT, K6_STEPS, MACHINE, ML, ML2, ML2_SUMMARY, MUTATIONS, RACE_RUNS, SCENARIO_RUNS, SURGE_AB, VROOM_AGREEMENT,
 } from "./evidence.js";
 
 const SECTIONS = [
@@ -251,9 +251,24 @@ export function EvidencePage() {
         <p className="text-sm text-muted">Batching helps when riders have slack (dense −11 %, sparse −15 % mean) and is neutral or slightly worse when saturated. The windowed FoodMatch-like arm adds minutes of dispatch delay and conflicts with per-order durable dispatch, so it stays benchmark-only. Late rates are high in every arm because of the synthetic promise formula: compare arms, not absolute values.</p>
       </Section>
 
-      <Section id="ml" title="ML research: residual ETA on LaDe" klass={["research"]} source="artifacts/P5/batch-09/ml/README.md">
-        <Table caption="LaDe residual ETA results" head={["Model", "MAE", "Median", "p90", "p95", "Bias"]} numeric={[1, 2, 3, 4, 5]} rows={ML.map((m) => [m.model, m.mae, m.median, m.p90, m.p95, m.bias])} />
-        <p className="text-sm text-muted">Absolute error in minutes on a temporal test split (7 309 rows). Mean and median improve, but p90/p95 get worse and the bias grows; LaDe is parcel delivery over hours, not food over minutes, and there is no real in-domain history. <strong>Not deployed.</strong> The service keeps the deterministic route-plan ETA.</p>
+      <Section id="ml" title="ML research: LaDe ETA experiments (offline; no model adopted)" klass={["research"]} source="artifacts/ml/batch-02/BENCHMARK.md">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-muted">
+          <li><strong>Production ETA (what the service uses):</strong> the deterministic route-plan ETA (OSRM or the built-in heuristic, plus dwell times). No ML model runs in Tomato Live.</li>
+          <li><strong>Published research:</strong> the LaDe dataset (Wu et al., arXiv:2306.10675; Apache-2.0 card, research use). We use only its data; we do not reproduce or compare against the paper's reported numbers.</li>
+          <li><strong>Our offline experiments:</strong> acceptance-time ETA on LaDe parcel deliveries (hours, not food minutes). Selection rules and gates were frozen before results (commit {ML2_SUMMARY.protocolCommit}).</li>
+          <li><strong>Rejected experimental models:</strong> every learned model below was rejected for production; none is shown as an order fact anywhere in the app.</li>
+        </ul>
+        <Table caption="LaDe acceptance-time ETA, minutes (bias = prediction − actual)" head={["Model", "Status", "Jilin MAE", "Jilin p95 AE", "Jilin bias", "Yantai MAE", "Yantai p95 AE", "Yantai bias"]} numeric={[2, 3, 4, 5, 6, 7]} rows={ML2.map((m) => [m.model, m.kind === "baseline" ? "deterministic baseline" : "rejected", m.bMae, m.bP95, m.bBias, m.hMae, m.hP95, m.hBias])} />
+        <p className="text-sm text-muted">
+          Jilin: {ML2_SUMMARY.benchmarkRows.toLocaleString("en")} previously examined rows (exploratory). Yantai: {ML2_SUMMARY.holdoutRows.toLocaleString("en")} untouched cross-city rows, scored once.
+          MAE gain of the selected model over SPEED: {ML2_SUMMARY.maeGainBenchmark} on Jilin (below the frozen 5 % gate) and {ML2_SUMMARY.maeGainHoldout} on Yantai; tail errors improve on both.
+          Quantile P90 coverage: {ML2_SUMMARY.p90Coverage}. Single-task orders, the most food-like case, are the weakest subgroup, and an October shift in Jilin is not explained by the features.
+          <strong> Not adopted.</strong> Parcel results do not transfer to food delivery without target-domain data.
+        </p>
+        <details className="text-sm text-muted">
+          <summary>Earlier batch-9 experiment (reproduced exactly in ML-01)</summary>
+          <Table caption="LaDe residual ETA results, batch 9" head={["Model", "MAE", "Median", "p90", "p95", "Bias"]} numeric={[1, 2, 3, 4, 5]} rows={ML.map((m) => [m.model, m.mae, m.median, m.p90, m.p95, m.bias])} />
+        </details>
       </Section>
 
       <Section id="projection" title="What the numbers do not prove" klass={["projection"]} source="docs/P3_RESULTS.md">

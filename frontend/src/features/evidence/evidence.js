@@ -102,6 +102,21 @@ export const ML = [
   { model: "R2 B1 + gradient-boosted residual", mae: 92.16, median: 63.51, p90: 207.11, p95: 298.94, bias: -31.07 },
 ];
 
+// ML batch 02 (ML-05 … ML-08): recorded results only (artifacts/ml/batch-02/BENCHMARK.md). Minutes; bias = prediction − actual.
+// "benchmark" = previously examined Jilin rows (exploratory); "holdout" = untouched Yantai rows, scored once.
+export const ML2 = [
+  { model: "Historical SPEED (deterministic reference)", kind: "baseline", bMae: 94.63, bP95: 294.34, bBias: -25.37, hMae: 127.57, hP95: 317.26, hBias: 16.69 },
+  { model: "Route-aware deterministic", kind: "baseline", bMae: 104.41, bP95: 290.42, bBias: -14.52, hMae: 125.4, hP95: 322.44, hBias: 1.49 },
+  { model: "Previous residual (batch 9, HGB L1)", kind: "rejected", bMae: 94.19, bP95: 308.66, bBias: -42.57, hMae: 128.46, hP95: 349.01, hBias: -5.19 },
+  { model: "Direct LightGBM, Huber (selected on validation)", kind: "rejected", bMae: 93.84, bP95: 288.68, bBias: -8.19, hMae: 118.91, hP95: 293.48, hBias: 12.25 },
+];
+export const ML2_SUMMARY = {
+  benchmarkRows: 7309, holdoutRows: 63924, protocolCommit: "174969f",
+  maeGainBenchmark: "0.8 % (95 % CI of ΔMAE −3.50 … +1.67 min)", maeGainHoldout: "6.8 % (95 % CI of ΔMAE −9.87 … −7.44 min)",
+  p90Coverage: "0.898 benchmark / 0.887 holdout overall; 0.33 / 0.53 for the longest deliveries",
+  source: "artifacts/ml/batch-02/BENCHMARK.md",
+};
+
 export const VROOM_AGREEMENT = {
   problems: 200, bothFeasible: 143, equalDuration: 138, vroomShorterWorseObjective: 5, bothInfeasible: 57, disagreements: 0,
   p50: 41, p95: 96, max: 134, source: "artifacts/P5/batch-09/vroom/real-vroom-vs-exact.txt",

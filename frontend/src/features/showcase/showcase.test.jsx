@@ -148,6 +148,19 @@ describe("showcase pages", () => {
     expect(screen.getAllByText("Untested projection").length).toBeGreaterThan(0);
   });
 
+  it("ML section separates production ETA, published data, offline experiments and rejected models", async () => {
+    renderApp("/showcase/engineering");
+    const h = await screen.findByRole("heading", { name: /ML research: LaDe ETA experiments/ });
+    const text = h.closest("section").textContent;
+    expect(text).toMatch(/deterministic route-plan ETA/);
+    expect(text).toMatch(/No ML model runs in Tomato Live/);
+    expect(text).toMatch(/previously examined/);
+    expect(text).toMatch(/Not adopted\./);
+    expect(text).toMatch(/0\.8 %/);
+    expect(text).toMatch(/6\.8 %/);
+    expect(text).not.toMatch(/production accuracy improved/i);
+  });
+
   it("every scenario declares what it proves and its cost", () => {
     for (const s of SCENARIOS) {
       expect(s.proves.length).toBeGreaterThan(40);
