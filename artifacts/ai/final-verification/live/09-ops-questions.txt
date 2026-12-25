@@ -1,0 +1,2 @@
+{"http": 200, "client_ms": 1489, "mode": "provider", "model": "openai/gpt-oss-120b", "fallback_reason": null, "intent": "ORDERS_WAITING"}
+{"http": 200, "client_ms": 1080, "mode": "provider", "model": "openai/gpt-oss-120b", "fallback_reason": null, "intent": "QUEUE_HEALTH"}

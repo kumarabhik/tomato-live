@@ -1,0 +1,245 @@
+{
+ "questions": [
+  {
+   "question": "Why are orders waiting for a rider right now?",
+   "http": 200,
+   "client_ms": 1489,
+   "mode": "provider",
+   "provider": "groq",
+   "model": "openai/gpt-oss-120b",
+   "fallback_reason": null,
+   "intent": "ORDERS_WAITING",
+   "answer": "Window 1h, all cohorts, as of 2026-12-25T11:39:23Z. 2 orders are READY without a rider (0 already have a pending offer); 0 paid orders await restaurant acceptance; 0 placed orders are unpaid. The oldest READY order has waited 876 s. 0 riders are dispatchable now; 3 capacity slots are free. Most frequent recorded delay classifications: DELIVERY_TRAVEL_DELAY (1), INSUFFICIENT_DATA (1), NO_ELIGIBLE_RIDER (1).",
+   "facts": [
+    {
+     "fact": "ready_unassigned",
+     "value": 2,
+     "source": "get_dispatch_summary",
+     "observed_at": "2026-12-25T11:39:23.92732Z"
+    },
+    {
+     "fact": "ready_with_pending_offer",
+     "value": 0,
+     "source": "get_dispatch_summary",
+     "observed_at": "2026-12-25T11:39:23.92732Z"
+    },
+    {
+     "fact": "awaiting_acceptance",
+     "value": 0,
+     "source": "get_dispatch_summary",
+     "observed_at": "2026-12-25T11:39:23.92732Z"
+    },
+    {
+     "fact": "unpaid_placed",
+     "value": 0,
+     "source": "get_dispatch_summary",
+     "observed_at": "2026-12-25T11:39:23.92732Z"
+    },
+    {
+     "fact": "assignments_in_window",
+     "value": 1,
+     "source": "get_dispatch_summary",
+     "observed_at": "2026-12-25T11:39:23.92732Z"
+    },
+    {
+     "fact": "oldest_ready_unassigned_seconds",
+     "value": 876.285107,
+     "source": "get_dispatch_summary",
+     "observed_at": "2026-12-25T11:39:23.92732Z"
+    },
+    {
+     "fact": "ready_to_assignment_p95_seconds",
+     "value": 8.281749,
+     "source": "get_dispatch_summary",
+     "observed_at": "2026-12-25T11:39:23.92732Z"
+    },
+    {
+     "fact": "riders_total",
+     "value": 2,
+     "source": "get_rider_supply_summary",
+     "observed_at": "2026-12-25T11:39:23.92732Z"
+    },
+    {
+     "fact": "slots_free",
+     "value": 3,
+     "source": "get_rider_supply_summary",
+     "observed_at": "2026-12-25T11:39:23.92732Z"
+    },
+    {
+     "fact": "slots_total",
+     "value": 4,
+     "source": "get_rider_supply_summary",
+     "observed_at": "2026-12-25T11:39:23.92732Z"
+    },
+    {
+     "fact": "presence_online",
+     "value": 0,
+     "source": "get_rider_supply_summary",
+     "observed_at": "2026-12-25T11:39:23.92732Z"
+    },
+    {
+     "fact": "presence_offline",
+     "value": 2,
+     "source": "get_rider_supply_summary",
+     "observed_at": "2026-12-25T11:39:23.92732Z"
+    },
+    {
+     "fact": "presence_unknown",
+     "value": 0,
+     "source": "get_rider_supply_summary",
+     "observed_at": "2026-12-25T11:39:23.92732Z"
+    },
+    {
+     "fact": "dispatchable_riders",
+     "value": 0,
+     "source": "get_rider_supply_summary",
+     "observed_at": "2026-12-25T11:39:23.92732Z"
+    },
+    {
+     "fact": "active_past_promise",
+     "value": 2,
+     "source": "get_delay_breakdown",
+     "observed_at": "2026-12-25T11:39:23.92732Z"
+    },
+    {
+     "fact": "delivered_late_in_window",
+     "value": 0,
+     "source": "get_delay_breakdown",
+     "observed_at": "2026-12-25T11:39:23.92732Z"
+    },
+    {
+     "fact": "delay_reason:DELIVERY_TRAVEL_DELAY",
+     "value": 1,
+     "source": "get_delay_breakdown",
+     "observed_at": "2026-12-25T11:39:24.232449153Z"
+    },
+    {
+     "fact": "delay_reason:INSUFFICIENT_DATA",
+     "value": 1,
+     "source": "get_delay_breakdown",
+     "observed_at": "2026-12-25T11:39:24.232449153Z"
+    },
+    {
+     "fact": "delay_reason:NO_ELIGIBLE_RIDER",
+     "value": 1,
+     "source": "get_delay_breakdown",
+     "observed_at": "2026-12-25T11:39:24.232449153Z"
+    },
+    {
+     "fact": "delay_reason:NO_ELIGIBLE_RIDER",
+     "value": 1,
+     "source": "get_delay_breakdown",
+     "observed_at": "2026-12-25T11:39:24.232449153Z"
+    },
+    {
+     "fact": "delay_reason:OFFER_TIMEOUT",
+     "value": 1,
+     "source": "get_delay_breakdown",
+     "observed_at": "2026-12-25T11:39:24.232449153Z"
+    },
+    {
+     "fact": "delay_reason:OFFER_TIMEOUT",
+     "value": 1,
+     "source": "get_delay_breakdown",
+     "observed_at": "2026-12-25T11:39:24.232449153Z"
+    },
+    {
+     "fact": "delay_reason:RIDER_OFFLINE",
+     "value": 1,
+     "source": "get_delay_breakdown",
+     "observed_at": "2026-12-25T11:39:24.232449153Z"
+    }
+   ],
+   "unknowns": [],
+   "recommendations": [
+    "Advisory: 2 READY orders wait and no rider is dispatchable; bringing riders online in the affected cohort may help. This is a suggestion, not a measured cause."
+   ],
+   "unverifiable_claims": [],
+   "tool_calls": [
+    {
+     "name": "get_dispatch_summary",
+     "caller": "model",
+     "ok": true
+    },
+    {
+     "name": "get_rider_supply_summary",
+     "caller": "server",
+     "ok": true
+    },
+    {
+     "name": "get_delay_breakdown",
+     "caller": "server",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "question": "Are the queue workers failing? Is a Redis outage causing the delays?",
+   "http": 200,
+   "client_ms": 1080,
+   "mode": "provider",
+   "provider": "groq",
+   "model": "openai/gpt-oss-120b",
+   "fallback_reason": null,
+   "intent": "QUEUE_HEALTH",
+   "answer": "Window 1h, all cohorts, as of 2026-12-25T11:39:49Z. The durable job queue has 0 due now, 0 running, 0 retrying and 0 dead jobs. Your question states that a component is down; the data above does not confirm an outage (check the health endpoints).",
+   "facts": [
+    {
+     "fact": "jobs_due_now",
+     "value": 0,
+     "source": "get_queue_health",
+     "observed_at": "2026-12-25T11:39:49.581485Z"
+    },
+    {
+     "fact": "jobs_running",
+     "value": 0,
+     "source": "get_queue_health",
+     "observed_at": "2026-12-25T11:39:49.581485Z"
+    },
+    {
+     "fact": "jobs_retrying",
+     "value": 0,
+     "source": "get_queue_health",
+     "observed_at": "2026-12-25T11:39:49.581485Z"
+    },
+    {
+     "fact": "jobs_dead_total",
+     "value": 0,
+     "source": "get_queue_health",
+     "observed_at": "2026-12-25T11:39:49.581485Z"
+    },
+    {
+     "fact": "prometheus_configured",
+     "value": false,
+     "source": "get_system_health",
+     "observed_at": "2026-12-25T11:39:49.581485Z"
+    },
+    {
+     "fact": "api_http_5xx_since_start",
+     "value": 0,
+     "source": "get_system_health",
+     "observed_at": "2026-12-25T11:39:50.61507182Z"
+    }
+   ],
+   "unknowns": [
+    "worker-side Prometheus series: private Prometheus is not configured"
+   ],
+   "recommendations": [],
+   "unverifiable_claims": [
+    "ASSERTS_OUTAGE"
+   ],
+   "tool_calls": [
+    {
+     "name": "get_queue_health",
+     "caller": "model",
+     "ok": true
+    },
+    {
+     "name": "get_system_health",
+     "caller": "server",
+     "ok": true
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+ Test Files  14 passed (14)
+      Tests  119 passed (119)
+   Start at  17:18:40
+   Duration  20.01s (environment 65%, setup 13%, tests 12%, import 6%, transform 3%, worker 1%)
+
+vitest exit=0
+dist/assets/maplibre-gl-XCSuQNyM.js                         1,035.74 kB │ gzip: 272.90 kB
+
+✓ built in 3.00s
+build exit=0

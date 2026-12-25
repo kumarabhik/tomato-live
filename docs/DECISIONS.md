@@ -796,9 +796,23 @@ Status: accepted. Every item below is either additive (observability, tooling) o
   - `gpt-oss-120b`, two-stage: 3 of 3 validated provider answers. These were rider pickup, refund and "where is my order" through the real frontend, which showed the "GroqCloud-assisted answer" label. Each took about 1.3k tokens and 0.75–0.89 s of provider time.
   - The sample is tiny. It indicates, but does not establish, that the failure is model-specific. The protocol change and the model switch are confounded, because 120b was not run on the old protocol.
 - **Kept and not done.**
-  - The default model stays `openai/gpt-oss-20b`; `SUPPORT_MODEL` is configurable. Switching to 120b is an owner decision (cost and rate limits).
+  - ~~The default model stays `openai/gpt-oss-20b`~~. Superseded by the final verification below: the Groq default is now `openai/gpt-oss-120b`, and `SUPPORT_MODEL` remains configurable.
   - Grounding and claim validation were not relaxed. Genuine tool calling remains: the model must pick evidence in stage 1.
 - **Regression tests.**
   - groq: `TestRequestShapeAndTwoStageToolCalling`, `TestExactlyTwoRequests`, `TestToolCallBudget`; the new `TestFailureModes` cases (respond before evidence, a non-respond stage 2, stage-2 `tool_use_failed`); the failure class and stage in `TestRunLogsSanitizedUsage`.
   - I14: `TestI14MinimalRetrievalStillGrounded`.
   - integration: `TestGroqSupportSecurityAndPrivacy` (stage-1 and stage-2 tools and `tool_choice`), `TestGroqSupportBudgetsHTTP` (8 s across two stages), and the repeated-tool case.
+- **Final verification update (2026-12-25, owner-approved model choice; `artifacts/ai/final-verification/`).**
+  - **Default model.** The Groq default is now `openai/gpt-oss-120b` (`b979a05`), and it is still configurable. `SUPPORT_PROVIDER` defaults to `none`. The evaluator profile and real customer data keep `none`.
+  - **20B limitation.** `openai/gpt-oss-20b` stays selectable but is not recommended. On the respond turn it leaks Harmony channel markup into the tool name, and GroqCloud rejects that with 400 `tool_use_failed`. Live it went 3 of 6 on the old loop and 0 of 1 two-stage. Every failure falls back safely. Per the owner, no further 20B repair was attempted.
+  - **Prompt/protocol mismatch (found live, fixed in `265526e`).**
+    - Both system prompts still described the pre-D49 multi-call loop. On 120b, 3 of 3 why-late questions then failed with `tool_use_failed` at the forced stage-2 `respond`, after stage 1 had chosen only `get_order`.
+    - The prompts now ask for the single best evidence tool (`classify_delay` for lateness) and state that the server runs every other lookup. Prompt text only: enums, grounding and claim validation are unchanged.
+    - After the fix, 2 of 2 why-late questions succeeded, and the model chose `classify_delay` itself.
+  - **Live sample.**
+    - Customer questions: 7 of 11 before the fix (3 `tool_use_failed`, plus one 429 from my pacing); 2 of 2 after it.
+    - Operations copilot: 2 of 2, over real backend metrics, with ASSERTS_OUTAGE flagged.
+    - 29 of 30 authorized requests used.
+    - Outcomes: zero unsupported claims, zero unauthorized exposure, every failure a labelled fallback.
+  - **Gate verdict.** The owner's demonstration gate (at least 10 of 12 customer questions on one configuration) was **not met as specified**. AI-10 stays partial. This is a demonstration, not a reliability claim.
+  - **Regression evidence for the fix.** Unit tests, the integration Groq/Copilot/Support tests and race tests pass at `265526e`. The prompt is intent text; behaviour is pinned by the existing two-stage tests.

@@ -506,13 +506,17 @@ Groq here means **GroqCloud**, not xAI Grok. The owner will supply detailed impl
   - server-derived labels (GroqCloud / Anthropic / rules / fallback / unavailable); a fallback is never labelled as the provider;
   - suggested questions; evidence without reasoning; showcase and research pages name GroqCloud;
   - vitest 113/113, build OK, Playwright 9/9.
-- [ ] AI-10 (local gate VERIFIED; **live GroqCloud check PARTIAL: verified on `openai/gpt-oss-120b` in a 3-question smoke, not on the default `openai/gpt-oss-20b`**) Run integration and regression tests, optionally perform an authorized live Groq call, document evidence and complete the local gate.
+- [ ] AI-10 (local gate VERIFIED; **live GroqCloud demonstration PARTIAL: the owner's ≥10/12 gate was not met as specified**. On `openai/gpt-oss-120b`, now the Groq default: 7 of 11 before the prompt fix, 2 of 2 after it (`265526e`), and ops copilot 2 of 2. Zero unsupported claims, zero exposure, every failure a labelled fallback. Evidence: `artifacts/ai/final-verification/README.md`) Run integration and regression tests, optionally perform an authorized live Groq call, document evidence and complete the local gate.
   - Gate: `artifacts/ai/batch-02/gate/`. Live: `artifacts/copilot/batch-01/ai10-live/README.md` (batch 1, 16 requests) and `artifacts/ai/reliability/README.md` (reliability batch, 8 requests; 24 of 25 authorized used in total).
   - Root cause (D49): every live failure (4 of 4) was GroqCloud rejecting the model's malformed respond-turn tool name (400 `tool_use_failed`, Harmony markup in the name) at the turn after a tool result. None was arguments, sequencing, claims, free text, token exhaustion, timeout or grounding.
   - The Groq adapter now uses two stages: evidence tools with `required`, then `respond` forced by name. That is exactly two requests per question. Fake-provider and integration tests are green.
   - Live after the change: `gpt-oss-20b` 0 of 1 (the same `tool_use_failed` at stage 2); `gpt-oss-120b` 3 of 3 validated provider answers, including the real frontend's "GroqCloud-assisted answer" label and the rider-pickup and refund questions. The sample is tiny, so this is no statistical reliability claim.
   - Not re-run live under the new protocol: "why is my order late", false premise, and the operations copilot (budget). These are covered by fake-provider tests.
   - Free-text names and addresses: gated by D47 (narrows exposure; not a guarantee). Keep `SUPPORT_PROVIDER=none` for real customers until the owner decides.
+  - Final verification (2026-12-25, 29 of 30 authorized requests):
+    - 120b became the default (`b979a05`).
+    - The pre-D49 prompt wording caused 3 of 3 why-late `tool_use_failed` failures. It was fixed in `265526e`, with 2 of 2 why-late questions afterwards.
+    - Remaining: a full 12-question sample on `265526e`, and a frontend label re-check (last verified live in the reliability batch).
 
 ### Phase COPILOT — role-specific AI assistance
 
@@ -529,7 +533,7 @@ Groq here means **GroqCloud**, not xAI Grok. The owner will supply detailed impl
 
 ### Phase ML — LaDe research experiment
 
-**DEFERRED (owner decision, 2026-12-25)** until the public submission is ready (batch 0: public repository, deployment and public smoke). The tickets below are kept unchanged; none has started.
+**DEFERRED (owner decision, 2026-12-25)** until the public submission is ready (batch 0: public repository, deployment and public smoke). The tickets below are kept unchanged; none has started. The owner approved resuming ML-01…04 once the Groq demonstration gate passes. That gate was not met as specified in the final verification (`artifacts/ai/final-verification/`), so ML is **not yet resumed** and waits for the owner's decision.
 
 - [ ] ML-01 (NOT STARTED) Reproduce and investigate the earlier LaDe experiment and its tail-error regression.
 - [ ] ML-02 (NOT STARTED) Verify research dataset permissions, provenance and cached dataset availability.
@@ -762,3 +766,24 @@ Never cut batch 0, AI-07/AI-08, FINAL-05 or FINAL-08 for a feature that ships.
 - whether to authorize a larger live sample.
 
 Publication and deployment come before ML.
+
+#### Groq final verification record (AI-10 live; local; Claude-executed; no independent verification)
+
+- **Branch:** `ai/final-verification` from `ai/reliability` @ `0589fc4`. Commits:
+  - `b979a05`: 120b is the default, plus the drivers;
+  - `265526e`: the prompt/protocol fix;
+  - the evidence and docs commit.
+
+  Nothing was merged, pushed, published or deployed.
+- **Live** (synthetic orders, `openai/gpt-oss-120b`, 29 of 30 authorized requests):
+  - Customer questions, 7 of 11 before the fix. The failures were 3 why-late `tool_use_failed` at stage 2, plus one 429 caused by my pacing.
+  - Customer questions, 2 of 2 after the fix (why-late, unknown cause; the model chose `classify_delay`).
+  - Operations copilot: 2 of 2 over real backend metrics, with ASSERTS_OUTAGE flagged.
+  - Every mandatory use case was demonstrated. Zero unsupported claims, zero unauthorized exposure, every failure a labelled fallback, and the 8 s budget is unchanged.
+- **Gate:** the owner's ≥10/12 on one configuration was **not met as specified**, so AI-10 stays PARTIAL. ML-01…04 were not started.
+- **Checks at `265526e`:** gofmt and vet clean; 42 unit packages ok; race ok on 4 packages; full integration 146 PASS / 0 FAIL / 4 SKIP; vitest 119/119 and build OK; secret scan with 2 known fixtures only.
+- **Evidence:** `artifacts/ai/final-verification/README.md`.
+
+**Next action:** stop and wait for owner approval. Owner decisions:
+- accept the bounded demonstration as is, or authorize about 24 requests for one 12-question sample at `265526e`;
+- whether to resume ML-01…04 anyway.

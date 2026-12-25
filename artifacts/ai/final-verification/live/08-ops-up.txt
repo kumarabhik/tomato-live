@@ -1,0 +1,5 @@
+# 2026-12-25T17:08:45+05:30 one-off NON-eval api over the same database: EVAL_MODE=false FEATURE_OPS_COPILOT=true, port 127.0.0.1:18994
+db0a73bd67586db4ceb0c0ab78688ce743f46c5fd297080d305f9a73ff803c35
+ready: {"checks":{"postgres":"ok","redis":"ok"},"status":"ready"}
+{'msg': 'starting api', 'config': 'addr=:8080 metrics_addr=:9090 eval_mode=false demo_payments=false offer_ttl=30s rider_offline=1m0s revoke_grace=10m0s auto_cancel_unpaid=true auto_cancel_unaccepted=true cors_origins=0 jwt_issuer=tomato-live jwt_audience=tomato-live-api routing=none support=groq feature_rate_limit=false feature_surge=false feature_surge_heatmap=false surge_h3_res=8 feature_batching=false batching_engine=exact feature_ops_copilot=true prometheus_configured=false secrets=redacted'}
+admin provisioned: id=<redacted> username=ops-final

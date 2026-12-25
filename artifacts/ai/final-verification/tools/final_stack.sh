@@ -116,6 +116,7 @@ down)
   OUT=$2
   { echo "# sanitized adapter usage lines (one per provider run) from the api logs $(date -Iseconds)"
     echo "## evaluator api (customer support)"
+    [ -f "$SC/usage-prefix.jsonl" ] && { echo "### pre-fix api container (saved before the api was recreated at the prompt fix)"; cat "$SC/usage-prefix.jsonl"; echo "### post-fix api container"; }
     docker logs "$P-api-1" 2>&1 | grep '"support provider usage"\|"support provider failed'
     echo "## one-off non-eval api (operations copilot)"
     docker logs "$P-opsapi" 2>&1 | grep '"support provider usage"\|"ops copilot provider failed\|"audit: ops copilot"' | sed -E 's/"actor_id":"[0-9a-f-]+"/"actor_id":"<redacted>"/' ; } > "$OUT/06-usage-log.jsonl"

@@ -1,0 +1,5 @@
+ok  	tomatolive/internal/infrastructure/groq	2.639s
+ok  	tomatolive/internal/application/opscopilot	5.009s
+ok  	tomatolive/internal/application/support	1.117s
+ok  	tomatolive/internal/config	1.077s
+exit=0

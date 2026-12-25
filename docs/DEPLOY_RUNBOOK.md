@@ -221,7 +221,7 @@ Then run the demo-payment checks in `artifacts/release/R2/gate/demopay_live.sh` 
 
 The deterministic support path is the verified one. A live provider changes only how the question is routed: the model picks read-only tools and an intent, the server composes every answer from tool results, and any provider error, timeout or refusal falls back to the deterministic answer, labelled `deterministic_fallback`.
 
-Two providers are supported behind the same interface: `anthropic` (Anthropic Messages API) and `groq` (GroqCloud, `https://api.groq.com/openai/v1`, default model `openai/gpt-oss-20b`; `openai/gpt-oss-120b` via `SUPPORT_MODEL`). Pick one. GroqCloud is not xAI Grok.
+Two providers are supported behind the same interface: `anthropic` (Anthropic Messages API) and `groq` (GroqCloud, `https://api.groq.com/openai/v1`, default model `openai/gpt-oss-120b`, the live-demonstrated one (D49); `openai/gpt-oss-20b` is selectable through `SUPPORT_MODEL` but intermittently fails the respond turn provider-side and then falls back). Pick one. GroqCloud is not xAI Grok.
 
 **C1. Before enabling** (owner actions)
 - Create a **dedicated** API key for this deployment only, in a workspace or organisation with a monthly spend or usage limit. Do not reuse a personal or shared key.
@@ -244,7 +244,7 @@ printf 'SUPPORT_PROVIDER=anthropic\nANTHROPIC_API_KEY=%s\n' "$K" > deploy/ai.env
 chmod 600 deploy/ai.env
 ```
 
-GroqCloud (add `SUPPORT_MODEL=openai/gpt-oss-120b` as a third line for the larger model):
+GroqCloud (the default model is `openai/gpt-oss-120b`; add a `SUPPORT_MODEL=` line only to choose another). Space questions so the account's tokens-per-minute limit holds; each question is two requests of about 1.3k tokens in total, and a 429 falls back:
 
 ```sh
 umask 077

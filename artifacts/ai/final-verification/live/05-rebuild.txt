@@ -1,0 +1,12 @@
+# 2026-12-25T17:03:26+05:30 rebuild at sha=265526e (prompt fix) and recreate api only; pre-fix api usage lines saved first
+sha256:5756dd6f66d71f68885781f8ccab95b354616210603904ba13f34f76cbc272dd
+build exit=0
+ Container claude-ai-final-api-1 Recreate 
+ Container claude-ai-final-api-1 Recreated 
+ Container claude-ai-final-api-1 Starting 
+ Container claude-ai-final-api-1 Started 
+ Container claude-ai-final-api-1 Waiting 
+ Container claude-ai-final-api-1 Healthy 
+up exit=0
+api: SUPPORT_MODEL=openai/gpt-oss-120b GROQ_API_KEY=set (56 chars)
+worker: SUPPORT_MODEL=openai/gpt-oss-120b GROQ_API_KEY=empty
