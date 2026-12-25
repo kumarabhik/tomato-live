@@ -1,0 +1,45 @@
+{
+  "source": "delivery_jl.csv",
+  "source_sha256": "12e2cf4664dd5b4475d39dddee8872f5a03b3082f08f0eece7f103baee6c6e73",
+  "dropped": {
+    "gps_missing": 948,
+    "duration_out_of_range": 58,
+    "gps_far": 9
+  },
+  "test_from_ds": "0905",
+  "valid_days": 25,
+  "features": [
+    "dist_m",
+    "hour",
+    "aoi_type",
+    "prior_accepts",
+    "batch_size",
+    "outstanding",
+    "route_dist_m",
+    "stops_before"
+  ],
+  "label": "delivery_time - accept_time (minutes)",
+  "splits": {
+    "train": {
+      "rows": 16140,
+      "ds_first": "0513",
+      "ds_last": "0810",
+      "days": 87,
+      "sha256": "6980f74b045f296a57fe1a8a66b29a6788181c81f6cb5118492df88e075b7ac9"
+    },
+    "valid": {
+      "rows": 6951,
+      "ds_first": "0811",
+      "ds_last": "0904",
+      "days": 25,
+      "sha256": "5d5d6ca6e675d648080d300b277d0a121bb57770afa179095b7e4eea0aa9bed6"
+    },
+    "test": {
+      "rows": 7309,
+      "ds_first": "0905",
+      "ds_last": "1028",
+      "days": 49,
+      "sha256": "5cc52b8c1b9e64317844a094a105790076899479f2df78fa3c21fe68c7c79ccb"
+    }
+  }
+}

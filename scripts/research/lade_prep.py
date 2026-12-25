@@ -145,7 +145,8 @@ def write(out_dir, parts, dropped, source):
             w.writeheader()
             for r in rs:
                 w.writerow({c: (round(r[c], 3) if isinstance(r[c], float) else r[c]) for c in COLUMNS})
-        man["splits"][k] = dict(rows=len(rs), ds_first=min(r["ds"] for r in rs), ds_last=max(r["ds"] for r in rs),
+        man["splits"][k] = dict(rows=len(rs), ds_first=min((r["ds"] for r in rs), default=None),
+                                ds_last=max((r["ds"] for r in rs), default=None),
                                 days=len({r["ds"] for r in rs}), sha256=sha256(p))
     with open(os.path.join(out_dir, "manifest.json"), "w", encoding="utf-8") as f:
         json.dump(man, f, indent=2)

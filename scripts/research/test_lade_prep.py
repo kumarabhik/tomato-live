@@ -106,7 +106,7 @@ def test_route_is_nearest_neighbour_over_known_stops():
 def test_split_is_chronological_disjoint_and_keeps_batch9_test_days(tmp_path):
     rs = []
     for m, d in [("08", "01"), ("08", "20"), ("09", "01"), ("09", "04"), ("09", "05"), ("10", "01")]:
-        rs.append(row(f"{m}{d}", "c", f"{m}-{d}08:00:00", f"{m}-{d}09:00:00"))
+        rs.append(row(f"{m}{d}", "c", f"{m}-{d} 08:00:00", f"{m}-{d} 09:00:00"))
     parts = lp.split(lp.add_features(lp.parse(write_csv(tmp_path, rs))[0]), valid_days=2)
     ds = {k: sorted({r["ds"] for r in v}) for k, v in parts.items()}
     assert ds == {"train": ["0801", "0820"], "valid": ["0901", "0904"], "test": ["0905", "1001"]}
@@ -131,3 +131,15 @@ def test_snapshot_writer_is_deterministic(tmp_path):
     m1 = lp.write(str(tmp_path / "a"), lp.build(src)[0], {}, src)
     m2 = lp.write(str(tmp_path / "b"), lp.build(src)[0], {}, src)
     assert m1["splits"] == m2["splits"]
+
+
+def test_baseline_metrics_sign_and_speed_uses_history_only():
+    import numpy as np
+    import lade_baselines as lb
+    m = lb.metrics(np.array([100.0, 100.0]), np.array([30.0, 100.0]))
+    assert m["bias"] == -35.0 and m["under_60_share"] == 0.5 and m["over_60_share"] == 0.0
+    hist = [dict(courier="c", dist_m=1000.0 * k, y_min=10.0 + 5.0 * k) for k in range(40)]
+    test = [dict(courier="c", dist_m=2000.0, y_min=999.0), dict(courier="new", dist_m=2000.0, y_min=999.0)]
+    p, cover, n = lb.speed_hist(hist, test, np.array([1.0, 1.0]))
+    assert n == 1 and cover == 0.5
+    assert p[0] == pytest.approx(20.0) and p[1] == pytest.approx(3.0)  # test labels (999) never used

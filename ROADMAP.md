@@ -533,12 +533,22 @@ Groq here means **GroqCloud**, not xAI Grok. The owner will supply detailed impl
 
 ### Phase ML — LaDe research experiment
 
-**DEFERRED (owner decision, 2026-12-25)** until the public submission is ready (batch 0: public repository, deployment and public smoke). The tickets below are kept unchanged; none has started. The owner approved resuming ML-01…04 once the Groq demonstration gate passes. That gate was not met as specified in the final verification (`artifacts/ai/final-verification/`), so ML is **not yet resumed** and waits for the owner's decision.
+**DEFERRED (owner decision, 2026-12-25)** until the public submission is ready (batch 0: public repository, deployment and public smoke). The tickets below are kept unchanged; none has started. The owner approved resuming ML-01…04 once the Groq demonstration gate passes. That gate was not met as specified in the final verification (`artifacts/ai/final-verification/`), so ML was not resumed then. **RESUMED (owner authorization, 2026-12-25)**: ML-01…04 were authorized independently of the Groq result, and executed in ML batch 01 (`artifacts/ml/batch-01/README.md`). ML-05 and later are NOT STARTED.
 
-- [ ] ML-01 (NOT STARTED) Reproduce and investigate the earlier LaDe experiment and its tail-error regression.
-- [ ] ML-02 (NOT STARTED) Verify research dataset permissions, provenance and cached dataset availability.
-- [ ] ML-03 (NOT STARTED) Construct leakage-free chronological training snapshots.
-- [ ] ML-04 (NOT STARTED) Establish matched historical SPEED, median and route-aware baselines.
+- [x] ML-01 (VERIFIED, research only) Reproduce and investigate the earlier LaDe experiment and its tail-error regression.
+  - The batch-9 script re-run is identical to the committed output.
+  - Tail cause: the L1 loss fits the median of a right-skewed residual (median −31 min), which gives bias and under-prediction. An L2 diagnostic restores the tail (p95 270.7, against 297 for L1).
+  - Long jobs are poorly explained by the features, and test durations drift longer.
+- [x] ML-02 (VERIFIED) Verify research dataset permissions, provenance and cached dataset availability.
+  - Hugging Face `Cainiao-AI/LaDe` @ `be2cec0`, `delivery_jl.csv`, sha256 `12e2cf46…6e73`, identical to batch 9.
+  - The card says Apache-2.0, for research use. The code repository has no license, so no code was used.
+  - The data is kept outside the repository and never redistributed.
+- [x] ML-03 (VERIFIED) Construct leakage-free chronological training snapshots.
+  - `scripts/research/lade_prep.py`: accept-time features only; day-level split train 0513–0810 / valid 0811–0904 / test 0905–1028 (= the batch-9 test rows).
+  - History guard. 10/10 leakage and preprocessing tests pass.
+- [x] ML-04 (VERIFIED) Establish matched historical SPEED, median and route-aware baselines.
+  - Same 7,309 test rows for every model. MAE / p95: global median 106.9 / 318.0; SPEED 97.8 / 325.1; B1 103.9 / 290.2; route-aware 105.2 / 284.6; previous R2 92.7 / 297.1.
+  - The bar for ML-05+ is tail and bias, not only MAE.
 - [ ] ML-05 (NOT STARTED) Train direct LightGBM ETA regression.
 - [ ] ML-06 (NOT STARTED) Train residual LightGBM ETA correction.
 - [ ] ML-07 (NOT STARTED) Train and calibrate P50/P90 quantile residual models.

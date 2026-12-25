@@ -1,0 +1,267 @@
+{
+  "fit_rows": 23091,
+  "test_rows": 7309,
+  "seed": 20261223,
+  "results": {
+    "B0_global_median": {
+      "n": 7309,
+      "mae": 106.89,
+      "median_ae": 83.0,
+      "p90_ae": 224.0,
+      "p95_ae": 318.0,
+      "p99_ae": 479.0,
+      "rmse": 144.6,
+      "bias": -38.35,
+      "under_60_share": 0.3649,
+      "over_60_share": 0.2724
+    },
+    "B1_distance_linear": {
+      "n": 7309,
+      "mae": 103.92,
+      "median_ae": 85.58,
+      "p90_ae": 200.74,
+      "p95_ae": 290.17,
+      "p99_ae": 439.94,
+      "rmse": 136.77,
+      "bias": -13.06,
+      "under_60_share": 0.2959,
+      "over_60_share": 0.3575
+    },
+    "SPEED_hist": {
+      "n": 7309,
+      "mae": 97.81,
+      "median_ae": 70.68,
+      "p90_ae": 200.61,
+      "p95_ae": 325.11,
+      "p99_ae": 496.62,
+      "rmse": 140.61,
+      "bias": -20.13,
+      "under_60_share": 0.2843,
+      "over_60_share": 0.2979
+    },
+    "ROUTE_aware": {
+      "n": 7309,
+      "mae": 105.15,
+      "median_ae": 88.4,
+      "p90_ae": 199.69,
+      "p95_ae": 284.62,
+      "p99_ae": 431.89,
+      "rmse": 136.51,
+      "bias": -8.03,
+      "under_60_share": 0.2899,
+      "over_60_share": 0.3753
+    },
+    "R1_binned_residual_strict_queue": {
+      "n": 7309,
+      "mae": 98.5,
+      "median_ae": 70.95,
+      "p90_ae": 212.52,
+      "p95_ae": 298.96,
+      "p99_ae": 455.74,
+      "rmse": 136.41,
+      "bias": -28.58,
+      "under_60_share": 0.3181,
+      "over_60_share": 0.2515
+    },
+    "R2_gbdt_residual_strict_queue": {
+      "n": 7309,
+      "mae": 92.67,
+      "median_ae": 64.02,
+      "p90_ae": 209.46,
+      "p95_ae": 297.06,
+      "p99_ae": 457.39,
+      "rmse": 133.12,
+      "bias": -31.26,
+      "under_60_share": 0.3069,
+      "over_60_share": 0.2173
+    },
+    "R2_l2_diag": {
+      "n": 7309,
+      "mae": 96.61,
+      "median_ae": 75.77,
+      "p90_ae": 191.79,
+      "p95_ae": 270.72,
+      "p99_ae": 428.93,
+      "rmse": 128.87,
+      "bias": -2.62,
+      "under_60_share": 0.2524,
+      "over_60_share": 0.3548
+    }
+  },
+  "fits": {
+    "B1_fit": {
+      "intercept_min": 143.32,
+      "min_per_km": 22.67
+    },
+    "SPEED_hist": {
+      "history_rows": 23091,
+      "excluded_unknown_at_boundary": 0,
+      "couriers_with_own_fit": 32,
+      "test_coverage": 0.945
+    },
+    "ROUTE_fit": {
+      "intercept_min": 156.97,
+      "min_per_route_km": 14.53,
+      "min_per_stop_before": -1.662
+    }
+  },
+  "tail": {
+    "error_by_true_duration_quintile": {
+      "B1_distance_linear": {
+        "Q1 shortest": {
+          "n": 1434,
+          "y_median": 56.0,
+          "signed_mean": 126.4,
+          "mae": 126.4
+        },
+        "Q2": {
+          "n": 1468,
+          "y_median": 118.0,
+          "signed_mean": 75.0,
+          "mae": 75.0
+        },
+        "Q3": {
+          "n": 1469,
+          "y_median": 181.0,
+          "signed_mean": 20.6,
+          "mae": 32.0
+        },
+        "Q4": {
+          "n": 1476,
+          "y_median": 257.0,
+          "signed_mean": -58.4,
+          "mae": 60.7
+        },
+        "Q5 longest": {
+          "n": 1462,
+          "y_median": 395.0,
+          "signed_mean": -226.3,
+          "mae": 226.9
+        }
+      },
+      "ROUTE_aware": {
+        "Q1 shortest": {
+          "n": 1434,
+          "y_median": 56.0,
+          "signed_mean": 133.5,
+          "mae": 133.5
+        },
+        "Q2": {
+          "n": 1468,
+          "y_median": 118.0,
+          "signed_mean": 81.7,
+          "mae": 81.7
+        },
+        "Q3": {
+          "n": 1469,
+          "y_median": 181.0,
+          "signed_mean": 24.2,
+          "mae": 31.3
+        },
+        "Q4": {
+          "n": 1476,
+          "y_median": 257.0,
+          "signed_mean": -55.8,
+          "mae": 59.1
+        },
+        "Q5 longest": {
+          "n": 1462,
+          "y_median": 395.0,
+          "signed_mean": -221.1,
+          "mae": 221.7
+        }
+      },
+      "R2_gbdt_residual_strict_queue": {
+        "Q1 shortest": {
+          "n": 1434,
+          "y_median": 56.0,
+          "signed_mean": 70.4,
+          "mae": 73.7
+        },
+        "Q2": {
+          "n": 1468,
+          "y_median": 118.0,
+          "signed_mean": 47.3,
+          "mae": 56.4
+        },
+        "Q3": {
+          "n": 1469,
+          "y_median": 181.0,
+          "signed_mean": 12.1,
+          "mae": 38.5
+        },
+        "Q4": {
+          "n": 1476,
+          "y_median": 257.0,
+          "signed_mean": -60.9,
+          "mae": 70.8
+        },
+        "Q5 longest": {
+          "n": 1462,
+          "y_median": 395.0,
+          "signed_mean": -223.5,
+          "mae": 224.3
+        }
+      },
+      "R2_l2_diag": {
+        "Q1 shortest": {
+          "n": 1434,
+          "y_median": 56.0,
+          "signed_mean": 105.3,
+          "mae": 105.8
+        },
+        "Q2": {
+          "n": 1468,
+          "y_median": 118.0,
+          "signed_mean": 77.5,
+          "mae": 80.5
+        },
+        "Q3": {
+          "n": 1469,
+          "y_median": 181.0,
+          "signed_mean": 36.9,
+          "mae": 47.6
+        },
+        "Q4": {
+          "n": 1476,
+          "y_median": 257.0,
+          "signed_mean": -34.2,
+          "mae": 52.3
+        },
+        "Q5 longest": {
+          "n": 1462,
+          "y_median": 395.0,
+          "signed_mean": -196.9,
+          "mae": 197.8
+        }
+      }
+    },
+    "drift": {
+      "train_quantiles": {
+        "p10": 53.0,
+        "p50": 171.0,
+        "p90": 381.0,
+        "p95": 456.0
+      },
+      "test_quantiles": {
+        "p10": 56.0,
+        "p50": 182.0,
+        "p90": 395.0,
+        "p95": 489.0
+      },
+      "b1_train_residual": {
+        "mean": -0.0,
+        "median": -31.02,
+        "skew": 1.335
+      },
+      "monthly_median_y": {
+        "05": 158.0,
+        "06": 153.0,
+        "07": 167.0,
+        "08": 190.0,
+        "09": 175.0,
+        "10": 236.0
+      }
+    }
+  }
+}
