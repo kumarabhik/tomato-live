@@ -20,7 +20,7 @@ JWT_SIGNING_KEY=$JK
 EVAL_MODE=false
 FEATURE_OPS_COPILOT=true
 SUPPORT_PROVIDER=none
-PAYMENT_WEBHOOK_SECRET=whsec_local_ops_journey_only_000000
+PAYMENT_WEBHOOK_SECRET=whsec_$(openssl rand -hex 16)
 LOG_LEVEL=info
 IMAGE_TAG=copilot-ops
 EOF
@@ -31,7 +31,7 @@ DC="docker compose -p $P -f deploy/compose.prod.yaml --env-file $(cygpath -m "$S
   docker logs "$P-api-1" 2>&1 | grep '"starting api"' | python -I -c "
 import sys,json
 for l in sys.stdin:
-    d=json.loads(l); print({k:v for k,v in d.items() if k in ("msg","config")})"
+    d=json.loads(l); print({k:v for k,v in d.items() if k in ('msg','config')})"
   echo "## provision admin (password from env, never argv)"
   $DC run --rm -e ADMIN_PASSWORD="$AP" migrate provision-admin --username ops-journey 2>&1 | grep -v -i password | sed -E 's/id=[0-9a-f-]+/id=<redacted>/'
 } > "$OUT/02-stack-up.txt"
@@ -53,6 +53,6 @@ cp "$W/artifacts/copilot/batch-01/ops-journey/tools/ops_journey.mjs" frontend/.o
 echo "exit=$?" >> "$OUT/04-ops-journey.txt"
 rm -f frontend/.ops_journey.mjs
 { echo "# copilot audit lines from the api log (sanitized by the app) $(date -Iseconds)"
-  docker logs "$P-api-1" 2>&1 | grep -i 'copilot' | grep -v -i -E 'token|authorization' ; } > "$OUT/05-api-copilot-log.jsonl"
+  docker logs "$P-api-1" 2>&1 | grep -i 'copilot' | grep -v -i -E 'token|authorization' | sed -E 's/"actor_id":"[0-9a-f-]+"/"actor_id":"<redacted>"/' ; } > "$OUT/05-api-copilot-log.jsonl"
 { echo "# teardown $P only $(date -Iseconds)"; $DC down -v 2>&1 | tail -2; echo "exit=$?"; } > "$OUT/06-teardown.txt"
 tail -3 "$OUT/02-stack-up.txt"; cat "$OUT/03-spa-vs-api.txt" "$OUT/04-ops-journey.txt"

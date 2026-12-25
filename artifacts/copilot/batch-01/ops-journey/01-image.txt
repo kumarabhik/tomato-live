@@ -1,0 +1,3 @@
+# sha=bd2af21 image tomato:copilot-ops (git archive | docker build) 2026-12-25T15:45:03+05:30
+sha256:f9f572ad36425842956213ca955f7c5e98191d34c5f3c38d1ca0eedd6c5fac2e
+exit=0

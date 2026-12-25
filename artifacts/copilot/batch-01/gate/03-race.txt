@@ -1,0 +1,9 @@
+# race, golang:1.26.3-bookworm, sha=bd2af21 2026-12-25T15:39:55+05:30
+ok  	tomatolive/internal/application/opscopilot	10.545s
+ok  	tomatolive/internal/application/support	1.310s
+ok  	tomatolive/internal/infrastructure/groq	4.879s
+ok  	tomatolive/internal/infrastructure/anthropic	2.576s
+ok  	tomatolive/internal/transport/http	12.223s
+ok  	tomatolive/internal/config	1.275s
+ok  	tomatolive/internal/archtest	2.947s
+race_exit=0

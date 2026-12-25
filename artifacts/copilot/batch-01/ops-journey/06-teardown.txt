@@ -1,0 +1,4 @@
+# teardown claude-copilot-ops only 2026-12-25T15:50:15+05:30
+ Network claude-copilot-ops_backend Removed 
+ Network claude-copilot-ops_edge Removed 
+exit=0

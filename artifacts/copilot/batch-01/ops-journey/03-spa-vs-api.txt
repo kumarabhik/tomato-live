@@ -1,0 +1,5 @@
+# API vs SPA fallback (non-eval stack) 2026-12-25T15:50:03+05:30
+GET /ops                                                200 text/html; charset=utf-8 <!doctype html><html lang="en">  <head>    <meta charset="UTF-8" />    <meta name="vie
+GET /api/definitely-not-a-route                         404 application/json; charset=utf-8 {"error":{"code":"NOT_FOUND","message":"No such resource.","request_id":"278e818d-7bd5-4b2
+POST /api/admin/copilot/ask                             401 application/json; charset=utf-8 {"error":{"code":"UNAUTHENTICATED","message":"A valid bearer token is required.","request_
+GET /health/ready                                       200 application/json; charset=utf-8 {"checks":{"postgres":"ok","redis":"ok"},"status":"ready"}

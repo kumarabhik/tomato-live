@@ -752,3 +752,26 @@ Status: accepted. Every item below is either additive (observability, tooling) o
 - **Outcome.**
   - Live grounding is verified for location, delay and false-premise answers.
   - Live reliability is insufficient for real customers on `gpt-oss-20b` without further work. Keep `SUPPORT_PROVIDER=none` for real customers until the owner decides.
+
+### D48: Operations copilot reuses the support provider port through a Profile; admin-only, read-only, off in evaluator mode
+
+- **Status:** accepted 2026-12-25 (COPILOT-01 audit, COPILOT-04/05 implementation).
+- **Problem.** The owner asked for an optional operations copilot (dispatch health, waiting orders, rider shortage, delays, queue and worker failures, rider presence, surge) without a new AI framework, arbitrary SQL or PromQL, writes, or invented values.
+- **Audit (COPILOT-01).** Everything needed already existed:
+  - `readmodel.AdminOverview` (admin-only, window allowlist, cohort filter): orders, dispatch latency, rider supply and presence, jobs, delay classification;
+  - the surge `Heatmap`, `observability.Summary` (process counters) and `PromSnapshot` (fixed queries);
+  - the support `Provider` port with the GroqCloud adapter, its single time budget, closed `respond` enums and deterministic fallback.
+- **Decision.**
+  - New package `internal/application/opscopilot`: six fixed tools over those readers (`get_dispatch_summary`, `get_queue_health`, `get_delay_breakdown`, `get_rider_supply_summary`, `get_surge_summary`, `get_system_health`). They take no arguments from the model and return counts only: no order, rider or customer identifiers, no coordinates, Prometheus error text blanked, at most 10 surge zones and 50 series.
+  - `support.ProviderRequest` gains an optional `Profile` (system prompt, question tag, intent and claim enums). `nil` keeps customer support byte-for-byte unchanged. The GroqCloud adapter refuses an incomplete profile before any request. The Anthropic adapter refuses any profile without a network call, so only GroqCloud or the deterministic composer can answer operator questions.
+  - The overview is read once, before the provider runs, and every answer is composed by the server from tools that actually ran. Facts carry source and observation time. Unmeasured values go to `unknowns`, never into the answer. Recommendations are prefixed "Advisory:". An asserted cause or outage is answered with "the data does not establish a cause" or "does not confirm an outage"; one elevated metric is never called a bottleneck.
+  - The question sent to the model goes through the D47 vocabulary restriction, extended with an operations word list. Narrowing, not a guarantee (as in D47).
+  - `POST /api/admin/copilot/ask` is always registered (route table and OpenAPI stay in step), admin-only (403 for customer, rider and restaurant, before any read or provider call), strict JSON (unknown fields 400), behind the admin rate-limit category. It answers 404 NOT_FOUND unless `FEATURE_OPS_COPILOT=true` and `EVAL_MODE=false`; `main` also refuses to build it in eval mode and logs a warning.
+- **Not done (by instruction).** No mutation of dispatch, payments, assignments or surge; no URL or network tools; no ML.
+- **Regression tests.**
+  - `internal/application/opscopilot` unit tests: non-admin refused before any read, bounds, suggested intents, grounding, unknowns, provider failures fall back, cause and outage not confirmed, surge without coordinates;
+  - `TestAdminCopilotRoute` (HTTP auth matrix, eval 404, strict body);
+  - `TestProfileReplacesPromptAndEnums` (groq), `TestProfileRefusedWithoutNetwork` (anthropic);
+  - `TestOpsCopilotOnRealStack` and `TestOpsCopilotCohortIsolationAndEvalMode` (real PostgreSQL and Redis, fake GroqCloud);
+  - `OpsCopilot.test.jsx` (labels, fallback, 404 disabled state).
+- **Outcome.** Locally verified with a fake provider and with `SUPPORT_PROVIDER=none`. Not exercised against live GroqCloud. Given D47's live reliability finding, a live operator answer would often be a labelled fallback.

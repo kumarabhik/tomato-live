@@ -506,19 +506,24 @@ Groq here means **GroqCloud**, not xAI Grok. The owner will supply detailed impl
   - server-derived labels (GroqCloud / Anthropic / rules / fallback / unavailable); a fallback is never labelled as the provider;
   - suggested questions; evidence without reasoning; showcase and research pages name GroqCloud;
   - vitest 113/113, build OK, Playwright 9/9.
-- [ ] AI-10 (local gate VERIFIED; **live GroqCloud check BLOCKED: no authorized key available**) Run integration and regression tests, optionally perform an authorized live Groq call, document evidence and complete the local gate.
-  - Gate: `artifacts/ai/batch-02/gate/`.
-  - The 8-step live check needs `deploy/ai.env` with a dedicated key, plus approval.
+- [ ] AI-10 (local gate VERIFIED; **live GroqCloud check PARTIAL, not verified**) Run integration and regression tests, optionally perform an authorized live Groq call, document evidence and complete the local gate.
+  - Gate: `artifacts/ai/batch-02/gate/`. Live: `artifacts/copilot/batch-01/ai10-live/README.md` (owner-authorized key, synthetic orders only, 16 of 25 requests used).
+  - PASS: model discovery, basic completion, "where is my order", "why is it late" (no invented cause), false premise contradicted, usage recorded.
+  - PARTIAL: multi-turn tool calling 3 of 6 live attempts; every failure was a 400 `tool_use_failed` (malformed second-turn tool name) and fell back safely (MALFORMED_OUTPUT).
+  - Frontend: the live fallback label was correct; a live "GroqCloud-assisted" label was not observed (2 of 2 attempts fell back).
+  - Free-text names and addresses: gated by the D47 vocabulary restriction (narrows exposure; not a guarantee that all personal data is removed). Keep `SUPPORT_PROVIDER=none` for real customers until the owner decides.
 
 ### Phase COPILOT — role-specific AI assistance
 
-- [ ] COPILOT-01 (NOT STARTED) Audit the existing restaurant, rider and operations read models for reusable tools.
+- [x] COPILOT-01 (VERIFIED: audit, D48) Audit the existing restaurant, rider and operations read models for reusable tools.
 - [ ] COPILOT-02 (NOT STARTED) Restaurant AI assistant using existing authorized kitchen data.
 - [ ] COPILOT-03 (NOT STARTED) Rider AI assistant using existing assignments, route, capacity and presence data.
-- [ ] COPILOT-04 (NOT STARTED) Operations AI copilot using existing dispatch evidence, Prometheus and H3 data.
-- [ ] COPILOT-05 (NOT STARTED) Enforce read-only role-specific tools and cohort isolation.
-- [ ] COPILOT-06 (NOT STARTED) Extend the existing React support components across all role workspaces.
-- [ ] COPILOT-07 (NOT STARTED) Extend the existing showcase with genuine AI-backed functionality.
+- [ ] COPILOT-04 (VERIFIED locally with a fake provider and with provider `none`; not exercised against live GroqCloud) Operations AI copilot using existing dispatch evidence, Prometheus and H3 data.
+  - `internal/application/opscopilot`, `POST /api/admin/copilot/ask`, `FEATURE_OPS_COPILOT` (default off); six fixed read-only tools; grounded facts with source and time; unknowns; advisory recommendations (D48).
+- [ ] COPILOT-05 (operations copilot part VERIFIED locally; restaurant and rider parts NOT STARTED) Enforce read-only role-specific tools and cohort isolation.
+  - admin only (customer, rider, restaurant 403 before any read or provider call); cohort filter isolates on real PostgreSQL; strict body; no SQL, PromQL, URL or write tools; no identifiers or coordinates in tool views; bounded windows and sizes; single time budget; fallback; 404 in evaluator mode.
+- [ ] COPILOT-06 (PARTIAL: operations control tower only) Extend the existing React support components across all role workspaces.
+- [ ] COPILOT-07 (PARTIAL: operations panel with suggested questions, labels, metrics and advisory states; no showcase step yet) Extend the existing showcase with genuine AI-backed functionality.
 - [ ] COPILOT-08 (NOT STARTED) Verify all applicable role journeys, security boundaries and fallback behaviour.
 
 ### Phase ML — LaDe research experiment
@@ -710,3 +715,29 @@ Never cut batch 0, AI-07/AI-08, FINAL-05 or FINAL-08 for a feature that ships.
   - free-form names and addresses in questions are still sent.
 
 **Next action:** stop after AI-10 and wait for owner approval. The live GroqCloud check runs only after a key is provided and approved. COPILOT, ML and FINAL are NOT STARTED.
+
+#### Copilot batch 01 record (AI-10 live; COPILOT-01, 04, 05; 06 and 07 partial; local; Claude-executed; no independent verification)
+
+- **Branch:** `copilot/batch-01` from `ai/batch-02` @ `cc6f35b`. Final application code: `bd2af21`. `release/publication`, `integration/p1` and the RC tags are unchanged. Nothing was merged, pushed, published or deployed.
+- **AI-10 live: PARTIAL, not verified.** The owner's key and synthetic orders were used; 16 of 25 requests.
+  - Location, delay and false-premise answers were grounded.
+  - The tool loop succeeded in 3 of 6 attempts; every failure was a 400 `tool_use_failed` and fell back safely.
+  - A live provider label was not observed in the UI; the fallback label was correct.
+  - D47 restricts the outbound question to a fixed vocabulary. This narrows exposure but is not a guarantee.
+- **Operations copilot (D48):** `POST /api/admin/copilot/ask` behind `FEATURE_OPS_COPILOT` (default off; 404 in evaluator mode).
+  - Admin only, with six fixed read-only tools over existing read models.
+  - Grounded facts with source and time; unknowns; advisory recommendations.
+  - Reuses the support provider port through an optional `Profile`; a control tower panel in the UI.
+- **Results at `bd2af21`** (`artifacts/copilot/batch-01/README.md`):
+  - gofmt and vet clean; unit 42 packages ok;
+  - host integration 146 PASS / 0 FAIL / 4 SKIP (real-engine tests);
+  - targeted race 7 packages ok;
+  - non-eval ops Playwright journey 2 of 2 with the SPA fallback checked separately from API errors;
+  - Redocly valid; vitest 119 of 119; build OK; secret scan in `gate/`.
+  - A first run at `a1a437d` found a real layering violation (archtest); it was fixed and everything rerun.
+- **Known gaps:**
+  - live GroqCloud reliability;
+  - the copilot has not been run against live GroqCloud;
+  - restaurant and rider copilots, the showcase step and COPILOT-08 are NOT STARTED.
+
+**Next action:** stop after copilot batch 01 and wait for owner approval. ML and FINAL are NOT STARTED. The COPILOT phase is not verified.
