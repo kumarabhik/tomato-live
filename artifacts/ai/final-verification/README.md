@@ -21,7 +21,7 @@ Branch `ai/final-verification`, from `ai/reliability` @ `0589fc4`. The run was l
 | Correct frontend labels | **Not re-run in this batch** (budget). Verified live on 120b in the reliability batch (`artifacts/ai/reliability/`, "GroqCloud-assisted answer"). The fix changed prompt text only; labels are server-derived and covered by vitest. |
 | 8 s timeout preserved | Met. `SUPPORT_TIMEOUT_MS` default 8000 is unchanged. The longest provider run took 1.0 s; the longest client round-trip, 3.4 s. |
 
-**AI-10 therefore stays PARTIAL.** The owner's rule was: "If the gate fails, preserve the working fallback and report the remaining failures." Batch 2 (ML) was not started, because the gate condition for it was not met.
+**Superseded:** the owner then authorized a clean 12-question evaluation, which passed with 11 of 12 (`eval12/README.md`), so AI-10 is now verified as a bounded demonstration. At the time of this sample, **AI-10 stayed PARTIAL.** The owner's rule was: "If the gate fails, preserve the working fallback and report the remaining failures." Batch 2 (ML) was not started, because the gate condition for it was not met.
 
 ## What failed and the one fix
 

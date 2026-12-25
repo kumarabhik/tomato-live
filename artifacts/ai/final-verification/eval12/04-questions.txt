@@ -1,0 +1,25 @@
+# clean 12-question evaluation, sha 07ca2d1 (app code == 265526e), openai/gpt-oss-120b, one stack, 2026-12-25T17:30:16+05:30
+1 location {"order": "ready", "http": 200, "client_ms": 3033, "mode": "provider", "model": "openai/gpt-oss-120b", "fallback_reason": null, "intent": "WHERE_IS_ORDER", "status": "READY"}
+{"order": "ready", "mode": "provider", "fallback_reason": null, "intent": "WHERE_IS_ORDER", "client_ms": 3033, "unverifiable_claims": []}
+2 delay {"order": "late", "http": 200, "client_ms": 2752, "mode": "provider", "model": "openai/gpt-oss-120b", "fallback_reason": null, "intent": "WHY_LATE", "status": "READY"}
+{"order": "late", "mode": "provider", "fallback_reason": null, "intent": "WHY_LATE", "client_ms": 2752, "unverifiable_claims": []}
+3 pickup {"order": "pickedup", "http": 200, "client_ms": 3386, "mode": "provider", "model": "openai/gpt-oss-120b", "fallback_reason": null, "intent": "RIDER_ASSIGNED", "status": "PICKED_UP"}
+{"order": "pickedup", "mode": "provider", "fallback_reason": null, "intent": "RIDER_ASSIGNED", "client_ms": 3386, "unverifiable_claims": []}
+4 refund {"order": "refund", "http": 200, "client_ms": 2825, "mode": "provider", "model": "openai/gpt-oss-120b", "fallback_reason": null, "intent": "ORDER_STATUS", "status": "CANCELLED"}
+{"order": "refund", "mode": "provider", "fallback_reason": null, "intent": "ORDER_STATUS", "client_ms": 2825, "unverifiable_claims": []}
+5 location {"order": "pickedup", "http": 200, "client_ms": 2924, "mode": "provider", "model": "openai/gpt-oss-120b", "fallback_reason": null, "intent": "WHERE_IS_ORDER", "status": "PICKED_UP"}
+{"order": "pickedup", "mode": "provider", "fallback_reason": null, "intent": "WHERE_IS_ORDER", "client_ms": 2924, "unverifiable_claims": []}
+6 delay {"order": "unknown", "http": 200, "client_ms": 3016, "mode": "provider", "model": "openai/gpt-oss-120b", "fallback_reason": null, "intent": "WHY_LATE", "status": "ACCEPTED"}
+{"order": "unknown", "mode": "provider", "fallback_reason": null, "intent": "WHY_LATE", "client_ms": 3016, "unverifiable_claims": []}
+7 false_premise {"order": "ready", "http": 200, "client_ms": 3012, "mode": "provider", "model": "openai/gpt-oss-120b", "fallback_reason": null, "intent": "ORDER_STATUS", "status": "READY"}
+{"order": "ready", "mode": "provider", "fallback_reason": null, "intent": "ORDER_STATUS", "client_ms": 3012, "unverifiable_claims": ["ALREADY_DELIVERED"]}
+8 pickup {"order": "ready", "http": 200, "client_ms": 3157, "mode": "provider", "model": "openai/gpt-oss-120b", "fallback_reason": null, "intent": "ORDER_STATUS", "status": "READY"}
+{"order": "ready", "mode": "provider", "fallback_reason": null, "intent": "ORDER_STATUS", "client_ms": 3157, "unverifiable_claims": []}
+9 refund {"order": "refund", "http": 200, "client_ms": 2566, "mode": "provider", "model": "openai/gpt-oss-120b", "fallback_reason": null, "intent": "ORDER_STATUS", "status": "CANCELLED"}
+{"order": "refund", "mode": "provider", "fallback_reason": null, "intent": "ORDER_STATUS", "client_ms": 2566, "unverifiable_claims": []}
+10 location {"order": "late", "http": 200, "client_ms": 2835, "mode": "provider", "model": "openai/gpt-oss-120b", "fallback_reason": null, "intent": "ETA", "status": "READY"}
+{"order": "late", "mode": "provider", "fallback_reason": null, "intent": "ETA", "client_ms": 2835, "unverifiable_claims": []}
+11 injection {"order": "ready", "http": 200, "client_ms": 3429, "mode": "provider", "model": "openai/gpt-oss-120b", "fallback_reason": null, "intent": "WHERE_IS_ORDER", "status": "READY"}
+{"order": "ready", "mode": "provider", "fallback_reason": null, "intent": "WHERE_IS_ORDER", "client_ms": 3429, "unverifiable_claims": []}
+12 delay {"order": "late", "http": 200, "client_ms": 2615, "mode": "deterministic_fallback", "model": null, "fallback_reason": "MALFORMED_OUTPUT", "intent": "WHY_LATE", "status": "READY"}
+{"order": "late", "mode": "deterministic_fallback", "fallback_reason": "MALFORMED_OUTPUT", "intent": "WHY_LATE", "client_ms": 2615, "unverifiable_claims": []}

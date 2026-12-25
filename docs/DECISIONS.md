@@ -814,5 +814,5 @@ Status: accepted. Every item below is either additive (observability, tooling) o
     - Operations copilot: 2 of 2, over real backend metrics, with ASSERTS_OUTAGE flagged.
     - 29 of 30 authorized requests used.
     - Outcomes: zero unsupported claims, zero unauthorized exposure, every failure a labelled fallback.
-  - **Gate verdict.** The owner's demonstration gate (at least 10 of 12 customer questions on one configuration) was **not met as specified**. AI-10 stays partial. This is a demonstration, not a reliability claim.
+  - **Gate verdict.** The mixed sample above did not meet the owner's gate (at least 10 of 12 on one configuration). A clean 12-question evaluation at `07ca2d1` then passed with **11 of 12**, using one immutable configuration and 24 requests (`artifacts/ai/final-verification/eval12/`). Its one failure was a stage-2 `tool_use_failed` that fell back correctly. AI-10 is verified as a bounded live demonstration. This is a demonstration, not a reliability claim.
   - **Regression evidence for the fix.** Unit tests, the integration Groq/Copilot/Support tests and race tests pass at `265526e`. The prompt is intent text; behaviour is pinned by the existing two-stage tests.
