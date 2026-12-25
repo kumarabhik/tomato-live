@@ -1,0 +1,20 @@
+# Negative control (mutation) on export of f5aef94: python -I artifacts/ai/batch-01/tools/negative_control.py <export>. Claude-executed. 2026-12-25T12:51:43+05:30
+CAUGHT  redirects followed (CheckRedirect removed)  --- FAIL: TestCredentialRedactionAndNoRedirect (0.02s)
+CAUGHT  tool arguments accepted (order_id passes)  --- FAIL: TestFailureModes (0.11s)
+CAUGHT  unknown tool not rejected by adapter  --- FAIL: TestFailureModes (0.09s)
+CAUGHT  tool call budget not enforced  --- FAIL: TestToolCallBudget (0.00s)
+CAUGHT  tool round limit not enforced  --- FAIL: TestToolRoundLimit (0.01s)
+CAUGHT  per-request instead of overall deadline  --- FAIL: TestOverallDeadline (3.00s)
+CAUGHT  max_tokens instead of max_completion_tokens  --- FAIL: TestRequestShapeAndMultiRoundToolCalling (0.01s)
+CAUGHT  parallel_tool_calls true  --- FAIL: TestRequestShapeAndMultiRoundToolCalling (0.01s)
+CAUGHT  assistant tool_calls not preserved  --- FAIL: TestRequestShapeAndMultiRoundToolCalling (0.01s)
+CAUGHT  tool_call_id not matched  --- FAIL: TestRequestShapeAndMultiRoundToolCalling (0.01s)
+CAUGHT  reasoning controls sent to every model  --- FAIL: TestModelPropagationAndReasoningControls (0.01s)
+CAUGHT  duplicate tool_call id accepted  --- FAIL: TestFailureModes (0.11s)
+CAUGHT  upstream error message surfaced  --- FAIL: TestCredentialRedactionAndNoRedirect (0.01s)
+CAUGHT  respond extra fields accepted  --- FAIL: TestFailureModes (0.10s)
+MISSED  response size not capped  
+CAUGHT  tool error text forwarded to the model  --- FAIL: TestToolErrorIsReportedNotLeaked (0.01s)
+CAUGHT  content_filter not treated as refusal  --- FAIL: TestFailureModes (0.14s)
+negative control: 16/17 mutants caught
+restored source passes: True

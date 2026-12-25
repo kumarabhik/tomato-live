@@ -1,0 +1,23 @@
+# First negative-control run, on export of 38c89f0 (python -I artifacts/ai/batch-01/tools/negative_control.py <export>). Claude-executed. 2026-12-25 ~12:36+05:30
+# Result: 16/17 caught. The miss was a real test gap: the oversized-body case was a text-only completion, which is already
+# MALFORMED_OUTPUT ("no tool call") without the size cap. Fixed in the next commit (the padded body is now an otherwise valid
+# respond completion); the rerun is 06-negative-control.txt.
+CAUGHT  redirects followed (CheckRedirect removed)  --- FAIL: TestCredentialRedactionAndNoRedirect
+CAUGHT  tool arguments accepted (order_id passes)  --- FAIL: TestFailureModes
+CAUGHT  unknown tool not rejected by adapter  --- FAIL: TestFailureModes
+CAUGHT  tool call budget not enforced  --- FAIL: TestToolCallBudget
+CAUGHT  tool round limit not enforced  --- FAIL: TestToolRoundLimit
+CAUGHT  per-request instead of overall deadline  --- FAIL: TestOverallDeadline
+CAUGHT  max_tokens instead of max_completion_tokens  --- FAIL: TestRequestShapeAndMultiRoundToolCalling
+CAUGHT  parallel_tool_calls true  --- FAIL: TestRequestShapeAndMultiRoundToolCalling
+CAUGHT  assistant tool_calls not preserved  --- FAIL: TestRequestShapeAndMultiRoundToolCalling
+CAUGHT  tool_call_id not matched  --- FAIL: TestRequestShapeAndMultiRoundToolCalling
+CAUGHT  reasoning controls sent to every model  --- FAIL: TestModelPropagationAndReasoningControls
+CAUGHT  duplicate tool_call id accepted  --- FAIL: TestFailureModes
+CAUGHT  upstream error message surfaced  --- FAIL: TestCredentialRedactionAndNoRedirect
+CAUGHT  respond extra fields accepted  --- FAIL: TestFailureModes
+MISSED  response size not capped
+CAUGHT  tool error text forwarded to the model  --- FAIL: TestToolErrorIsReportedNotLeaked
+CAUGHT  content_filter not treated as refusal  --- FAIL: TestFailureModes
+negative control: 16/17 mutants caught
+restored source passes: True

@@ -1,0 +1,34 @@
+# PUB-08/PUB-09 re-check for AI batch 1: runbook A2/B2/C2(groq) steps rendered against the real compose files with docker compose config (Compose 5.1.0). Nothing started; canary key; only non-secret values printed. Working tree on f5aef94 with the worker key isolation change (committed next). Claude-executed. 2026-12-25T12:56:32+05:30
+## A: evaluator profile, prod.env only (default must stay none)
+api env: EVAL_MODE=true SUPPORT_PROVIDER=none SUPPORT_MODEL= SUPPORT_TIMEOUT_MS=8000 OFFER_TTL_SECONDS=30 RIDER_OFFLINE_SECONDS=60
+api GROQ_API_KEY: empty; ANTHROPIC_API_KEY: empty; *_BASE_URL vars: none
+worker env: EVAL_MODE=true SUPPORT_PROVIDER=none SUPPORT_MODEL= SUPPORT_TIMEOUT_MS=8000 OFFER_TTL_SECONDS=30 RIDER_OFFLINE_SECONDS=60
+worker GROQ_API_KEY: empty; ANTHROPIC_API_KEY: empty; *_BASE_URL vars: none
+published ports: ['443', '80']
+## A + ai.env (GroqCloud, default model)
+api env: EVAL_MODE=true SUPPORT_PROVIDER=groq SUPPORT_MODEL= SUPPORT_TIMEOUT_MS=8000 OFFER_TTL_SECONDS=30 RIDER_OFFLINE_SECONDS=60
+api GROQ_API_KEY: set (40 chars, value not printed); ANTHROPIC_API_KEY: empty; *_BASE_URL vars: none
+worker env: EVAL_MODE=true SUPPORT_PROVIDER=none SUPPORT_MODEL= SUPPORT_TIMEOUT_MS=8000 OFFER_TTL_SECONDS=30 RIDER_OFFLINE_SECONDS=60
+worker GROQ_API_KEY: empty; ANTHROPIC_API_KEY: empty; *_BASE_URL vars: none
+published ports: ['443', '80']
+## A + ai.env (GroqCloud, openai/gpt-oss-120b)
+api env: EVAL_MODE=true SUPPORT_PROVIDER=groq SUPPORT_MODEL=openai/gpt-oss-120b SUPPORT_TIMEOUT_MS=8000 OFFER_TTL_SECONDS=30 RIDER_OFFLINE_SECONDS=60
+api GROQ_API_KEY: set (40 chars, value not printed); ANTHROPIC_API_KEY: empty; *_BASE_URL vars: none
+worker env: EVAL_MODE=true SUPPORT_PROVIDER=none SUPPORT_MODEL=openai/gpt-oss-120b SUPPORT_TIMEOUT_MS=8000 OFFER_TTL_SECONDS=30 RIDER_OFFLINE_SECONDS=60
+worker GROQ_API_KEY: empty; ANTHROPIC_API_KEY: empty; *_BASE_URL vars: none
+published ports: ['443', '80']
+## B: demo overlay + demo.env, --profile vroom --profile metrics
+api env: EVAL_MODE=true SUPPORT_PROVIDER=none SUPPORT_MODEL= SUPPORT_TIMEOUT_MS=8000 FEATURE_RATE_LIMIT=true OFFER_TTL_SECONDS=30 RIDER_OFFLINE_SECONDS=60
+api GROQ_API_KEY: empty; ANTHROPIC_API_KEY: empty; *_BASE_URL vars: none
+worker env: EVAL_MODE=true SUPPORT_PROVIDER=none SUPPORT_MODEL= SUPPORT_TIMEOUT_MS=8000 FEATURE_RATE_LIMIT=true OFFER_TTL_SECONDS=30 RIDER_OFFLINE_SECONDS=60
+worker GROQ_API_KEY: empty; ANTHROPIC_API_KEY: empty; *_BASE_URL vars: none
+published ports: ['443', '80']
+## B + ai.env (GroqCloud)
+api env: EVAL_MODE=true SUPPORT_PROVIDER=groq SUPPORT_MODEL= SUPPORT_TIMEOUT_MS=8000 FEATURE_RATE_LIMIT=true OFFER_TTL_SECONDS=30 RIDER_OFFLINE_SECONDS=60
+api GROQ_API_KEY: set (40 chars, value not printed); ANTHROPIC_API_KEY: empty; *_BASE_URL vars: none
+worker env: EVAL_MODE=true SUPPORT_PROVIDER=none SUPPORT_MODEL= SUPPORT_TIMEOUT_MS=8000 FEATURE_RATE_LIMIT=true OFFER_TTL_SECONDS=30 RIDER_OFFLINE_SECONDS=60
+worker GROQ_API_KEY: empty; ANTHROPIC_API_KEY: empty; *_BASE_URL vars: none
+published ports: ['443', '80']
+RESULT: PASS
+note: an empty SUPPORT_MODEL resolves in config to the provider default (none/anthropic: claude-opus-5-5; groq: openai/gpt-oss-20b), see internal/config TestSupportModelDefaults
+exit=0

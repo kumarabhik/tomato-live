@@ -1,0 +1,7 @@
+# Race detector (golang:1.26.3-bookworm, --cpus 2, read-only export of f5aef94, module cache volume tomato-gomod), -count=3. Claude-executed. 2026-12-25T12:46:05+05:30
+ok  	tomatolive/internal/infrastructure/groq	6.042s
+ok  	tomatolive/internal/config	1.091s
+ok  	tomatolive/internal/application/support	1.050s
+ok  	tomatolive/internal/infrastructure/anthropic	4.973s
+?   	tomatolive/cmd/tomato	[no test files]
+exit=0

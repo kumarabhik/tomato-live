@@ -1,0 +1,196 @@
+# Targeted verbose: groq adapter + service-level, config, existing support (authorization/grounding/fallback) and existing Anthropic adapter tests. Export of f5aef94. Claude-executed. 2026-12-25T12:45:43+05:30
+=== RUN   TestRequestShapeAndMultiRoundToolCalling
+--- PASS: TestRequestShapeAndMultiRoundToolCalling (0.01s)
+=== RUN   TestModelPropagationAndReasoningControls
+--- PASS: TestModelPropagationAndReasoningControls (0.01s)
+=== RUN   TestFailureModes
+=== RUN   TestFailureModes/malformed_tool_arguments
+=== RUN   TestFailureModes/order_id_argument_refused
+=== RUN   TestFailureModes/empty_argument_string
+=== RUN   TestFailureModes/array_arguments
+=== RUN   TestFailureModes/null_arguments
+=== RUN   TestFailureModes/trailing_data
+=== RUN   TestFailureModes/unknown_tool
+=== RUN   TestFailureModes/unknown_tool_after_a_valid_one_in_the_same_round
+=== RUN   TestFailureModes/respond_bad_json
+=== RUN   TestFailureModes/respond_extra_field
+=== RUN   TestFailureModes/respond_missing_claims
+=== RUN   TestFailureModes/respond_mixed_with_tool
+=== RUN   TestFailureModes/text_answer_without_tool_call
+=== RUN   TestFailureModes/no_choices
+=== RUN   TestFailureModes/two_choices
+=== RUN   TestFailureModes/empty_body
+=== RUN   TestFailureModes/non-json_body
+=== RUN   TestFailureModes/oversized_body
+=== RUN   TestFailureModes/length
+=== RUN   TestFailureModes/content_filter
+=== RUN   TestFailureModes/empty_call_id
+=== RUN   TestFailureModes/duplicate_call_id_in_one_message
+=== RUN   TestFailureModes/duplicate_call_id_across_rounds
+=== RUN   TestFailureModes/non-function_call_type
+=== RUN   TestFailureModes/provider_tool_validation_failure
+--- PASS: TestFailureModes (0.13s)
+    --- PASS: TestFailureModes/malformed_tool_arguments (0.00s)
+    --- PASS: TestFailureModes/order_id_argument_refused (0.01s)
+    --- PASS: TestFailureModes/empty_argument_string (0.00s)
+    --- PASS: TestFailureModes/array_arguments (0.00s)
+    --- PASS: TestFailureModes/null_arguments (0.00s)
+    --- PASS: TestFailureModes/trailing_data (0.00s)
+    --- PASS: TestFailureModes/unknown_tool (0.00s)
+    --- PASS: TestFailureModes/unknown_tool_after_a_valid_one_in_the_same_round (0.00s)
+    --- PASS: TestFailureModes/respond_bad_json (0.00s)
+    --- PASS: TestFailureModes/respond_extra_field (0.00s)
+    --- PASS: TestFailureModes/respond_missing_claims (0.00s)
+    --- PASS: TestFailureModes/respond_mixed_with_tool (0.00s)
+    --- PASS: TestFailureModes/text_answer_without_tool_call (0.00s)
+    --- PASS: TestFailureModes/no_choices (0.00s)
+    --- PASS: TestFailureModes/two_choices (0.00s)
+    --- PASS: TestFailureModes/empty_body (0.00s)
+    --- PASS: TestFailureModes/non-json_body (0.00s)
+    --- PASS: TestFailureModes/oversized_body (0.01s)
+    --- PASS: TestFailureModes/length (0.00s)
+    --- PASS: TestFailureModes/content_filter (0.00s)
+    --- PASS: TestFailureModes/empty_call_id (0.00s)
+    --- PASS: TestFailureModes/duplicate_call_id_in_one_message (0.00s)
+    --- PASS: TestFailureModes/duplicate_call_id_across_rounds (0.00s)
+    --- PASS: TestFailureModes/non-function_call_type (0.00s)
+    --- PASS: TestFailureModes/provider_tool_validation_failure (0.00s)
+=== RUN   TestToolRoundLimit
+--- PASS: TestToolRoundLimit (0.01s)
+=== RUN   TestToolCallBudget
+--- PASS: TestToolCallBudget (0.01s)
+=== RUN   TestToolErrorIsReportedNotLeaked
+--- PASS: TestToolErrorIsReportedNotLeaked (0.01s)
+=== RUN   TestOverallDeadline
+--- PASS: TestOverallDeadline (0.55s)
+=== RUN   TestContextCancellation
+--- PASS: TestContextCancellation (0.08s)
+=== RUN   TestCredentialRedactionAndNoRedirect
+--- PASS: TestCredentialRedactionAndNoRedirect (0.02s)
+=== RUN   TestProductionEndpointIsFixed
+--- PASS: TestProductionEndpointIsFixed (0.00s)
+=== RUN   TestToolNamesMatchSupportRegistry
+--- PASS: TestToolNamesMatchSupportRegistry (0.00s)
+=== RUN   TestServiceWithGroqProvider
+--- PASS: TestServiceWithGroqProvider (0.01s)
+=== RUN   TestServiceFallbackClasses
+=== RUN   TestServiceFallbackClasses/PROVIDER_UNAVAILABLE
+=== RUN   TestServiceFallbackClasses/MALFORMED_OUTPUT
+=== RUN   TestServiceFallbackClasses/UNSUPPORTED_TOOL
+=== RUN   TestServiceFallbackClasses/REFUSED
+=== RUN   TestServiceFallbackClasses/TIMEOUT
+--- PASS: TestServiceFallbackClasses (0.32s)
+    --- PASS: TestServiceFallbackClasses/PROVIDER_UNAVAILABLE (0.00s)
+    --- PASS: TestServiceFallbackClasses/MALFORMED_OUTPUT (0.00s)
+    --- PASS: TestServiceFallbackClasses/UNSUPPORTED_TOOL (0.01s)
+    --- PASS: TestServiceFallbackClasses/REFUSED (0.00s)
+    --- PASS: TestServiceFallbackClasses/TIMEOUT (0.30s)
+=== RUN   TestServiceOwnershipUnchanged
+--- PASS: TestServiceOwnershipUnchanged (0.00s)
+PASS
+ok  	tomatolive/internal/infrastructure/groq	3.079s
+=== RUN   TestBonusFlagsDefaultOff
+--- PASS: TestBonusFlagsDefaultOff (0.00s)
+=== RUN   TestSurgeImpliesHeatmap
+--- PASS: TestSurgeImpliesHeatmap (0.00s)
+=== RUN   TestBonusConfigValidation
+--- PASS: TestBonusConfigValidation (0.00s)
+=== RUN   TestDefaults
+--- PASS: TestDefaults (0.00s)
+=== RUN   TestPolicyDurationsAndCORS
+--- PASS: TestPolicyDurationsAndCORS (0.00s)
+=== RUN   TestValidationErrors
+--- PASS: TestValidationErrors (0.00s)
+=== RUN   TestStringRedactsSecrets
+--- PASS: TestStringRedactsSecrets (0.00s)
+=== RUN   TestSupportModelDefaults
+--- PASS: TestSupportModelDefaults (0.00s)
+=== RUN   TestLocationAccuracyFilter
+--- PASS: TestLocationAccuracyFilter (0.00s)
+=== RUN   TestRoutingAndSupportConfig
+=== RUN   TestRoutingAndSupportConfig/defaults
+=== RUN   TestRoutingAndSupportConfig/osrm_self-hosted
+=== RUN   TestRoutingAndSupportConfig/osrm_missing_url
+=== RUN   TestRoutingAndSupportConfig/osrm_public_demo_refused
+=== RUN   TestRoutingAndSupportConfig/bad_provider
+=== RUN   TestRoutingAndSupportConfig/osrm_timeout_bounds
+=== RUN   TestRoutingAndSupportConfig/anthropic_needs_key
+=== RUN   TestRoutingAndSupportConfig/anthropic_with_key
+=== RUN   TestRoutingAndSupportConfig/groq_needs_key
+=== RUN   TestRoutingAndSupportConfig/groq_anthropic_key_is_not_enough
+=== RUN   TestRoutingAndSupportConfig/groq_with_key
+=== RUN   TestRoutingAndSupportConfig/groq_alternative_model
+=== RUN   TestRoutingAndSupportConfig/groq_refuses_a_claude_model
+=== RUN   TestRoutingAndSupportConfig/groq_refuses_odd_model_id
+=== RUN   TestRoutingAndSupportConfig/unknown_support_provider
+--- PASS: TestRoutingAndSupportConfig (0.00s)
+    --- PASS: TestRoutingAndSupportConfig/defaults (0.00s)
+    --- PASS: TestRoutingAndSupportConfig/osrm_self-hosted (0.00s)
+    --- PASS: TestRoutingAndSupportConfig/osrm_missing_url (0.00s)
+    --- PASS: TestRoutingAndSupportConfig/osrm_public_demo_refused (0.00s)
+    --- PASS: TestRoutingAndSupportConfig/bad_provider (0.00s)
+    --- PASS: TestRoutingAndSupportConfig/osrm_timeout_bounds (0.00s)
+    --- PASS: TestRoutingAndSupportConfig/anthropic_needs_key (0.00s)
+    --- PASS: TestRoutingAndSupportConfig/anthropic_with_key (0.00s)
+    --- PASS: TestRoutingAndSupportConfig/groq_needs_key (0.00s)
+    --- PASS: TestRoutingAndSupportConfig/groq_anthropic_key_is_not_enough (0.00s)
+    --- PASS: TestRoutingAndSupportConfig/groq_with_key (0.00s)
+    --- PASS: TestRoutingAndSupportConfig/groq_alternative_model (0.00s)
+    --- PASS: TestRoutingAndSupportConfig/groq_refuses_a_claude_model (0.00s)
+    --- PASS: TestRoutingAndSupportConfig/groq_refuses_odd_model_id (0.00s)
+    --- PASS: TestRoutingAndSupportConfig/unknown_support_provider (0.00s)
+PASS
+ok  	tomatolive/internal/config	0.530s
+=== RUN   TestDeterministicWhyLateReadyNoRider
+--- PASS: TestDeterministicWhyLateReadyNoRider (0.00s)
+=== RUN   TestReadyWithoutEvidenceDoesNotInventRiderShortage
+--- PASS: TestReadyWithoutEvidenceDoesNotInventRiderShortage (0.00s)
+=== RUN   TestCrossOrderAccessIsNotFound
+--- PASS: TestCrossOrderAccessIsNotFound (0.00s)
+=== RUN   TestPromptInjectionCannotChangeFactsOrOrder
+--- PASS: TestPromptInjectionCannotChangeFactsOrOrder (0.00s)
+=== RUN   TestFalsePremises
+--- PASS: TestFalsePremises (0.00s)
+=== RUN   TestProviderFailuresFallBack
+--- PASS: TestProviderFailuresFallBack (0.00s)
+=== RUN   TestResolution
+--- PASS: TestResolution (0.00s)
+=== RUN   TestMissingEvidenceIsUnavailable
+--- PASS: TestMissingEvidenceIsUnavailable (0.00s)
+=== RUN   TestConcurrentStatusChangeIsRevalidated
+--- PASS: TestConcurrentStatusChangeIsRevalidated (0.00s)
+=== RUN   TestActionRequestsAreRefusedReadOnly
+--- PASS: TestActionRequestsAreRefusedReadOnly (0.00s)
+PASS
+ok  	tomatolive/internal/application/support	0.538s
+=== RUN   TestToolLoopAndRespond
+--- PASS: TestToolLoopAndRespond (0.01s)
+=== RUN   TestProviderFailureModes
+=== RUN   TestProviderFailureModes/refusal
+=== RUN   TestProviderFailureModes/end_without_respond
+=== RUN   TestProviderFailureModes/unsupported_tool
+=== RUN   TestProviderFailureModes/max_tokens
+=== RUN   TestProviderFailureModes/loop_never_responds
+=== RUN   TestProviderFailureModes/server_error
+--- PASS: TestProviderFailureModes (0.04s)
+    --- PASS: TestProviderFailureModes/refusal (0.01s)
+    --- PASS: TestProviderFailureModes/end_without_respond (0.01s)
+    --- PASS: TestProviderFailureModes/unsupported_tool (0.00s)
+    --- PASS: TestProviderFailureModes/max_tokens (0.00s)
+    --- PASS: TestProviderFailureModes/loop_never_responds (0.01s)
+    --- PASS: TestProviderFailureModes/server_error (0.00s)
+=== RUN   TestAPIKeyNeverInErrors
+=== RUN   TestAPIKeyNeverInErrors/unauthorized
+=== RUN   TestAPIKeyNeverInErrors/forbidden
+=== RUN   TestAPIKeyNeverInErrors/overloaded
+=== RUN   TestAPIKeyNeverInErrors/unreachable
+--- PASS: TestAPIKeyNeverInErrors (0.95s)
+    --- PASS: TestAPIKeyNeverInErrors/unauthorized (0.01s)
+    --- PASS: TestAPIKeyNeverInErrors/forbidden (0.01s)
+    --- PASS: TestAPIKeyNeverInErrors/overloaded (0.46s)
+    --- PASS: TestAPIKeyNeverInErrors/unreachable (0.48s)
+=== RUN   TestProviderTimeout
+--- PASS: TestProviderTimeout (0.30s)
+PASS
+ok  	tomatolive/internal/infrastructure/anthropic	1.709s
+exit=0

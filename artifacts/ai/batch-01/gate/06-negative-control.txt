@@ -1,0 +1,20 @@
+# Negative control (mutation) on export of f5aef94: python -I artifacts/ai/batch-01/tools/negative_control.py <export>. The size-cap mutant was retargeted after the first f5aef94 run (06a/06b): loosening only the length check is an equivalent mutant because LimitReader truncates and the JSON parse fails. Claude-executed. 2026-12-25T12:54:20+05:30
+CAUGHT  redirects followed (CheckRedirect removed)  --- FAIL: TestCredentialRedactionAndNoRedirect (0.02s)
+CAUGHT  tool arguments accepted (order_id passes)  --- FAIL: TestFailureModes (0.13s)
+CAUGHT  unknown tool not rejected by adapter  --- FAIL: TestFailureModes (0.14s)
+CAUGHT  tool call budget not enforced  --- FAIL: TestToolCallBudget (0.00s)
+CAUGHT  tool round limit not enforced  --- FAIL: TestToolRoundLimit (0.01s)
+CAUGHT  per-request instead of overall deadline  --- FAIL: TestOverallDeadline (3.00s)
+CAUGHT  max_tokens instead of max_completion_tokens  --- FAIL: TestRequestShapeAndMultiRoundToolCalling (0.01s)
+CAUGHT  parallel_tool_calls true  --- FAIL: TestRequestShapeAndMultiRoundToolCalling (0.01s)
+CAUGHT  assistant tool_calls not preserved  --- FAIL: TestRequestShapeAndMultiRoundToolCalling (0.01s)
+CAUGHT  tool_call_id not matched  --- FAIL: TestRequestShapeAndMultiRoundToolCalling (0.01s)
+CAUGHT  reasoning controls sent to every model  --- FAIL: TestModelPropagationAndReasoningControls (0.01s)
+CAUGHT  duplicate tool_call id accepted  --- FAIL: TestFailureModes (0.13s)
+CAUGHT  upstream error message surfaced  --- FAIL: TestCredentialRedactionAndNoRedirect (0.01s)
+CAUGHT  respond extra fields accepted  --- FAIL: TestFailureModes (0.14s)
+CAUGHT  response size not capped (uncapped reader)  --- FAIL: TestFailureModes (0.14s)
+CAUGHT  tool error text forwarded to the model  --- FAIL: TestToolErrorIsReportedNotLeaked (0.00s)
+CAUGHT  content_filter not treated as refusal  --- FAIL: TestFailureModes (0.11s)
+negative control: 17/17 mutants caught
+restored source passes: True

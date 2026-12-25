@@ -1,0 +1,12 @@
+# Static checks on a git-archive export of f5aef94 (committed tree only). Claude-executed. 2026-12-25T12:43:31+05:30
+$ gofmt -l .
+exit=0
+$ go vet ./...
+exit=0
+$ go build ./...
+exit=0
+$ go mod verify
+all modules verified
+exit=0
+$ git diff --stat f31a2e6 f5aef94 -- go.mod go.sum   (empty = no dependency change)
+exit=0

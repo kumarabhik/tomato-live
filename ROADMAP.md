@@ -469,10 +469,22 @@ Groq here means **GroqCloud**, not xAI Grok. The owner will supply detailed impl
 
 ### Phase AI — Groq-powered assistance
 
-- [ ] AI-01 (NOT STARTED) Audit the existing support architecture and identify reusable provider interfaces.
-- [ ] AI-02 (NOT STARTED) Add GroqCloud provider configuration and secure server-side credential handling.
-- [ ] AI-03 (NOT STARTED) Implement the bounded Groq HTTP adapter using the existing support provider port.
-- [ ] AI-04 (NOT STARTED) Implement and verify local function calling using the existing authorized tools.
+- [x] AI-01 (VERIFIED) Audit the existing support architecture and identify reusable provider interfaces. Audit table in `artifacts/ai/batch-01/README.md`. Groq plugs into `support.Provider` and `ProviderRequest.Exec` with no second service or tool registry; the Anthropic adapter is untouched.
+- [x] AI-02 (VERIFIED locally) Add GroqCloud provider configuration and secure server-side credential handling.
+  - `SUPPORT_PROVIDER=groq`, a separate secret `GROQ_API_KEY`, and a provider-default `SUPPORT_MODEL` (`openai/gpt-oss-20b`; `openai/gpt-oss-120b` configurable);
+  - the existing `SUPPORT_TIMEOUT_MS` reused; the key in `deploy/ai.env`;
+  - keys reach only the `api` container (the worker gets `none`);
+  - evaluator default still `none`;
+  - PUB-08/09 re-checked (gate 07). ADR D45.
+- [x] AI-03 (VERIFIED locally, fake endpoint only) Implement the bounded Groq HTTP adapter using the existing support provider port.
+  - `internal/infrastructure/groq`: `net/http` + `encoding/json`, no new module;
+  - fixed host, redirects refused;
+  - one deadline across rounds; 1024 completion tokens; response cap; no retry.
+- [x] AI-04 (VERIFIED locally, fake endpoint only) Implement and verify local function calling using the existing authorized tools.
+  - assistant `tool_calls` preserved and results matched by `tool_call_id`;
+  - strict empty-object arguments; allowlist; at most 3 tool rounds plus `respond` and 5 tool calls;
+  - every failure maps to the existing fallback classes;
+  - negative control 17/17. **No live GroqCloud call** (no authorized key).
 - [ ] AI-05 (NOT STARTED) Verify grounded answers, evidence selection, ownership and invariant I14.
 - [ ] AI-06 (NOT STARTED) Integrate genuine Groq-backed customer support while preserving the evaluator contract.
 - [ ] AI-07 (NOT STARTED) Verify timeout, rate-limit, provider outage and deterministic fallback behaviour.
@@ -607,4 +619,45 @@ Never cut batch 0, AI-07/AI-08, FINAL-05 or FINAL-08 for a feature that ships.
 - Keep the verified release candidate (`v1.0.0-rc2`, plus the publication-prep commits on `release/publication`) available for immediate deployment while experimenting. AI and ML work happens on separate branches.
 - Every publication decision that still needs owner approval stays explicitly documented in `artifacts/release/PUB/OWNER_CHECKLIST.md`. New ones added by these phases are the GroqCloud key, the data-sharing consent and the release choice in FINAL-07.
 
-**Next action:** wait for the owner's next prompt. AI-01 and every other ticket in these phases are NOT STARTED.
+#### AI batch 1 record (AI-01 … AI-04; local; Claude-executed)
+
+- **Branch:** `ai/batch-01` from `plan/ai-ml-final` @ `f31a2e6`. `release/publication` @ `3285b02`, `v1.0.0-rc1` and `v1.0.0-rc2` are unchanged.
+- **Commits:**
+  - `38c89f0`: adapter, config, wiring, tests, compose, docs, D45;
+  - `f5aef94`: negative-control test fix; **the gated SHA**;
+  - `0cf5e2b`: worker key isolation; the Go tree is identical to `f5aef94`;
+  - the evidence commit.
+- **Reused unchanged:**
+  - `support.Provider` and `ProviderRequest.Exec`, and the five argument-free `ToolSpecs`;
+  - server-side order binding and authorization, grounding templates, revalidation, enum validation, fallback classes;
+  - the HTTP response contract;
+  - the Anthropic adapter, as a pattern only.
+- **New dependencies:** none.
+- **Files changed:**
+  - `internal/infrastructure/groq/{provider.go,provider_test.go,service_test.go}`;
+  - `internal/config/{config.go,config_test.go}`, `cmd/tomato/main.go`;
+  - `deploy/compose.prod.yaml`, `deploy/prod.env.example`;
+  - `docs/DEPLOY_RUNBOOK.md`, `docs/DEPLOYMENT.md`, `docs/RELEASE_PROFILES.md`, `docs/OSS_INTEGRATION_MATRIX.md`, `docs/DECISIONS.md` (D45), `README.md`;
+  - `artifacts/ai/batch-01/`.
+- **Results** (`artifacts/ai/batch-01/gate/`):
+  - static checks clean, no dependency change;
+  - unit 41 packages ok;
+  - targeted 38 tests + 55 subtests PASS, 0 FAIL;
+  - ×5 stable;
+  - race (container, ×3) exit 0, no race;
+  - negative control 16/17 → test gap fixed → equivalent mutant retargeted → **17/17**;
+  - compose PASS in both profiles;
+  - secret and path scan clean (only test canaries).
+- **Known gaps:**
+  - no live Groq call;
+  - host integration, the full-suite race, Playwright and the live stack were not rerun (out of scope for this change);
+  - the showcase and research pages still name only the Anthropic SDK (AI-09).
+- **Follow-up tickets:**
+  - AI-05: grounding and I14 review on Groq transcripts;
+  - AI-06: live, owner-authorized integration;
+  - AI-07: 429, outage and latency behaviour;
+  - AI-08: injection corpus and cross-user isolation;
+  - AI-09: UI provider label;
+  - AI-10: optional authorized live call and the local gate. A live call needs owner approval of a dedicated GroqCloud key and data-sharing consent.
+
+**Next action:** stop after AI batch 1 and wait for owner approval. AI-05 … AI-10 and every later phase are NOT STARTED.
