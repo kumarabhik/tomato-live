@@ -1,0 +1,15 @@
+# PUB-07 frontend build (vite, sourcemap: false) + full vitest. sha=b95b50b + working tree. Claude-executed. 2026-12-25T10:39:01+05:30
+$ npx vite build
+dist/assets/EvidencePage-Dm_56GRI.js                           26.20 kB │ gzip:   9.50 kB
+dist/assets/ControlTowerPage-CiQaGCjd.js                      214.23 kB │ gzip:  67.52 kB
+dist/assets/index-HQjVQtOY.js                                 541.68 kB │ gzip: 169.50 kB
+dist/assets/maplibre-gl-XCSuQNyM.js                         1,035.74 kB │ gzip: 272.90 kB
+
+[32m✓ built in 7.26s[39m
+exit=0
+## .map files in dist: 0; files containing sourceMappingURL: 1
+## credential shapes in dist (Anthropic key prefix, whsec_, ANTHROPIC_API_KEY, JWT_SIGNING_KEY, PAYMENT_WEBHOOK_SECRET): 0 files
+$ npx vitest run
+ Test Files  13 passed (13)
+      Tests  105 passed (105)
+exit=0

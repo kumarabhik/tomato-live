@@ -76,6 +76,26 @@ test("client routes fall back to index.html; assets are cached and real", async 
   expect(await missing.text()).not.toContain("/theme-init.js");
 });
 
+test("no source maps are published", async ({ request }) => {
+  const files = readdirSync("dist/assets");
+  expect(files.filter((f) => f.endsWith(".map"))).toEqual([]);
+  for (const f of files.filter((f) => /\.(js|mjs|css)$/.test(f))) {
+    const r = await request.get(`/assets/${f}`);
+    expect(r.status(), f).toBe(200);
+    const body = await r.text();
+    const refs = [...body.matchAll(/sourceMappingURL=([^\s"'*]+)/g)].map((m) => m[1]);
+    // Our bundles carry no reference. The MapLibre worker (.mjs) is copied
+    // from node_modules unchanged and keeps upstream's reference to its own
+    // map, which is not shipped; every referenced map must be a 404.
+    if (!f.startsWith("maplibre-gl-worker")) expect(refs, f).toEqual([]);
+    for (const m of new Set([`${f}.map`, ...refs])) {
+      const map = await request.get(`/assets/${m}`);
+      expect(map.status(), m).toBe(404);
+      expect(isHTML(map), m).toBeFalsy();
+    }
+  }
+});
+
 test("demo payments are disabled behind Caddy", async ({ request }) => {
   const r = await request.post("/demo/payments", { data: { order_id: crypto.randomUUID() } });
   expect(r.status()).toBe(404);

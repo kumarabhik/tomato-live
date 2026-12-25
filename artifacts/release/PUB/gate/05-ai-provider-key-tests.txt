@@ -1,0 +1,42 @@
+# PUB-09 provider key handling: new TestAPIKeyNeverInErrors (local fake endpoint, canary key, no call to Anthropic) + existing config redaction and adapter tests. sha=b95b50b + working tree. Claude-executed. 2026-12-25T10:42:57+05:30
+$ gofmt -l internal/infrastructure/anthropic
+exit=0
+$ go vet ./internal/infrastructure/anthropic/ ./internal/config/
+exit=0
+$ go test -count=1 -v -run "TestAPIKeyNeverInErrors|TestProviderFailureModes|TestStringRedactsSecrets|TestRoutingAndSupportConfig" ./internal/infrastructure/anthropic/ ./internal/config/
+=== RUN   TestProviderFailureModes
+=== RUN   TestProviderFailureModes/refusal
+=== RUN   TestProviderFailureModes/end_without_respond
+=== RUN   TestProviderFailureModes/unsupported_tool
+=== RUN   TestProviderFailureModes/max_tokens
+=== RUN   TestProviderFailureModes/loop_never_responds
+=== RUN   TestProviderFailureModes/server_error
+--- PASS: TestProviderFailureModes (0.04s)
+=== RUN   TestAPIKeyNeverInErrors
+=== RUN   TestAPIKeyNeverInErrors/unauthorized
+=== RUN   TestAPIKeyNeverInErrors/forbidden
+=== RUN   TestAPIKeyNeverInErrors/overloaded
+=== RUN   TestAPIKeyNeverInErrors/unreachable
+--- PASS: TestAPIKeyNeverInErrors (0.87s)
+PASS
+ok  	tomatolive/internal/infrastructure/anthropic	1.233s
+=== RUN   TestStringRedactsSecrets
+--- PASS: TestStringRedactsSecrets (0.00s)
+=== RUN   TestRoutingAndSupportConfig
+=== RUN   TestRoutingAndSupportConfig/defaults
+=== RUN   TestRoutingAndSupportConfig/osrm_self-hosted
+=== RUN   TestRoutingAndSupportConfig/osrm_missing_url
+=== RUN   TestRoutingAndSupportConfig/osrm_public_demo_refused
+=== RUN   TestRoutingAndSupportConfig/bad_provider
+=== RUN   TestRoutingAndSupportConfig/osrm_timeout_bounds
+=== RUN   TestRoutingAndSupportConfig/anthropic_needs_key
+=== RUN   TestRoutingAndSupportConfig/anthropic_with_key
+--- PASS: TestRoutingAndSupportConfig (0.00s)
+PASS
+ok  	tomatolive/internal/config	0.451s
+exit=0
+$ go test -count=1 ./internal/infrastructure/anthropic/ ./internal/config/ ./internal/application/support/
+ok  	tomatolive/internal/infrastructure/anthropic	1.573s
+ok  	tomatolive/internal/config	0.483s
+ok  	tomatolive/internal/application/support	0.600s
+exit=0

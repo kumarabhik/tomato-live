@@ -19,7 +19,10 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), demoPaymentPlugin()],
   server: { port: 5173, strictPort: true, host: "127.0.0.1", proxy },
   preview: { port: 4173, strictPort: true, host: "127.0.0.1", proxy },
-  build: { sourcemap: true, chunkSizeWarningLimit: 1200 },
+  // No source maps in the build: frontend/dist is what Caddy serves publicly,
+  // and a .map file would publish the original source. Debug with `vite`
+  // (dev server), which serves its own in-memory maps and is never deployed.
+  build: { sourcemap: false, chunkSizeWarningLimit: 1200 },
   test: {
     environment: "jsdom",
     setupFiles: ["./src/test/setup.js"],

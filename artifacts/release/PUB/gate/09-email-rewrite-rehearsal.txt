@@ -1,0 +1,22 @@
+# PUB-03 option B rehearsal: author/committer/tagger email rewrite in a SEPARATE scratch clone. The original repository, its branches and tags are not modified. Claude-executed. 2026-12-25 (~10:50 +05:30). The old address is never printed; "<owner email>" stands for it.
+
+## Steps run (scratch clone only)
+git clone --no-local --single-branch --branch release/publication <repo> <scratch>/clone      # 109 commits; tags p3-local-baseline, v1.0.0-rc1, v1.0.0-rc2 came along
+FILTER_BRANCH_SQUELCH_WARNING=1 git filter-branch -f --env-filter '<replace <owner email> by OWNER_ID+OWNER@users.noreply.github.com for author and committer>' --tag-name-filter cat -- --all
+    exit=0, 1 min 58 s (git filter-branch is built in; git filter-repo is not installed and was not installed)
+recreate each annotated tag on its rewritten commit with the same message, GIT_COMMITTER_EMAIL=the noreply address
+delete refs/original/*, refs/remotes/*; rename the branch to main; git reflog expire --expire=now --all; git gc --prune=now
+
+## Results
+commits before/after: 109 / 109
+tree SHA, author date, committer date and subject of every commit: identical before and after (byte-compare of 'git log --format="%T %ad %cd %s" --date=raw')
+identities after: 218 x OWNER_ID+OWNER@users.noreply.github.com (109 author + 109 committer); name kept
+first finding: --tag-name-filter cat moves the tags but KEEPS the tagger email inside the annotated tag objects -> tags must be recreated (step added; after it, tagger = noreply address)
+second finding: filter-branch keeps backups in refs/original/* and the clone's remote-tracking ref still points at the old commits -> they must be deleted, and only main + tags pushed
+old email after all steps: 0 in reachable commits, tag objects and messages; 0 in ANY object of the clone (git cat-file --batch-all-objects after gc)
+commit SHAs change (content does not). Examples old -> new:
+  b95b50b -> 3a35140
+  0f4f342 -> a003876
+  e5e1e86 -> 66d42fd
+  6697d7f (v1.0.0-rc1) -> 33e7fcd ; 0f4f342 (v1.0.0-rc2) -> a003876
+Consequence: commit SHAs quoted in docs and evidence (e.g. 6697d7f, 0f4f342, 9b42c05) do not exist in a rewritten public copy; option B therefore adds a generated old->new SHA map (docs/HISTORY_MAP.md) as a forward commit in the copy.

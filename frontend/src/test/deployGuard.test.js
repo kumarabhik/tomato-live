@@ -38,6 +38,16 @@ describe("deployment packaging", () => {
     expect(style).toBe(`style-src 'self' ${sha("")} ${sha(css)}`);
   });
 
+  it("publishes no source maps: the build emits none and Caddy refuses *.map", () => {
+    const vite = readFileSync("vite.config.js", "utf8");
+    expect(vite).toMatch(/build:\s*\{\s*sourcemap:\s*false\b/);
+    expect(vite).not.toMatch(/sourcemap:\s*(true|["']hidden["']|["']inline["'])/);
+    const assets = caddy.match(/handle \/assets\/\* \{([\s\S]*?)\n\t\}/)[1];
+    expect(assets).toMatch(/@sourcemap path \*\.map/);
+    expect(assets).toMatch(/respond @sourcemap 404/);
+    expect(assets.indexOf("respond @sourcemap")).toBeLessThan(assets.indexOf("file_server"));
+  });
+
   it("proxies every backend path before the SPA fallback", () => {
     const backend = caddy.match(/@backend path ([^\n]+)/)[1].split(/\s+/);
     for (const p of ["/api", "/api/*", "/health/*", "/docs", "/openapi.json", "/track", "/track/*"]) {

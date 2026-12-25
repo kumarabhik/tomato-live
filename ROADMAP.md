@@ -50,7 +50,8 @@
 | Local dev facts | Docker Desktop must be running. The Windows host cgo toolchain fails `go test -race`, so run race suites in `golang:1.26.3-bookworm` on network `tomato_default` (command in `artifacts/P0/batch-02/README.md`). Windows curl is schannel: TLS rehearsal uses a curlrc with `cacert` + `ssl-no-revoke`. |
 | Release R1 | **Release Preparation R1 (local)**, branch `release/r1` from `integration/p1` @ `bac07a9`, with `codex/batch-11` merged (`68f815d`). RC tag `v1.0.0-rc1` (local). Evidence: `artifacts/release/R1/README.md`. **Stopped after R1; waiting for owner approval.** No deployment or publication. |
 | Release R2 | **Release Preparation R2 (local)**. `integration/p1` fast-forwarded `bac07a9` → `6697d7f` (`v1.0.0-rc1`) with owner approval, after checking ancestry and a clean tree. Branch `release/r2` from `de5ac6a`; R2 candidate tag `v1.0.0-rc2` (local; SHA in `artifacts/release/R2/README.md`). One evidence-driven backend change: D44, webhook hex case. Codex was unavailable, so every R2 check is Claude-executed. Evidence: `artifacts/release/R2/README.md`. **Stopped after R2; waiting for owner approval.** No deployment or publication. |
-| Next recommended batch | After R2 approval: fast-forward `integration/p1` to `v1.0.0-rc2`. Then, when authorized: create the public repository (owner decisions in `artifacts/release/R2/publication-readiness.md` §2), hosting and DNS (`docs/DEPLOYMENT.md` O1–O11), CI, and public verification (`docs/SUBMISSION_CHECKLIST.md` B–D). The isolated LaDe ML batch only when separately approved (`artifacts/release/R2/research-decisions.md`). |
+| Publication prep | **Publication Preparation (local)**. R2 approved; `integration/p1` fast-forwarded `6697d7f` → `0f4f342` (`v1.0.0-rc2`) with owner approval, after checking ancestry and a clean tree; `release/r2` @ `b95b50b` preserved. Branch `release/publication` from `b95b50b`. Source maps disabled (build plus Caddy). Publication-scope secret scan clean. Email/path sanitization and MIT licence proposed, not applied. Exact deployment runbook. Claude-executed; Codex unavailable. Evidence: `artifacts/release/PUB/README.md`. **Stopped; waiting for the owner's decisions** (`artifacts/release/PUB/OWNER_CHECKLIST.md`). |
+| Next recommended batch | After the owner decides `OWNER_CHECKLIST.md` items 1–6: apply the approved sanitization (P1, E1 or E2) and licence, fast-forward `integration/p1`, tag the release, create `tomato-live` and push (`sanitization-proposal.md` §3). Then, when authorized, hosting and DNS and the public checks (`docs/DEPLOY_RUNBOOK.md`). The isolated LaDe ML batch only when separately approved. |
 
 ## Evidence and gate protocol
 
@@ -380,6 +381,43 @@ Branch `release/r1` from `integration/p1` @ `bac07a9`. Evidence: `artifacts/rele
 - [x] R2-10 (VERIFIED) README, ROADMAP, `docs/SUBMISSION_CHECKLIST.md`, `docs/DEPLOYMENT.md`, `docs/WALKTHROUGH.md` updated; evidence under `artifacts/release/R2/`.
 
 **Stop after R2 and wait for approval.** No deployment, publication, ML batch or further backend change has started.
+
+## Publication Preparation (local; nothing published or deployed)
+
+Evidence: `artifacts/release/PUB/README.md`. Every check is Claude-executed; none is independently verified. The R2 regression was not repeated: the backend is unchanged except for one new test.
+
+- [x] PUB-00 (VERIFIED) Baseline: `integration/p1` fast-forwarded to `v1.0.0-rc2` (`0f4f342`) after an ancestry and clean-tree check; `release/r2` @ `b95b50b` (one later evidence-index commit) preserved; `release/publication` created from it. No history rewritten, no branch deleted.
+- [x] PUB-01 (VERIFIED) No real secret in the publication scope. All 109 commits, 2,069 blobs and the commit messages were checked against 25 exact values from 10 local secret files (0 hits) and 11 key shapes; only the known fixtures and placeholders match (`gate/06`, with R2 `gate/28`).
+- [x] PUB-02 (VERIFIED) Identities and paths found:
+  - the owner's institutional email as author, committer and tagger on every commit and 3 tags;
+  - no personal email in file contents;
+  - 242 local home-directory paths in 27 evidence files (`gate/06`).
+- [x] PUB-03 (VERIFIED as rehearsals; proposal not applied) Non-destructive sanitization (`sanitization-proposal.md`):
+  - forward path redaction, rehearsed on an export (`gate/08`);
+  - an email rewrite only in a separate publication clone, rehearsed (`gate/09`; it found and fixed the tagger-email and backup-ref traps);
+  - the original repository and every agent branch stay untouched.
+- [x] PUB-04 (VERIFIED) Repository name `tomato-live` proposed and written into the procedure, checklist and deployment docs.
+- [x] PUB-05 (VERIFIED; proposal) MIT licence text and scope note (`LICENSE.MIT.proposed`). Dependency audit (`gate/07`): 50 Go modules and 62 frontend runtime packages, all permissive. The Unsplash photos are excluded.
+- [x] PUB-06 (VERIFIED) Engineering evidence and screenshots kept; no history rewrite for storage.
+- [x] PUB-07 (VERIFIED) Public production source maps disabled:
+  - `build.sourcemap: false`;
+  - Caddy answers `*.map` with 404;
+  - a unit guard with a negative control (`gate/01`);
+  - build and vitest 105/105 (`gate/02`);
+  - Caddy deploy check 6/6 (`gate/03`);
+  - Caddy rule probe: old 200, new 404 (`gate/04`).
+- [x] PUB-08 (VERIFIED locally) `docs/DEPLOY_RUNBOOK.md`: exact commands for both profiles. Its env steps were extracted and rendered against the real compose files (`gate/11`); the containerized web build was checked (`gate/10`). Not run on a real host.
+- [x] PUB-09 (VERIFIED locally) Secure AI provider configuration:
+  - the key lives in a separate mode-600 `deploy/ai.env`;
+  - a dedicated key with a spend limit;
+  - live use recommended on the rate-limited demo host;
+  - data sent to the provider listed;
+  - new test: the key never appears in errors (`gate/05`).
+
+  No live provider call was made (no authorized key).
+- [x] PUB-10 (VERIFIED) Owner checklist with only the decisions that need authorization (`OWNER_CHECKLIST.md`).
+
+**Stop after publication preparation.** No publication, deployment, paid infrastructure, history rewrite or ML batch has started.
 
 ## Codex work reconciliation (CODEX-11 … CODEX-42, reviewed in batch 6)
 

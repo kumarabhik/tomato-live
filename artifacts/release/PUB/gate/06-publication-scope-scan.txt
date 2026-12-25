@@ -1,0 +1,55 @@
+# PUB-01/02 publication-scope scan of release/publication (the proposed public history). Claude-executed. 2026-12-25T10:44:34+05:30. Secret values are read from local files and never printed; emails are masked here.
+$ python -I pubscan.py <repo> release/publication <Accio/deploy/.env> <Accio-codex-batch-07/deploy/.env> <Accio-frontend/frontend/.e2e/stack.env> <Accio-codex-batch-12/frontend/.e2e/stack.env> <R1 eval.env, demo.env> <R2 eval.env, demo.env, eval-r1.env, admin.pw>
+scope: every blob and commit message reachable from release/publication (b95b50b); commits: 109; blobs: 2069
+exact-value check: 25 values from 10 local secret files (names only): ['Accio-codex-batch-07/deploy/.env:JWT_SIGNING_KEY', 'Accio-codex-batch-07/deploy/.env:POSTGRES_PASSWORD', 'Accio/deploy/.env:JWT_SIGNING_KEY', 'Accio/deploy/.env:POSTGRES_PASSWORD', 'frontend/.e2e/stack.env:ADMIN_PASSWORD', 'frontend/.e2e/stack.env:ADMIN_PASSWORD', 'frontend/.e2e/stack.env:JWT_SIGNING_KEY', 'frontend/.e2e/stack.env:JWT_SIGNING_KEY', 'frontend/.e2e/stack.env:PAYMENT_WEBHOOK_SECRET', 'frontend/.e2e/stack.env:PAYMENT_WEBHOOK_SECRET', 'frontend/.e2e/stack.env:POSTGRES_PASSWORD', 'frontend/.e2e/stack.env:POSTGRES_PASSWORD', 'r2/admin.pw', 'scratchpad/r1/demo.env:JWT_SIGNING_KEY', 'scratchpad/r1/demo.env:PAYMENT_WEBHOOK_SECRET', 'scratchpad/r1/demo.env:POSTGRES_PASSWORD', 'scratchpad/r1/eval.env:JWT_SIGNING_KEY', 'scratchpad/r1/eval.env:POSTGRES_PASSWORD', 'scratchpad/r2/demo.env:JWT_SIGNING_KEY', 'scratchpad/r2/demo.env:PAYMENT_WEBHOOK_SECRET', 'scratchpad/r2/demo.env:POSTGRES_PASSWORD', 'scratchpad/r2/eval-r1.env:JWT_SIGNING_KEY', 'scratchpad/r2/eval-r1.env:POSTGRES_PASSWORD', 'scratchpad/r2/eval.env:JWT_SIGNING_KEY', 'scratchpad/r2/eval.env:POSTGRES_PASSWORD']
+exact-value hits: 0
+pattern hits (path lists, no values):
+  jwt: 1 ['frontend/src/test/secretGuard.test.js']
+  anthropic key: 0
+  openai-style key: 0
+  aws access key: 0
+  github token: 0
+  slack token: 0
+  google api key: 0
+  stripe live key: 0
+  private key: 0
+  whsec (not the evaluator test secret): 2 ['artifacts/frontend/F3/security/secret-scan-tracked.txt', 'frontend/src/test/secretGuard.test.js']
+  credentialed url: 11 ['.github/workflows/ci.yml', 'artifacts/P0/batch-01/README.md', 'artifacts/P0/batch-02/README.md', 'artifacts/P4/batch-08/gate/race-integration.txt', 'artifacts/P5/batch-09/gate/04-race-full.txt', 'artifacts/frontend/F2/README.md', 'artifacts/release/R1/gate/17-race-full.txt', 'artifacts/release/R2/gate/15-backup-restore.txt', 'artifacts/release/R2/gate/backup_restore.sh', 'docs/DEPLOYMENT.md', 'internal/infrastructure/postgres/pool_test.go']
+commit messages: pattern hits []; value hits []; local paths 0
+email addresses in blobs (masked):
+  da***@gryski.com  occurrences=1  paths=1 e.g. ['LICENSES/third-party/github.com_dgryski_go-rendezvous.txt']
+  ***@rl.fax  occurrences=1  paths=1 e.g. ['artifacts/frontend/F1/screens/07-order-unpaid-390-light.png']
+  ***@t.qe  occurrences=1  paths=1 e.g. ['artifacts/frontend/F2/screens/workspaces-flags-off/18-ops-orders-1440-light.png']
+  gi***@github.com  occurrences=1  paths=1 e.g. ['artifacts/release/R2/publication-readiness.md']
+email addresses in commit messages (masked): ['no***@anthropic.com']
+commit identities (masked): {'Abhishek Kumar <owner institutional email, not printed>': 218}   (masked fully in this file so the evidence does not reveal the address if option E2 is chosen)
+local machine paths: 249 occurrences in 28 blob paths (user segments: {'kumar': 248, 'ops': 1})
+     33 artifacts/frontend/F2/e2e/attempt-1-flags-on-1c73824/e2e-results.json
+     33 artifacts/frontend/F2/e2e/attempt-2-flags-on-94e902b/e2e-results.json
+     24 artifacts/frontend/F2/e2e/flags-off/stability-repeat3-results.json
+     24 artifacts/frontend/F2/e2e/flags-on/stability-repeat3-results.json
+     19 artifacts/frontend/F2/interrupted/batched-run-e2e-results.json
+     18 artifacts/frontend/F2/e2e/flags-on/e2e-results.json
+     14 artifacts/release/R1/gate/19-secret-scans.txt
+      9 artifacts/frontend/F3/security/secret-scan-tracked.txt
+      8 artifacts/frontend/F1/logs/e2e-results.json
+      8 artifacts/frontend/F2/e2e/flags-off/e2e-results.json
+      8 artifacts/frontend/F2/e2e/flags-off/f2-access-rerun-results.json
+      8 artifacts/frontend/F2/e2e/flags-off/stability-f2-access-repeat3-results.json
+      8 artifacts/frontend/F2/e2e/flags-on/f2-access-rerun-results.json
+      8 artifacts/frontend/F2/e2e/flags-on/stability-f2-access-repeat3-results.json
+      4 artifacts/frontend/F2/e2e/attempt-1-flags-on-1c73824/playwright.log
+      4 artifacts/release/R1/gate/07-smoke-profile-A.txt
+      4 artifacts/release/R1/gate/12-smoke-profile-B.txt
+      3 artifacts/frontend/F2/e2e/attempt-2-flags-on-94e902b/playwright.log
+      2 artifacts/frontend/F2/e2e/flags-off/stability-repeat3.log
+      2 artifacts/frontend/F2/e2e/flags-on/stability-repeat3.log
+      1 artifacts/codex/batch-11/FOODMATCH_SPEC.md
+      1 artifacts/frontend/F1/logs/vitest.log
+      1 artifacts/frontend/F2/deploy-check/attempt-1-style-hashes-missing.log
+      1 artifacts/frontend/F2/e2e/flags-on/playwright.log
+      1 artifacts/frontend/F3/regression/playwright-flags-on-attempt1-FAILED.txt
+      1 artifacts/frontend/F3/regression/vitest.txt
+      1 artifacts/release/R1/gate/18-frontend-unit-build.txt
+      1 docs/DEPLOYMENT.md
+exit=0

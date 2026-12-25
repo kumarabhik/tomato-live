@@ -1,0 +1,39 @@
+# PUB-03 forward path redaction, rehearsed on an exported copy of release/publication (git archive into a scratch directory). The repository is not modified. Claude-executed. 2026-12-25T10:47:01+05:30
+## dry run
+    1 artifacts/codex/batch-11/FOODMATCH_SPEC.md
+    8 artifacts/frontend/F1/logs/e2e-results.json
+    1 artifacts/frontend/F1/logs/vitest.log
+    1 artifacts/frontend/F2/deploy-check/attempt-1-style-hashes-missing.log
+   33 artifacts/frontend/F2/e2e/attempt-1-flags-on-1c73824/e2e-results.json
+    4 artifacts/frontend/F2/e2e/attempt-1-flags-on-1c73824/playwright.log
+   33 artifacts/frontend/F2/e2e/attempt-2-flags-on-94e902b/e2e-results.json
+    3 artifacts/frontend/F2/e2e/attempt-2-flags-on-94e902b/playwright.log
+    8 artifacts/frontend/F2/e2e/flags-off/e2e-results.json
+    8 artifacts/frontend/F2/e2e/flags-off/f2-access-rerun-results.json
+    8 artifacts/frontend/F2/e2e/flags-off/stability-f2-access-repeat3-results.json
+   24 artifacts/frontend/F2/e2e/flags-off/stability-repeat3-results.json
+    2 artifacts/frontend/F2/e2e/flags-off/stability-repeat3.log
+   18 artifacts/frontend/F2/e2e/flags-on/e2e-results.json
+    8 artifacts/frontend/F2/e2e/flags-on/f2-access-rerun-results.json
+    1 artifacts/frontend/F2/e2e/flags-on/playwright.log
+    8 artifacts/frontend/F2/e2e/flags-on/stability-f2-access-repeat3-results.json
+   24 artifacts/frontend/F2/e2e/flags-on/stability-repeat3-results.json
+    2 artifacts/frontend/F2/e2e/flags-on/stability-repeat3.log
+   19 artifacts/frontend/F2/interrupted/batched-run-e2e-results.json
+    1 artifacts/frontend/F3/regression/playwright-flags-on-attempt1-FAILED.txt
+    1 artifacts/frontend/F3/regression/vitest.txt
+    3 artifacts/frontend/F3/security/secret-scan-tracked.txt
+    4 artifacts/release/R1/gate/07-smoke-profile-A.txt
+    4 artifacts/release/R1/gate/12-smoke-profile-B.txt
+    1 artifacts/release/R1/gate/18-frontend-unit-build.txt
+   14 artifacts/release/R1/gate/19-secret-scans.txt
+would redact: 242 occurrences in 27 files
+exit=0
+## apply to the scratch copy
+redacted: 242 occurrences in 27 files
+exit=0
+## after: remaining home-directory paths (excluding placeholder users) in the copy: 0 files
+## after: JSON parse check (original vs redacted copy, per file; first one-line checker crashed on a file that is not JSON in the original tree, replaced by this comparison): json files: 118; changed by redaction: 12; all changed parse after: True; parse regressions: []; not parseable in the original tree (unchanged): ['artifacts/P4/batch-08/ab-run1-sql-bug/a-s1-off/ab-metrics.json', 'artifacts/P4/batch-08/ab-run1-sql-bug/a-s1-on/ab-metrics.json', 'artifacts/P4/batch-08/ab-run1-sql-bug/a-s2-off/ab-metrics.json', 'artifacts/P4/batch-08/ab-run1-sql-bug/a-s2-on/ab-metrics.json', 'artifacts/P4/batch-08/ab-run1-sql-bug/b-s1-both/ab-metrics.json', 'artifacts/P4/batch-08/ab-run1-sql-bug/b-s1-off/ab-metrics.json', 'artifacts/P4/batch-08/ab-run1-sql-bug/c-s1-off/ab-metrics.json', 'artifacts/P4/batch-08/ab-run1-sql-bug/c-s1-on/ab-metrics.json']
+## after: changed files differ only on redacted lines (added lines in diff -r; added lines without <home>):
+232
+0

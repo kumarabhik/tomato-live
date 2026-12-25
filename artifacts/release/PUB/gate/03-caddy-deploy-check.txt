@@ -1,0 +1,13 @@
+# PUB-07 deploy packaging check: pinned Caddy 2.8.4 + real deploy/Caddyfile + new frontend/dist on the local tomato-fe stack (tomato:r2, flags-on). sha=b95b50b + working tree. Claude-executed. 2026-12-25T10:40:24+05:30
+
+Running 6 tests using 1 worker
+
+  ok 1 [chromium] › tests\deploy\caddy.spec.js:23:1 › backend paths reach the API, never the SPA fallback (493ms)
+  ok 2 [chromium] › tests\deploy\caddy.spec.js:56:1 › client routes fall back to index.html; assets are cached and real (818ms)
+  ok 3 [chromium] › tests\deploy\caddy.spec.js:79:1 › no source maps are published (980ms)
+  ok 4 [chromium] › tests\deploy\caddy.spec.js:99:1 › demo payments are disabled behind Caddy (17ms)
+  ok 5 [chromium] › tests\deploy\caddy.spec.js:105:1 › SSE tracking streams through Caddy unbuffered (564ms)
+  ok 6 [chromium] › tests\deploy\caddy.spec.js:132:1 › the web app runs under its CSP with no violations (37.4s)
+
+  6 passed (44.0s)
+exit=0

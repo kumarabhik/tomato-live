@@ -1,0 +1,43 @@
+# PUB-05 dependency licence audit for an MIT project licence. sha=b95b50b. Claude-executed. 2026-12-25T10:46:13+05:30
+## frontend direct dependencies: node scripts/licenses.mjs
+ok   runtime @fontsource-variable/fraunces@5.3.2 OFL-1.1
+ok   runtime @fontsource-variable/inter@5.3.2 OFL-1.1
+ok   runtime @radix-ui/react-dialog@1.3.6 MIT
+ok   runtime @tanstack/react-query@5.108.9 MIT
+ok   runtime h3-js@4.5.0 Apache-2.0
+ok   runtime lucide-react@1.96.0 ISC
+ok   runtime maplibre-gl@6.23.1 BSD-3-Clause
+ok   runtime react@19.3.1 MIT
+ok   runtime react-dom@19.3.1 MIT
+ok   runtime react-router@8.5.5 MIT
+ok   runtime sonner@2.0.8 MIT
+ok   runtime zustand@5.1.1 MIT
+ok   dev     @playwright/test@1.66.1 Apache-2.0
+ok   dev     @tailwindcss/vite@4.3.5 MIT
+ok   dev     @testing-library/jest-dom@8.0.0 MIT
+ok   dev     @testing-library/react@16.3.3 MIT
+ok   dev     @testing-library/user-event@14.6.15 MIT
+ok   dev     @vitejs/plugin-react@6.4.0 MIT
+ok   dev     jsdom@29.1.1 MIT
+ok   dev     tailwindcss@4.3.5 MIT
+ok   dev     vite@8.4.5 MIT
+ok   dev     vitest@5.1.2 MIT
+exit=0
+## frontend runtime tree incl. transitive (npm ls --omit=dev --all; licence field of each installed package.json)
+{"OFL-1.1":2,"MIT":43,"Apache-2.0":1,"ISC":9,"BSD-3-Clause":3,"BSD-2-Clause":2,"(MIT OR Apache-2.0)":1,"0BSD":1}
+## Go: every module linked into ./cmd/... (go list -deps) appears in THIRD_PARTY_NOTICES.md
+linked modules checked: 50
+## licence families in THIRD_PARTY_NOTICES.md tables
+     19 | Apache-2.0 |
+      2 | BSD-2-Clause |
+     11 | BSD-3-Clause |
+      1 | ISC |
+     31 | MIT |
+      2 | OFL-1.1 |
+      1 | PostgreSQL License |
+## copyleft / non-permissive strings anywhere in the notices
+78:| Redis | `redis:7.4.2-alpine@sha256:02419de7…` (digest pinned in `deploy/compose.yaml`) | GEO, presence, session cache | RSALv2 or SSPLv1 (dual license of Redis 7.4). The Redis server is run as 
+83:| k6 | `grafana/k6:0.55.0` (development only, load profiles in `tests/load/k6`) | load generation | AGPL-3.0, run as a separate unmodified tool; not linked or distributed |
+92:- [Fleetbase Fleet-Ops](https://github.com/fleetbase/fleetops) (AGPL-3.0): per-reason skip counts recorded on each dispatch decision (`offer_created` event, P1-10), and (batch 9) the idea of an opt
+93:- [FoodMatch](https://github.com/idea-iitd/FoodMatch) (no license): accumulate-then-match batching, re-implemented by us only as a benchmark arm in a test file (`internal/application/dispatch/batch
+139:| 10 food photographs (`frontend/public/photos/*.webp`, resized to 1200 px WebP) | Unsplash; each photo's page was checked and shows "Free to use under the Unsplash License" | [Unsplash License](h

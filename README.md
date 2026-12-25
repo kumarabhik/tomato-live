@@ -382,7 +382,7 @@ Architectural references (not integrated source): [Traccar](https://github.com/t
 
 ## Known limitations
 
-- **No public deployment.** There is no public URL, public smoke, public load result or real ACME certificate. Hosting, DNS, the public repository and CI await owner authorization ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) §2).
+- **No public deployment.** There is no public URL, public smoke, public load result or real ACME certificate. Hosting, DNS, the public repository and CI await owner authorization ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) §2). Exact deployment commands for both profiles are prepared in [docs/DEPLOY_RUNBOOK.md](docs/DEPLOY_RUNBOOK.md); the owner's open decisions are in `artifacts/release/PUB/OWNER_CHECKLIST.md`.
 - **Where the brief is silent.** The create-order body, several status codes, money units, the webhook freshness window, SSE frame names and who sends `ACCEPTED` are our documented choices, not evaluator facts (`artifacts/release/R2/compliance.md`, "Interpretations").
 - **No live LLM call has been made** (no authorized key). Support runs deterministically by default. The provider path is tested with fakes, and live with the provider unreachable; it falls back to the deterministic path.
 - **Single-workstation performance.** No horizontal scaling was tested. The upper P3 targets were not reached, and no day-scale capacity is claimed.
@@ -394,7 +394,7 @@ Architectural references (not integrated source): [Traccar](https://github.com/t
   - image rollback r2 → r1 → r2 at the same migration level.
 
   Not rehearsed: a production-sized restore, off-host backup storage, or a binary rollback across a migration ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) §6).
-- **No project licence chosen yet.** That is an owner decision; third-party licences are complete ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
+- **No project licence chosen yet.** MIT is proposed and waits for the owner's approval (`artifacts/release/PUB/license-proposal.md`); third-party licences are complete ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)). The food photos stay under the Unsplash License.
 
 ## Errors
 
@@ -406,4 +406,4 @@ Every error uses one envelope:
 
 ## Documents
 
-[AGENTS.md](AGENTS.md) · [SYSTEM.md](SYSTEM.md) · [ROADMAP.md](ROADMAP.md) · [docs/design_doc_v1.1.md](docs/design_doc_v1.1.md) · [docs/DECISIONS.md](docs/DECISIONS.md) · [docs/EVAL_COMPATIBILITY.md](docs/EVAL_COMPATIBILITY.md) · [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) · [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md) · [docs/RUNBOOK.md](docs/RUNBOOK.md) · [docs/INVARIANT_MAP.md](docs/INVARIANT_MAP.md) · [docs/P3_RESULTS.md](docs/P3_RESULTS.md) · [docs/RESEARCH_REFERENCES.md](docs/RESEARCH_REFERENCES.md) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) · [FRONTEND_README.md](FRONTEND_README.md) · [FRONTEND_COVERAGE.md](FRONTEND_COVERAGE.md) · [docs/SUBMISSION_CHECKLIST.md](docs/SUBMISSION_CHECKLIST.md) · [docs/RELEASE_PROFILES.md](docs/RELEASE_PROFILES.md) · [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md)
+[AGENTS.md](AGENTS.md) · [SYSTEM.md](SYSTEM.md) · [ROADMAP.md](ROADMAP.md) · [docs/design_doc_v1.1.md](docs/design_doc_v1.1.md) · [docs/DECISIONS.md](docs/DECISIONS.md) · [docs/EVAL_COMPATIBILITY.md](docs/EVAL_COMPATIBILITY.md) · [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) · [docs/DEPLOY_RUNBOOK.md](docs/DEPLOY_RUNBOOK.md) · [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md) · [docs/RUNBOOK.md](docs/RUNBOOK.md) · [docs/INVARIANT_MAP.md](docs/INVARIANT_MAP.md) · [docs/P3_RESULTS.md](docs/P3_RESULTS.md) · [docs/RESEARCH_REFERENCES.md](docs/RESEARCH_REFERENCES.md) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) · [FRONTEND_README.md](FRONTEND_README.md) · [FRONTEND_COVERAGE.md](FRONTEND_COVERAGE.md) · [docs/SUBMISSION_CHECKLIST.md](docs/SUBMISSION_CHECKLIST.md) · [docs/RELEASE_PROFILES.md](docs/RELEASE_PROFILES.md) · [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md)

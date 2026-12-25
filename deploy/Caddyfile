@@ -46,6 +46,10 @@
 		root * /srv/web
 		header Cache-Control "public, max-age=31536000, immutable"
 		header X-Content-Type-Options "nosniff"
+		# Source maps are never public. The build emits none
+		# (frontend/vite.config.js); this refuses one even if a build did.
+		@sourcemap path *.map
+		respond @sourcemap 404
 		file_server
 	}
 

@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -164,6 +165,44 @@ func TestProviderFailureModes(t *testing.T) {
 			}
 		})
 	}
+}
+
+// The API key reaches only the Authorization header. Errors from rejected,
+// overloaded and unreachable endpoints never carry it, even when the upstream
+// body echoes it back.
+func TestAPIKeyNeverInErrors(t *testing.T) {
+	const key = "canary-key-7f3a9c-not-real"
+	echo := `{"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key ` + key + `"}}`
+	for _, c := range []struct {
+		name  string
+		turns []turn
+	}{
+		{"unauthorized", []turn{{status: 401, body: echo}}},
+		{"forbidden", []turn{{status: 403, body: echo}}},
+		{"overloaded", []turn{{status: 529, body: echo}, {status: 529, body: echo}}},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			srv := httptest.NewServer(&fakeAPI{turns: c.turns})
+			t.Cleanup(srv.Close)
+			var executed []string
+			_, err := New(Config{APIKey: key, BaseURL: srv.URL, Model: "claude-opus-5-5", Timeout: 2 * time.Second}).
+				Run(context.Background(), request(&executed))
+			if err == nil || strings.Contains(err.Error(), key) || strings.Contains(fmt.Sprintf("%+v", err), key) {
+				t.Fatalf("error leaks the key or is nil: %v", err)
+			}
+		})
+	}
+	t.Run("unreachable", func(t *testing.T) {
+		srv := httptest.NewServer(http.NotFoundHandler())
+		url := srv.URL
+		srv.Close()
+		var executed []string
+		_, err := New(Config{APIKey: key, BaseURL: url, Model: "claude-opus-5-5", Timeout: 2 * time.Second}).
+			Run(context.Background(), request(&executed))
+		if err == nil || strings.Contains(fmt.Sprintf("%+v", err), key) {
+			t.Fatalf("error leaks the key or is nil: %v", err)
+		}
+	})
 }
 
 func TestProviderTimeout(t *testing.T) {

@@ -4,7 +4,7 @@
 
 What has been verified is local only. Both release profiles were rehearsed on one machine with the release image, behind Caddy over TLS. Caddy used its own local CA (`tls internal`), so this is not a real ACME certificate. Results: `artifacts/release/R1/gate/` and `artifacts/release/R2/gate/` (R2 adds the backup/restore and rollback rehearsals, §6 and §8).
 
-The two profiles, their components and their environment variables are defined in [RELEASE_PROFILES.md](RELEASE_PROFILES.md). This document is the procedure.
+The two profiles, their components and their environment variables are defined in [RELEASE_PROFILES.md](RELEASE_PROFILES.md). This document is the procedure. Exact copy-paste commands for both profiles, and the secure configuration of the optional AI provider, are in [DEPLOY_RUNBOOK.md](DEPLOY_RUNBOOK.md).
 
 ## 1. What the platform must provide (any provider)
 
@@ -37,11 +37,11 @@ Profile B adds VROOM, optional OSRM (its memory depends on the extract) and opti
 | O2 | Create the VM (or platform services) | Provider credentials |
 | O3 | Register or choose a domain; add A/AAAA records for the evaluator host (and a separate name for the demo host) | DNS account |
 | O4 | Open inbound 80/443; restrict SSH to the operator | Provider firewall access |
-| O5 | Create the public GitHub repository and push `main` and the tag (no force push) | GitHub account; the brief's visibility rule |
+| O5 | Create the public GitHub repository `tomato-live` and push `main` and the tags (no force push; `artifacts/release/PUB/sanitization-proposal.md` §3) | GitHub account; the brief's visibility rule |
 | O6 | Enable GitHub Actions CI | Repository admin |
 | O7 | Optional: provision an LLM API key for `SUPPORT_PROVIDER=anthropic` | Provider account and spending limit; key stored only in the server env file or secret store |
 | O8 | Optional: choose an OSRM extract of map data you are licensed to use (OpenStreetMap: ODbL attribution) | Licence decision |
-| O9 | Choose the project licence (`LICENSE` at the root) | Owner decision (`artifacts/release/R1/dependencies.md`) |
+| O9 | Choose the project licence (`LICENSE` at the root) | Owner decision; MIT proposed (`artifacts/release/PUB/license-proposal.md`) |
 | O10 | Publish the URLs in the README and the submission | Owner approval |
 | O11 | Off-host backup storage (object storage or a second machine) | Provider account; it may cost money |
 

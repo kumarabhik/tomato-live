@@ -1,0 +1,27 @@
+# PUB-08 runbook validation: the A2/B2/C2 heredocs were extracted from docs/DEPLOY_RUNBOOK.md, run in a scratch copy of deploy/ with test host names and a canary key, and the real compose files rendered with docker compose config (Compose 5.1.0). Nothing was started. Only non-secret keys are printed. Claude-executed. 2026-12-25T11:00:18+05:30
+## A: compose.prod.yaml + prod.env
+services: api caddy migrate postgres redis worker
+api env: EVAL_MODE=true OFFER_TTL_SECONDS=30 OFFLINE_REVOKE_GRACE_SECONDS=600 RIDER_OFFLINE_SECONDS=60 SUPPORT_MODEL=claude-opus-5-5 SUPPORT_PROVIDER=none SUPPORT_TIMEOUT_MS=8000
+api ANTHROPIC_API_KEY: empty
+published ports: ['443', '80']
+exit=0
+## A + ai.env (C3)
+services: api caddy migrate postgres redis worker
+api env: EVAL_MODE=true OFFER_TTL_SECONDS=30 OFFLINE_REVOKE_GRACE_SECONDS=600 RIDER_OFFLINE_SECONDS=60 SUPPORT_MODEL=claude-opus-5-5 SUPPORT_PROVIDER=anthropic SUPPORT_TIMEOUT_MS=8000
+api ANTHROPIC_API_KEY: set (21 chars, value not printed)
+published ports: ['443', '80']
+exit=0
+## B: compose.prod.yaml + compose.demo.yaml + demo.env, --profile vroom --profile metrics
+services: api caddy migrate postgres prometheus redis vroom worker
+api env: BATCHING_ENGINE=vroom DEMO_PAYMENTS=true EVAL_MODE=true FEATURE_BATCHING=true FEATURE_RATE_LIMIT=true FEATURE_SURGE=true FEATURE_SURGE_HEATMAP=true OFFER_TTL_SECONDS=30 OFFLINE_REVOKE_GRACE_SECONDS=600 PROMETHEUS_URL=http://prometheus:9090 RIDER_OFFLINE_SECONDS=60 ROUTING_PROVIDER=none SUPPORT_MODEL=claude-opus-5-5 SUPPORT_PROVIDER=none SUPPORT_TIMEOUT_MS=8000 VROOM_URL=http://vroom:3000
+api ANTHROPIC_API_KEY: empty
+published ports: ['443', '80']
+exit=0
+## B + ai.env
+services: api caddy migrate postgres prometheus redis vroom worker
+api env: BATCHING_ENGINE=vroom DEMO_PAYMENTS=true EVAL_MODE=true FEATURE_BATCHING=true FEATURE_RATE_LIMIT=true FEATURE_SURGE=true FEATURE_SURGE_HEATMAP=true OFFER_TTL_SECONDS=30 OFFLINE_REVOKE_GRACE_SECONDS=600 PROMETHEUS_URL=http://prometheus:9090 RIDER_OFFLINE_SECONDS=60 ROUTING_PROVIDER=none SUPPORT_MODEL=claude-opus-5-5 SUPPORT_PROVIDER=anthropic SUPPORT_TIMEOUT_MS=8000 VROOM_URL=http://vroom:3000
+api ANTHROPIC_API_KEY: set (21 chars, value not printed)
+published ports: ['443', '80']
+exit=0
+## demo webhook secret differs from the evaluator placeholder and is 64 hex chars: yes
+## generated POSTGRES_PASSWORD/JWT_SIGNING_KEY are 64 hex chars in both files: deploy/prod.env:2 deploy/demo.env:2 

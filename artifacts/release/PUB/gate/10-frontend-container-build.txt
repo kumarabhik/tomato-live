@@ -1,0 +1,34 @@
+# PUB-08 runbook step: build the web app on a Linux host with no Node install, in a throwaway node:22-bookworm-slim container, from a clean export of frontend/ (git archive HEAD + the new vite.config.js). Claude-executed. 2026-12-25T10:53:24+05:30
+$ docker run --rm -v "$PWD/frontend:/app" -w /app node:22-bookworm-slim sh -c "npm ci --no-audit --no-fund && npm run build"
+Unable to find image 'node:22-bookworm-slim' locally
+22-bookworm-slim: Pulling from library/node
+4f533ded4139: Pulling fs layer
+08f88a020ab2: Pulling fs layer
+a76610da9493: Pulling fs layer
+3a21b1da1e87: Pulling fs layer
+9fb583cfce91: Pulling fs layer
+a76610da9493: Download complete
+08f88a020ab2: Download complete
+9fb583cfce91: Download complete
+ad22580a51e2: Download complete
+b28c14bc11e3: Download complete
+4f533ded4139: Download complete
+3a21b1da1e87: Download complete
+4f533ded4139: Pull complete
+a76610da9493: Pull complete
+3a21b1da1e87: Pull complete
+9fb583cfce91: Pull complete
+08f88a020ab2: Pull complete
+Digest: sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
+Status: Downloaded newer image for node:22-bookworm-slim
+v22.24.0
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+dist/assets/index-HQjVQtOY.js                                 541.68 kB │ gzip: 169.50 kB
+dist/assets/maplibre-gl-XCSuQNyM.js                         1,035.74 kB │ gzip: 272.90 kB
+
+✓ built in 34.87s
+exit=0
+## result: index.html present; assets 36; .map files 0
+image used: node:22-bookworm-slim id c88745c2d38b
+digest: node@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e

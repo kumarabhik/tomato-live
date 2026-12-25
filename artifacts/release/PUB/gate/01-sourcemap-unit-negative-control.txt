@@ -1,0 +1,27 @@
+# PUB-07 negative control: the new guard run against the pre-change vite.config.js (sourcemap: true). Expect FAIL. sha=b95b50b + working tree. Claude-executed. 2026-12-25T10:38:29+05:30
+export default defineConfig({
+  plugins: [react(), tailwindcss(), demoPaymentPlugin()],
+  server: { port: 5173, strictPort: true, host: \"127.0.0.1\", proxy },
+  preview: { port: 4173, strictPort: true, host: \"127.0.0.1\", proxy },
+  build: { sourcemap: true, chunkSizeWarningLimit: 1200 },
+  test: {
+    environment: \"jsdom\",
+    setupFiles: [\"./src/test/setup.js\"],
+    include: [\"src/**/*.test.{js,jsx}\", \"server/**/*.test.js\"],
+    css: false,
+  },
+});
+"
+ ❯ src/test/deployGuard.test.js:43:18
+     41|   it("publishes no source maps: the build emits none and Caddy refuses…
+     42|     const vite = readFileSync("vite.config.js", "utf8");
+     43|     expect(vite).toMatch(/build:\s*\{\s*sourcemap:\s*false\b/);
+       |                  ^
+     44|     expect(vite).not.toMatch(/sourcemap:\s*(true|["']hidden["']|["']in…
+     45|     const assets = caddy.match(/handle \/assets\/\* \{([\s\S]*?)\n\t\}…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  10:38:45
+   Duration  6.13s (environment 78%, setup 18%, transform 2%, import 1%, tests 1%)
+exit=0
