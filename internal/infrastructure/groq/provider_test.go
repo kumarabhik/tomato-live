@@ -563,7 +563,7 @@ func TestProductionEndpointIsFixed(t *testing.T) {
 // adapter's function names are exactly the support package's specs.
 func TestToolNamesMatchSupportRegistry(t *testing.T) {
 	var got, want []string
-	for _, d := range tools(support.ToolSpecs) {
+	for _, d := range tools(support.ToolSpecs, nil) {
 		if d.Function.Name != respondTool {
 			got = append(got, d.Function.Name)
 		}
@@ -638,5 +638,34 @@ func TestRequestsSendExplicitUserAgent(t *testing.T) {
 	_, _ = p.Run(context.Background(), request(&execLog{}))
 	if ua != UserAgent {
 		t.Fatalf("User-Agent %q", ua)
+	}
+}
+
+// COPILOT-04: a Profile replaces the system prompt, question tag and respond
+// enums; everything else (bounds, argument policy) is unchanged. An
+// incomplete profile is refused before any request.
+func TestProfileReplacesPromptAndEnums(t *testing.T) {
+	f := &fakeGroq{turns: []turn{completion("tool_calls", calls(call("c1", "respond", `{"intent":"QUEUE_HEALTH","claims":[]}`)))}}
+	p := newTest(t, f, Config{})
+	req := request(&execLog{})
+	req.Tools = []support.ToolSpec{{Name: "get_queue_health", Description: "queue"}}
+	req.Profile = &support.Profile{System: "OPS SYSTEM", Tag: "operator_question", Intents: []string{"QUEUE_HEALTH", "UNSUPPORTED"}, Claims: []string{"ASSERTS_CAUSE"}}
+	r, err := p.Run(context.Background(), req)
+	if err != nil || r.Intent != "QUEUE_HEALTH" {
+		t.Fatalf("%v %+v", err, r)
+	}
+	ms := messages(t, f.requests[0])
+	if ms[0]["content"] != "OPS SYSTEM" || !strings.HasPrefix(ms[1]["content"].(string), "<operator_question>\n") {
+		t.Fatalf("%v", ms[:2])
+	}
+	raw, _ := json.Marshal(f.requests[0]["tools"])
+	if !strings.Contains(string(raw), `"enum":["QUEUE_HEALTH","UNSUPPORTED"]`) || strings.Contains(string(raw), "WHERE_IS_ORDER") || strings.Contains(string(raw), "get_order") {
+		t.Fatalf("tools: %s", raw)
+	}
+	bad := request(&execLog{})
+	bad.Profile = &support.Profile{System: "x", Tag: "t", Intents: []string{"A"}} // no claims
+	before := f.count()
+	if _, err := p.Run(context.Background(), bad); !errors.Is(err, support.ErrProviderUnsupported) || f.count() != before {
+		t.Fatalf("incomplete profile: %v", err)
 	}
 }

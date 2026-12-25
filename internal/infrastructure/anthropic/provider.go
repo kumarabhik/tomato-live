@@ -96,6 +96,11 @@ func tools(specs []support.ToolSpec) []sdk.BetaToolUnionParam {
 
 // Run implements support.Provider.
 func (p *Provider) Run(ctx context.Context, req support.ProviderRequest) (support.ProviderResult, error) {
+	if req.Profile != nil {
+		// Only customer support is wired for this adapter; the operations
+		// copilot falls back to its deterministic answer (COPILOT-04).
+		return support.ProviderResult{}, support.ErrProviderUnsupported
+	}
 	maxTurns := p.MaxTurns
 	if maxTurns <= 0 {
 		maxTurns = 4

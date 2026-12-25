@@ -99,6 +99,21 @@ type ProviderRequest struct {
 	Question string
 	Tools    []ToolSpec
 	Exec     func(ctx context.Context, name string) (string, error)
+	// Profile, when set, replaces the customer-support system prompt and the
+	// respond tool's intent and claim enums (the operations copilot,
+	// COPILOT-04). Nil keeps customer support exactly as before. A provider
+	// that cannot honour a profile returns ErrProviderUnsupported.
+	Profile *Profile
+}
+
+// Profile is another closed decision vocabulary for the same bounded tool
+// loop: the model still only picks argument-free tools and closed enums.
+type Profile struct {
+	System  string   // system prompt
+	Tag     string   // XML tag wrapping the untrusted question, e.g. operator_question
+	Intents []string // respond.intent enum
+	Claims  []string // respond.claims enum (non-empty)
+	Name    string   // for logs: "ops_copilot"
 }
 
 // ProviderResult is the provider's constrained decision.
@@ -698,7 +713,19 @@ func MinimizeForProvider(q string) string {
 	q = reEmail.ReplaceAllString(q, "[email]")
 	q = reUUID.ReplaceAllString(q, "[id]")
 	q = reDigits.ReplaceAllString(q, "[number]")
-	return restrictToVocabulary(q)
+	return restrictToVocabulary(q, nil)
+}
+
+// MinimizeForProviderWith is MinimizeForProvider with extra allowed words
+// (lower case), for another closed vocabulary such as the operations
+// copilot's (COPILOT-05).
+func MinimizeForProviderWith(q string, extra map[string]bool) string {
+	q = reJWT.ReplaceAllString(q, "[token]")
+	q = reBearer.ReplaceAllString(q, "[secret]")
+	q = reEmail.ReplaceAllString(q, "[email]")
+	q = reUUID.ReplaceAllString(q, "[id]")
+	q = reDigits.ReplaceAllString(q, "[number]")
+	return restrictToVocabulary(q, extra)
 }
 
 // providerVocabulary is the closed, public list of words a question may carry
@@ -733,13 +760,13 @@ var providerVocabulary = func() map[string]bool {
 
 var reWord = regexp.MustCompile(`\[[a-z]+\]|[\p{L}\p{N}][\p{L}\p{N}'’_-]*`)
 
-func restrictToVocabulary(q string) string {
+func restrictToVocabulary(q string, extra map[string]bool) string {
 	var b strings.Builder
 	last, dropped := 0, false
 	for _, loc := range reWord.FindAllStringIndex(q, -1) {
 		gap := q[last:loc[0]]
 		orig := q[loc[0]:loc[1]]
-		if providerVocabulary[strings.ToLower(strings.ReplaceAll(orig, "’", "'"))] {
+		if lw := strings.ToLower(strings.ReplaceAll(orig, "’", "'")); providerVocabulary[lw] || extra[lw] {
 			b.WriteString(gap)
 			b.WriteString(orig)
 			dropped = false

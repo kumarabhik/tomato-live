@@ -254,18 +254,21 @@ func noArgs() map[string]any {
 
 // tools maps the support tool specs (unchanged names and descriptions) plus
 // the terminal respond tool to function definitions.
-func tools(specs []support.ToolSpec) []toolDef {
+func tools(specs []support.ToolSpec, prof *support.Profile) []toolDef {
 	out := make([]toolDef, 0, len(specs)+1)
 	for _, s := range specs {
 		out = append(out, toolDef{Type: "function", Function: toolFunction{Name: s.Name, Description: s.Description, Parameters: noArgs()}})
 	}
-	intents := make([]string, len(support.Intents))
-	for i, v := range support.Intents {
-		intents[i] = string(v)
-	}
-	claims := make([]string, len(support.Claims))
-	for i, v := range support.Claims {
-		claims[i] = string(v)
+	var intents, claims []string
+	if prof != nil {
+		intents, claims = prof.Intents, prof.Claims
+	} else {
+		for _, v := range support.Intents {
+			intents = append(intents, string(v))
+		}
+		for _, v := range support.Claims {
+			claims = append(claims, string(v))
+		}
 	}
 	out = append(out, toolDef{Type: "function", Function: toolFunction{
 		Name:        respondTool,
@@ -318,13 +321,20 @@ func (p *Provider) run(ctx context.Context, req support.ProviderRequest, st *run
 		}
 		allowed[t.Name] = true
 	}
+	sys, tag := systemPrompt, "customer_question"
+	if pr := req.Profile; pr != nil {
+		if pr.System == "" || pr.Tag == "" || len(pr.Intents) == 0 || len(pr.Claims) == 0 {
+			return support.ProviderResult{}, support.ErrProviderUnsupported
+		}
+		sys, tag = pr.System, pr.Tag
+	}
 	body := chatRequest{
 		Model: p.model,
 		Messages: []message{
-			{Role: "system", Content: str(systemPrompt)},
-			{Role: "user", Content: str("<customer_question>\n" + req.Question + "\n</customer_question>")},
+			{Role: "system", Content: str(sys)},
+			{Role: "user", Content: str("<" + tag + ">\n" + req.Question + "\n</" + tag + ">")},
 		},
-		Tools:               tools(req.Tools),
+		Tools:               tools(req.Tools, req.Profile),
 		ToolChoice:          "required",
 		ParallelToolCalls:   false,
 		MaxCompletionTokens: p.maxTok,
