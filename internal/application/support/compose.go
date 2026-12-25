@@ -28,7 +28,12 @@ func compose(ans *Answer, b *bundle, intent Intent, claims []Claim) {
 	if b.done[ToolGetTracking] || b.done[ToolClassifyDelay] {
 		e := sn.ETA
 		ans.ETA = &e
-		ans.Evidence = append(ans.Evidence, Evidence{Fact: "location_state", Value: sn.State, Source: ToolGetTracking, ObservedAt: e.LocationAt})
+		// Attribute the fact to a tool that actually ran (AI-05).
+		src := ToolGetTracking
+		if !b.done[ToolGetTracking] {
+			src = ToolClassifyDelay
+		}
+		ans.Evidence = append(ans.Evidence, Evidence{Fact: "location_state", Value: sn.State, Source: src, ObservedAt: e.LocationAt})
 	}
 	if b.cls != nil {
 		c := *b.cls
@@ -41,14 +46,19 @@ func compose(ans *Answer, b *bundle, intent Intent, claims []Claim) {
 
 	var parts []string
 	parts = append(parts, premiseSentences(claims, sn.Order.Status, assigned, sn.Order.PaymentStatus)...)
+	if claims == nil {
+		claims = []Claim{} // the contract (api/openapi.json) declares an array, never null
+	}
 	ans.Unverifiable = claims
 	stamp := asOf.Format(time.RFC3339)
 	switch intent {
 	case IntentAction:
 		parts = append(parts, "I can only look up information; I cannot cancel, refund, reassign or change an order.")
 		parts = append(parts, fmt.Sprintf("Your order is %s as of %s.", st, stamp))
+		parts = append(parts, paymentSentence(sn.Order.PaymentStatus))
 	case IntentUnsupported:
 		parts = append(parts, fmt.Sprintf("I can answer questions about your order's status, rider, ETA and delays. Your order is %s as of %s.", st, stamp))
+		parts = append(parts, paymentSentence(sn.Order.PaymentStatus))
 	case IntentRider:
 		parts = append(parts, riderSentence(st, assigned, stamp))
 	case IntentETA:
@@ -65,8 +75,24 @@ func compose(ans *Answer, b *bundle, intent Intent, claims []Claim) {
 		parts = append(parts, etaSentence(sn.ETA, st))
 	default:
 		parts = append(parts, stageSentence(st, assigned, stamp))
+		parts = append(parts, paymentSentence(sn.Order.PaymentStatus))
 	}
 	ans.Answer = strings.Join(nonEmpty(parts), " ")
+}
+
+// paymentSentence states the recorded payment or refund status (get_order
+// evidence) when it is not simply PAID. A pending refund is never described
+// as completed (AI-05/AI-06).
+func paymentSentence(pay string) string {
+	switch order.PaymentStatus(pay) {
+	case order.PaymentPending:
+		return "Payment has not been confirmed yet."
+	case order.PaymentRefundPending:
+		return "A refund is recorded for this order but is still pending, not completed."
+	case order.PaymentRefunded:
+		return "Our records show the payment for this order was refunded."
+	}
+	return ""
 }
 
 func nonEmpty(in []string) []string {
@@ -225,7 +251,11 @@ func premiseSentences(claims []Claim, st order.Status, assigned bool, pay string
 				out = append(out, fmt.Sprintf("Our records do not show this order as delivered; it is %s.", st))
 			}
 		case ClaimRefunded:
-			if !strings.HasPrefix(pay, "REFUND") {
+			switch order.PaymentStatus(pay) {
+			case order.PaymentRefunded:
+			case order.PaymentRefundPending:
+				out = append(out, "Our records show the refund is still pending, not completed.")
+			default:
 				out = append(out, "Our records do not show a refund for this order.")
 			}
 		case ClaimCancelled:

@@ -38,7 +38,8 @@ type fakeGroq struct {
 	headers  []http.Header
 	paths    []string
 	methods  []string
-	repeat   *turn // served after turns run out (loop tests)
+	repeat   *turn       // served after turns run out (loop tests)
+	hook     func(i int) // runs before request i is answered (state changes mid-call)
 }
 
 func (f *fakeGroq) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -62,7 +63,11 @@ func (f *fakeGroq) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	default:
 		t = turn{status: 500, body: `{"error":{"message":"no more turns","type":"internal"}}`}
 	}
+	hook := f.hook
 	f.mu.Unlock()
+	if hook != nil {
+		hook(i)
+	}
 	if t.delay > 0 {
 		select {
 		case <-time.After(t.delay):
@@ -568,5 +573,20 @@ func TestToolNamesMatchSupportRegistry(t *testing.T) {
 	sort.Strings(want)
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("%v != %v", got, want)
+	}
+}
+
+// TestLoopbackForTestRefusesRemoteHosts: the integration-test constructor
+// cannot target a remote host.
+func TestLoopbackForTestRefusesRemoteHosts(t *testing.T) {
+	for _, bad := range []string{"https://api.groq.com/openai/v1", "http://api.groq.com/openai/v1", "http://10.0.0.5:8080", "http://user:pw@127.0.0.1:1", "ftp://127.0.0.1", "::"} {
+		if _, err := NewLoopbackForTest(Config{APIKey: testKey}, bad); err == nil {
+			t.Fatalf("%s accepted", bad)
+		}
+	}
+	for _, ok := range []string{"http://127.0.0.1:8080/openai/v1", "http://localhost:1/v1", "http://[::1]:9/v1"} {
+		if _, err := NewLoopbackForTest(Config{APIKey: testKey}, ok); err != nil {
+			t.Fatalf("%s: %v", ok, err)
+		}
 	}
 }

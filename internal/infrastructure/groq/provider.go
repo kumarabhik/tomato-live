@@ -33,6 +33,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -90,6 +91,23 @@ type Provider struct {
 
 // New builds a provider for the fixed production endpoint.
 func New(c Config) *Provider { return newProvider(c, ProductionBaseURL, nil) }
+
+// NewLoopbackForTest builds a provider for a local fake endpoint. It accepts
+// only plain-HTTP loopback URLs (127.0.0.1, ::1, localhost), so it can never
+// send a key to a remote host; the composition root (cmd/tomato) does not
+// call it. Used by the HTTP-level integration tests (AI-06 … AI-08).
+func NewLoopbackForTest(c Config, baseURL string) (*Provider, error) {
+	u, err := url.Parse(baseURL)
+	if err != nil || u.Scheme != "http" || u.User != nil {
+		return nil, errors.New("groq: test endpoint must be a plain http loopback URL")
+	}
+	switch host := u.Hostname(); host {
+	case "127.0.0.1", "::1", "localhost":
+	default:
+		return nil, errors.New("groq: test endpoint must be a loopback host")
+	}
+	return newProvider(c, baseURL, nil), nil
+}
 
 // newProvider is the test seam: only tests in this package inject a local
 // base URL and client.

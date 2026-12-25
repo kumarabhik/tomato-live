@@ -8,6 +8,7 @@ package groq
 import (
 	"context"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -30,17 +31,25 @@ var (
 	oB    = uuid.MustParse("10000000-0000-0000-0000-000000000002")
 )
 
+// world is guarded by mu: AI-05 tests mutate it from the fake provider's
+// handler goroutine while a request is in flight.
 type world struct {
+	mu     sync.Mutex
 	views  map[uuid.UUID]orders.View
 	snaps  map[uuid.UUID]tracking.Snapshot
 	active map[uuid.UUID][]tracking.ActiveOrder
+	disp   tracking.DispatchEvidence
+	reads  int // Get calls (authorization and revalidation reads)
 }
 
 func (w *world) Get(_ context.Context, p orders.Principal, id uuid.UUID) (orders.View, error) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
 	v, ok := w.views[id]
 	if !ok || (p.Role == order.RoleCustomer && v.CustomerID != p.ID) {
 		return orders.View{}, apperr.New(apperr.KindNotFound, "ORDER_NOT_FOUND", "order not found")
 	}
+	w.reads++
 	return v, nil
 }
 
@@ -49,9 +58,27 @@ func (w *world) Snapshot(ctx context.Context, p orders.Principal, id uuid.UUID) 
 	if err != nil {
 		return tracking.Snapshot{}, err
 	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
 	s := w.snaps[id]
-	s.Order.Version, s.Order.Status = v.Version, v.Status
+	s.Order.Version, s.Order.Status, s.Order.PaymentStatus = v.Version, v.Status, v.PaymentStatus
+	if v.Assignment != nil {
+		s.Order.Assignment = &tracking.AssignmentID{AssignmentID: v.Assignment.AssignmentID, RiderID: v.Assignment.RiderID, Active: v.Assignment.Active}
+		r := v.Assignment.RiderID
+		s.RiderID = &r
+	}
 	return s, nil
+}
+
+// change applies a committed-state change (with a version bump, as the
+// order store does for public changes).
+func (w *world) change(id uuid.UUID, f func(v *orders.View)) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	v := w.views[id]
+	f(&v)
+	v.Version++
+	w.views[id] = v
 }
 
 func (w *world) Timeline(context.Context, uuid.UUID, int) ([]tracking.TimelineEvent, error) {
@@ -59,7 +86,9 @@ func (w *world) Timeline(context.Context, uuid.UUID, int) ([]tracking.TimelineEv
 }
 
 func (w *world) DispatchEvidence(context.Context, uuid.UUID) (tracking.DispatchEvidence, error) {
-	return tracking.DispatchEvidence{}, nil
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.disp, nil
 }
 
 func (w *world) ActiveOrders(_ context.Context, c uuid.UUID, _ int) ([]tracking.ActiveOrder, error) {

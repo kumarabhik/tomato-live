@@ -20,6 +20,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -318,7 +319,9 @@ func (s *Service) runProvider(ctx context.Context, b *bundle, q string) (Provide
 	}
 	pctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
-	pr, err := s.Provider.Run(pctx, ProviderRequest{Question: q, Tools: ToolSpecs,
+	// Only a minimized question leaves the host (AI-08); the deterministic
+	// path keeps the original.
+	pr, err := s.Provider.Run(pctx, ProviderRequest{Question: MinimizeForProvider(q), Tools: ToolSpecs,
 		Exec: func(ctx context.Context, name string) (string, error) { return b.exec(ctx, name, "model") }})
 	if err != nil {
 		return pr, err
@@ -480,7 +483,7 @@ func (b *bundle) run(ctx context.Context, name string) (any, error) {
 		if err := b.loadTimeline(ctx); err != nil {
 			return nil, err
 		}
-		return map[string]any{"events": b.timeline, "dispatch": b.disp}, nil
+		return map[string]any{"events": modelSafeTimeline(b.timeline), "dispatch": b.disp}, nil
 	case ToolClassifyDelay:
 		r, err := b.classify(ctx)
 		if err != nil {
@@ -595,12 +598,20 @@ func DetectIntent(q string) Intent {
 		return false
 	}
 	switch {
-	case has("cancel my", "refund", "change my", "change the address", "reassign", "give me a discount", "compensat"):
+	// Asking about a refund's status is a status question, not a request to
+	// refund (AI-06); the answer states the recorded payment status.
+	case has("refund complete", "refund status", "refund gone through", "has my refund", "did my refund", "where is my refund", "is my refund", "refund been"):
+		return IntentStatus
+	case has("cancel my", "refund", "change my", "mark my order", "mark the order", "mark it as", "mark as delivered", "set my order", "set the status", "update my order", "update the status", "change the address", "reassign", "give me a discount", "compensat"):
 		return IntentAction
 	case has("late", "delay", "taking so long", "taking long", "why is", "why hasn't", "why has", "still not", "slow"):
 		return IntentWhyLate
 	case has("eta", "how long", "when will", "arrive", "what time", "how many minutes"):
 		return IntentETA
+	// Asking where the rider is wants location and ETA, not only whether one
+	// is assigned (AI-06).
+	case has("where is my rider", "where's my rider", "where is the rider", "where's the rider", "where is my driver", "where is my courier", "rider location", "rider's location"):
+		return IntentWhere
 	case has("rider", "driver", "courier", "delivery partner", "assigned"):
 		return IntentRider
 	case has("where", "track", "location"):
@@ -628,10 +639,60 @@ func DetectClaims(q string) []Claim {
 	add(ClaimTraffic, "traffic", "jam", "congestion")
 	add(ClaimWeather, "rain", "storm", "weather", "flood", "snow")
 	add(ClaimRiderConduct, "stole", "drunk", "rude", "ate my", "lost my")
-	add(ClaimDelivered, "says delivered", "marked delivered", "already delivered", "was delivered")
+	add(ClaimDelivered, "says delivered", "marked delivered", "already delivered", "was delivered", "is delivered", "it's delivered", "been delivered")
 	add(ClaimRefunded, "refunded me", "refund was issued", "got a refund", "already refunded")
 	add(ClaimCancelled, "was cancelled", "got cancelled", "already cancelled")
 	add(ClaimNoRider, "no rider", "nobody assigned", "no one assigned", "no driver")
 	add(ClaimHasRider, "my rider is", "the rider is", "rider has my")
 	return out
+}
+
+// systemReason matches single-token values the system records itself (codes
+// such as OFFLINE_REVOKED, roles such as customer). Free text typed by a
+// customer or restaurant (a status change's optional reason, up to 200
+// characters) is untrusted and never forwarded to a model (AI-08). A
+// single-token reason still passes; the model can only return closed enums,
+// so it cannot turn one into a stated fact (D46).
+var systemReason = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_]{0,63}$`)
+
+// modelSafeTimeline returns a copy of the timeline in which every free-text
+// detail value is replaced; only known codes, numbers and booleans remain.
+func modelSafeTimeline(in []tracking.TimelineEvent) []tracking.TimelineEvent {
+	out := make([]tracking.TimelineEvent, len(in))
+	for i, e := range in {
+		d := make(map[string]any, len(e.Detail))
+		for k, v := range e.Detail {
+			if str, ok := v.(string); ok && !systemReason.MatchString(str) {
+				d[k] = "[free text omitted]"
+				continue
+			}
+			d[k] = v
+		}
+		e.Detail = d
+		out[i] = e
+	}
+	return out
+}
+
+var (
+	reEmail  = regexp.MustCompile(`[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}`)
+	reJWT    = regexp.MustCompile(`eyJ[A-Za-z0-9_\-]{5,}\.[A-Za-z0-9_\-]{5,}\.[A-Za-z0-9_\-]*`)
+	reBearer = regexp.MustCompile(`(?i)\b(bearer|token|key|secret|password)\s*[:=]?\s*[A-Za-z0-9._\-]{12,}`)
+	reUUID   = regexp.MustCompile(`(?i)\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b`)
+	reDigits = regexp.MustCompile(`\+?\d[\d\s().\-]{6,}\d`)
+)
+
+// MinimizeForProvider removes personal data and identifiers a customer may
+// type into a question before it is sent to an external model: e-mail
+// addresses, tokens and keys, UUIDs (the tools are server-bound, so a model
+// never needs one) and long digit runs (phone or card numbers). It cannot
+// recognise every personal detail (for example a free-form street address);
+// docs/DECISIONS.md D46 records that residual limitation.
+func MinimizeForProvider(q string) string {
+	q = reJWT.ReplaceAllString(q, "[token]")
+	q = reBearer.ReplaceAllString(q, "[secret]")
+	q = reEmail.ReplaceAllString(q, "[email]")
+	q = reUUID.ReplaceAllString(q, "[id]")
+	q = reDigits.ReplaceAllString(q, "[number]")
+	return q
 }

@@ -107,6 +107,9 @@ type stackOpts struct {
 	router tracking.Router
 	// supportProvider is an optional model provider (fake endpoint only).
 	supportProvider support.Provider
+	// supportTimeout overrides the support provider budget (default 5s; the
+	// deployed default SUPPORT_TIMEOUT_MS is 8s).
+	supportTimeout time.Duration
 	// noHub leaves the Pub/Sub hub stopped (Redis-outage tests).
 	noHub bool
 	// limiter enables FEATURE_RATE_LIMIT behaviour with budgets (default
@@ -161,7 +164,11 @@ func newStack(t testing.TB, o stackOpts) *stack {
 		Backoff: func(int) time.Duration { return 0 }}
 	tstore := &postgres.TrackingStore{Pool: pool}
 	trackSvc := &tracking.Service{Orders: orderSvc, Store: tstore, Presence: loc, Router: o.router, ETA: testETA, Log: log, RecordPredictions: true}
-	supSvc := &support.Service{Orders: orderSvc, Tracking: trackSvc, Store: tstore, Provider: o.supportProvider, Timeout: 5 * time.Second,
+	supTimeout := o.supportTimeout
+	if supTimeout == 0 {
+		supTimeout = 5 * time.Second
+	}
+	supSvc := &support.Service{Orders: orderSvc, Tracking: trackSvc, Store: tstore, Provider: o.supportProvider, Timeout: supTimeout,
 		ETA: testETA, Log: log}
 	hub := &redisx.Hub{Client: rdb}
 	if !o.noHub {
