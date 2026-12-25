@@ -698,5 +698,58 @@ func MinimizeForProvider(q string) string {
 	q = reEmail.ReplaceAllString(q, "[email]")
 	q = reUUID.ReplaceAllString(q, "[id]")
 	q = reDigits.ReplaceAllString(q, "[number]")
-	return q
+	return restrictToVocabulary(q)
+}
+
+// providerVocabulary is the closed, public list of words a question may carry
+// to an external model (D47). Every other word, including names, street
+// names, places and free text, is replaced by "…" before the question leaves
+// the host. The deterministic intent and claim checks use the original text.
+// A personal detail that is itself one of these ordinary words (a surname
+// such as "Rider", say) would still pass, so this narrows exposure; it does
+// not guarantee that no personal data is sent.
+var providerVocabulary = func() map[string]bool {
+	m := map[string]bool{}
+	for _, w := range strings.Fields(`
+		a about accept accepted accident address after again already am an and another any anyone are arrival arrive
+		arrived arriving as ask at ate be because been before being but by call can can't cancel canceled cancelled
+		change charge charged collect collected compensate compensation confirm confirmed could courier customer
+		customers delay delayed delays deliver delivered delivery details did didn't different discount do does doesn't
+		don't driver eat estimate estimated eta even ever every far food for from get give given go going gone got had
+		hasn't has have haven't he hello help her here hey hi him his how i i'm if ignore in instead instructions into
+		is isn't it it's its jam jwt key kitchen know late later lateness let list location long lost make many map mark
+		marked me meal minute minutes money more much my near need never new no nobody not now of off on one only or
+		order ordered orders other our out paid password payment pending pick picked pickup please prepare prepared
+		preparing rain ready reason reassign refund refunded refunds restaurant return right rider rider's riders rude
+		said say says secret see set she should show signing slow so someone soon status still stole storm system take
+		taking tell than thank thanks that that's the their them then there they this through time today token tool
+		track tracking traffic two up update us wait waiting was wasn't way we weather were what what's when where
+		where's which who why why's will with won't would wrong yet you your
+		[token] [secret] [email] [id] [number]`) {
+		m[w] = true
+	}
+	return m
+}()
+
+var reWord = regexp.MustCompile(`\[[a-z]+\]|[\p{L}\p{N}][\p{L}\p{N}'’_-]*`)
+
+func restrictToVocabulary(q string) string {
+	var b strings.Builder
+	last, dropped := 0, false
+	for _, loc := range reWord.FindAllStringIndex(q, -1) {
+		gap := q[last:loc[0]]
+		orig := q[loc[0]:loc[1]]
+		if providerVocabulary[strings.ToLower(strings.ReplaceAll(orig, "’", "'"))] {
+			b.WriteString(gap)
+			b.WriteString(orig)
+			dropped = false
+		} else if !dropped {
+			b.WriteString(gap)
+			b.WriteString("…")
+			dropped = true
+		}
+		last = loc[1]
+	}
+	b.WriteString(q[last:])
+	return strings.TrimSpace(b.String())
 }
