@@ -82,6 +82,9 @@ type Config struct {
 	Log *slog.Logger
 }
 
+// UserAgent is the client name sent to GroqCloud (no deployment detail).
+const UserAgent = "tomatolive-support/1.0"
+
 // Provider calls GroqCloud with a bounded local tool loop.
 type Provider struct {
 	apiKey  string
@@ -466,6 +469,9 @@ func (p *Provider) complete(ctx context.Context, body *chatRequest) (*chatRespon
 	hreq.Header.Set("Authorization", "Bearer "+p.apiKey)
 	hreq.Header.Set("Content-Type", "application/json")
 	hreq.Header.Set("Accept", "application/json")
+	// An explicit, generic client name: GroqCloud's edge refuses some default
+	// library signatures (Cloudflare error 1010 seen in the AI-10 live check).
+	hreq.Header.Set("User-Agent", UserAgent)
 	res, err := p.client.Do(hreq)
 	if err != nil {
 		return nil, classifyTransport(ctx, err)

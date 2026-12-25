@@ -626,3 +626,17 @@ func TestRunLogsSanitizedUsage(t *testing.T) {
 		t.Fatalf("%s", buf.String())
 	}
 }
+
+func TestRequestsSendExplicitUserAgent(t *testing.T) {
+	var ua string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ua = r.Header.Get("User-Agent")
+		w.WriteHeader(500)
+	}))
+	t.Cleanup(srv.Close)
+	p := newProvider(Config{APIKey: testKey, Timeout: time.Second}, srv.URL+"/openai/v1", srv.Client())
+	_, _ = p.Run(context.Background(), request(&execLog{}))
+	if ua != UserAgent {
+		t.Fatalf("User-Agent %q", ua)
+	}
+}

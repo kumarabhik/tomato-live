@@ -1,0 +1,14 @@
+{
+ "model": "openai/gpt-oss-20b",
+ "steps": [
+  {
+   "step": "1 models STOPPED",
+   "status": 403,
+   "error": {
+    "body_prefix": "error code: 1010\n"
+   },
+   "ratelimit": {}
+  }
+ ],
+ "requests": 1
+}
