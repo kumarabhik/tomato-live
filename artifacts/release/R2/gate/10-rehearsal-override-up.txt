@@ -1,0 +1,22 @@
+# REHEARSAL-ONLY override on profile A api: SUPPORT_PROVIDER=anthropic, ANTHROPIC_API_KEY=<placeholder, not a key>, ANTHROPIC_BASE_URL=http://127.0.0.1:9 (closed port), EVAL_TOKEN_TTL_SECONDS=70. Never deployed. 2026-12-25T08:24:36+05:30
+ Container claude-r2-eval-api-1 Recreate 
+ Container claude-r2-eval-api-1 Recreated 
+ Container claude-r2-eval-postgres-1 Healthy 
+ Container claude-r2-eval-migrate-1 Starting 
+ Container claude-r2-eval-migrate-1 Started 
+ Container claude-r2-eval-redis-1 Healthy 
+ Container claude-r2-eval-migrate-1 Exited 
+ Container claude-r2-eval-api-1 Starting 
+ Container claude-r2-eval-api-1 Started 
+ Container claude-r2-eval-postgres-1 Healthy 
+ Container claude-r2-eval-migrate-1 Exited 
+ Container claude-r2-eval-redis-1 Healthy 
+ Container claude-r2-eval-api-1 Healthy 
+exit=0
+## startup config line (secrets are not logged)
+## override removed: api recreated from compose.prod.yaml only 2026-12-25T08:29:45+05:30
+ Container claude-r2-eval-api-1 Recreate 
+ Container claude-r2-eval-api-1 Recreated 
+ Container claude-r2-eval-api-1 Healthy 
+SUPPORT_PROVIDER=none
+ANTHROPIC_API_KEY=

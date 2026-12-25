@@ -1,0 +1,39 @@
+# sha=9b42c05 image tomato:r2 profile B: compose.prod.yaml + compose.demo.yaml --profile vroom --profile osrm --profile metrics (synthetic OSRM grid from R1 scratch; BATCHING_SOLVER_TIMEOUT_MS=1500 on this loaded host). Claude-executed. 2026-12-25T08:39:58+05:30
+## docker compose config validation (both profiles)
+profile A config exit=0
+profile B config exit=0
+ Container claude-r2-demo-api-1 Created 
+ Container claude-r2-demo-api-1 Healthy 
+ Container claude-r2-demo-caddy-1 Created 
+ Container claude-r2-demo-caddy-1 Healthy 
+ Container claude-r2-demo-migrate-1 Created 
+ Container claude-r2-demo-migrate-1 Exited 
+ Container claude-r2-demo-osrm-1 Created 
+ Container claude-r2-demo-osrm-1 Healthy 
+ Container claude-r2-demo-postgres-1 Created 
+ Container claude-r2-demo-postgres-1 Healthy 
+ Container claude-r2-demo-prometheus-1 Created 
+ Container claude-r2-demo-prometheus-1 Healthy 
+ Container claude-r2-demo-redis-1 Created 
+ Container claude-r2-demo-redis-1 Healthy 
+ Container claude-r2-demo-vroom-1 Created 
+ Container claude-r2-demo-vroom-1 Healthy 
+ Container claude-r2-demo-worker-1 Created 
+ Container claude-r2-demo-worker-1 Healthy 
+ Network claude-r2-demo_backend Created 
+ Network claude-r2-demo_edge Created 
+ Volume claude-r2-demo_caddy_config Created 
+ Volume claude-r2-demo_caddy_data Created 
+ Volume claude-r2-demo_pgdata Created 
+exit=0
+migrations applied: [1 2 3 4 5 6 7 8 9 10]
+api	Up 10 seconds (healthy)	8080/tcp
+caddy	Up 3 seconds	127.0.0.1:18580->80/tcp, 127.0.0.1:18543->443/tcp
+osrm	Up 23 seconds	5000/tcp
+postgres	Up 23 seconds (healthy)	5432/tcp
+prometheus	Up 23 seconds	9090/tcp
+redis	Up 23 seconds (healthy)	6379/tcp
+vroom	Up 23 seconds (healthy)	3000/tcp
+worker	Up 10 seconds	8080/tcp
+## api startup flags
+"config":"addr=:8080 metrics_addr=:9090 eval_mode=true demo_payments=true offer_ttl=30s rider_offline=1m0s revoke_grace=10m0s auto_cancel_unpaid=false auto_cancel_unaccepted=false cors_origins=0 jwt_issuer=tomato-live jwt_audience=tomato-live-api routing=osrm support=none feature_rate_limit=true feature_surge=true feature_surge_heatmap=true surge_h3_res=8 feature_batching=true batching_engine=vroom prometheus_configured=true secrets=redacted"

@@ -1,0 +1,28 @@
+# bonus live artifacts/release/R1/gate/bonus_live.sh with NET=claude-r2-demo_backend PGC=claude-r2-demo-postgres-1 (run 1 used the script's R1 defaults, whose stack is down: 20a). sha=9b42c05 image tomato:r2 profile B. Claude-executed. 2026-12-25T08:43:21+05:30
+PASS hook cohort -> 201
+== rate limit: offer_poll budget 5/s burst 10, one rider
+context: 40 polls via Caddy TLS took 4.1 s on this host:      26 status=200      14 status=429 
+burst from a container on the internal backend network straight to api:8080 (as batch 9 poll_burst.sh), 60 polls, 30 parallel:
+elapsed_s=1
+     45 retry-after: N status=429
+     15 status=200
+PASS some polls limited (429) -> True
+PASS within-burst polls allowed (>=10 x 200) -> True
+PASS every 429 carries Retry-After -> True
+PASS 429 envelope code -> RATE_LIMITED
+PASS after the window refills, a poll is allowed -> 200
+PASS the evaluator hook is not limited by a rider's burst (separate category) -> 201
+== demo payment route (DEMO_PAYMENTS=true): server-authoritative amount, fixed event id
+PASS order created -> 201
+PASS no token -> 401 -> 401
+PASS foreign customer -> 404 -> 404
+PASS restaurant (wrong role) -> 403 -> 403
+PASS pay with a client body {amount:1} -> 200 (body ignored) -> 200
+PASS first pay applied (not duplicate) -> False
+PASS order payment_status PAID, lifecycle still PLACED -> PAID PLACED
+PASS raw wire total is exactly 150.00 (no float rounding) -> 1
+PASS DB: one receipt at the server total (amount 1 never used) -> 1|150.00
+PASS repeat pay -> 200 duplicate, no effect -> 200 True
+# bonus live done: passed=17 failed=0
+ORDER_ID=4a34a267-6ec0-40ab-a7f3-9086f536799b
+exit=0

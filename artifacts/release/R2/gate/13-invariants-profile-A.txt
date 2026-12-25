@@ -1,0 +1,186 @@
+# R2-03 independent SQL checkers + cmd/invariantcheck on profile A after smoke, conformance, SSE, support and outage runs. Run 2 (run 1's helper counted the population/context rows as violations: 13a; every violation row was 0 there too). sha=9b42c05. Claude-executed (not an independent Codex run). 2026-12-25T08:31:34+05:30
+## tests/sql/p0_invariants.sql (db=tomato)
+== P0 invariant checks (each violations column must be 0) ==
+I04 riders whose slots are not exactly 1..capacity|0
+identity: role rows referencing wrong-role actors|0
+identity: READY-cohort actors missing their role row|0
+eval: cohort actor counts differ from recorded counts|0
+eval: restaurant pickup not exactly at cohort near|0
+auth: admins inside an eval cohort|0
+I01 duplicate (customer, idempotency key)|0
+I02 orders past PLACED without PAID|0
+I02 orders ACCEPTED+ without an applied receipt|0
+I09 orders with more than one applied receipt|0
+I09 receipts whose event belongs to another order|0
+I09 refunds per receipt > 1 or amount <> receipt|0
+I09 applied receipt amount <> order total|0
+I11 duplicate public_version per order|0
+I11 orders.event_seq <> max(order_events.event_seq)|0
+I11 orders.version <> max(public_version)|0
+I11 event_seq gaps (must be 1..event_seq contiguous)|0
+I11 public_version gaps (must be 1..version contiguous)|0
+I11 public_version not increasing with event_seq|0
+I10 events without their outbox row|0
+I01 orders without exactly one idempotency row|0
+I01 idempotency rows with an empty stored response|0
+I01 idempotency customer <> order customer|0
+I09 processed events without exactly one receipt|0
+I09 outcome APPLIED <> receipt applied flag|0
+I09 non-applied receipt without a refund|0
+I09 applied receipt refunded but order not cancelled|0
+I09 payment_status inconsistent with applied receipt/refund|0
+I09 refund idempotency key <> refund:<receipt>|0
+I10 refund without its durable REFUND job|0
+I09 completed refund without exactly one mock provider movement|0
+I09 mock provider movement without a refund record|0
+I09 settled net paid wrong (net must be total if live-paid, else 0)|0
+I18 processed payment events whose amount <> order total|0
+jobs: RUNNING without lease / DONE without completion (constraint cross-check)|0
+jobs: DEAD jobs (must be investigated)|0
+lifecycle: cancelled after pickup|0
+lifecycle: prep_due_at <> accepted_at + prep estimate|0
+== Population (context for the zero counts above) ==
+12|0|349|109|215|21|107|93|107|21
+17|17|15|10|10|10|1|31|30
+CANCELLED|PENDING|4
+CANCELLED|REFUNDED|8
+DELIVERED|PAID|4
+PICKED_UP|PAID|1
+PLACED|PAID|1
+PLACED|PENDING|2
+READY|PAID|1
+psql exit=0
+nonzero violation rows (above the population section): 0
+## tests/sql/p1_invariants.sql (db=tomato)
+== P1 dispatch invariant checks (each violations column must be 0) ==
+I03 orders with more than one live claim|0
+I03 orders with more than one PENDING offer|0
+I04 physical slots with more than one live claim|0
+I04 riders with more live claims than capacity|0
+I04 live claims on a slot number above rider capacity|0
+I05 PENDING offers without exactly one matching RESERVED claim|0
+I05 RESERVED claims whose offer is not PENDING|0
+I06 ASSIGNED claims without an ACCEPTED offer or outside READY/PICKED_UP|0
+I07 offers accepted at or after their deadline|0
+I08 terminal orders holding a live claim|0
+I08 PENDING offers on orders that are not READY+PAID|0
+I08 released claims with release before reservation|0
+I10 PENDING offers without their EXPIRE_OFFER job due by the deadline|0
+I10 READY orders without a dispatch job for their current generation|0
+I10 released claims without a durable wake event|0
+I13 offers or jobs ahead of their order generation|0
+I13 READY/later orders that never got a dispatch generation|0
+D08 offers to a rider outside the restaurant cohort (non-fallback)|0
+D04 offer lifetime is not the 30 s contract|0
+history: offers that left PENDING without an end/accept time (constraint cross-check)|0
+history: claims RELEASED without a reason (constraint cross-check)|0
+D06 offer audit events that bumped the public version|0
+D06 assignment events that did not bump the public version|0
+wake: RUNNING without lease (constraint cross-check)|0
+stops: duplicate active stop per order and type|0
+I06 ACCEPTED offers whose claim was never assigned or assigned at another time|0
+I06 PICKED_UP orders without exactly one live ASSIGNED claim|0
+I08 DELIVERED orders without exactly one claim released DELIVERED|0
+I08 claims released DELIVERED on orders that are not DELIVERED|0
+I08 terminal orders with active stops|0
+I17 active stops whose claim is not a live ASSIGNED claim of that rider and order|0
+I17 ASSIGNED READY orders without exactly an active PICKUP and DROPOFF|0
+I17 ASSIGNED PICKED_UP orders without exactly one active DROPOFF and no PICKUP|0
+I17 active pickup not before its dropoff|0
+I17 riders whose active stop positions are not 0..n-1|0
+I17 inactive stops without an end reason (constraint cross-check)|0
+I15 assignments revoked at or after pickup|0
+I15 revoked rider offered the same order again|0
+W01 release wakes that disagree with their claim (rider, reason, released)|0
+W02 RECONNECT wakes with a claim, or release wakes without one|0
+W03 CONSUMED wakes whose scheduled job is not a DISPATCH_ORDER job|0
+W04 riders with more than one unfinished RECONNECT wake (index cross-check)|0
+W05 finished wakes without an outcome reason|0
+P5 route proposals whose order or rider differs from their offer|0
+P5 decided route proposals whose offer was never accepted|0
+P5 accepted offers with an undecided route proposal|0
+== P1 population (context, not violations) ==
+dispatch_jobs|DISPATCH_ORDER:DONE|12
+dispatch_jobs|DISPATCH_ORDER:QUEUED|1
+dispatch_jobs|EXPIRE_OFFER:DONE|8
+offers|ACCEPTED|5
+offers|CANCELLED|1
+offers|DECLINED|1
+offers|EXPIRED|1
+orders|CANCELLED|12
+orders|DELIVERED|4
+orders|PICKED_UP|1
+orders|PLACED|3
+orders|READY|1
+route_stops|ACTIVE:DROPOFF|1
+route_stops|ENDED:COMPLETED|9
+slot_claims|ASSIGNED|1
+slot_claims|RELEASED:CANCELLED|1
+slot_claims|RELEASED:DECLINED|1
+slot_claims|RELEASED:DELIVERED|4
+slot_claims|RELEASED:EXPIRED|1
+wake_events|NO_ELIGIBLE_WORK:CANCELLED|1
+wake_events|NO_ELIGIBLE_WORK:DECLINED|1
+wake_events|NO_ELIGIBLE_WORK:DELIVERED|4
+wake_events|NO_ELIGIBLE_WORK:EXPIRED|1
+psql exit=0
+nonzero violation rows (above the population section): 0
+## cmd/invariantcheck (golang:1.26.3-bookworm on network claude-r2-eval_backend, host postgres, db tomato, password redacted)
+read_only=true checked_at=2026-12-25T03:02:27Z
+I01       PASS      idempotency customer matches order customer   violations=0 rows=21 
+I01       PASS      orders have exactly one idempotency row       violations=0 rows=21 
+I02       PASS      cancelled orders are not cancelled after pickup violations=0 rows=21 
+I02       PASS      orders past PLACED are paid                   violations=0 rows=21 
+I02       PASS      orders past PLACED have an applied receipt    violations=0 rows=21 
+I03       PASS      at most one live claim per order              violations=0 rows=8 
+I03       PASS      at most one pending offer per order           violations=0 rows=8 
+I04       PASS      at most one live claim per physical slot      violations=0 rows=8 
+I04       PASS      live claims stay within rider capacity        violations=0 rows=8 
+I04       PASS      rider owns exactly numbered capacity slots    violations=0 rows=109 
+I05       PASS      pending offers have one matching reserved claim violations=0 rows=8 
+I05       PASS      reserved claims point to pending offers       violations=0 rows=8 
+I06       PASS      accepted offers have matching assignment history violations=0 rows=8 
+I06       PASS      assigned claims have accepted offers and legal order state violations=0 rows=8 
+I06       PASS      picked-up orders have one live assigned claim violations=0 rows=21 
+I07       PASS      accepted offers are strictly before expiry    violations=0 rows=8 
+I08       PASS      delivered orders have a delivered release     violations=0 rows=21 
+I08       PASS      delivered release belongs to delivered order  violations=0 rows=8 
+I08       PASS      pending offers require READY and PAID orders  violations=0 rows=8 
+I08       PASS      released claims have release after reservation violations=0 rows=8 
+I08       PASS      terminal orders have no active route stops    violations=0 rows=10 
+I08       PASS      terminal orders have no live claim            violations=0 rows=8 
+I09       PASS      applied receipt amount equals order total     violations=0 rows=17 
+I09       PASS      at most one applied receipt per order         violations=0 rows=17 
+I09       PASS      completed refunds have provider movement      violations=0 rows=10 
+I09       PASS      non-applied receipts have a refund            violations=0 rows=17 
+I09       PASS      payment outcome agrees with applied flag      violations=0 rows=17 
+I09       PASS      processed payment event has exactly one receipt violations=0 rows=17 
+I09       PASS      provider movement has refund record           violations=0 rows=10 
+I09       PASS      receipt event and order agree                 violations=0 rows=17 
+I09       PASS      refund count and amount match each receipt    violations=0 rows=17 
+I09       PASS      refund idempotency key is canonical           violations=0 rows=10 
+I09       PASS      settled net amount agrees with payment status violations=0 rows=21 
+I10       PASS      order events have an outbox row               violations=0 rows=107 
+I10       PASS      pending offers have an expiry job             violations=0 rows=8 
+I10       PASS      refunds have a durable refund job             violations=0 rows=10 
+I10       PASS      released claims have a durable wake event     violations=0 rows=8 
+I11       PASS      order event sequence has no gaps              violations=0 rows=21 
+I11       PASS      public version has no gaps                    violations=0 rows=21 
+I11       PASS      public version is increasing with event sequence violations=0 rows=93 
+I12       PENDING                                                 violations=0 rows=0 location freshness and SSE visibility are Redis/stream-backed and are not queryable by this SQL checker
+I13       PASS      dispatch jobs are not DEAD                    violations=0 rows=31 
+I13       PASS      offer/job generation is not ahead of order    violations=0 rows=8 
+I13       PASS      running jobs have leases and done jobs completion violations=0 rows=31 
+I14       PENDING                                                 violations=0 rows=0 support tools and evidence are not represented in the inspected relational schema
+I15       PASS      offline revoke never occurs at or after pickup violations=0 rows=8 
+I15       PASS      revoked rider is not offered same order again violations=0 rows=8 
+I16       PENDING                                                 violations=0 rows=0 full session-epoch behavior requires Redis and API checks; only the rider session_epoch column is queryable here
+I17       PASS      PICKED_UP assigned orders have only dropoff stop violations=0 rows=8 
+I17       PASS      READY assigned orders have pickup and dropoff stops violations=0 rows=8 
+I17       PASS      active route stops have unique order/type     violations=0 rows=10 
+I17       PASS      active stops match live claim identity        violations=0 rows=10 
+I18       PASS      processed payment event amount equals order total violations=0 rows=17 
+pending=[I12 I14 I16]
+invariantcheck exit=0
+# inv overall: PASS
+exit=0

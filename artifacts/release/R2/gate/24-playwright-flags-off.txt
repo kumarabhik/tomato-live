@@ -1,0 +1,46 @@
+# rev 9b42c05 backend image tomato:r2 (8f45dc744331) profile flags-off. Claude-executed. 2026-12-25T08:49:00+05:30
+ Container tomato-fe-migrate-1 Exited 
+ Container tomato-fe-api-1 Healthy 
+tomato-fe backend ready on http://127.0.0.1:18190 (profile flags-off, image tomato:r2 sha256:8f45dc744331)
+$ npx playwright test --reporter=line
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 8:57:05 am [vite] http proxy error: /api/riders/baa28c9f-f817-4342-ab07-99eb8b6dd86f/overview
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 8:57:06 am [vite] http proxy error: /api/riders/400b217a-09a5-4c7d-91f1-111440abd90e/overview
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 8:57:06 am [vite] http proxy error: /api/riders/baa28c9f-f817-4342-ab07-99eb8b6dd86f/location
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 8:57:06 am [vite] http proxy error: /api/riders/efe12735-69e2-4a0b-a92f-94e8aeab1b3a/overview
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[WebServer] 8:57:06 am [vite] http proxy error: /api/orders/a197ec21-5fc2-49c8-a092-048fd98e739d/track
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketOnEnd (node:_http_client:598:25)
+[WebServer]     at Socket.emit (node:events:519:35)
+[WebServer]     at endReadableNT (node:internal/streams/readable:1701:12)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[12/19] [chromium] › tests\e2e\journey.spec.js:137:1 › paid order cancelled by the customer is refunded by the backend
+[13/19] [chromium] › tests\e2e\journey.spec.js:157:1 › a second payment click is a no-op duplicate, never a second charge
+[14/19] [chromium] › tests\e2e\visual-f2.spec.js:63:1 › capture the F2 workspaces at 1440/1024/390, light and dark
+[15/19] [chromium] › tests\e2e\visual-f3.spec.js:46:1 › capture: showcase pages at three widths
+[16/19] [chromium] › tests\e2e\visual-f3.spec.js:64:1 › capture: guided journey finished, desktop and phone
+[17/19] [chromium] › tests\e2e\visual-f3.spec.js:83:1 › primary workspaces have no horizontal overflow at three widths
+[18/19] [chromium] › tests\e2e\visual-f3.spec.js:118:1 › keyboard: showcase navigation and journey controls are reachable and operable
+[19/19] [chromium] › tests\e2e\visual.spec.js:30:1 › capture key screens at 1440/1024/390
+  19 passed (17.6m)
+exit=0

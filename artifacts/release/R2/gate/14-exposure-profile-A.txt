@@ -1,0 +1,15 @@
+# exposure, profile A. Claude-executed. 2026-12-25T08:32:38+05:30
+## published host ports (expect caddy only, 127.0.0.1 in rehearsal)
+claude-r2-eval-api-1 8080/tcp
+claude-r2-eval-caddy-1 127.0.0.1:18980->80/tcp, 127.0.0.1:18943->443/tcp
+claude-r2-eval-worker-1 8080/tcp
+claude-r2-eval-postgres-1 5432/tcp
+claude-r2-eval-redis-1 6379/tcp
+## through Caddy
+/metrics -> 200 text/html; charset=utf-8 prometheus_text=0
+/api/admin/metrics -> 401 application/json; charset=utf-8 prometheus_text=0
+/debug/pprof/ -> 200 text/html; charset=utf-8 prometheus_text=0
+/openapi.json -> 200 application/json; charset=utf-8 prometheus_text=0
+## networks: backend internal flag
+claude-r2-eval_backend internal=true
+claude-r2-eval_edge internal=false

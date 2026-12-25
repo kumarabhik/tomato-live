@@ -165,3 +165,9 @@ All of these are our documented choices, not evaluator facts.
   - Admins must send `order_id`.
   - The response always carries `answer`, `as_of`, `status`, `eta` (nullable), `delay_reasons`, `evidence`, `tool_calls` and `mode`.
 - **No model is required.** The default `SUPPORT_PROVIDER=none` answers deterministically from the same tools (`mode: "deterministic"`). With a provider configured, a failure is labelled `deterministic_fallback` with `fallback_reason`.
+
+## 10. Original brief received (Release R2, 2026-12-25)
+
+- The owner supplied the original brief in R2. It confirms §1 as written: the same routes, the exact actor-hook request and response, the exact offers shape, the webhook body, `X-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256>` over `"<t>.<raw body>"`, the secret `whsec_aiopen_r2_test`, and `id`/`status`/`total` on order JSON. The §5 source limitation is resolved.
+- **One mismatch, fixed (D44):** the brief does not fix hex case, so the verifier now accepts uppercase and mixed-case digests as well as lowercase.
+- Everything else in §2 remains our documented choice for what the brief leaves open: the create body, status codes, money units, freshness window, SSE frame names and who sends ACCEPTED. The full audit is in `artifacts/release/R2/compliance.md`.

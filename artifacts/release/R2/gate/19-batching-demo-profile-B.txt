@@ -1,0 +1,23 @@
+# batching demo scripts/p5/batching_demo.sh, sha=9b42c05 image tomato:r2 profile B via Caddy https://localhost:18543. Claude-executed. 2026-12-25T08:40:51+05:30
+# batching demo base=https://localhost:18543 at 2026-12-25T03:12:35Z
+PASS eval actors (1 rider cap 2, 1 restaurant, 2 customers) -> 201
+PASS order A created -> 201
+PASS order A paid -> 200
+PASS order A ACCEPTED -> 200
+PASS order A READY -> 200
+PASS rider offered order A -> yes
+PASS rider accepts A -> 200
+PASS order B created -> 201
+PASS order B paid -> 200
+PASS order B ACCEPTED -> 200
+PASS order B READY -> 200
+PASS rider (holding A) offered order B -> yes
+INFO order B offered 5 s after READY (>= 90 s means the age guard fell back to nearest + FIFO)
+PASS rider accepts B -> 200
+PASS B assignment active -> True
+PASS pickup 84ba4827-3981-4af6-9e76-0c2e4306c623 -> 200
+PASS pickup 52ba833f-9488-4008-8906-18530c81ffbe -> 200
+PASS deliver 84ba4827-3981-4af6-9e76-0c2e4306c623 -> 200
+PASS deliver 52ba833f-9488-4008-8906-18530c81ffbe -> 200
+# batching demo done: passed=18 failed=0
+exit=0

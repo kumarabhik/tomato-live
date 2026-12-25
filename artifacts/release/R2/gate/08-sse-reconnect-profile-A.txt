@@ -1,0 +1,23 @@
+# R2-03 authenticated SSE reconnect through Caddy. sha=9b42c05 image tomato:r2 profile A https://localhost:18943 script artifacts/release/R1/gate/sse_reconnect.sh. Claude-executed (not an independent Codex run). 2026-12-25T08:19:39+05:30
+PASS hook cohort -> 201
+PASS order created -> 201
+PASS paid -> 200
+PASS ACCEPTED -> 200
+first stream ids: 3
+PASS first stream starts with order_status snapshot -> event: order_status
+PASS READY while disconnected -> 200
+PASS rider accepts while disconnected -> 200
+PASS PICKED_UP while disconnected -> 200
+order version now: 6 (last seen id 3)
+reconnect ids: 4 5 6 6
+reconnect events:       1 eta_update;      3 order_event;      1 order_status;      1 rider_location;
+replayed order_event ids: 4 5 6 ; snapshot order_status id: 6
+PASS replayed ids are exactly (Last-Event-ID, version], strictly increasing -> True
+PASS snapshot after replay carries the current version -> 6
+PASS replay contains order_event frames before the snapshot -> True
+PASS replayed statuses include READY and PICKED_UP -> True
+PASS reconnect without token -> 401
+PASS reconnect as foreign customer -> 404
+PASS token in query string not accepted -> 401
+# sse reconnect done: passed=15 failed=0
+exit=0

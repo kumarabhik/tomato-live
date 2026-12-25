@@ -1,0 +1,13 @@
+# R2-03 SSE token expiry through Caddy, REHEARSAL-ONLY EVAL_TOKEN_TTL_SECONDS=70. sha=9b42c05 image tomato:r2. Claude-executed. 2026-12-25T08:25:04+05:30
+token lifetime from issue: 70 s (exp claim only; token not printed)
+stream open 1798167306 -> closed 1798167404 (98 s); token exp - stream close = -30 s
+PASS stream opened with the snapshot -> order_status
+PASS server ended the stream (not the 150 s client timeout) -> yes
+PASS last event is stream_end -> stream_end
+PASS stream_end reason -> LIFETIME_OR_TOKEN_EXPIRY
+FAIL closed no later than token expiry (+2 s clock slack) -> got no, want yes
+heartbeats seen: 6
+PASS reconnect with the expired token refused -> 401
+PASS expired token refused on REST too -> 401
+# sse token expiry: passed=6 failed=1
+exit=1

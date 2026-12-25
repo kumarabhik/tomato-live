@@ -1,0 +1,34 @@
+# R2-03 dependency annotation check (Claude-executed; not an independent Codex run) sha=9b42c05 2026-12-25T08:11:22+05:30
+## go.mod lines
+6:	github.com/anthropics/anthropic-sdk-go/v2 v2.26.0
+7:	github.com/go-redis/redis_rate/v10 v10.0.1
+14:	github.com/uber/h3-go/v4 v4.6.0
+20:	golang.org/x/time v0.10.0
+## '// indirect' on these modules (expect none)
+0
+## go mod tidy -diff
+exit=0
+## go mod verify
+all modules verified
+exit=0
+## go mod why (each is imported by first-party code)
+# github.com/go-redis/redis_rate/v10
+tomatolive/internal/infrastructure/redis
+github.com/go-redis/redis_rate/v10
+# github.com/uber/h3-go/v4
+tomatolive/internal/domain/surge
+github.com/uber/h3-go/v4
+# golang.org/x/time/rate
+(main module does not need module golang.org/x/time/rate)
+## Codex spikes compile against this go.mod (read-only build, files unchanged)
+h3/
+observability/
+osrm/
+rate/
+vroom/
+spikes vet exit=0
+0
+## go mod why golang.org/x/time/rate (package form)
+# golang.org/x/time/rate
+tomatolive/internal/infrastructure/redis
+golang.org/x/time/rate

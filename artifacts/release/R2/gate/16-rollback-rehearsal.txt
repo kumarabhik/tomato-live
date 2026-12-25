@@ -1,0 +1,62 @@
+# R2-05 application rollback rehearsal on the disposable profile A stack. r2 (9b42c05, 8f45dc744331) -> r1 (v1.0.0-rc1 app tree 26b06a3, 9a29d8301871) -> r2. Same migration history [1..10]: no schema change between them. Claude-executed. 2026-12-25T08:35:22+05:30
+## pre-rollback order states
+CANCELLED=12 DELIVERED=4 PICKED_UP=1 PLACED=3 READY=1
+## rollback: IMAGE_TAG=r1 up -d --wait (migrate, api, worker recreated; data volumes kept)
+ Container claude-r2-eval-api-1 Healthy 
+ Container claude-r2-eval-api-1 Recreate 
+ Container claude-r2-eval-api-1 Recreated 
+ Container claude-r2-eval-caddy-1 Healthy 
+ Container claude-r2-eval-migrate-1 Exited 
+ Container claude-r2-eval-migrate-1 Recreate 
+ Container claude-r2-eval-migrate-1 Recreated 
+ Container claude-r2-eval-postgres-1 Healthy 
+ Container claude-r2-eval-redis-1 Healthy 
+ Container claude-r2-eval-worker-1 Healthy 
+ Container claude-r2-eval-worker-1 Recreate 
+ Container claude-r2-eval-worker-1 Recreated 
+up exit=0 elapsed=16s
+migrations applied: []
+claude-r2-eval-api-1 tomato:r1
+claude-r2-eval-caddy-1 caddy:2.8.4-alpine
+claude-r2-eval-postgres-1 postgres:17.2-alpine
+claude-r2-eval-redis-1 redis:7.4.2-alpine
+claude-r2-eval-worker-1 tomato:r1
+## health on r1
+{"checks":{"postgres":"ok","redis":"ok"},"status":"ready"}
+
+## smoke on r1 (rolled back)
+FAIL unknown path envelope -> got 200, want 404
+FAIL envelope keys -> got , want ['code', 'details', 'message', 'request_id']
+# smoke done: passed=122 failed=1
+## D44 is reverted on r1, as expected (uppercase hex -> 401)
+## D44: uppercase-hex signature of the correct HMAC (second order)
+FAIL uppercase-hex signature 200 -> got 401, want 200
+# brief conformance: passed=66 failed=2
+## roll forward: IMAGE_TAG=r2
+ Container claude-r2-eval-api-1 Healthy 
+ Container claude-r2-eval-api-1 Recreate 
+ Container claude-r2-eval-api-1 Recreated 
+ Container claude-r2-eval-caddy-1 Healthy 
+ Container claude-r2-eval-migrate-1 Exited 
+ Container claude-r2-eval-migrate-1 Recreate 
+ Container claude-r2-eval-migrate-1 Recreated 
+ Container claude-r2-eval-postgres-1 Healthy 
+ Container claude-r2-eval-redis-1 Healthy 
+ Container claude-r2-eval-worker-1 Healthy 
+ Container claude-r2-eval-worker-1 Recreate 
+ Container claude-r2-eval-worker-1 Recreated 
+up exit=0 elapsed=15s
+claude-r2-eval-api-1 tomato:r2
+claude-r2-eval-caddy-1 caddy:2.8.4-alpine
+claude-r2-eval-postgres-1 postgres:17.2-alpine
+claude-r2-eval-redis-1 redis:7.4.2-alpine
+claude-r2-eval-worker-1 tomato:r2
+## brief conformance on r2 after roll-forward
+# brief conformance: passed=68 failed=0
+## invariants after rollback + roll-forward
+psql exit=0
+nonzero violation rows (above the population section): 0
+psql exit=0
+nonzero violation rows (above the population section): 0
+invariantcheck exit=0
+# inv overall: PASS

@@ -2,7 +2,7 @@
 
 Tomato Live is a food-delivery dispatch and live-tracking backend: a Go modular monolith with **PostgreSQL as the transactional authority** and Redis for live location and presence. It implements the challenge API: authentication, the order state machine, idempotent ordering, the signed payment webhook, asynchronous rider dispatch with 30-second offers, offline detection, live SSE tracking with ETA, and grounded AI support. It also includes three optional bonuses (rate limiting, surge-aware assignment, route-aware two-order batching), a moving rider/order simulator and an optional web app.
 
-> **Status: release candidate R1, verified locally; not deployed.** Every mandatory requirement (M1–M7), both good-to-haves (G1, G2) and the three bonuses are implemented and verified on one workstation (`artifacts/release/R1/`). No public repository, hosting, DNS or CI has been authorized yet, so **there is no public URL**, and no public smoke or load result exists. The original challenge brief is not in this workspace. The contract below is the restatement in [docs/EVAL_COMPATIBILITY.md](docs/EVAL_COMPATIBILITY.md) (see [Known limitations](#known-limitations)).
+> **Status: release R2, verified locally; not deployed.** Every mandatory requirement (M1–M7), both good-to-haves (G1, G2) and the three bonuses are implemented and verified on one workstation (`artifacts/release/R1/`, `artifacts/release/R2/`). The release was audited against the original challenge brief, with literal brief payloads checked live (`artifacts/release/R2/compliance.md`). That audit found and fixed one incompatibility: webhook signature hex case (D44). No public repository, hosting, DNS or CI has been authorized yet, so **there is no public URL**, and no public smoke or load result exists (see [Known limitations](#known-limitations)).
 
 **Contents:** [Architecture](#architecture) · [Quick start](#quick-start) · [API](#api-documentation) · [Auth](#authentication-and-roles) · [Evaluator hook](#evaluator-actor-hook-eval_modetrue-only) · [Payment webhook](#orders-and-the-signed-payment-webhook) · [Order lifecycle](#order-lifecycle) · [Dispatch](#dispatch-and-concurrency) · [Offline detection](#location-and-offline-detection) · [SSE and ETA](#live-tracking-sse-eta-and-ai-support) · [Bonuses](#optional-bonus-features-all-off-by-default) · [Simulator and performance](#simulator-and-measured-performance) · [Web app](#web-app-and-screenshots) · [Demo](#demo-instructions) · [OSS](#open-source-components-and-acknowledgements) · [Limitations](#known-limitations) · [Walkthrough](docs/WALKTHROUGH.md)
 
@@ -90,7 +90,7 @@ curl -s -X POST localhost:8080/api/orders -H "Authorization: Bearer $CUSTOMER" -
   -H 'Content-Type: application/json' \
   -d '{"restaurant_id":"'$RESTAURANT_ID'","total":499.00,"dropoff":{"lat":12.9761,"lng":77.6012},"items":[{"name":"Meal","quantity":1,"price":499.00}]}'
 
-# signed mock payment: X-Signature t=<unix>,v1=hex(HMAC-SHA256(secret, "<t>.<raw body>"))
+# signed mock payment: X-Signature t=<unix>,v1=hex(HMAC-SHA256(secret, "<t>.<raw body>")); hex digits in either case
 BODY='{"id":"evt_1","type":"payment.succeeded","data":{"order_id":"'$ORDER_ID'","amount":499.00}}'
 TS=$(date +%s); SIG=$(printf '%s.%s' "$TS" "$BODY" | openssl dgst -sha256 -hmac "$WEBHOOK_SECRET" -hex | sed 's/^.*= *//')
 curl -s -X POST localhost:8080/api/payments/webhook -H "X-Signature: t=$TS,v1=$SIG" --data-binary "$BODY"
@@ -201,6 +201,8 @@ curl -s -X POST localhost:8080/api/support/ask -H "Authorization: Bearer $CUSTOM
 - **Privacy.** A rider position is shown only for the order's *current* assignment, re-checked against the rider's live route plan on every update. A revoked or replaced rider's position is never sent.
 - **ETA.** Deterministic: distance × road factor at the configured speed through every remaining stop of the rider's plan, plus pickup and dropoff service times. With no reliable recent position (older than 60 s, offline, or Redis unavailable) the ETA is `null` with a reason; it is never guessed. `promised_at` never changes. An optional self-hosted OSRM engine can supply road-aware legs (`ROUTING_PROVIDER=osrm`), with the heuristic as the fallback.
 - **Support.** The server resolves and authorizes the order first; the read-only tools cannot select another order. Answers are built from tool results by fixed templates. They state what is known as of a timestamp, reject false premises ("I have no information about any accident and cannot confirm one."), and never invent traffic, weather or accidents. `mode` says whether an optional model provider (`SUPPORT_PROVIDER=anthropic`) chose the intent, or the deterministic path answered (`deterministic`, or `deterministic_fallback` with `fallback_reason`).
+- **Delay classification for operations.** Each reason is a typed code (`NO_ELIGIBLE_RIDER`, `OFFER_TIMEOUT`, `RIDER_OFFLINE`, `PAYMENT_PENDING`, …) emitted only from a recorded fact, which comes with it (`delay.reasons[].evidence`, `observed_at`). Admins get the counts per reason in `GET /api/admin/overview` (`delay.counts`).
+- **Optional model provider.** Off by default. Settings: `SUPPORT_PROVIDER=anthropic`, `ANTHROPIC_API_KEY` (env or secret store only), `SUPPORT_MODEL` (default `claude-opus-5-5`), `SUPPORT_TIMEOUT_MS` (default 8000). The model picks only read-only tools and a closed-enum intent; it never writes the answer. R2 tested the outage path live (`artifacts/release/R2/gate/12-…`).
 
 ### Order tracker page (optional)
 
@@ -248,7 +250,7 @@ Nothing below is enabled in the evaluator configuration. With every flag off, ro
   # -> {"received":true,"event_id":"evt_demo_…","outcome":"APPLIED","duplicate":false,"mock":true}
   ```
 
-- **Seeing them live:** the full-demo profile turns all of them on ([docs/RELEASE_PROFILES.md](docs/RELEASE_PROFILES.md)). R1 rehearsal: 429 with `Retry-After` on a burst, a VROOM route proposal applied, the surge policy evaluating every offer, and the demo payment (`artifacts/release/R1/gate/`).
+- **Seeing them live:** the full-demo profile turns all of them on ([docs/RELEASE_PROFILES.md](docs/RELEASE_PROFILES.md)). R1 and R2 rehearsals: 429 with `Retry-After` on a burst, a VROOM route proposal applied, the surge policy evaluating every offer, and the demo payment (`artifacts/release/R1/gate/`, `artifacts/release/R2/gate/17-…` to `23-…`).
 
 ## Simulator and measured performance
 
@@ -309,6 +311,8 @@ These are screenshots of the real app against a local stack, taken by the Playwr
 ## Demo instructions
 
 **Evaluator-style walkthrough (API only):** start the quick-start stack with `EVAL_MODE=true`, then follow [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md). It maps each requirement to one curl sequence and to the test that proves it. `scripts/smoke.sh` runs the same flow automatically (122 checks, including one real 30-second offer expiry).
+
+**Brief conformance in one command:** `WEBHOOK_SECRET=<secret> bash artifacts/release/R2/gate/brief_conformance.sh <base url>` replays the brief's literal payloads: the actor hook, offers shape, webhook signature in both hex cases, `id`/`status`/`total` on every order response, the two support questions, and the roles. Add `ADMIN_USER`/`ADMIN_PASSWORD` to include the admin checks.
 
 **Full demo with the web app and every bonus (profile B, local):**
 
@@ -379,13 +383,17 @@ Architectural references (not integrated source): [Traccar](https://github.com/t
 ## Known limitations
 
 - **No public deployment.** There is no public URL, public smoke, public load result or real ACME certificate. Hosting, DNS, the public repository and CI await owner authorization ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) §2).
-- **The original brief is absent.** The contract is the restatement in `docs/EVAL_COMPATIBILITY.md` §1. Three wire details (the replayed-create status, the webhook acknowledgement body, the unknown-restaurant status) are documented choices, not evaluator facts.
-- **No live LLM call has been made.** Support runs deterministically by default. The optional provider path is tested with fakes and falls back to the deterministic path.
+- **Where the brief is silent.** The create-order body, several status codes, money units, the webhook freshness window, SSE frame names and who sends `ACCEPTED` are our documented choices, not evaluator facts (`artifacts/release/R2/compliance.md`, "Interpretations").
+- **No live LLM call has been made** (no authorized key). Support runs deterministically by default. The provider path is tested with fakes, and live with the provider unreachable; it falls back to the deterministic path.
 - **Single-workstation performance.** No horizontal scaling was tested. The upper P3 targets were not reached, and no day-scale capacity is claimed.
 - **Bonuses.** Batching gains were measured offline on synthetic workloads only; no live improvement is claimed. Not every batched route comes from VROOM: each proposal records its engine, and a timeout or error falls back to the exact planner. The surge A/B ran on the simulator, locally.
 - **Rate-limit fallback.** When Redis is down, the rate limit is per process, not global.
 - **ML ETA is research-only.** The LaDe residual-ETA experiment is not in the serving path ([docs/WALKTHROUGH.md](docs/WALKTHROUGH.md) Q10).
-- **Rollback and restore.** Rolling the binary back across a migration, and restoring a backup, have not been rehearsed.
+- **Rollback and restore.** Both were rehearsed locally in R2:
+  - backup → restore into a new database → 0 invariant violations;
+  - image rollback r2 → r1 → r2 at the same migration level.
+
+  Not rehearsed: a production-sized restore, off-host backup storage, or a binary rollback across a migration ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) §6).
 - **No project licence chosen yet.** That is an owner decision; third-party licences are complete ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 
 ## Errors

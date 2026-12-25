@@ -1,6 +1,8 @@
 # Walkthrough: ten questions an evaluator is likely to ask
 
-Each answer says how the system behaves, where that is enforced, and what proves it. Paths are relative to the repository root. "SQL invariant Ixx" refers to `tests/sql/p0_invariants.sql`, `p1_invariants.sql` and the independent checker `cmd/invariantcheck`. Every violation count there was 0 at the release candidate (`artifacts/release/R1/gate/08-…`, `16-…`).
+Each answer says how the system behaves, where that is enforced, and what proves it. Paths are relative to the repository root. "SQL invariant Ixx" refers to `tests/sql/p0_invariants.sql`, `p1_invariants.sql` and the independent checker `cmd/invariantcheck`. Every violation count there was 0 at the release candidates (`artifacts/release/R1/gate/08-…`, `16-…`; R2: `artifacts/release/R2/gate/13-…`, `15-…` on a restored backup, `23-…`).
+
+**The brief's three walkthrough questions** are answered in §1 ("How do you prevent double assignment?"), §3 ("What happens when a rider accepts after timeout?": a late accept commits the expiry and redispatch, then answers `409 OFFER_EXPIRED`) and §4 ("How do location writes scale?"). The other seven anticipate follow-up questions.
 
 To watch the whole flow once:
 
@@ -42,7 +44,7 @@ It runs 122 checks, including one real 30-second offer expiry.
 - `TestConcurrentReservationsLastFreeSlot`, `TestPickupKeepsCapacityUntilDelivery`, `TestBatchingThirdOrderCannotExceedCapacity`.
 - Saturation scenario C: 300 orders on 100 riders × 2 slots gave 198–200 live claims, 0 over capacity, and the rest queued (`docs/P3_RESULTS.md`).
 
-## 3. How do offers expire?
+## 3. How do offers expire, and what happens when a rider accepts after the timeout?
 
 - An offer lives **30 s** (`OFFER_TTL_SECONDS`, fixed by contract; startup rejects other values).
 - **Accept** reads the database clock (`clock_timestamp()`) once all locks are held. It succeeds only if that time is **strictly before** `expires_at`; at equality the offer is expired. A DB `CHECK (accepted_at < expires_at)` backs this up.
@@ -105,11 +107,13 @@ It runs 122 checks, including one real 30-second offer expiry.
 - The server **resolves and authorizes the order first**, from the caller's identity. The read-only tools are bound to that order and cannot reach another (cross-order request: `404`).
 - **Tools** read real state: the order, its events, dispatch attempts and skip reasons, the assignment and the ETA. The answer is built from tool results by fixed templates, and states what is known **as of** a timestamp. The response includes `evidence` and `tool_calls`.
 - **False premises** are rejected ("I have no information about any accident and cannot confirm one."). Traffic, weather or accidents are never invented. Ambiguous requests get a clarifying answer.
-- **Optional model provider.** `SUPPORT_PROVIDER=anthropic` may only choose the *intent*; the facts still come from the tools. Any provider failure falls back to the deterministic path, and `mode` reports which path answered. **No live model call has been made** (no key provisioned).
+- **Delay classification for operations.** Every reason is a typed code (`NO_ELIGIBLE_RIDER`, `OFFER_TIMEOUT`, `RIDER_OFFLINE`, `PAYMENT_PENDING`, …) emitted only when a recorded fact supports it, with that fact and its time (`delay.reasons[].evidence`, `observed_at`). Admins see the counts per reason in `GET /api/admin/overview` (`delay.counts`).
+- **Optional model provider.** `SUPPORT_PROVIDER=anthropic` (model `SUPPORT_MODEL`, default `claude-opus-5-5`) may only choose read-only tools and a closed-enum *intent*; it never writes customer text, and the facts still come from the tools. Any provider failure falls back to the deterministic path, and `mode` reports which path answered (`deterministic_fallback` with `fallback_reason`). **No live model call has been made** (no authorized key); the deterministic and fallback paths are what has been verified.
 
 **Proof:**
 - `TestSupportAskGroundedDeterministic`, `TestSupportWhyLateUsesRecordedDispatchEvidence`, `TestSupportProviderModeAndFallback`.
 - Smoke support checks: grounded ETA, false premise, cross-order denial.
+- R2 live suite through Caddy (`artifacts/release/R2/gate/support_live.sh`): current status, late explanation from a recorded no-rider dispatch attempt, four false premises, missing order, cross-customer isolation, prompt injection, read-only refusal, ambiguity. 51/51 deterministic (`09-…`), 52/52 with the provider unreachable (`12-…`, every answer `deterministic_fallback` / `PROVIDER_UNAVAILABLE`).
 
 ## 9. How are batching and surge decisions made?
 

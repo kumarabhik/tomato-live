@@ -1,17 +1,17 @@
 # Final deployment and submission checklist
 
-**Status:** prepared in Batch 9 (2026-12-23); updated in Frontend F3 (2026-12-24) for the web app, the demo profile and recovery; updated in Release Preparation R1 (2026-12-25) for the release candidate, the two profiles and the deployment procedure ([DEPLOYMENT.md](DEPLOYMENT.md), [RELEASE_PROFILES.md](RELEASE_PROFILES.md), `artifacts/release/R1/`). **Nothing here has been executed against a public target.** Every step marked *(authorization)* needs explicit owner approval first. These are: creating the public repository, choosing a hosting provider and spending money, adding DNS records, running GitHub CI, and publishing the URL. Run each step only after its predecessors succeed. Record the real outputs under `artifacts/P0/<run-id>/` (or `artifacts/P3/…` for scenarios). Never record secrets.
+**Status:** prepared in Batch 9 (2026-12-23); updated in Frontend F3 (2026-12-24) for the web app, the demo profile and recovery; updated in Release Preparation R1 (2026-12-25) for the release candidate, the two profiles and the deployment procedure ([DEPLOYMENT.md](DEPLOYMENT.md), [RELEASE_PROFILES.md](RELEASE_PROFILES.md), `artifacts/release/R1/`). **Nothing here has been executed against a public target.** Every step marked *(authorization)* needs explicit owner approval first. These are: creating the public repository, choosing a hosting provider and spending money, adding DNS records, running GitHub CI, and publishing the URL. Run each step only after its predecessors succeed. Record the real outputs under `artifacts/P0/<run-id>/` (or `artifacts/P3/…` for scenarios). Never record secrets. Updated in Release Preparation R2 (2026-12-25): original brief received and audited, D44 fixed, Codex handoff items executed by Claude, backup/restore and rollback rehearsed, publication review.
 
 ## A. Before anything is published
 
 | # | Check | Command / evidence | Status |
 |---|---|---|---|
-| A1 | The original challenge brief is in the workspace and diffed against `docs/EVAL_COMPATIBILITY.md` (exact routes, hook shape, payment hook, scoring) | Manual. Still the top open item (EVAL_COMPATIBILITY §5). R1 checked the implementation against the restated contract and recorded the limitation: `artifacts/release/R1/compliance.md` | OPEN (brief requested) |
-| A2 | Local gate green at the release commit: gofmt/vet/build, `go mod verify`, unit, host integration, full race (container), concurrency ×5, migrations, negative controls, invariant SQL, smoke flags off and on, Redocly, secret scan | `artifacts/release/R1/gate/` (R1, at the release candidate); `artifacts/P5/batch-09/gate/` (Batch 9) | DONE locally at the RC (see `artifacts/release/R1/README.md`) |
+| A1 | The original challenge brief is in the workspace and diffed against the implementation (exact routes, hook shape, payment hook, scoring) | Brief received in R2. Audit with literal brief payloads, live: `artifacts/release/R2/compliance.md`, `gate/07` (73/73). One mismatch fixed (D44, webhook hex case); the remaining interpretations are listed there | DONE locally (R2) |
+| A2 | Local gate green at the release commit: gofmt/vet/build, `go mod verify`, unit, host integration, full race (container), concurrency ×5, migrations, negative controls, invariant SQL, smoke flags off and on, Redocly, secret scan | R1 full gate: `artifacts/release/R1/gate/`. R2 targeted gate for R2 changes, plus both profiles live and Playwright in both flag profiles: `artifacts/release/R2/gate/` (index: `artifacts/release/R2/README.md`) | DONE locally (R1 full + R2 targeted) |
 | A3 | Choose the project license; `LICENSE` file at the root; THIRD_PARTY_NOTICES and `LICENSES/third-party/` match `go version -m` for the release binary | `go version -m tomato`; owner decision on the project license. R1 audit: 50 modules in the release binary, all with notices and license texts; 62 frontend runtime packages, all permissive (`artifacts/release/R1/dependencies.md`) | OPEN (owner decision only) |
 | A4 | Secret hygiene: `deploy/.env` and `deploy/prod.env` are gitignored; no tokens in artifacts | `python -I scripts/p4/secret_scan.py`; `git ls-files deploy/` | DONE locally |
 | A5 | The evaluator profile is decided: `EVAL_MODE=true`, `PAYMENT_WEBHOOK_SECRET=whsec_aiopen_r2_test`, **all bonus flags off**: `FEATURE_RATE_LIMIT`, `FEATURE_SURGE_HEATMAP`, `FEATURE_SURGE`, `FEATURE_BATCHING` (A24). `ROUTING_PROVIDER=none` unless a self-hosted OSRM with licensed map data exists. `SUPPORT_PROVIDER=none` unless a key is provisioned | `deploy/prod.env.example`; `deploy/compose.prod.yaml` does not pass any `FEATURE_*`, so they default to off. Rehearsed in R1 as profile A ([RELEASE_PROFILES.md](RELEASE_PROFILES.md)) | READY (rehearsed locally) |
-| A6 | Release tag at the reviewed `integration/p1` commit (local tag only until the repo exists) | Local branch `release/r1` and local annotated tag `v1.0.0-rc1` (R1; SHA in `artifacts/release/R1/README.md`). `integration/p1` is moved only after owner approval | DONE locally (RC); push pending authorization |
+| A6 | Release tag at the reviewed `integration/p1` commit (local tag only until the repo exists) | `integration/p1` fast-forwarded to `v1.0.0-rc1` (`6697d7f`) in R2 with owner approval. The R2 candidate is on `release/r2` with local tag `v1.0.0-rc2` (SHA in `artifacts/release/R2/README.md`); fast-forward of `integration/p1` to it awaits approval | DONE locally (rc1 integrated; rc2 pending approval) |
 | A7 | Frontend F3 local gate at the release commit: Go unit/vet/gofmt, host integration with real VROOM, full race (container), vitest, build, license check, Playwright flags off and flags on, Caddy check, secret scans of files, bundle, reports, screenshots and Git history | `artifacts/frontend/F3/` (F3); rerun at the RC in `artifacts/release/R1/gate/` | DONE locally (F3 and R1) |
 | A8 | Web app decision: ship `frontend/dist` with the evaluator deployment (same origin, `/demo/*` disabled, no demo payment route) or serve the API alone. Either way the evaluator contract is the API's | `FRONTEND_DIST` in `deploy/prod.env`; the API is unaffected when no build is mounted | OPEN (owner) |
 | A9 | Source maps: the build emits them. Decide whether to publish them | `frontend/vite.config.js` `build.sourcemap` | OPEN (owner) |
@@ -68,17 +68,18 @@ Only on a **separate host with its own database and Redis**. Never on the evalua
 2. Final report: what is verified (with evidence paths), what is blocked or disclosed (DECISIONS.md), and which bonuses are live and how they were measured. Batch 9 batching is offline-benchmarked only unless D6 is done.
 3. Freeze: no deploys during the evaluation window except documented fixes. Any fix follows the AGENTS.md ADR protocol.
 
-## Deployment blockers (R1, 2026-12-25)
+## Deployment blockers (R1, updated R2, 2026-12-25)
 
 Everything that can be done locally is done. These remain, and each needs the owner:
 
 | Blocker | Unblocks | Needed from the owner |
 |---|---|---|
-| Original challenge brief absent | A1, final contract diff | the brief or the relevant excerpt |
 | No hosting target | C, D, D′ | provider choice, credentials, cost approval (DEPLOYMENT.md O1–O4) |
 | No DNS name | C2, TLS | a domain for the evaluator host and a separate one for the demo |
 | No public repository | B, CI, submission | authorization to create it (and its visibility) |
 | No project licence | A3, repository | licence choice |
+| Author email in commit history is a personal address | publication | publish as-is, or authorize a mailmap history rewrite (changes every SHA) — `artifacts/release/R2/publication-readiness.md` |
+| No off-host backup storage | daily backups off the VM | storage choice (DEPLOYMENT.md O11) |
 | Optional: no LLM key | live provider path for support | a key, stored only in the server env file |
 | Optional: no licensed OSRM extract | road-aware ETA in the demo | an extract choice under its licence |
 
@@ -91,12 +92,13 @@ Nothing is deployed yet. These steps apply once a deployment exists. They never 
   2. Check out the previous tag on the server, then run `docker compose -f deploy/compose.prod.yaml --env-file deploy/prod.env up -d --build api worker`. Postgres and Redis keep running.
   3. Migrations are forward-only and additive (0001–0010; F3 adds none). No migration contains `DROP` or `RENAME`, but rolling the binary back across a migration has **not been tested**. Prefer rolling back to the previous tag at the same migration level. Do not run down migrations.
   4. Rerun D1, D2 and D5.
+  5. Rehearsed locally in R2 at the same migration level: image r2 → r1 → r2 on live data, 16 s / 15 s, smoke and invariants clean (`artifacts/release/R2/gate/16-…`).
 - **Bad web build only.** Point `FRONTEND_DIST` at the previous build directory and run `docker compose … up -d caddy`, or unset it to serve the API alone. The API, the evaluator hook and the webhook are unaffected.
 - **Demo profile misbehaving.** Restart the same host without the overlay (`compose.prod.yaml` alone). The demo payment route disappears (404) and every flag returns to off. The demo host never shares data with the evaluator host.
 - **Worker crash or restart.** Jobs are durable and leased. Restarting the worker resumes them. This was verified in the P3 chaos run: SIGKILL ×2, with 0 invariant violations (`docs/RECOVERY_MATRIX.md`).
 - **Redis loss or flush.** Location becomes UNKNOWN and nobody is revoked. Sessions rehydrate from PostgreSQL, and riders recover on the next ping (P3 chaos run). Rate limiting falls back per process.
 - **PostgreSQL.**
-  1. Take a scheduled `pg_dump` of the `postgres` service to storage off the host. Backups are not configured yet; this is an owner decision before go-live.
+  1. Take a scheduled `pg_dump` of the `postgres` service to storage off the host (procedure and cron line in DEPLOYMENT.md §6; off-host storage is an owner decision, O11). Backup → restore into a new database → 0 invariant violations was rehearsed locally in R2 (`artifacts/release/R2/gate/15-…`).
   2. To restore, stop api and worker first, restore the dump into a fresh volume, then start migrate, api and worker, and rerun D1 and D2.
 - **Secret exposure.**
   1. Rotate the affected value in `deploy/prod.env` and restart api and worker.
@@ -107,14 +109,14 @@ Nothing is deployed yet. These steps apply once a deployment exists. They never 
 
 ## Known blockers (F3)
 
-- A1 (brief diff), A3 (project license), A8 and A9 (web app shipping and source maps), and every *(authorization)* step: repository, hosting, DNS, CI, publication.
+- A3 (project license), A8 and A9 (web app shipping and source maps), and every *(authorization)* step: repository, hosting, DNS, CI, publication.
 - Public verification of the web app (TLS, SSE through a real CDN or proxy, CSP on a real domain) is pending until an approved deployment exists. It was checked only locally, through Caddy (`artifacts/frontend/F2/deploy-check/`, rerun in F3).
 - The guided journey and scenarios need `EVAL_MODE=true`. They are not available on a deployment that disables the eval hook.
 
 ## Known limitations to disclose
 
 - The OSRM ETA was verified on a synthetic grid only; production map data (ODbL) is not provisioned.
-- No live Anthropic call was made (no key provisioned). Support falls back to deterministic templates.
+- No live Anthropic call was made (no authorized key). Support falls back to deterministic templates; the outage fallback was tested live in R2 with the provider pointed at a closed port.
 - The rate-limit fallback is per process, not global. Location-ping p50 rises with the limiter on (D35, D39).
 - Batching gains are offline and synthetic; it is neutral or slightly worse under saturation (D38). It is off for the evaluator.
 - The optional tracker page's local module suite passed 10/10 in CODEX-96. Browser E2E and public TLS/SSE buffering remain pending until an approved public deployment exists.

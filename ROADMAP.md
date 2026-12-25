@@ -49,7 +49,8 @@
 | Carried forward to P1 (from batch 2; resolved in batch 3 where noted) | READY dispatch wired in P1-04 (resolved); cancellation releases live claims and ends stops; delivery releases the exact claim (resolved in batch 4, P1-13); `dispatch_jobs` (0003) is the shared queue P1 extends (offer_id FK added with offers in P1-01). Worker has no health endpoint yet (process liveness only). The original challenge brief is not in the workspace (recorded in docs/EVAL_COMPATIBILITY.md §5; requested from the user). |
 | Local dev facts | Docker Desktop must be running. The Windows host cgo toolchain fails `go test -race`, so run race suites in `golang:1.26.3-bookworm` on network `tomato_default` (command in `artifacts/P0/batch-02/README.md`). Windows curl is schannel: TLS rehearsal uses a curlrc with `cacert` + `ssl-no-revoke`. |
 | Release R1 | **Release Preparation R1 (local)**, branch `release/r1` from `integration/p1` @ `bac07a9`, with `codex/batch-11` merged (`68f815d`). RC tag `v1.0.0-rc1` (local). Evidence: `artifacts/release/R1/README.md`. **Stopped after R1; waiting for owner approval.** No deployment or publication. |
-| Next recommended batch | After R1 approval: fast-forward `integration/p1` to the RC; then, when authorized, the public repository, hosting and CI (`docs/DEPLOYMENT.md` O1–O10). Earlier text: await user approval of batch 9. Then: Codex independent verification of P5 (CODEX-82, `artifacts/P5/batch-09/CODEX_HANDOFF.md`); public repo, hosting and CI when authorized, following `docs/SUBMISSION_CHECKLIST.md` (P0-02/P0-15/P0-17 → P3-08/P3-09, public P4-04/P5-05, gates). No further features: deployment readiness first. |
+| Release R2 | **Release Preparation R2 (local)**. `integration/p1` fast-forwarded `bac07a9` → `6697d7f` (`v1.0.0-rc1`) with owner approval, after checking ancestry and a clean tree. Branch `release/r2` from `de5ac6a`; R2 candidate tag `v1.0.0-rc2` (local; SHA in `artifacts/release/R2/README.md`). One evidence-driven backend change: D44, webhook hex case. Codex was unavailable, so every R2 check is Claude-executed. Evidence: `artifacts/release/R2/README.md`. **Stopped after R2; waiting for owner approval.** No deployment or publication. |
+| Next recommended batch | After R2 approval: fast-forward `integration/p1` to `v1.0.0-rc2`. Then, when authorized: create the public repository (owner decisions in `artifacts/release/R2/publication-readiness.md` §2), hosting and DNS (`docs/DEPLOYMENT.md` O1–O11), CI, and public verification (`docs/SUBMISSION_CHECKLIST.md` B–D). The isolated LaDe ML batch only when separately approved (`artifacts/release/R2/research-decisions.md`). |
 
 ## Evidence and gate protocol
 
@@ -320,6 +321,65 @@ Branch `release/r1` from `integration/p1` @ `bac07a9`. Evidence: `artifacts/rele
 - [x] R1-10 (VERIFIED) ROADMAP, `docs/SUBMISSION_CHECKLIST.md` (RC rows, deployment blockers), evidence index `artifacts/release/R1/README.md`, final report.
 
 **Stop after R1 and wait for approval.** No deployment, publication, LaDe training, FoodMatch integration or backend expansion has started.
+
+## Release Preparation R2 (local; no deployment)
+
+`integration/p1` fast-forwarded to `6697d7f` (`v1.0.0-rc1`). Branch `release/r2` from `de5ac6a`. Evidence: `artifacts/release/R2/` (index: `artifacts/release/R2/README.md`). **Codex was unavailable: every R2 result is Claude-executed. No new independent verification is claimed. Earlier Codex results are preserved unchanged.**
+
+- [x] R2-01 (VERIFIED locally) Exact compliance audit against the original brief (`compliance.md`):
+  - every route, method, header, body, response shape and role checked live with the brief's literal payloads (`gate/07`, 73/73);
+  - **one incompatibility fixed: D44**, the webhook signature accepting hex digits in either case. Shown failing on rc1 (`gate/16`); regression test and negative control in `gate/01`;
+  - the rest are documented interpretations, not defects.
+- [x] R2-02 (VERIFIED) `integration/p1` fast-forwarded `bac07a9` → `6697d7f` (valid ancestry, clean worktree, no divergence). `v1.0.0-rc1` preserved. No Codex branch or worktree touched. Final integrated revision: `6697d7f`. The R2 candidate awaits approval for the next fast-forward.
+- [x] R2-03 (VERIFIED locally; Claude-executed, not independent) The remaining Codex handoff items:
+  - demo payment route, 31/31 (`gate/21`);
+  - authenticated SSE reconnect through Caddy, 15/15 (`gate/08`);
+  - SSE token expiry, 7/7 (`gate/11`; stream ends at `exp` + the 30 s verifier leeway, and the reconnect is 401);
+  - authenticated support through Caddy in both profiles (`gate/09`, `gate/22`) and from the browser (Playwright, `gate/24`/`25`);
+  - dependency annotations, plus Codex spikes still compiling (`gate/04`);
+  - both overlays validated and run (`gate/05`, `gate/17`);
+  - SQL checkers and `cmd/invariantcheck` with 0 violations on profile A, profile B and a restored backup (`gate/13`, `23`, `15`).
+- [x] R2-04 (VERIFIED locally for the deterministic and fallback paths; **no live LLM call**) M7 audit:
+  - tool calls and evidence on every answer;
+  - live suite 51/51 deterministic and 52/52 with the provider unreachable (all `deterministic_fallback`);
+  - the prepared provider configuration is passed through compose (`SUPPORT_MODEL`, `SUPPORT_TIMEOUT_MS`).
+
+  No authorized key, so no live provider tool-calling test.
+- [x] R2-05 (VERIFIED locally) Backup and recovery on disposable stacks (`gate/15`, `gate/16`):
+  - `pg_dump -Fc`, then restore into a new container, volume and network;
+  - every row count matched;
+  - invariants 0 on the restored copy;
+  - `migrate` found nothing pending;
+  - application rollback r2 → r1 → r2 at migration level 10, with smoke, conformance and invariants clean.
+- [x] R2-06 (VERIFIED as a document; nothing deployed) `docs/DEPLOYMENT.md`:
+  - Linux VM bootstrap and firewall;
+  - profiles A and B (the evaluator profile needs no optional solver);
+  - mock-payment isolation;
+  - AI provider settings;
+  - monitoring;
+  - backup schedule and rehearsed restore;
+  - restart and rollback;
+  - owner actions O1–O11.
+- [x] R2-07 (VERIFIED as a review; nothing pushed) `publication-readiness.md`:
+  - size 74 MiB (screenshots 62 MiB);
+  - notices complete;
+  - secret scans clean (`gate/28`);
+  - CI reviewed.
+
+  Owner decisions: repository name, licence, author email in history, hosting.
+- [x] R2-08 (VERIFIED locally) Release gate for R2 changes:
+  - static checks and unit (40 packages);
+  - targeted integration, 16 PASS (`gate/26`);
+  - race on the changed packages (`gate/27`);
+  - image `tomato:r2`;
+  - both profiles live;
+  - Playwright both profiles (`gate/24`, `25`).
+
+  The R1 full race, concurrency ×5 and real-engine runs are reused for unchanged code. Timing-sensitive tests and skips are listed in `artifacts/release/R2/README.md`.
+- [x] R2-09 (VERIFIED) Research decisions recorded (`research-decisions.md`): keep the production dispatch, FoodMatch not adopted (Codex research preserved); the LaDe plan kept for an isolated batch, nothing implemented or trained.
+- [x] R2-10 (VERIFIED) README, ROADMAP, `docs/SUBMISSION_CHECKLIST.md`, `docs/DEPLOYMENT.md`, `docs/WALKTHROUGH.md` updated; evidence under `artifacts/release/R2/`.
+
+**Stop after R2 and wait for approval.** No deployment, publication, ML batch or further backend change has started.
 
 ## Codex work reconciliation (CODEX-11 … CODEX-42, reviewed in batch 6)
 

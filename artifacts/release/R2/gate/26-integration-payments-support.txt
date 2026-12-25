@@ -1,0 +1,21 @@
+# R2-08 targeted integration tests for R2 changes (webhook verification D44; support provider config), real PostgreSQL 17 + Redis (shared dev stack used read/write as the test DB, Redis db 1, as in R1). sha=9b42c05. Claude-executed. 2026-12-25T08:49:28+05:30
+$ go test -tags integration -count=1 -v -run '^(TestWebhook.*|TestDistinctPaymentsAndRefunds|TestRefund.*|TestConcurrentDuplicateWebhooks|TestConcurrentDistinctPaymentEvents|TestConcurrentPaymentVersusCancel|TestConcurrentAcceptVersusPayment|TestConcurrentCancelsRefundOnce|TestDeterministicPaymentRaceOrderings|TestDemoPayment|TestSupport.*)$' ./tests/integration/
+--- PASS: TestConcurrentDuplicateWebhooks (19.88s)
+--- PASS: TestConcurrentDistinctPaymentEvents (15.19s)
+--- PASS: TestConcurrentPaymentVersusCancel (19.72s)
+--- PASS: TestConcurrentAcceptVersusPayment (25.27s)
+--- PASS: TestConcurrentCancelsRefundOnce (11.82s)
+--- PASS: TestDeterministicPaymentRaceOrderings (9.96s)
+--- PASS: TestDemoPayment (24.32s)
+--- PASS: TestWebhookSignatureAndFreshness (3.84s)
+--- PASS: TestWebhookDedupConflictAndAmountCorrection (5.25s)
+--- PASS: TestDistinctPaymentsAndRefunds (9.35s)
+--- PASS: TestRefundRetriesAfterProviderFailure (7.38s)
+--- PASS: TestRefundRecoversFromWorkerInterruption (10.78s)
+--- PASS: TestRefundDuplicateJobsAreIdempotent (10.60s)
+--- PASS: TestSupportAskGroundedDeterministic (8.77s)
+--- PASS: TestSupportWhyLateUsesRecordedDispatchEvidence (7.41s)
+--- PASS: TestSupportProviderModeAndFallback (12.29s)
+PASS
+ok  	tomatolive/tests/integration	202.956s
+exit=0

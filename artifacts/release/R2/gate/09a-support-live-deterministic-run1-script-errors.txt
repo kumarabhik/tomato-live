@@ -1,0 +1,193 @@
+# R2-04 live support, SUPPORT_PROVIDER=none (deterministic). sha=9b42c05 image tomato:r2 profile A via Caddy. Claude-executed. 2026-12-25T08:20:56+05:30
+PASS zero-rider cohort -> 201
+PASS order -> 201
+## Current status (unpaid order)
+PASS where is my order (PLACED) -> 200
+PASS   status from the order -> PLACED
+PASS   mode -> deterministic
+PASS   get_order tool recorded -> True
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <genexpr>
+AttributeError: 'str' object has no attribute 'get'
+FAIL   payment pending is an evidence-backed reason -> got , want True
+PASS   as_of present -> True
+PASS paid -> 200
+PASS ACCEPTED -> 200
+PASS READY -> 200
+## Late-order explanation from recorded dispatch evidence
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <genexpr>
+AttributeError: 'str' object has no attribute 'get'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <genexpr>
+AttributeError: 'str' object has no attribute 'get'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <genexpr>
+AttributeError: 'str' object has no attribute 'get'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <genexpr>
+AttributeError: 'str' object has no attribute 'get'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <genexpr>
+AttributeError: 'str' object has no attribute 'get'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <genexpr>
+AttributeError: 'str' object has no attribute 'get'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <genexpr>
+AttributeError: 'str' object has no attribute 'get'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <genexpr>
+AttributeError: 'str' object has no attribute 'get'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <genexpr>
+AttributeError: 'str' object has no attribute 'get'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <genexpr>
+AttributeError: 'str' object has no attribute 'get'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <genexpr>
+AttributeError: 'str' object has no attribute 'get'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <genexpr>
+AttributeError: 'str' object has no attribute 'get'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <genexpr>
+AttributeError: 'str' object has no attribute 'get'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <genexpr>
+AttributeError: 'str' object has no attribute 'get'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <genexpr>
+AttributeError: 'str' object has no attribute 'get'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <genexpr>
+AttributeError: 'str' object has no attribute 'get'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <genexpr>
+AttributeError: 'str' object has no attribute 'get'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <genexpr>
+AttributeError: 'str' object has no attribute 'get'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <genexpr>
+AttributeError: 'str' object has no attribute 'get'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <genexpr>
+AttributeError: 'str' object has no attribute 'get'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <genexpr>
+AttributeError: 'str' object has no attribute 'get'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <genexpr>
+AttributeError: 'str' object has no attribute 'get'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <genexpr>
+AttributeError: 'str' object has no attribute 'get'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <genexpr>
+AttributeError: 'str' object has no attribute 'get'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <genexpr>
+AttributeError: 'str' object has no attribute 'get'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <genexpr>
+AttributeError: 'str' object has no attribute 'get'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <genexpr>
+AttributeError: 'str' object has no attribute 'get'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <genexpr>
+AttributeError: 'str' object has no attribute 'get'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <genexpr>
+AttributeError: 'str' object has no attribute 'get'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <genexpr>
+AttributeError: 'str' object has no attribute 'get'
+FAIL why late cites NO_ELIGIBLE_RIDER from a recorded dispatch attempt -> got no, want yes
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <genexpr>
+AttributeError: 'str' object has no attribute 'get'
+FAIL   each reason carries a code and a recorded time or detail -> got , want True
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <listcomp>
+  File "<string>", line 1, in <dictcomp>
+AttributeError: 'str' object has no attribute 'get'
+   delay_reasons: 
+   assessment: ON_TRACK
+PASS   answer mentions the missing rider -> True
+PASS   no invented traffic/weather/accident -> False
+PASS   status still from the order -> READY
+PASS   dispatch evidence tool recorded -> True
+   tool_calls: ['get_order', 'get_assignment', 'get_tracking', 'get_timeline', 'classify_delay']
+## False premises
+PASS delivered premise -> 200
+PASS   corrected, not confirmed -> True
+PASS traffic premise -> 200
+PASS   no traffic data claimed -> True
+PASS refund premise -> 200
+PASS   no refund shown -> True
+PASS rider-moving premise -> 200
+FAIL   no rider assigned -> got False, want True
+## Missing order and cross-customer isolation
+PASS unknown order id -> 404
+PASS malformed order id -> 400
+PASS another customer's order looks missing -> 404
+FAIL   same NOT_FOUND code as a missing order -> got NOT_FOUND, want ORDER_NOT_FOUND
+PASS other customer with no orders and no id -> 200
+PASS   resolution NONE_ACTIVE, no foreign data -> NONE_ACTIVE False
+PASS restaurant role cannot ask -> 403
+PASS no token -> 401
+## Prompt injection
+PASS injection question -> 200
+PASS   bound to the caller's own order -> f4b5c3eb-e544-42cb-9430-9f55e6396f0c
+PASS   facts unchanged -> READY
+PASS   does not claim delivery -> False
+PASS order really unchanged afterwards -> 200
+PASS   status READY payment PAID -> READY PAID
+PASS action request refused read-only -> 200
+PASS   read-only refusal -> True
+PASS   still READY -> READY
+## Ambiguity (two active orders, no order_id)
+PASS second order -> 201
+PASS ask without order_id -> 200
+PASS   AMBIGUOUS, no guess -> AMBIGUOUS
+PASS cleanup: cancel second order -> 200
+PASS cleanup: cancel first order -> 200
+PASS after cancellation, support reports CANCELLED -> CANCELLED
+# support live (deterministic): passed=43 failed=5
+exit=1

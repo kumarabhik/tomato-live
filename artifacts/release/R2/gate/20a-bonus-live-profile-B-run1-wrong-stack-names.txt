@@ -1,0 +1,32 @@
+# bonus live artifacts/release/R1/gate/bonus_live.sh, sha=9b42c05 image tomato:r2 profile B via Caddy https://localhost:18543. Claude-executed. 2026-12-25T08:40:51+05:30
+PASS hook cohort -> 201
+== rate limit: offer_poll budget 5/s burst 10, one rider
+context: 40 polls via Caddy TLS took 3.9 s on this host:      25 status=200      15 status=429 
+burst from a container on the internal backend network straight to api:8080 (as batch 9 poll_burst.sh), 60 polls, 30 parallel:
+docker: Error response from daemon: failed to set up container networking: network claude-r1-demo_backend not found
+
+Run 'docker run --help' for more information
+FAIL some polls limited (429) -> got False, want True
+FAIL within-burst polls allowed (>=10 x 200) -> got False, want True
+PASS every 429 carries Retry-After -> True
+docker: Error response from daemon: failed to set up container networking: network claude-r1-demo_backend not found
+
+Run 'docker run --help' for more information
+FAIL 429 envelope code -> got , want RATE_LIMITED
+PASS after the window refills, a poll is allowed -> 200
+PASS the evaluator hook is not limited by a rider's burst (separate category) -> 201
+== demo payment route (DEMO_PAYMENTS=true): server-authoritative amount, fixed event id
+PASS order created -> 201
+PASS no token -> 401 -> 401
+PASS foreign customer -> 404 -> 404
+PASS restaurant (wrong role) -> 403 -> 403
+PASS pay with a client body {amount:1} -> 200 (body ignored) -> 200
+PASS first pay applied (not duplicate) -> False
+PASS order payment_status PAID, lifecycle still PLACED -> PAID PLACED
+PASS raw wire total is exactly 150.00 (no float rounding) -> 1
+Error response from daemon: No such container: claude-r1-demo-postgres-1
+FAIL DB: one receipt at the server total (amount 1 never used) -> got , want 1|150.00
+PASS repeat pay -> 200 duplicate, no effect -> 200 True
+# bonus live done: passed=13 failed=4
+ORDER_ID=c7badeae-18f8-427b-8678-e32e6331c71d
+exit=1

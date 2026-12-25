@@ -1,0 +1,52 @@
+# sha=9b42c05 2026-12-25T08:08:43+05:30 (Claude-executed)
+## gofmt -l
+gofmt exit=0
+## go vet ./...
+vet exit=0
+## go mod verify / tidy -diff
+all modules verified
+tidy-diff exit=0
+## go build ./...
+build exit=0
+## go test ./... (unit; integration env-gated)
+ok  	tomatolive/internal/application/apperr	1.109s
+ok  	tomatolive/internal/application/auth	3.227s
+ok  	tomatolive/internal/application/batching	1.013s
+ok  	tomatolive/internal/application/dispatch	2.218s
+ok  	tomatolive/internal/application/eval	1.674s
+ok  	tomatolive/internal/application/location	2.111s
+ok  	tomatolive/internal/application/orders	1.664s
+ok  	tomatolive/internal/application/payments	1.042s
+ok  	tomatolive/internal/application/ratelimit	0.864s
+ok  	tomatolive/internal/application/readmodel	2.043s
+ok  	tomatolive/internal/application/support	1.242s
+ok  	tomatolive/internal/application/surge	1.525s
+ok  	tomatolive/internal/application/tracking	1.444s
+ok  	tomatolive/internal/application/wake	1.399s
+ok  	tomatolive/internal/archtest	1.919s
+ok  	tomatolive/internal/config	1.234s
+ok  	tomatolive/internal/domain/batch	1.107s
+ok  	tomatolive/internal/domain/delay	1.153s
+ok  	tomatolive/internal/domain/dispatch	1.073s
+ok  	tomatolive/internal/domain/eta	1.435s
+ok  	tomatolive/internal/domain/geo	1.373s
+ok  	tomatolive/internal/domain/money	1.049s
+ok  	tomatolive/internal/domain/order	1.126s
+ok  	tomatolive/internal/domain/presence	1.216s
+ok  	tomatolive/internal/domain/surge	1.108s
+ok  	tomatolive/internal/infrastructure/anthropic	0.617s
+ok  	tomatolive/internal/infrastructure/jobs	0.589s
+ok  	tomatolive/internal/infrastructure/osrm	1.653s
+ok  	tomatolive/internal/infrastructure/postgres	0.791s
+ok  	tomatolive/internal/infrastructure/promquery	0.350s
+ok  	tomatolive/internal/infrastructure/redis	0.704s
+ok  	tomatolive/internal/infrastructure/vroom	1.395s
+ok  	tomatolive/internal/invariantcheck	0.616s
+ok  	tomatolive/internal/observability	0.285s
+ok  	tomatolive/internal/transport/http	1.535s
+ok  	tomatolive/internal/verification	0.580s
+ok  	tomatolive/spikes/osrm	1.418s
+ok  	tomatolive/tests/blackbox	1.132s
+ok  	tomatolive/tests/property	0.559s
+ok  	tomatolive/tests/simulator	8.984s
+test exit=0
