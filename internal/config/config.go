@@ -438,8 +438,8 @@ func LoadFrom(getenv func(string) string) (Config, error) {
 
 // String renders non-secret configuration for startup logs.
 func (c Config) String() string {
-	return fmt.Sprintf("addr=%s metrics_addr=%s eval_mode=%t demo_payments=%t offer_ttl=%s rider_offline=%s revoke_grace=%s auto_cancel_unpaid=%t auto_cancel_unaccepted=%t cors_origins=%d jwt_issuer=%s jwt_audience=%s routing=%s support=%s feature_rate_limit=%t feature_surge=%t feature_surge_heatmap=%t surge_h3_res=%d feature_batching=%t batching_engine=%s prometheus_configured=%t secrets=redacted",
+	return fmt.Sprintf("addr=%s metrics_addr=%s eval_mode=%t demo_payments=%t offer_ttl=%s rider_offline=%s revoke_grace=%s auto_cancel_unpaid=%t auto_cancel_unaccepted=%t cors_origins=%d jwt_issuer=%s jwt_audience=%s routing=%s support=%s feature_rate_limit=%t feature_surge=%t feature_surge_heatmap=%t surge_h3_res=%d feature_batching=%t batching_engine=%s feature_ops_copilot=%t prometheus_configured=%t secrets=redacted",
 		c.HTTPAddr, c.MetricsAddr, c.EvalMode, c.DemoPayments, c.OfferTTL, c.RiderOffline, c.OfflineRevokeGrace,
 		c.AutoCancelUnpaid, c.AutoCancelUnaccepted, len(c.CORSAllowedOrigins), c.JWTIssuer, c.JWTAudience, c.RoutingProvider, c.SupportProvider,
-		c.FeatureRateLimit, c.FeatureSurge, c.FeatureSurgeHeatmap, c.SurgeResolution, c.FeatureBatching, c.BatchingEngine, c.PrometheusURL != "")
+		c.FeatureRateLimit, c.FeatureSurge, c.FeatureSurgeHeatmap, c.SurgeResolution, c.FeatureBatching, c.BatchingEngine, c.FeatureOpsCopilot, c.PrometheusURL != "")
 }
