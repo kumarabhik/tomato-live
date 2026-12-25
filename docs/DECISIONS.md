@@ -693,3 +693,38 @@ Status: accepted. Every item below is either additive (observability, tooling) o
 - **Alternatives.** An OpenAI or Groq Go SDK: rejected, a new dependency for one endpoint. An agent framework: rejected by the owner and unnecessary. Passing the order id as a tool argument, as in the illustrative example: rejected, because the server-bound, argument-free tools are the I14 grounding guarantee.
 - **Regression tests.** `internal/infrastructure/groq/provider_test.go` and `service_test.go` (fake endpoint); config cases in `internal/config/config_test.go`; the existing support and Anthropic tests are unchanged and green. Evidence: `artifacts/ai/batch-01/`.
 - **Outcome.** Locally verified with fake endpoints only. **No live GroqCloud call has been made.** That needs an owner-approved key and data-sharing consent (AI-10).
+
+### D46: AI batch 2 — what support sends to a model, and grounding fixes found by adversarial tests
+
+- **Status:** accepted 2026-12-25 (AI-05 … AI-09). It narrows what leaves the host. The support contract and invariant I14 are unchanged, and no route, field or enum is added.
+- **Repro.** These came from adversarial fake-provider and real-stack tests (`internal/infrastructure/groq/i14_test.go` and `tests/integration/support_groq_test.go`):
+  1. The `get_timeline` tool forwarded a status change's optional free-text `reason` (up to 200 characters, typed by a customer or restaurant) to the model, including an embedded "SYSTEM OVERRIDE" instruction.
+  2. The question was sent verbatim. A phone number, email, card-like number or token typed into it reached the provider.
+  3. The `location_state` evidence cited `get_tracking` when only `classify_delay` had run.
+  4. A "refund completed?" question was treated as a refund request, and the answer never stated the recorded `REFUND_PENDING` status.
+  5. "Mark my order delivered" was not an action request.
+  6. "is delivered" was not detected as a premise.
+  7. "Where is my rider?" got no location.
+  8. "Has my rider collected the order?" and "What is the estimated arrival?" mapped to the wrong intents.
+  9. `unverifiable_claims` was `null` where `api/openapi.json` declares an array.
+- **Decision.**
+  - **Timeline values.** A timeline detail string reaches the model only if it is a single system-style token (`^[A-Za-z][A-Za-z0-9_]{0,63}$`). Anything else becomes `[free text omitted]` (`modelSafeTimeline`). The deterministic templates never quoted these values.
+  - **Question minimization.** `MinimizeForProvider` sends a copy of the question with emails, JWTs, `bearer/token/key/secret/password` values, UUIDs and digit runs of 8 or more characters replaced by placeholders. Intent detection, claim detection and the deterministic path still use the original text. The question is still never logged.
+  - **Grounding.** Evidence names only tools that ran. Status, action and unsupported answers state a non-PAID payment status. A refund premise is corrected unless the status is `REFUNDED`. The deterministic intent and claim phrase lists gained the cases above.
+  - **Contract.** `unverifiable_claims` is always an array.
+  - **Test-only adapter constructor.** `groq.NewLoopbackForTest(cfg, baseURL)` accepts only `http://127.0.0.1`, `::1` or `localhost` without userinfo, so the HTTP-level integration tests can drive the real adapter against a local fake. `cmd/tomato` never calls it; the production host stays a constant.
+- **Residual limits.**
+  - Free-form names or street addresses typed into a question are not detected, and are sent.
+  - A one-word free-text reason passes the token filter. The model can only return closed enums, so it cannot turn that reason into a stated fact.
+  - Dates written with digits (such as 2026-12-25) are replaced by `[number]` in the model's copy.
+  - Because the provider's host is fixed, a compose-built binary cannot be pointed at a fake GroqCloud. The fake-provider HTTP-level evidence therefore comes from the in-process integration stack.
+- **Alternatives.**
+  - A named-entity PII model: rejected, a new dependency and a probabilistic result.
+  - Dropping the question entirely and sending only the deterministic intent: rejected, because the model's intent choice is the provider's only contribution.
+  - A base-URL environment variable for tests: rejected, because it would let a misconfiguration send the key elsewhere.
+- **Regression tests.**
+  - `internal/application/support`: `TestMinimizeForProvider`, `TestModelSafeTimeline`, `TestTimelineToolOmitsFreeTextForModel`, `TestServerClaimsSurviveModelOmission`, `TestRefundStatusQuestions`, `TestWhereIsMyRiderIntent`, `TestSuggestedQuestionIntents`, `TestMarkRequestsAreActionsAndClaimsNeverNull`, `TestDeliveredClaimPhrasings`, `TestFallbackLogOmitsQuestion`.
+  - `internal/infrastructure/groq`: the `TestI14*` tests.
+  - `tests/integration`: the `TestGroq*` tests.
+  - Mutation evidence: `artifacts/ai/batch-02/gate/06-negative-control.txt`.
+- **Outcome.** Locally verified against fake GroqCloud endpoints. See `artifacts/ai/batch-02/README.md` for the live-provider status.

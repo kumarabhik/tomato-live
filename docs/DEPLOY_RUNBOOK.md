@@ -226,7 +226,11 @@ Two providers are supported behind the same interface: `anthropic` (Anthropic Me
 **C1. Before enabling** (owner actions)
 - Create a **dedicated** API key for this deployment only, in a workspace or organisation with a monthly spend or usage limit. Do not reuse a personal or shared key.
 - For GroqCloud, check the account's rate limits; a rate-limited request (HTTP 429) is not retried and the answer falls back to the deterministic one.
-- Decide whether customer questions may be sent to the provider. The question text, plus the order's status, payment status, promised time, assignment flag, location state and its timestamp, ETA, timeline and delay class, leave the host. No names, addresses, coordinates or tokens are sent.
+- Decide whether customer questions may be sent to the provider. These leave the host:
+  - the question text, after emails, phone-, card- and other long numbers, tokens and ids typed into it are replaced (D46);
+  - the order's status, payment status, promised time, assignment flag, location state and its timestamp, ETA, delay class, and the timeline with free-text reasons omitted.
+
+  The system sends no names, addresses, coordinates, user ids or credentials of its own. A name or street address a customer types into the question is not detected and is sent.
 - Prefer profile B for a public live provider. There `FEATURE_RATE_LIMIT=true` bounds support questions to 1 per second (burst 5) per user. Profile A keeps every bonus flag off, so only authentication, the 2,000-character limit and the per-request timeout bound it.
 
 **C2. Store the key in its own file** (mode 600, gitignored, never in the main env file, a command line or the repository)
