@@ -458,3 +458,153 @@ Sources: `artifacts/codex/batch-02/README.md`, `artifacts/codex/batch-03/README.
 | Live public validation | P0–P3 | pending | NOT STARTED |
 
 **Next action:** Batch 9 (P5, local) is finished and waiting for user approval. Codex: verify P5 (CODEX-82) at the integration commit in `artifacts/P5/batch-09/combined/README.md`. `codex/batch-06`'s evidence is preserved, but its simulator change is superseded and must not be merged blindly. Still awaiting authorization for the public repo (P0-02), a hosting target (P0-15/P0-16) and GitHub CI (P0-17), plus the original challenge brief. Then follow `docs/SUBMISSION_CHECKLIST.md`.
+
+---
+
+## AI, Copilot, ML and Final phases (planning only; nothing implemented)
+
+**Planned 2026-12-25** on branch `plan/ai-ml-final`, created from `release/publication` @ `3285b02`. That is the latest baseline: it contains `v1.0.0-rc2` (`0f4f342`), `release/r2` @ `b95b50b` and the publication preparation. This section is append-only: no earlier status above it was changed. **Every ticket below is NOT STARTED.** No code, configuration, model or dataset was touched while planning. Codex is unavailable, so no independent verification is claimed for these phases.
+
+Groq here means **GroqCloud**, not xAI Grok. The owner will supply detailed implementation specifications one batch at a time (Groq API, function calling, FDNET, M2G4RTP, LaDe preprocessing, residual quantile regression). Where this plan and a later spec differ, the spec wins, unless it conflicts with AGENTS.md or the frozen design.
+
+### Phase AI — Groq-powered assistance
+
+- [ ] AI-01 (NOT STARTED) Audit the existing support architecture and identify reusable provider interfaces.
+- [ ] AI-02 (NOT STARTED) Add GroqCloud provider configuration and secure server-side credential handling.
+- [ ] AI-03 (NOT STARTED) Implement the bounded Groq HTTP adapter using the existing support provider port.
+- [ ] AI-04 (NOT STARTED) Implement and verify local function calling using the existing authorized tools.
+- [ ] AI-05 (NOT STARTED) Verify grounded answers, evidence selection, ownership and invariant I14.
+- [ ] AI-06 (NOT STARTED) Integrate genuine Groq-backed customer support while preserving the evaluator contract.
+- [ ] AI-07 (NOT STARTED) Verify timeout, rate-limit, provider outage and deterministic fallback behaviour.
+- [ ] AI-08 (NOT STARTED) Verify security, prompt injection, credential redaction and cross-user isolation.
+- [ ] AI-09 (NOT STARTED) Connect Groq provider status and evidence-backed responses to the existing UI.
+- [ ] AI-10 (NOT STARTED) Run integration and regression tests, optionally perform an authorized live Groq call, document evidence and complete the local gate.
+
+### Phase COPILOT — role-specific AI assistance
+
+- [ ] COPILOT-01 (NOT STARTED) Audit the existing restaurant, rider and operations read models for reusable tools.
+- [ ] COPILOT-02 (NOT STARTED) Restaurant AI assistant using existing authorized kitchen data.
+- [ ] COPILOT-03 (NOT STARTED) Rider AI assistant using existing assignments, route, capacity and presence data.
+- [ ] COPILOT-04 (NOT STARTED) Operations AI copilot using existing dispatch evidence, Prometheus and H3 data.
+- [ ] COPILOT-05 (NOT STARTED) Enforce read-only role-specific tools and cohort isolation.
+- [ ] COPILOT-06 (NOT STARTED) Extend the existing React support components across all role workspaces.
+- [ ] COPILOT-07 (NOT STARTED) Extend the existing showcase with genuine AI-backed functionality.
+- [ ] COPILOT-08 (NOT STARTED) Verify all applicable role journeys, security boundaries and fallback behaviour.
+
+### Phase ML — LaDe research experiment
+
+- [ ] ML-01 (NOT STARTED) Reproduce and investigate the earlier LaDe experiment and its tail-error regression.
+- [ ] ML-02 (NOT STARTED) Verify research dataset permissions, provenance and cached dataset availability.
+- [ ] ML-03 (NOT STARTED) Construct leakage-free chronological training snapshots.
+- [ ] ML-04 (NOT STARTED) Establish matched historical SPEED, median and route-aware baselines.
+- [ ] ML-05 (NOT STARTED) Train direct LightGBM ETA regression.
+- [ ] ML-06 (NOT STARTED) Train residual LightGBM ETA correction.
+- [ ] ML-07 (NOT STARTED) Train and calibrate P50/P90 quantile residual models.
+- [ ] ML-08 (NOT STARTED) Evaluate accuracy, tail errors, calibration, subgroup performance and latency.
+- [ ] ML-09 (NOT STARTED; optional) If time permits, test FDNET-inspired route-conditioned features and M2G4RTP-inspired spatial features.
+- [ ] ML-10 (NOT STARTED) Integrate a winning predictor only if the acceptance gates pass.
+- [ ] ML-11 (NOT STARTED) Verify model fallback, stale-assignment fencing, inference limits and unchanged API behaviour.
+- [ ] ML-12 (NOT STARTED) Produce reproducible benchmark evidence, a model card and the final adoption decision.
+
+Constraints for this phase:
+- LaDe-only results cannot establish food-delivery production accuracy.
+- An adopted research model must stay optional or shadow-only until target-domain validation exists.
+- It must not be enabled by default in evaluator mode.
+
+### Phase FINAL — conditional integration and release
+
+- [ ] FINAL-01 (NOT STARTED) Connect validated ETA and delay-risk evidence to AI assistance where appropriate.
+- [ ] FINAL-02 (NOT STARTED) Display model provenance, uncertainty and fallback honestly in the frontend.
+- [ ] FINAL-03 (NOT STARTED; optional) Lightweight H3 demand forecasting, only with sufficient data and time.
+- [ ] FINAL-04 (NOT STARTED) Verify AI/ML observability and bounded resource usage.
+- [ ] FINAL-05 (NOT STARTED) Run the final combined backend, frontend, security and invariant regression.
+- [ ] FINAL-06 (NOT STARTED) Update the architecture, research, walkthrough and submission documentation.
+- [ ] FINAL-07 (NOT STARTED) Prepare the final release candidate without modifying existing verified tags.
+- [ ] FINAL-08 (NOT STARTED) Repeat the publication security checks on the final candidate.
+- [ ] FINAL-09 (NOT STARTED) Complete the authorized public repository, CI, deployment and public smoke verification.
+- [ ] FINAL-10 (NOT STARTED) Final submission evidence and walkthrough preparation.
+
+### Existing components to reuse (checked at `3285b02` while planning)
+
+| Need | Existing component | Planned reuse |
+|---|---|---|
+| Provider seam | `internal/application/support/support.go`: `Provider` interface (`Name`, `Run(ProviderRequest) ProviderResult`), failure classes `MALFORMED_OUTPUT` / `REFUSED` / `UNSUPPORTED_TOOL`, `fallback_reason`, `ModeProvider` / deterministic fallback, per-call timeout, revalidation and claim merging | The Groq adapter implements the same interface. The service, fallback, evidence and claim validation stay unchanged (AI-03, AI-07) |
+| Reference adapter | `internal/infrastructure/anthropic/provider.go` (tool mapping, constrained output, error classification) plus `provider_test.go` (fake API; the key never appears in errors, PUB-09) | A template for `internal/infrastructure/groq` and its fake-server tests. The Anthropic adapter stays as it is |
+| Authorized tools | Five read-only tools bound to the resolved order (`ToolSpecs`: get_order, get_assignment, get_tracking, get_timeline, classify_delay); ownership through `resolve(principal, order)`; `bundle.exec` rejects unknown tools | Groq function calling uses these tools unchanged (AI-04, AI-05). No new tool may write |
+| Wiring and config | `cmd/tomato/main.go` composition root (`SUPPORT_PROVIDER` switch); `internal/config/config.go` (`SUPPORT_PROVIDER` = `none`/`anthropic`, `SUPPORT_MODEL`, `SUPPORT_TIMEOUT_MS`, key required when enabled) | Add `groq` and a separate Groq key variable. The default stays `none` (AI-02) |
+| Deployment of secrets | `docs/DEPLOY_RUNBOOK.md` (mode-600 `deploy/ai.env`, dedicated key with spend limit, data sent to the provider listed), prod and demo compose pass-throughs | Extend for the Groq key; re-render and re-check as in PUB-08 and PUB-09 (AI-02, AI-10) |
+| Support UI | `frontend/src/features/support/SupportChat.jsx` (`MODE` labels for provider, fallback and rules answers, with provider and model names, tool calls and evidence) | Shows a Groq answer without structural change; extend it for provider status (AI-09) and role workspaces (COPILOT-06) |
+| Role read models | `internal/application/readmodel` (role-scoped `GET /api/orders`, `GET /api/riders/{id}/overview`, `GET /api/riders/{id}/route`, `GET /api/admin/{riders,overview,metrics}`, signed cursors, D40/D42) | Source data for restaurant, rider and operations copilot tools (COPILOT-01 … 04) |
+| Ops evidence | `internal/infrastructure/promquery` (bounded Prometheus queries), H3 surge (`internal/application/surge`, `GET /api/admin/surge`, `FEATURE_SURGE`), dispatch timeline and delay taxonomy (`delay_summary.go`) | Operations copilot tools; they must report "unavailable" when a flag or Prometheus is off (COPILOT-04) |
+| Frontend workspaces | `KitchenPage.jsx`, `RiderPage.jsx`, `ControlTowerPage.jsx` / `OpsOrdersPage.jsx` / `SurgePage.jsx`, public `/showcase` (D43) | COPILOT-06 and 07; FINAL-02 |
+| ETA authority | `internal/domain/eta` (stop-aware `live.go`, `promise.go`), `eta_predictions` table (migration 0007, predicted vs actual), route_version fence (D38) | The baseline and fence for ML-04 and ML-10/11. The deterministic ETA stays authoritative |
+| Earlier LaDe work | `scripts/research/lade_residual_eta.py` (seed 20261223), `artifacts/P5/batch-09/ml/` (provenance: HF `Cainiao-AI/LaDe` rev `be2cec0`, `delivery/delivery_jl.csv` sha256 `12e2cf46…6e73`; R2 improved MAE and median but worsened p90 and p95), `docs/RESEARCH_REFERENCES.md` rows 11–12 | ML-01 reproduces it; ML-02 re-verifies provenance |
+| Release tooling | `artifacts/release/PUB/` (secret-scan method, path redaction tool, email rewrite rehearsal), `docs/SUBMISSION_CHECKLIST.md`, `docs/DEPLOY_RUNBOOK.md` | FINAL-07 … 09 repeat these on the final candidate |
+
+### Dependencies and potential conflicts
+
+1. **Publication comes first, as its own track.** The rc2 plus publication-prep baseline can be published and deployed as soon as the owner decides `artifacts/release/PUB/OWNER_CHECKLIST.md` items 1–10. That must not wait for AI, COPILOT or ML. FINAL-07 … 09 then ship a later candidate on top, if one exists.
+2. **Owner checklist item 11 names a generic provider.** A live Groq call needs a new, explicit owner approval: a dedicated GroqCloud key with a spend or rate limit, and consent to send customer questions and order facts to GroqCloud. Without it, AI-10's live call is skipped and recorded as such. Fake-server tests remain the evidence.
+3. **Config validation accepts only `none` and `anthropic`.** AI-02 changes `config.go`, its tests, both compose pass-throughs and the runbook. PUB-08 and PUB-09 must be re-checked for the new variable. Evaluator profile A keeps `SUPPORT_PROVIDER=none`.
+4. **Adapter dependency choice.** GroqCloud exposes an OpenAI-compatible Chat Completions API with tools. AI-01 decides between plain `net/http` (no new module) and a pinned SDK. Under the reuse-first rule, the choice and the licence check go into `docs/OSS_INTEGRATION_MATRIX.md`, and any new module into THIRD_PARTY_NOTICES.
+5. **Model IDs and rate limits are external facts.** Groq model availability and free-tier limits change. AI-02 and AI-07 take them from the owner's spec and from configuration, never hard-coded. HTTP 429 and `retry-after` must never extend the request past `SUPPORT_TIMEOUT_MS`.
+6. **The support route allows only customer and admin.** Restaurant and rider copilots need new, flag-gated routes, off in eval. `POST /api/support/ask`, its shape and every evaluator route stay unchanged. The OpenAPI route test and Redocly must cover the new routes.
+7. **Cohort isolation and data minimization (COPILOT-05).** A rider must never see another rider's or customer's private data; the kitchen sees only its restaurant. Tool outputs sent to Groq must be minimized, as in the SSE privacy rules.
+8. **Surge and Prometheus are optional.** They are off in profile A, so the operations copilot must degrade explicitly, never invent values.
+9. **The LaDe dataset is not cached locally.** No `delivery_jl.csv` was found in the Hugging Face cache or under `Downloads` (depth 7). ML-02 must re-download pinned revision `be2cec0` and verify the sha256, which needs network access. The data is never committed.
+10. **Unlicensed LaDe code.** `wenhaomin/LaDe` has no licence (RESEARCH_REFERENCES row 11). FDNET- and M2G4RTP-inspired features must be implemented from the papers only, with no code copied. Codex's `../_codex12_lade` copy belongs to another agent and is not touched.
+11. **ML runtime.** LightGBM 4.7.0 and scikit-learn 1.9.0 import on the host (Python 3.11). The Go service has no LightGBM runtime. ML-10 therefore means a dependency-free export, such as a residual or quantile lookup table or a reviewed pure-Go tree evaluator, behind a flag that is off in eval and shadow-only. It is fenced on assignment and `route_version` (D38) and writes to `eta_predictions`. If it needs a migration, the next free number is `0011`.
+12. **CPU contention.** Training must not run during A/B, perf or Playwright runs. The Docker Desktop VM (6 CPU) is shared with other stacks.
+13. **Branch and tag discipline.** This branch carries the publication commits. Merging it into `integration/p1` needs owner decision 5 (fast-forward) first. FINAL-07 creates a new tag (proposed `v1.1.0-rc1`) and never moves `v1.0.0-rc1`, `v1.0.0-rc2` or `p3-local-baseline`.
+14. **Codex unavailable.** Every result in these phases is Claude-executed and labelled that way. Codex worktrees and branches are not touched.
+
+### Proposed batches and timeboxes (two remaining days; each batch needs explicit approval)
+
+| Order | Batch | Tickets | Timebox (agent time) | Exit criterion |
+|---|---|---|---|---|
+| 0 | **Publication and deployment track** (not part of these phases) | `OWNER_CHECKLIST.md` 1–10, `docs/DEPLOY_RUNBOOK.md` | 2–3 h after the owner's decisions, plus hosting and DNS lead time | Public repo, CI, live evaluator URL and public smoke, all on the verified rc2 line |
+| 1 | AI-A | AI-01 … AI-04 | 3 h | Groq adapter behind the existing port; fake-server tool-calling tests green; profile A unchanged |
+| 2 | AI-B | AI-05 … AI-10 | 3–4 h | Grounding, fallback, security and UI verified; live call only with an approved key |
+| 3 | ML-A | ML-01 … ML-04 | 3 h | Reproduced baseline, provenance verified, leakage-free splits, matched baselines |
+| 4 | ML-B | ML-05 … ML-08 | 3–4 h (CPU-bound; nothing else running) | Direct, residual and quantile models evaluated on tail, calibration and subgroups |
+| 5 | ML-C | ML-10 … ML-12 (ML-09 only if time permits) | 2–3 h | Adoption decision with model card; integration only if the gates pass, and then shadow-only |
+| 6 | COPILOT-A | COPILOT-01 … 05 | 3–4 h | Role tools read-only and isolated; flag off in eval |
+| 7 | COPILOT-B | COPILOT-06 … 08 | 3 h | Role journeys and fallback verified in the UI |
+| 8 | FINAL-A | FINAL-01 … 06 (FINAL-03 optional) | 3 h | Combined regression green; docs updated |
+| 9 | FINAL-B | FINAL-07 … 10 | 2–3 h plus deploy time | Final candidate tagged, rescanned, deployed and smoked publicly (authorized) |
+
+The full plan is about 27–33 agent hours. That exceeds two days once gating and owner turnarounds are counted. **Cut order if time runs short**, each marked DEFERRED with the reason rather than weakened:
+1. FINAL-03
+2. ML-09
+3. COPILOT-07, then COPILOT-02/03/06 (keep COPILOT-04 for operations if any copilot ships)
+4. ML-10/11 (keep the offline result and the model card; no integration)
+5. FINAL-01/02
+
+Never cut batch 0, AI-07/AI-08, FINAL-05 or FINAL-08 for a feature that ships.
+
+### Execution rules
+
+- This roadmap does not authorize implementing all phases at once. Execute only the next explicitly approved batch.
+- Each implementation batch reports:
+  - the selected ticket IDs;
+  - specific completion criteria;
+  - the actual verification commands;
+  - actual results and failures;
+  - evidence paths;
+  - commit hashes;
+  - known limitations.
+- Never mark a ticket VERIFIED without evidence.
+- Do not:
+  - rewrite the existing architecture;
+  - replace verified components unnecessarily;
+  - modify another agent's worktree;
+  - rewrite Git history;
+  - delete data volumes;
+  - publish or deploy without authorization;
+  - invent benchmark results;
+  - claim independent Codex verification (Codex is currently unavailable).
+- Publication and deployment remain the highest submission priorities. Optional AI and ML work must not delay the working public submission; if necessary, mark optional tickets DEFERRED.
+- Keep the verified release candidate (`v1.0.0-rc2`, plus the publication-prep commits on `release/publication`) available for immediate deployment while experimenting. AI and ML work happens on separate branches.
+- Every publication decision that still needs owner approval stays explicitly documented in `artifacts/release/PUB/OWNER_CHECKLIST.md`. New ones added by these phases are the GroqCloud key, the data-sharing consent and the release choice in FINAL-07.
+
+**Next action:** wait for the owner's next prompt. AI-01 and every other ticket in these phases are NOT STARTED.
