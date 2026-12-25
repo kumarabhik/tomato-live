@@ -37,7 +37,6 @@ import (
 	"tomatolive/internal/infrastructure/jobs"
 	"tomatolive/internal/infrastructure/postgres"
 	redisx "tomatolive/internal/infrastructure/redis"
-	"tomatolive/internal/observability"
 	"tomatolive/internal/testutil"
 	httpapi "tomatolive/internal/transport/http"
 	"tomatolive/internal/worker"
@@ -195,7 +194,7 @@ func newStack(t testing.TB, o stackOpts) *stack {
 	var cop httpapi.CopilotAsker
 	var copSvc *opscopilot.Service
 	if o.copilot {
-		copSvc = &opscopilot.Service{Overview: readSvc, Process: observability.Summary, Provider: o.supportProvider, Timeout: supTimeout, Log: log}
+		copSvc = &opscopilot.Service{Overview: readSvc, Provider: o.supportProvider, Timeout: supTimeout, Log: log}
 		cop = copSvc
 	}
 	tc := testTrack

@@ -487,12 +487,12 @@ func runAPI() error {
 	} else if cfg.FeatureOpsCopilot {
 		// Optional admin operations copilot (COPILOT-04): existing read
 		// models only; the same provider and deterministic fallback as support.
-		cs := &opscopilot.Service{Overview: reads, Process: observability.Summary, Provider: a.support.Provider, Timeout: cfg.SupportTimeout, Log: log}
+		cs := &opscopilot.Service{Overview: reads, Process: copilotProcess, Provider: a.support.Provider, Timeout: cfg.SupportTimeout, Log: log}
 		if surgeReader != nil {
 			cs.Surge = surgeReader
 		}
 		if prom != nil {
-			cs.Prom = prom
+			cs.Prom = copilotProm{prom}
 		}
 		copilot = cs
 	}
@@ -573,6 +573,33 @@ func newReads(cfg config.Config, pool *pgxpool.Pool, a app, log *slog.Logger) *r
 		r.Router = &osrm.Client{BaseURL: cfg.OSRMURL, Timeout: cfg.OSRMTimeout}
 	}
 	return r
+}
+
+// copilotProcess and copilotProm adapt the observability views to the
+// copilot's own types (the application layer does not import observability).
+func copilotProcess() (opscopilot.ProcessCounters, error) {
+	s, err := observability.Summary()
+	return opscopilot.ProcessCounters{ReadAt: s.ReadAt, HTTPByClass: s.HTTPByClass,
+		SupportFallbacks: copilotCounts(s.SupportFallbacks), PaymentWebhooks: copilotCounts(s.PaymentWebhooks)}, err
+}
+
+func copilotCounts(in []observability.LabelCount) []opscopilot.LabelCount {
+	out := make([]opscopilot.LabelCount, 0, len(in))
+	for _, c := range in {
+		out = append(out, opscopilot.LabelCount{Labels: c.Labels, Value: c.Value})
+	}
+	return out
+}
+
+type copilotProm struct{ q httpapi.MetricsQuerier }
+
+func (c copilotProm) Snapshot(ctx context.Context) opscopilot.PromSnapshot {
+	s := c.q.Snapshot(ctx)
+	out := opscopilot.PromSnapshot{Configured: s.Configured, Reachable: s.Reachable, ReadAt: s.ReadAt, Series: make([]opscopilot.PromSeries, 0, len(s.Series))}
+	for _, x := range s.Series {
+		out.Series = append(out.Series, opscopilot.PromSeries{Query: x.Query, Labels: x.Labels, Value: x.Value})
+	}
+	return out
 }
 
 func newProm(cfg config.Config) httpapi.MetricsQuerier {

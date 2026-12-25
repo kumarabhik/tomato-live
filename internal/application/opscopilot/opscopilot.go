@@ -29,7 +29,6 @@ import (
 	"tomatolive/internal/application/readmodel"
 	"tomatolive/internal/application/support"
 	appsurge "tomatolive/internal/application/surge"
-	"tomatolive/internal/observability"
 )
 
 // Intents (closed).
@@ -109,7 +108,7 @@ type SurgeReader interface {
 
 // MetricsReader is the optional fixed-query Prometheus snapshot.
 type MetricsReader interface {
-	Snapshot(ctx context.Context) observability.PromSnapshot
+	Snapshot(ctx context.Context) PromSnapshot
 }
 
 // Limits.
@@ -124,7 +123,7 @@ type Service struct {
 	Overview OverviewReader
 	Surge    SurgeReader   // nil: surge aggregation off
 	Prom     MetricsReader // nil: private Prometheus not configured
-	Process  func() (observability.ProcessSummary, error)
+	Process  func() (ProcessCounters, error)
 	Provider support.Provider // nil: deterministic only
 	Timeout  time.Duration    // provider budget; default 8 s
 	Now      func() time.Time
@@ -367,8 +366,8 @@ type bundle struct {
 	ov    *readmodel.Overview
 	heat  *appsurge.Heatmap
 	heatE bool // surge read failed
-	prom  *observability.PromSnapshot
-	proc  *observability.ProcessSummary
+	prom  *PromSnapshot
+	proc  *ProcessCounters
 	done  map[string]bool
 	calls []ToolCall
 }
@@ -502,13 +501,13 @@ func (b *bundle) heatmap(ctx context.Context) *appsurge.Heatmap {
 	return b.heat
 }
 
-func (b *bundle) promSnap(ctx context.Context) observability.PromSnapshot {
+func (b *bundle) promSnap(ctx context.Context) PromSnapshot {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	if b.prom != nil {
 		return *b.prom
 	}
-	ps := observability.PromSnapshot{Series: []observability.PromSeries{}}
+	ps := PromSnapshot{Series: []PromSeries{}}
 	if b.s.Prom != nil {
 		pctx, cancel := context.WithTimeout(ctx, 3*time.Second)
 		ps = b.s.Prom.Snapshot(pctx)
@@ -519,9 +518,9 @@ func (b *bundle) promSnap(ctx context.Context) observability.PromSnapshot {
 	return ps
 }
 
-func (b *bundle) promSeries(ctx context.Context, keys ...string) []observability.PromSeries {
+func (b *bundle) promSeries(ctx context.Context, keys ...string) []PromSeries {
 	ps := b.promSnap(ctx)
-	out := []observability.PromSeries{}
+	out := []PromSeries{}
 	for _, s := range ps.Series {
 		for _, k := range keys {
 			if strings.Contains(s.Query, k) && len(out) < MaxPromSeries {
@@ -533,7 +532,7 @@ func (b *bundle) promSeries(ctx context.Context, keys ...string) []observability
 	return out
 }
 
-func (b *bundle) process() *observability.ProcessSummary {
+func (b *bundle) process() *ProcessCounters {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	if b.proc != nil || b.s.Process == nil {

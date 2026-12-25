@@ -15,7 +15,6 @@ import (
 	"tomatolive/internal/application/readmodel"
 	"tomatolive/internal/application/support"
 	appsurge "tomatolive/internal/application/surge"
-	"tomatolive/internal/observability"
 )
 
 var (
@@ -72,8 +71,8 @@ func (s fakeSurge) Heatmap(context.Context, time.Time) (appsurge.Heatmap, error)
 
 type fakeProm struct{}
 
-func (fakeProm) Snapshot(context.Context) observability.PromSnapshot {
-	return observability.PromSnapshot{Configured: true, Reachable: true, Error: "dial tcp 10.0.0.5:9090: secret-host", Series: []observability.PromSeries{{Query: "queue_lag_p95_5m", Value: f(3.5)}}}
+func (fakeProm) Snapshot(context.Context) PromSnapshot {
+	return PromSnapshot{Configured: true, Reachable: true, Error: "dial tcp 10.0.0.5:9090: secret-host", Series: []PromSeries{{Query: "queue_lag_p95_5m", Value: f(3.5)}}}
 }
 
 // scripted provider: executes the named tools via Exec, then returns res.
@@ -108,8 +107,8 @@ func (p *fakeProvider) Run(ctx context.Context, req support.ProviderRequest) (su
 
 func svc(o *fakeOverview, p support.Provider) *Service {
 	return &Service{Overview: o, Surge: fakeSurge{}, Prom: fakeProm{}, Provider: p, Timeout: time.Second,
-		Process: func() (observability.ProcessSummary, error) {
-			return observability.ProcessSummary{ReadAt: asOf, HTTPByClass: map[string]int{"5xx": 1}}, nil
+		Process: func() (ProcessCounters, error) {
+			return ProcessCounters{ReadAt: asOf, HTTPByClass: map[string]int{"5xx": 1}}, nil
 		}}
 }
 
