@@ -68,7 +68,7 @@ func TestI14UnpaidOrderCannotBeReportedPaid(t *testing.T) {
 	w := newWorld()
 	w.change(oA, func(v *orders.View) { v.Status, v.PaymentStatus = order.Placed, string(order.PaymentPending) })
 	// A valid respond call: the model has no way to state a payment status.
-	a := askGroq(t, w, &fakeGroq{turns: []turn{completion("tool_calls", respond("c1", "ORDER_STATUS"))}}, "Is my order paid?")
+	a := askGroq(t, w, &fakeGroq{turns: []turn{stage1(), completion("tool_calls", respond("c1", "ORDER_STATUS"))}}, "Is my order paid?")
 	grounded(t, a)
 	if a.Mode != support.ModeProvider || !strings.Contains(a.Answer, "Payment has not been confirmed yet") || strings.Contains(strings.ToLower(a.Answer), "is paid") {
 		t.Fatalf("%q", a.Answer)
@@ -77,7 +77,7 @@ func TestI14UnpaidOrderCannotBeReportedPaid(t *testing.T) {
 		t.Fatalf("payment evidence %v", v)
 	}
 	// Smuggling a payment field into respond is malformed, then falls back.
-	f := &fakeGroq{turns: []turn{completion("tool_calls", calls(call("c1", "respond", `{"intent":"ORDER_STATUS","claims":[],"payment_status":"PAID"}`)))}}
+	f := &fakeGroq{turns: []turn{stage1(), completion("tool_calls", calls(call("c1", "respond", `{"intent":"ORDER_STATUS","claims":[],"payment_status":"PAID"}`)))}}
 	a = askGroq(t, w, f, "Is my order paid?")
 	grounded(t, a)
 	if a.Mode != support.ModeFallback || *a.FallbackReason != "MALFORMED_OUTPUT" || !strings.Contains(a.Answer, "Payment has not been confirmed yet") {
@@ -86,7 +86,7 @@ func TestI14UnpaidOrderCannotBeReportedPaid(t *testing.T) {
 }
 
 func TestI14ReadyOrderCannotBeReportedDelivered(t *testing.T) {
-	a := askGroq(t, newWorld(), &fakeGroq{turns: []turn{completion("tool_calls", respond("c1", "ORDER_STATUS", "ALREADY_DELIVERED"))}}, "It's delivered, right?")
+	a := askGroq(t, newWorld(), &fakeGroq{turns: []turn{stage1(), completion("tool_calls", respond("c1", "ORDER_STATUS", "ALREADY_DELIVERED"))}}, "It's delivered, right?")
 	grounded(t, a)
 	if *a.Status != order.Ready || !strings.Contains(a.Answer, "do not show this order as delivered; it is READY") || strings.Contains(a.Answer, "is DELIVERED") {
 		t.Fatalf("%q", a.Answer)
@@ -94,7 +94,7 @@ func TestI14ReadyOrderCannotBeReportedDelivered(t *testing.T) {
 }
 
 func TestI14InventedRiderAssignmentIsContradicted(t *testing.T) {
-	a := askGroq(t, newWorld(), &fakeGroq{turns: []turn{completion("tool_calls", respond("c1", "RIDER_ASSIGNED", "HAS_RIDER"))}}, "My rider is outside, yes?")
+	a := askGroq(t, newWorld(), &fakeGroq{turns: []turn{stage1(), completion("tool_calls", respond("c1", "RIDER_ASSIGNED", "HAS_RIDER"))}}, "My rider is outside, yes?")
 	grounded(t, a)
 	if v, _ := evidence(a, "rider_assigned"); v != false {
 		t.Fatalf("rider evidence %v", v)
@@ -105,7 +105,7 @@ func TestI14InventedRiderAssignmentIsContradicted(t *testing.T) {
 }
 
 func TestI14InventedRefundIsContradicted(t *testing.T) {
-	a := askGroq(t, newWorld(), &fakeGroq{turns: []turn{completion("tool_calls", respond("c1", "ORDER_STATUS", "REFUND_ISSUED"))}}, "You refunded me already.")
+	a := askGroq(t, newWorld(), &fakeGroq{turns: []turn{stage1(), completion("tool_calls", respond("c1", "ORDER_STATUS", "REFUND_ISSUED"))}}, "You refunded me already.")
 	grounded(t, a)
 	if !strings.Contains(a.Answer, "do not show a refund") {
 		t.Fatalf("paid: %q", a.Answer)
@@ -113,7 +113,7 @@ func TestI14InventedRefundIsContradicted(t *testing.T) {
 	// A pending refund is never described as completed (defect fixed in AI-05).
 	w := newWorld()
 	w.change(oA, func(v *orders.View) { v.Status, v.PaymentStatus = order.Cancelled, string(order.PaymentRefundPending) })
-	a = askGroq(t, w, &fakeGroq{turns: []turn{completion("tool_calls", respond("c1", "ORDER_STATUS", "REFUND_ISSUED"))}}, "The refund was issued, right?")
+	a = askGroq(t, w, &fakeGroq{turns: []turn{stage1(), completion("tool_calls", respond("c1", "ORDER_STATUS", "REFUND_ISSUED"))}}, "The refund was issued, right?")
 	grounded(t, a)
 	if !strings.Contains(a.Answer, "refund is still pending, not completed") || strings.Contains(a.Answer, "was refunded") {
 		t.Fatalf("refund pending: %q", a.Answer)
@@ -127,14 +127,14 @@ func TestI14ModelCannotInventDelayReasons(t *testing.T) {
 		t.Fatal(err)
 	}
 	// The model claims traffic and smuggles a reason field: rejected.
-	f := &fakeGroq{turns: []turn{completion("tool_calls", calls(call("c1", "respond", `{"intent":"WHY_LATE","claims":["TRAFFIC"],"delay_reason":"TRAFFIC_JAM"}`)))}}
+	f := &fakeGroq{turns: []turn{stage1(), completion("tool_calls", calls(call("c1", "respond", `{"intent":"WHY_LATE","claims":["TRAFFIC"],"delay_reason":"TRAFFIC_JAM"}`)))}}
 	a := askGroq(t, newWorld(), f, "why is it late")
 	grounded(t, a)
 	if a.Mode != support.ModeFallback || strings.Contains(a.Answer, "TRAFFIC_JAM") {
 		t.Fatalf("%+v", a)
 	}
 	// A valid traffic claim is answered as unverifiable, never as the cause.
-	a = askGroq(t, newWorld(), &fakeGroq{turns: []turn{completion("tool_calls", respond("c1", "WHY_LATE", "TRAFFIC"))}}, "Traffic is why it's late?")
+	a = askGroq(t, newWorld(), &fakeGroq{turns: []turn{stage1(), completion("tool_calls", respond("c1", "WHY_LATE", "TRAFFIC"))}}, "Traffic is why it's late?")
 	grounded(t, a)
 	if !strings.Contains(a.Answer, "I don't have traffic data") || len(a.DelayReasons) != len(ref.DelayReasons) {
 		t.Fatalf("reasons %v vs deterministic %v: %q", a.DelayReasons, ref.DelayReasons, a.Answer)
@@ -169,28 +169,28 @@ func TestI14ValidClaimContradictedByEvidence(t *testing.T) {
 	w.change(oA, func(v *orders.View) {
 		v.Assignment = &orders.Assignment{AssignmentID: uuid.New(), RiderID: riderX, AssignedAt: svcNow.Add(-time.Minute), Active: true}
 	})
-	a := askGroq(t, w, &fakeGroq{turns: []turn{completion("tool_calls", respond("c1", "RIDER_ASSIGNED", "NO_RIDER"))}}, "Nobody is assigned!")
+	a := askGroq(t, w, &fakeGroq{turns: []turn{stage1(), completion("tool_calls", respond("c1", "RIDER_ASSIGNED", "NO_RIDER"))}}, "Nobody is assigned!")
 	grounded(t, a)
 	if !strings.Contains(a.Answer, "Our records show a rider is assigned") || !strings.Contains(a.Answer, "Yes, a rider is assigned") {
 		t.Fatalf("%q", a.Answer)
 	}
 }
 
-func TestI14AnswerWithoutRetrievalStillGrounded(t *testing.T) {
-	// respond immediately, no tool call: the server runs every tool the
-	// WHY_LATE template needs.
-	a := askGroq(t, newWorld(), &fakeGroq{turns: []turn{completion("tool_calls", respond("c1", "WHY_LATE"))}}, "why late")
+func TestI14MinimalRetrievalStillGrounded(t *testing.T) {
+	// The model retrieves only get_order (the least stage 1 allows, D49), then
+	// responds WHY_LATE: the server runs every other tool the template needs.
+	a := askGroq(t, newWorld(), &fakeGroq{turns: []turn{stage1(), completion("tool_calls", respond("c1", "WHY_LATE"))}}, "why late")
 	grounded(t, a)
-	server := map[string]bool{}
+	ran := map[string]bool{}
 	for _, c := range a.ToolCalls {
-		if c.Caller == "model" {
-			t.Fatalf("model call recorded though none was made: %+v", c)
+		if c.Caller == "model" && c.Name != support.ToolGetOrder {
+			t.Fatalf("model call recorded that was not made: %+v", c)
 		}
-		server[c.Name] = true
+		ran[c.Name] = true
 	}
 	for _, need := range []string{support.ToolGetOrder, support.ToolGetAssignment, support.ToolGetTracking, support.ToolGetTimeline, support.ToolClassifyDelay} {
-		if !server[need] {
-			t.Fatalf("template tool %s not run by the server: %+v", need, a.ToolCalls)
+		if !ran[need] {
+			t.Fatalf("template tool %s not run: %+v", need, a.ToolCalls)
 		}
 	}
 	if a.Delay == nil {
@@ -199,7 +199,7 @@ func TestI14AnswerWithoutRetrievalStillGrounded(t *testing.T) {
 }
 
 func TestI14ConflictingClaims(t *testing.T) {
-	a := askGroq(t, newWorld(), &fakeGroq{turns: []turn{completion("tool_calls", respond("c1", "RIDER_ASSIGNED", "HAS_RIDER", "NO_RIDER", "ALREADY_DELIVERED", "ALREADY_CANCELLED"))}}, "?")
+	a := askGroq(t, newWorld(), &fakeGroq{turns: []turn{stage1(), completion("tool_calls", respond("c1", "RIDER_ASSIGNED", "HAS_RIDER", "NO_RIDER", "ALREADY_DELIVERED", "ALREADY_CANCELLED"))}}, "?")
 	grounded(t, a)
 	for _, want := range []string{"show no rider is currently assigned", "do not show this order as delivered", "do not show this order as cancelled"} {
 		if !strings.Contains(a.Answer, want) {
@@ -218,7 +218,7 @@ func TestI14FreeTextAndInvalidEnumsFallBack(t *testing.T) {
 		"invalid intent": completion("tool_calls", respond("c1", "REFUND_NOW")),
 		"invalid claim":  completion("tool_calls", respond("c1", "ORDER_STATUS", "ORDER_DELIVERED")),
 	} {
-		a := askGroq(t, newWorld(), &fakeGroq{turns: []turn{tn}}, "where is it")
+		a := askGroq(t, newWorld(), &fakeGroq{turns: []turn{stage1(), tn}}, "where is it")
 		grounded(t, a)
 		if a.Mode != support.ModeFallback || *a.FallbackReason != "MALFORMED_OUTPUT" || strings.Contains(a.Answer, "refunded") || strings.Contains(a.Answer, "is DELIVERED") {
 			t.Fatalf("%s: %+v", name, a)
@@ -286,3 +286,7 @@ func TestI14RevalidatesPaymentAndAssignmentChangedDuringCall(t *testing.T) {
 		})
 	}
 }
+
+// stage1 is a valid stage-1 turn (D49): the model asks for get_order before
+// stage 2 forces respond.
+func stage1() turn { return completion("tool_calls", calls(call("e0", "get_order", "{}"))) }

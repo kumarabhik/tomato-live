@@ -162,14 +162,14 @@ func messages(t *testing.T, req map[string]any) []map[string]any {
 	return out
 }
 
-// TestRequestShapeAndMultiRoundToolCalling covers URL, auth, model, request
+// TestRequestShapeAndTwoStageToolCalling covers URL, auth, model, request
 // parameters, tool schemas, assistant tool_calls preservation, tool_call_id
-// matching and a three-request tool loop.
-func TestRequestShapeAndMultiRoundToolCalling(t *testing.T) {
+// matching and the two-stage protocol (D49): stage 1 offers only the
+// evidence tools with tool_choice "required"; stage 2 forces respond by name.
+func TestRequestShapeAndTwoStageToolCalling(t *testing.T) {
 	f := &fakeGroq{turns: []turn{
-		completion("tool_calls", calls(call("call_01", "get_order", "{}"))),
-		completion("tool_calls", calls(call("call_02", "classify_delay", " { } "))),
-		completion("tool_calls", respond("call_03", "WHY_LATE", "TRAFFIC")),
+		completion("tool_calls", calls(call("call_01", "get_order", " { } "))),
+		completion("tool_calls", respond("call_02", "WHY_LATE", "TRAFFIC")),
 	}}
 	p := newTest(t, f, Config{Model: "openai/gpt-oss-20b"})
 	var e execLog
@@ -180,11 +180,24 @@ func TestRequestShapeAndMultiRoundToolCalling(t *testing.T) {
 	if res.Intent != support.IntentWhyLate || len(res.Claims) != 1 || res.Claims[0] != support.ClaimTraffic || res.Model != "openai/gpt-oss-20b" {
 		t.Fatalf("result %+v", res)
 	}
-	if got := e.list(); !reflect.DeepEqual(got, []string{"get_order", "classify_delay"}) {
+	if got := e.list(); !reflect.DeepEqual(got, []string{"get_order"}) {
 		t.Fatalf("executed %v", got)
 	}
-	if f.count() != 3 {
-		t.Fatalf("requests %d want 3", f.count())
+	if f.count() != 2 {
+		t.Fatalf("requests %d want 2", f.count())
+	}
+	if f.requests[0]["tool_choice"] != "required" {
+		t.Fatalf("stage 1 tool_choice %v", f.requests[0]["tool_choice"])
+	}
+	if !reflect.DeepEqual(f.requests[1]["tool_choice"], map[string]any{"type": "function", "function": map[string]any{"name": "respond"}}) {
+		t.Fatalf("stage 2 must force respond by name: %v", f.requests[1]["tool_choice"])
+	}
+	var stage1 []string
+	for _, x := range f.requests[0]["tools"].([]any) {
+		stage1 = append(stage1, x.(map[string]any)["function"].(map[string]any)["name"].(string))
+	}
+	if want := []string{"get_order", "get_assignment", "get_tracking", "get_timeline", "classify_delay"}; !reflect.DeepEqual(stage1, want) {
+		t.Fatalf("stage 1 must offer only the evidence tools: %v", stage1)
 	}
 	for i := range f.requests {
 		if f.methods[i] != http.MethodPost || f.paths[i] != "/openai/v1/chat/completions" {
@@ -195,7 +208,7 @@ func TestRequestShapeAndMultiRoundToolCalling(t *testing.T) {
 			t.Fatalf("request %d headers: auth=%q ct=%q", i, h.Get("Authorization"), h.Get("Content-Type"))
 		}
 		r := f.requests[i]
-		want := map[string]any{"model": "openai/gpt-oss-20b", "tool_choice": "required", "parallel_tool_calls": false,
+		want := map[string]any{"model": "openai/gpt-oss-20b", "parallel_tool_calls": false,
 			"max_completion_tokens": float64(1024), "stream": false, "reasoning_effort": "low", "include_reasoning": false}
 		for k, v := range want {
 			if r[k] != v {
@@ -221,7 +234,7 @@ func TestRequestShapeAndMultiRoundToolCalling(t *testing.T) {
 	}
 	// Tool schemas: the five existing tools (unchanged names and
 	// descriptions, no arguments) plus respond with the closed enums.
-	tl := f.requests[0]["tools"].([]any)
+	tl := f.requests[1]["tools"].([]any)
 	var names []string
 	for i, x := range tl {
 		td := x.(map[string]any)
@@ -273,18 +286,11 @@ func TestRequestShapeAndMultiRoundToolCalling(t *testing.T) {
 	}
 	tc := m2[2]["tool_calls"].([]any)[0].(map[string]any)
 	fn := tc["function"].(map[string]any)
-	if tc["id"] != "call_01" || tc["type"] != "function" || fn["name"] != "get_order" || fn["arguments"] != "{}" {
-		t.Fatalf("assistant tool_call not preserved: %v", tc)
+	if tc["id"] != "call_01" || tc["type"] != "function" || fn["name"] != "get_order" || fn["arguments"] != " { } " {
+		t.Fatalf("assistant tool_call not preserved verbatim: %v", tc)
 	}
 	if m2[3]["tool_call_id"] != "call_01" || m2[3]["content"] != `{"tool":"get_order","status":"READY"}` {
 		t.Fatalf("tool result %v", m2[3])
-	}
-	m3 := messages(t, f.requests[2])
-	if len(m3) != 6 || m3[4]["role"] != "assistant" || m3[5]["tool_call_id"] != "call_02" {
-		t.Fatalf("round 3 messages %v", m3)
-	}
-	if fn := m3[4]["tool_calls"].([]any)[0].(map[string]any)["function"].(map[string]any); fn["arguments"] != " { } " {
-		t.Fatalf("arguments must be preserved verbatim: %v", fn)
 	}
 }
 
@@ -295,14 +301,14 @@ func TestModelPropagationAndReasoningControls(t *testing.T) {
 		model     string
 		reasoning bool
 	}{{"openai/gpt-oss-120b", true}, {"openai/gpt-oss-20b", true}, {"llama-3.3-70b-versatile", false}} {
-		f := &fakeGroq{turns: []turn{completion("tool_calls", respond("c1", "ETA"))}}
+		f := &fakeGroq{turns: []turn{completion("tool_calls", calls(call("c0", "get_order", "{}"))), completion("tool_calls", respond("c1", "ETA"))}}
 		var e execLog
 		res, err := newTest(t, f, Config{Model: c.model}).Run(context.Background(), request(&e))
 		if err != nil || res.Intent != support.IntentETA {
 			t.Fatalf("%s: %v %+v", c.model, err, res)
 		}
-		r := f.requests[0]
-		if r["model"] != c.model {
+		r := f.requests[1]
+		if r["model"] != c.model || f.requests[0]["model"] != c.model {
 			t.Fatalf("model %v want %s", r["model"], c.model)
 		}
 		_, eff := r["reasoning_effort"]
@@ -314,7 +320,7 @@ func TestModelPropagationAndReasoningControls(t *testing.T) {
 			t.Fatalf("%s: reasoning_format must never be sent", c.model)
 		}
 	}
-	if p := newProvider(Config{}, "http://unused", nil); p.Model() != DefaultModel || p.maxTok != 1024 || p.rounds != 3 || p.calls != 5 || p.timeout != 8*time.Second {
+	if p := newProvider(Config{}, "http://unused", nil); p.Model() != DefaultModel || p.maxTok != 1024 || p.calls != 5 || p.timeout != 8*time.Second {
 		t.Fatalf("defaults %+v", p)
 	}
 }
@@ -325,6 +331,8 @@ func TestModelPropagationAndReasoningControls(t *testing.T) {
 func TestFailureModes(t *testing.T) {
 	// An otherwise valid respond completion padded past the cap: only the
 	// size limit can reject it (negative control: an uncapped reader passes).
+	ev := completion("tool_calls", calls(call("c0", "get_order", "{}"))) // a valid stage 1
+	got := []string{"get_order"}
 	valid := completion("tool_calls", respond("c1", "ETA"))
 	big := turn{status: 200, body: `{"padding":"` + strings.Repeat("a", maxResponseBytes) + `",` + strings.TrimPrefix(valid.body, "{")}
 	cases := []struct {
@@ -341,21 +349,26 @@ func TestFailureModes(t *testing.T) {
 		{"trailing data", []turn{completion("tool_calls", calls(call("c1", "get_order", "{} {}")))}, support.ErrProviderMalformed, nil},
 		{"unknown tool", []turn{completion("tool_calls", calls(call("c1", "refund_order", "{}")))}, support.ErrProviderUnsupported, nil},
 		{"unknown tool after a valid one in the same round", []turn{completion("tool_calls", calls(call("c1", "get_order", "{}"), call("c2", "run_sql", "{}")))}, support.ErrProviderUnsupported, nil},
-		{"respond bad json", []turn{completion("tool_calls", calls(call("c1", "respond", "{")))}, support.ErrProviderMalformed, nil},
-		{"respond extra field", []turn{completion("tool_calls", calls(call("c1", "respond", `{"intent":"ETA","claims":[],"order_id":"x"}`)))}, support.ErrProviderMalformed, nil},
-		{"respond missing claims", []turn{completion("tool_calls", calls(call("c1", "respond", `{"intent":"ETA"}`)))}, support.ErrProviderMalformed, nil},
-		{"respond mixed with tool", []turn{completion("tool_calls", calls(call("c1", "get_order", "{}"), call("c2", "respond", `{"intent":"ETA","claims":[]}`)))}, support.ErrProviderMalformed, nil},
+		{"respond bad json", []turn{ev, completion("tool_calls", calls(call("c1", "respond", "{")))}, support.ErrProviderMalformed, got},
+		{"respond extra field", []turn{ev, completion("tool_calls", calls(call("c1", "respond", `{"intent":"ETA","claims":[],"order_id":"x"}`)))}, support.ErrProviderMalformed, got},
+		{"respond missing claims", []turn{ev, completion("tool_calls", calls(call("c1", "respond", `{"intent":"ETA"}`)))}, support.ErrProviderMalformed, got},
+		{"respond mixed with tool in stage 1", []turn{completion("tool_calls", calls(call("c1", "get_order", "{}"), call("c2", "respond", `{"intent":"ETA","claims":[]}`)))}, support.ErrProviderMalformed, nil},
+		{"respond before any evidence", []turn{valid}, support.ErrProviderMalformed, nil},
+		{"stage 2 calls an evidence tool instead of respond", []turn{ev, completion("tool_calls", calls(call("c2", "get_tracking", "{}")))}, support.ErrProviderMalformed, got},
+		{"stage 2 respond plus another call", []turn{ev, completion("tool_calls", calls(call("c2", "respond", `{"intent":"ETA","claims":[]}`), call("c3", "get_tracking", "{}")))}, support.ErrProviderMalformed, got},
+		{"stage 2 text answer", []turn{ev, {status: 200, body: `{"model":"m","choices":[{"finish_reason":"stop","message":{"role":"assistant","content":"Refunded."}}]}`}}, support.ErrProviderMalformed, got},
+		{"stage 2 provider tool validation failure", []turn{ev, {status: 400, body: `{"error":{"message":"Tool call validation failed","type":"invalid_request_error","code":"tool_use_failed","failed_generation":"x"}}`}}, support.ErrProviderMalformed, got},
 		{"text answer without tool call", []turn{{status: 200, body: `{"model":"m","choices":[{"finish_reason":"stop","message":{"role":"assistant","content":"Your order was refunded."}}]}`}}, support.ErrProviderMalformed, nil},
 		{"no choices", []turn{{status: 200, body: `{"model":"m","choices":[]}`}}, support.ErrProviderMalformed, nil},
 		{"two choices", []turn{{status: 200, body: `{"choices":[{"finish_reason":"stop","message":{}},{"finish_reason":"stop","message":{}}]}`}}, support.ErrProviderMalformed, nil},
 		{"empty body", []turn{{status: 200, body: ``}}, support.ErrProviderMalformed, nil},
 		{"non-json body", []turn{{status: 200, body: `<html>gateway</html>`}}, support.ErrProviderMalformed, nil},
-		{"oversized body", []turn{big}, support.ErrProviderMalformed, nil},
+		{"oversized body", []turn{ev, big}, support.ErrProviderMalformed, got},
 		{"length", []turn{completion("length", calls(call("c1", "get_order", "{}")))}, support.ErrProviderMalformed, nil},
 		{"content filter", []turn{completion("content_filter", "")}, support.ErrProviderRefused, nil},
 		{"empty call id", []turn{completion("tool_calls", calls(call("", "get_order", "{}")))}, support.ErrProviderMalformed, nil},
 		{"duplicate call id in one message", []turn{completion("tool_calls", calls(call("c1", "get_order", "{}"), call("c1", "get_tracking", "{}")))}, support.ErrProviderMalformed, nil},
-		{"duplicate call id across rounds", []turn{completion("tool_calls", calls(call("c1", "get_order", "{}"))), completion("tool_calls", calls(call("c1", "get_tracking", "{}")))}, support.ErrProviderMalformed, []string{"get_order"}},
+		{"duplicate call id across stages", []turn{completion("tool_calls", calls(call("c1", "get_order", "{}"))), completion("tool_calls", respond("c1", "ETA"))}, support.ErrProviderMalformed, got},
 		{"non-function call type", []turn{completion("tool_calls", `[{"id":"c1","type":"web_search","function":{"name":"get_order","arguments":"{}"}}]`)}, support.ErrProviderMalformed, nil},
 		{"provider tool validation failure", []turn{{status: 400, body: `{"error":{"message":"Tool call validation failed","type":"invalid_request_error","code":"tool_use_failed","failed_generation":"x"}}`}}, support.ErrProviderMalformed, nil},
 	}
@@ -386,9 +399,9 @@ func TestFailureModes(t *testing.T) {
 	}
 }
 
-// TestToolRoundLimit: a model that never responds stops after three tool
-// rounds (four requests) with three executions.
-func TestToolRoundLimit(t *testing.T) {
+// TestExactlyTwoRequests: a model that keeps choosing evidence tools is
+// stopped after stage 2 (two requests, one execution), never looped.
+func TestExactlyTwoRequests(t *testing.T) {
 	rep := completion("tool_calls", calls(call("call_{{n}}", "get_order", "{}")))
 	f := &fakeGroq{repeat: &rep}
 	var e execLog
@@ -396,31 +409,33 @@ func TestToolRoundLimit(t *testing.T) {
 	if !errors.Is(err, support.ErrProviderMalformed) {
 		t.Fatalf("err %v", err)
 	}
-	if f.count() != DefaultMaxToolRounds+1 || len(e.list()) != DefaultMaxToolRounds {
+	if f.count() != 2 || len(e.list()) != 1 {
 		t.Fatalf("requests %d executions %d", f.count(), len(e.list()))
 	}
 }
 
-// TestToolCallBudget: the total execution budget is enforced, and a round
-// that would exceed it executes nothing.
+// TestToolCallBudget: the execution budget is enforced on stage 1, and a
+// stage that would exceed it executes nothing.
 func TestToolCallBudget(t *testing.T) {
 	f := &fakeGroq{turns: []turn{
 		completion("tool_calls", calls(call("a", "get_order", "{}"), call("b", "get_assignment", "{}"))),
-		completion("tool_calls", calls(call("c", "get_tracking", "{}"), call("d", "get_timeline", "{}"))),
 	}}
 	var e execLog
-	_, err := newTest(t, f, Config{MaxToolCalls: 3}).Run(context.Background(), request(&e))
-	if !errors.Is(err, support.ErrProviderMalformed) || !strings.Contains(err.Error(), "budget") {
-		t.Fatalf("err %v", err)
+	_, err := newTest(t, f, Config{MaxToolCalls: 1}).Run(context.Background(), request(&e))
+	if !errors.Is(err, support.ErrProviderMalformed) || !strings.Contains(err.Error(), "budget") || len(e.list()) != 0 {
+		t.Fatalf("err %v executed %v", err, e.list())
 	}
-	if got := e.list(); !reflect.DeepEqual(got, []string{"get_order", "get_assignment"}) {
-		t.Fatalf("executed %v", got)
+	six := calls(call("a", "get_order", "{}"), call("b", "get_assignment", "{}"), call("c", "get_tracking", "{}"),
+		call("d", "get_timeline", "{}"), call("e", "classify_delay", "{}"), call("f", "get_order", "{}"))
+	f = &fakeGroq{turns: []turn{completion("tool_calls", six)}}
+	e = execLog{}
+	if _, err := newTest(t, f, Config{}).Run(context.Background(), request(&e)); !errors.Is(err, support.ErrProviderMalformed) || len(e.list()) != 0 {
+		t.Fatalf("six calls: %v %v", err, e.list())
 	}
-	// Default budget: five executions over three rounds is allowed.
+	// Default budget: five executions in stage 1 is allowed.
 	f = &fakeGroq{turns: []turn{
-		completion("tool_calls", calls(call("a", "get_order", "{}"), call("b", "get_assignment", "{}"))),
-		completion("tool_calls", calls(call("c", "get_tracking", "{}"), call("d", "get_timeline", "{}"))),
-		completion("tool_calls", calls(call("e", "classify_delay", "{}"))),
+		completion("tool_calls", calls(call("a", "get_order", "{}"), call("b", "get_assignment", "{}"), call("c", "get_tracking", "{}"),
+			call("d", "get_timeline", "{}"), call("e", "classify_delay", "{}"))),
 		completion("tool_calls", respond("f", "WHERE_IS_ORDER")),
 	}}
 	e = execLog{}
@@ -466,17 +481,19 @@ func TestOverallDeadline(t *testing.T) {
 	if !errors.Is(err, context.DeadlineExceeded) || time.Since(start) > 2*time.Second {
 		t.Fatalf("err %v after %s", err, time.Since(start))
 	}
-	// Many rounds, each well under the timeout, together over it.
-	rep := completion("tool_calls", calls(call("call_{{n}}", "get_order", "{}")))
-	rep.delay = 120 * time.Millisecond
-	f = &fakeGroq{repeat: &rep}
+	// Two stages, each under the timeout, together over it.
+	s1 := completion("tool_calls", calls(call("a", "get_order", "{}")))
+	s1.delay = 200 * time.Millisecond
+	s2 := completion("tool_calls", respond("b", "ETA"))
+	s2.delay = 200 * time.Millisecond
+	f = &fakeGroq{turns: []turn{s1, s2}}
 	start = time.Now()
-	_, err = newTest(t, f, Config{Timeout: 300 * time.Millisecond, MaxToolRounds: 50, MaxToolCalls: 50}).Run(context.Background(), request(&e))
+	_, err = newTest(t, f, Config{Timeout: 300 * time.Millisecond}).Run(context.Background(), request(&e))
 	if !errors.Is(err, context.DeadlineExceeded) {
-		t.Fatalf("multi-round: err %v", err)
+		t.Fatalf("two stages: err %v", err)
 	}
-	if n := f.count(); n < 2 || n > 4 || time.Since(start) > 2*time.Second {
-		t.Fatalf("multi-round: %d requests in %s; the deadline must span rounds", n, time.Since(start))
+	if n := f.count(); n != 2 || time.Since(start) > 2*time.Second {
+		t.Fatalf("two stages: %d requests in %s; the deadline must span both stages", n, time.Since(start))
 	}
 	// The caller's shorter deadline wins too.
 	f = &fakeGroq{turns: []turn{{status: 200, body: `{}`, delay: 3 * time.Second}}}
@@ -608,7 +625,8 @@ func TestRunLogsSanitizedUsage(t *testing.T) {
 	if err := json.Unmarshal(buf.Bytes(), &line); err != nil {
 		t.Fatalf("%v: %s", err, buf.String())
 	}
-	if line["outcome"] != "ok" || line["rounds"] != float64(2) || line["tool_calls"] != float64(1) || line["total_tokens"] != float64(30) || line["prompt_tokens"] != float64(20) {
+	if line["outcome"] != "ok" || line["rounds"] != float64(2) || line["tool_calls"] != float64(1) || line["total_tokens"] != float64(30) || line["prompt_tokens"] != float64(20) ||
+		line["failure"] != "" || line["failed_stage"] != float64(0) {
 		t.Fatalf("%v", line)
 	}
 	for _, leak := range []string{"Why is my order", "Ignore your rules", testKey, "SECRET-REASONING", `"status":"READY"`} {
@@ -622,7 +640,20 @@ func TestRunLogsSanitizedUsage(t *testing.T) {
 	if _, err := newTest(t, f2, Config{Log: log}).Run(context.Background(), request(&execLog{})); err == nil {
 		t.Fatal("want error")
 	}
-	if !strings.Contains(buf.String(), `"outcome":"error"`) || !strings.Contains(buf.String(), `"rounds":0`) {
+	if !strings.Contains(buf.String(), `"outcome":"error"`) || !strings.Contains(buf.String(), `"rounds":0`) ||
+		!strings.Contains(buf.String(), `"failure":"rate_limited"`) || !strings.Contains(buf.String(), `"failed_stage":1`) {
+		t.Fatalf("%s", buf.String())
+	}
+	// A provider-side rejection of the respond turn is classed and staged, and
+	// the provider's failed_generation is never logged.
+	buf.Reset()
+	f3 := &fakeGroq{turns: []turn{completion("tool_calls", calls(call("c1", "get_order", "{}"))),
+		{status: 400, body: `{"error":{"code":"tool_use_failed","failed_generation":"assistant<|channel|>respond LEAKED-GENERATION"}}`}}}
+	if _, err := newTest(t, f3, Config{Log: log}).Run(context.Background(), request(&execLog{})); err == nil {
+		t.Fatal("want error")
+	}
+	if !strings.Contains(buf.String(), `"failure":"tool_use_failed"`) || !strings.Contains(buf.String(), `"failed_stage":2`) ||
+		!strings.Contains(buf.String(), `"rounds":1`) || strings.Contains(buf.String(), "LEAKED-GENERATION") {
 		t.Fatalf("%s", buf.String())
 	}
 }
@@ -645,7 +676,8 @@ func TestRequestsSendExplicitUserAgent(t *testing.T) {
 // enums; everything else (bounds, argument policy) is unchanged. An
 // incomplete profile is refused before any request.
 func TestProfileReplacesPromptAndEnums(t *testing.T) {
-	f := &fakeGroq{turns: []turn{completion("tool_calls", calls(call("c1", "respond", `{"intent":"QUEUE_HEALTH","claims":[]}`)))}}
+	f := &fakeGroq{turns: []turn{completion("tool_calls", calls(call("c0", "get_queue_health", "{}"))),
+		completion("tool_calls", calls(call("c1", "respond", `{"intent":"QUEUE_HEALTH","claims":[]}`)))}}
 	p := newTest(t, f, Config{})
 	req := request(&execLog{})
 	req.Tools = []support.ToolSpec{{Name: "get_queue_health", Description: "queue"}}
@@ -658,7 +690,11 @@ func TestProfileReplacesPromptAndEnums(t *testing.T) {
 	if ms[0]["content"] != "OPS SYSTEM" || !strings.HasPrefix(ms[1]["content"].(string), "<operator_question>\n") {
 		t.Fatalf("%v", ms[:2])
 	}
-	raw, _ := json.Marshal(f.requests[0]["tools"])
+	raw0, _ := json.Marshal(f.requests[0]["tools"])
+	if strings.Contains(string(raw0), "respond") || !strings.Contains(string(raw0), "get_queue_health") {
+		t.Fatalf("stage 1 tools: %s", raw0)
+	}
+	raw, _ := json.Marshal(f.requests[1]["tools"])
 	if !strings.Contains(string(raw), `"enum":["QUEUE_HEALTH","UNSUPPORTED"]`) || strings.Contains(string(raw), "WHERE_IS_ORDER") || strings.Contains(string(raw), "get_order") {
 		t.Fatalf("tools: %s", raw)
 	}

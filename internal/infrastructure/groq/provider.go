@@ -6,9 +6,16 @@
 // It keeps the contract of the Anthropic adapter (ROADMAP AI-01):
 //   - The model may call only the five read-only, argument-free support tools
 //     it is given, and must finish with the `respond` tool, whose arguments are
-//     closed enums of intent and unverifiable-claim codes. tool_choice is
-//     "required", so the model never produces customer-facing text, and no
-//     structured-output response_format is combined with the tools.
+//     closed enums of intent and unverifiable-claim codes. The model never
+//     produces customer-facing text, and no structured-output response_format
+//     is combined with the tools.
+//   - Two stages (ADR D49). Stage 1 offers only the evidence tools with
+//     tool_choice "required": the model picks the evidence it wants and the
+//     server executes and validates it. Stage 2 forces the respond function
+//     by name (tool_choice {"type":"function","function":{"name":"respond"}}),
+//     so the model fills only respond's enum arguments and never generates the
+//     terminal tool name. Live, every GPT-OSS failure was GroqCloud rejecting
+//     a malformed generated respond name (400 tool_use_failed) at turn 2.
 //   - Tools take no arguments: the server already bound and authorized the one
 //     order. Any argument (for example an order_id) is rejected, never used.
 //   - Every requested call goes through req.Exec, the support service's own
@@ -16,9 +23,9 @@
 //   - Reasoning output is never requested where it can be disabled
 //     (include_reasoning=false on GPT-OSS) and is never read or returned.
 //
-// Bounds: one overall deadline across all rounds (the caller's context plus
-// Config.Timeout), at most MaxToolRounds rounds that execute tools plus one
-// final respond round, at most MaxToolCalls tool executions,
+// Bounds: one overall deadline across both stages (the caller's context plus
+// Config.Timeout), exactly two requests per question, at most MaxToolCalls
+// tool executions,
 // max_completion_tokens per request and a capped response body. The API key
 // goes only to the fixed production host; redirects are refused, and errors
 // never carry the key or the upstream message.
@@ -49,7 +56,6 @@ const ProductionBaseURL = "https://api.groq.com/openai/v1"
 const (
 	DefaultModel               = "openai/gpt-oss-20b"
 	DefaultMaxCompletionTokens = 1024
-	DefaultMaxToolRounds       = 3 // rounds that execute tools; +1 final respond round = the Anthropic adapter's 4 turns
 	DefaultMaxToolCalls        = 5 // tool executions per question (there are five tools)
 	DefaultTimeout             = 8 * time.Second
 
@@ -74,7 +80,6 @@ type Config struct {
 	Model               string        // default DefaultModel
 	Timeout             time.Duration // overall deadline for one Run, all rounds; default DefaultTimeout
 	MaxCompletionTokens int           // default DefaultMaxCompletionTokens
-	MaxToolRounds       int           // default DefaultMaxToolRounds
 	MaxToolCalls        int           // default DefaultMaxToolCalls
 	// Log, when set, receives one line per Run with sanitized usage: model,
 	// rounds, tool calls, token counts, duration and outcome. Never the
@@ -85,7 +90,7 @@ type Config struct {
 // UserAgent is the client name sent to GroqCloud (no deployment detail).
 const UserAgent = "tomatolive-support/1.0"
 
-// Provider calls GroqCloud with a bounded local tool loop.
+// Provider calls GroqCloud with a bounded two-stage tool protocol.
 type Provider struct {
 	apiKey  string
 	model   string
@@ -93,7 +98,6 @@ type Provider struct {
 	client  *http.Client
 	timeout time.Duration
 	maxTok  int
-	rounds  int
 	calls   int
 	log     *slog.Logger
 }
@@ -122,7 +126,7 @@ func NewLoopbackForTest(c Config, baseURL string) (*Provider, error) {
 // base URL and client.
 func newProvider(c Config, baseURL string, client *http.Client) *Provider {
 	p := &Provider{apiKey: c.APIKey, model: c.Model, baseURL: strings.TrimRight(baseURL, "/"), timeout: c.Timeout,
-		maxTok: c.MaxCompletionTokens, rounds: c.MaxToolRounds, calls: c.MaxToolCalls, log: c.Log}
+		maxTok: c.MaxCompletionTokens, calls: c.MaxToolCalls, log: c.Log}
 	if p.model == "" {
 		p.model = DefaultModel
 	}
@@ -131,9 +135,6 @@ func newProvider(c Config, baseURL string, client *http.Client) *Provider {
 	}
 	if p.maxTok <= 0 {
 		p.maxTok = DefaultMaxCompletionTokens
-	}
-	if p.rounds <= 0 {
-		p.rounds = DefaultMaxToolRounds
 	}
 	if p.calls <= 0 {
 		p.calls = DefaultMaxToolCalls
@@ -209,7 +210,7 @@ type chatRequest struct {
 	Model               string    `json:"model"`
 	Messages            []message `json:"messages"`
 	Tools               []toolDef `json:"tools"`
-	ToolChoice          string    `json:"tool_choice"`
+	ToolChoice          any       `json:"tool_choice"` // "required" (stage 1) or a named function (stage 2)
 	ParallelToolCalls   bool      `json:"parallel_tool_calls"`
 	MaxCompletionTokens int       `json:"max_completion_tokens"`
 	Stream              bool      `json:"stream"`
@@ -217,27 +218,75 @@ type chatRequest struct {
 	IncludeReasoning    *bool     `json:"include_reasoning,omitempty"`
 }
 
+type choice struct {
+	FinishReason string `json:"finish_reason"`
+	Message      struct {
+		Role      string     `json:"role"`
+		Content   *string    `json:"content"`
+		ToolCalls []toolCall `json:"tool_calls"`
+		// "reasoning" is intentionally not decoded.
+	} `json:"message"`
+}
+
 type chatResponse struct {
-	Model   string `json:"model"`
-	Choices []struct {
-		FinishReason string `json:"finish_reason"`
-		Message      struct {
-			Role      string     `json:"role"`
-			Content   *string    `json:"content"`
-			ToolCalls []toolCall `json:"tool_calls"`
-			// "reasoning" is intentionally not decoded.
-		} `json:"message"`
-	} `json:"choices"`
-	Usage struct {
+	Model   string   `json:"model"`
+	Choices []choice `json:"choices"`
+	Usage   struct {
 		PromptTokens     int `json:"prompt_tokens"`
 		CompletionTokens int `json:"completion_tokens"`
 		TotalTokens      int `json:"total_tokens"`
 	} `json:"usage"`
 }
 
-// runStats is the sanitized usage of one Run.
+// runStats is the sanitized usage of one Run. failure is a fixed class
+// (failureClass), stage the request (1 evidence, 2 respond) that failed.
 type runStats struct {
 	rounds, toolCalls, prompt, completion, total int
+	stage                                        int
+	failure                                      string
+}
+
+// namedChoice forces one function (stage 2).
+type namedChoice struct {
+	Type     string `json:"type"`
+	Function struct {
+		Name string `json:"name"`
+	} `json:"function"`
+}
+
+func forceFunction(name string) namedChoice {
+	c := namedChoice{Type: "function"}
+	c.Function.Name = name
+	return c
+}
+
+// Error classes kept recognisable for the sanitized usage log.
+var (
+	errToolUseFailed = errors.New("groq rejected the generated tool call")
+	errRateLimited   = errors.New("groq api status 429 (rate limited)")
+)
+
+// failureClass maps an error to a fixed, content-free label.
+func failureClass(err error) string {
+	switch {
+	case err == nil:
+		return ""
+	case errors.Is(err, errToolUseFailed):
+		return "tool_use_failed"
+	case errors.Is(err, errRateLimited):
+		return "rate_limited"
+	case errors.Is(err, context.DeadlineExceeded):
+		return "timeout"
+	case errors.Is(err, context.Canceled):
+		return "canceled"
+	case errors.Is(err, support.ErrProviderUnsupported):
+		return "unsupported_tool"
+	case errors.Is(err, support.ErrProviderRefused):
+		return "refused"
+	case errors.Is(err, support.ErrProviderMalformed):
+		return "malformed"
+	}
+	return "provider_error"
 }
 
 type apiError struct {
@@ -306,6 +355,7 @@ func (p *Provider) Run(ctx context.Context, req support.ProviderRequest) (suppor
 		p.log.Info("support provider usage", "provider", "groq", "model", p.model, "outcome", outcome,
 			"rounds", st.rounds, "tool_calls", st.toolCalls, "prompt_tokens", st.prompt,
 			"completion_tokens", st.completion, "total_tokens", st.total,
+			"failure", failureClass(err), "failed_stage", st.stage,
 			"duration_ms", time.Since(start).Milliseconds())
 	}
 	return res, err
@@ -328,13 +378,14 @@ func (p *Provider) run(ctx context.Context, req support.ProviderRequest, st *run
 		}
 		sys, tag = pr.System, pr.Tag
 	}
+	all := tools(req.Tools, req.Profile) // evidence tools, then respond last
 	body := chatRequest{
 		Model: p.model,
 		Messages: []message{
 			{Role: "system", Content: str(sys)},
 			{Role: "user", Content: str("<" + tag + ">\n" + req.Question + "\n</" + tag + ">")},
 		},
-		Tools:               tools(req.Tools, req.Profile),
+		Tools:               all[:len(all)-1], // stage 1: evidence tools only
 		ToolChoice:          "required",
 		ParallelToolCalls:   false,
 		MaxCompletionTokens: p.maxTok,
@@ -344,88 +395,104 @@ func (p *Provider) run(ctx context.Context, req support.ProviderRequest, st *run
 		f := false
 		body.ReasoningEffort, body.IncludeReasoning = "low", &f
 	}
+
+	// Stage 1: the model selects permitted evidence tools.
+	st.stage = 1
+	ch, model, err := p.round(ctx, &body, st)
+	if err != nil {
+		return support.ProviderResult{}, err
+	}
+	calls := ch.Message.ToolCalls
+	if len(calls) == 0 {
+		return support.ProviderResult{}, fmt.Errorf("%w: no evidence tool call", support.ErrProviderMalformed)
+	}
 	seen := map[string]bool{}
-	executed := 0
-	for round := 0; ; round++ {
-		resp, err := p.complete(ctx, &body)
-		if err != nil {
+	for _, c := range calls {
+		if c.ID == "" || len(c.ID) > maxCallIDLen || seen[c.ID] {
+			return support.ProviderResult{}, fmt.Errorf("%w: missing, oversized or duplicate tool_call id", support.ErrProviderMalformed)
+		}
+		seen[c.ID] = true
+		if c.Type != "function" {
+			return support.ProviderResult{}, fmt.Errorf("%w: tool call type is not function", support.ErrProviderMalformed)
+		}
+		if c.Function.Name == respondTool {
+			return support.ProviderResult{}, fmt.Errorf("%w: respond is not offered before evidence", support.ErrProviderMalformed)
+		}
+		// Validate every call before executing any of them.
+		if !allowed[c.Function.Name] {
+			return support.ProviderResult{}, support.ErrProviderUnsupported
+		}
+		if err := decodeNoArgs(c.Function.Arguments); err != nil {
 			return support.ProviderResult{}, err
 		}
-		st.rounds++
-		st.prompt += resp.Usage.PromptTokens
-		st.completion += resp.Usage.CompletionTokens
-		st.total += resp.Usage.TotalTokens
-		if len(resp.Choices) != 1 {
-			return support.ProviderResult{}, fmt.Errorf("%w: %d choices", support.ErrProviderMalformed, len(resp.Choices))
-		}
-		ch := resp.Choices[0]
-		switch ch.FinishReason {
-		case "content_filter":
-			return support.ProviderResult{}, support.ErrProviderRefused
-		case "length":
-			return support.ProviderResult{}, fmt.Errorf("%w: completion token limit", support.ErrProviderMalformed)
-		}
-		calls := ch.Message.ToolCalls
-		if len(calls) == 0 {
-			return support.ProviderResult{}, fmt.Errorf("%w: no tool call", support.ErrProviderMalformed) // ended without respond
-		}
-		for _, c := range calls {
-			if c.ID == "" || len(c.ID) > maxCallIDLen || seen[c.ID] {
-				return support.ProviderResult{}, fmt.Errorf("%w: missing, oversized or duplicate tool_call id", support.ErrProviderMalformed)
-			}
-			seen[c.ID] = true
-			if c.Type != "function" {
-				return support.ProviderResult{}, fmt.Errorf("%w: tool call type is not function", support.ErrProviderMalformed)
-			}
-		}
-		// Terminal call: respond must be alone, so no tool result is left
-		// unanswered and the decision is unambiguous.
-		for _, c := range calls {
-			if c.Function.Name != respondTool {
-				continue
-			}
-			if len(calls) != 1 {
-				return support.ProviderResult{}, fmt.Errorf("%w: respond mixed with other calls", support.ErrProviderMalformed)
-			}
-			return decodeRespond(c.Function.Arguments, resp.Model, p.model)
-		}
-		if round >= p.rounds {
-			return support.ProviderResult{}, fmt.Errorf("%w: no respond call within %d tool rounds", support.ErrProviderMalformed, p.rounds)
-		}
-		// Preserve the assistant message with its tool_calls exactly (no
-		// reasoning, no name), then answer each call by tool_call_id.
-		// Validate every call of the round before executing any of them.
-		for _, c := range calls {
-			if !allowed[c.Function.Name] {
-				return support.ProviderResult{}, support.ErrProviderUnsupported
-			}
-			if err := decodeNoArgs(c.Function.Arguments); err != nil {
+	}
+	if len(calls) > p.calls {
+		return support.ProviderResult{}, fmt.Errorf("%w: tool call budget %d exhausted", support.ErrProviderMalformed, p.calls)
+	}
+	// Preserve the assistant message with its tool_calls exactly (no
+	// reasoning, no name), then answer each call by tool_call_id.
+	body.Messages = append(body.Messages, message{Role: "assistant", Content: ch.Message.Content, ToolCalls: calls})
+	for _, c := range calls {
+		st.toolCalls++
+		content, err := req.Exec(ctx, c.Function.Name)
+		if err != nil {
+			if errors.Is(err, support.ErrProviderUnsupported) {
 				return support.ProviderResult{}, err
 			}
-		}
-		if executed+len(calls) > p.calls {
-			return support.ProviderResult{}, fmt.Errorf("%w: tool call budget %d exhausted", support.ErrProviderMalformed, p.calls)
-		}
-		body.Messages = append(body.Messages, message{Role: "assistant", Content: ch.Message.Content, ToolCalls: calls})
-		for _, c := range calls {
-			executed++
-			st.toolCalls++
-			content, err := req.Exec(ctx, c.Function.Name)
-			if err != nil {
-				if errors.Is(err, support.ErrProviderUnsupported) {
-					return support.ProviderResult{}, err
-				}
-				if ctx.Err() != nil {
-					return support.ProviderResult{}, ctx.Err()
-				}
-				content = `{"error":"tool failed: data unavailable"}`
+			if ctx.Err() != nil {
+				return support.ProviderResult{}, ctx.Err()
 			}
-			if len(content) > maxToolResultBytes {
-				content = `{"error":"tool result too large"}`
-			}
-			body.Messages = append(body.Messages, message{Role: "tool", Content: str(content), ToolCallID: c.ID})
+			content = `{"error":"tool failed: data unavailable"}`
 		}
+		if len(content) > maxToolResultBytes {
+			content = `{"error":"tool result too large"}`
+		}
+		body.Messages = append(body.Messages, message{Role: "tool", Content: str(content), ToolCallID: c.ID})
 	}
+
+	// Stage 2: respond is forced by name; the model supplies only its enum
+	// arguments, which the service validates again before composing.
+	st.stage = 2
+	body.Tools = all // the history's evidence calls stay defined
+	body.ToolChoice = forceFunction(respondTool)
+	ch, model, err = p.round(ctx, &body, st)
+	if err != nil {
+		return support.ProviderResult{}, err
+	}
+	calls = ch.Message.ToolCalls
+	if len(calls) != 1 || calls[0].Function.Name != respondTool || calls[0].Type != "function" ||
+		calls[0].ID == "" || len(calls[0].ID) > maxCallIDLen || seen[calls[0].ID] {
+		return support.ProviderResult{}, fmt.Errorf("%w: stage 2 must be exactly one respond call", support.ErrProviderMalformed)
+	}
+	st.stage = 0
+	res, err := decodeRespond(calls[0].Function.Arguments, model, p.model)
+	if err != nil {
+		st.stage = 2
+	}
+	return res, err
+}
+
+// round sends one request and checks the envelope common to both stages.
+func (p *Provider) round(ctx context.Context, body *chatRequest, st *runStats) (choice, string, error) {
+	resp, err := p.complete(ctx, body)
+	if err != nil {
+		return choice{}, "", err
+	}
+	st.rounds++
+	st.prompt += resp.Usage.PromptTokens
+	st.completion += resp.Usage.CompletionTokens
+	st.total += resp.Usage.TotalTokens
+	if len(resp.Choices) != 1 {
+		return choice{}, "", fmt.Errorf("%w: %d choices", support.ErrProviderMalformed, len(resp.Choices))
+	}
+	ch := resp.Choices[0]
+	switch ch.FinishReason {
+	case "content_filter":
+		return choice{}, "", support.ErrProviderRefused
+	case "length":
+		return choice{}, "", fmt.Errorf("%w: completion token limit", support.ErrProviderMalformed)
+	}
+	return ch, resp.Model, nil
 }
 
 // decodeNoArgs strictly accepts only an empty JSON object: tools take no
@@ -526,10 +593,10 @@ func classifyStatus(status int, body []byte) error {
 	_ = json.Unmarshal(body, &e)
 	if status == http.StatusBadRequest && e.Error.Code == "tool_use_failed" {
 		// The model produced a call that failed provider-side tool validation.
-		return fmt.Errorf("%w: groq rejected the generated tool call", support.ErrProviderMalformed)
+		return fmt.Errorf("%w: %w", support.ErrProviderMalformed, errToolUseFailed)
 	}
 	if status == http.StatusTooManyRequests {
-		return errors.New("groq api status 429 (rate limited)")
+		return errRateLimited
 	}
 	return fmt.Errorf("groq api status %d", status)
 }

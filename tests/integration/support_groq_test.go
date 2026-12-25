@@ -389,13 +389,14 @@ func TestGroqSupportProviderFailuresHTTP(t *testing.T) {
 			}
 		})
 	}
-	// Repeated tool requests: get_order three rounds in a row, then respond.
+	// Repeated tool requests: get_order three times in stage 1, then respond.
 	t.Run("repeated tool requests", func(t *testing.T) {
 		f.mu.Lock()
 		f.behave = func(n int, req map[string]any, w http.ResponseWriter, _ *http.Request) bool {
 			msgs, _ := req["messages"].([]any)
-			if len(msgs) < 8 { // 3 tool rounds: 2, 4, 6 messages after system+user
-				writeCompletion(w, `[`+toolCall(fmt.Sprintf("rep_%d", n), "get_order", "{}")+`]`)
+			if len(msgs) <= 2 { // stage 1 (D49)
+				writeCompletion(w, `[`+toolCall(fmt.Sprintf("rep_%d_a", n), "get_order", "{}")+`,`+
+					toolCall(fmt.Sprintf("rep_%d_b", n), "get_order", "{}")+`,`+toolCall(fmt.Sprintf("rep_%d_c", n), "get_order", "{}")+`]`)
 			} else {
 				writeCompletion(w, respondCall(n, "ORDER_STATUS", nil))
 			}
@@ -430,12 +431,12 @@ func TestGroqSupportBudgetsHTTP(t *testing.T) {
 	w := newWorld(t, s)
 	id := s.readyOrder(t, w)
 
-	// Each round takes 3 s and asks for another tool: round 3 would end at
-	// 9 s, past the single 8 s deadline.
+	// Each stage takes 5 s: stage 2 would end at 10 s, past the single 8 s
+	// deadline (D49: exactly two requests per question).
 	f.mu.Lock()
 	f.behave = func(n int, _ map[string]any, w http.ResponseWriter, r *http.Request) bool {
 		select {
-		case <-time.After(3 * time.Second):
+		case <-time.After(5 * time.Second):
 		case <-r.Context().Done():
 			return true
 		}
@@ -454,7 +455,7 @@ func TestGroqSupportBudgetsHTTP(t *testing.T) {
 	}
 	t.Logf("overall budget: %d rounds started, answered in %s", f.count(), took)
 
-	// Tool budget: 5 calls (2+2+1) and then respond is within budget; the
+	// Tool budget: 5 calls in stage 1 and then respond is within budget; the
 	// respond call itself is terminal and not counted.
 	script := func(rounds [][]string) {
 		f.mu.Lock()
@@ -479,12 +480,12 @@ func TestGroqSupportBudgetsHTTP(t *testing.T) {
 			return true
 		}
 	}
-	script([][]string{{"get_order", "get_assignment"}, {"get_tracking", "get_timeline"}, {"classify_delay"}})
+	script([][]string{{"get_order", "get_assignment", "get_tracking", "get_timeline", "classify_delay"}})
 	st, a, raw = s.askGroq(t, w.Customer.Token, &id, "why late")
 	if st != 200 || a.Mode != "provider" {
 		t.Fatalf("5 calls + respond: %d %s", st, raw)
 	}
-	script([][]string{{"get_order", "get_assignment"}, {"get_tracking", "get_timeline"}, {"classify_delay", "get_order"}})
+	script([][]string{{"get_order", "get_assignment", "get_tracking", "get_timeline", "classify_delay", "get_order"}})
 	st, a, raw = s.askGroq(t, w.Customer.Token, &id, "why late")
 	if st != 200 || a.Mode != "deterministic_fallback" || *a.FallbackReason != "MALFORMED_OUTPUT" {
 		t.Fatalf("6 calls: %d %s", st, raw)
@@ -757,15 +758,31 @@ func TestGroqSupportSecurityAndPrivacy(t *testing.T) {
 			t.Fatalf("request %d Authorization is not the provider key", i)
 		}
 	}
-	// Only the five read-only tools and respond are ever offered.
-	var first map[string]any
-	_ = json.Unmarshal([]byte(f.bodies[0]), &first)
-	var names []string
-	for _, x := range first["tools"].([]any) {
-		names = append(names, x.(map[string]any)["function"].(map[string]any)["name"].(string))
+	// Only the five read-only tools are offered in stage 1, and only they
+	// plus respond (forced by name) in stage 2 (D49).
+	offered := func(raw string) (string, any) {
+		var b map[string]any
+		_ = json.Unmarshal([]byte(raw), &b)
+		var names []string
+		for _, x := range b["tools"].([]any) {
+			names = append(names, x.(map[string]any)["function"].(map[string]any)["name"].(string))
+		}
+		return strings.Join(names, ","), b["tool_choice"]
 	}
-	if strings.Join(names, ",") != "get_order,get_assignment,get_tracking,get_timeline,classify_delay,respond" {
-		t.Fatalf("tools offered: %v", names)
+	for i, raw := range f.bodies {
+		names, choice := offered(raw)
+		switch names {
+		case "get_order,get_assignment,get_tracking,get_timeline,classify_delay":
+			if choice != "required" {
+				t.Fatalf("body %d: stage 1 tool_choice %v", i, choice)
+			}
+		case "get_order,get_assignment,get_tracking,get_timeline,classify_delay,respond":
+			if c, _ := choice.(map[string]any); c["type"] != "function" || c["function"].(map[string]any)["name"] != "respond" {
+				t.Fatalf("body %d: stage 2 tool_choice %v", i, choice)
+			}
+		default:
+			t.Fatalf("body %d: tools offered: %v", i, names)
+		}
 	}
 	t.Logf("inspected %d outbound bodies (%d bytes)", len(f.bodies), len(all))
 }
