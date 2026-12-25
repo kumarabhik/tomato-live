@@ -50,10 +50,11 @@ Files with a letter suffix (`07a`, `09a`, `09b`, `11a`, `13a`, `20a`, `21a`) are
 | 22 | support live, profile B | 51/51 |
 | 23 | invariants, profile B | 0 violations |
 | 24 | Playwright flags-off, `tomato:r2` | 19/19 |
-| 25 | Playwright flags-on, `tomato:r2` | see file |
+| 25 | Playwright flags-on, `tomato:r2` | 19/19 passed (18.6 min); screenshots restored afterwards |
 | 26 | targeted integration (webhook, refunds, payment races, demo pay, support), real PostgreSQL + Redis | 16 PASS, `ok` |
-| 27 | race on the changed packages (payments, anthropic adapter, support), ×3 | see file |
-| 28 | secret scans (tracked files, history, exact R2 rehearsal values) | see file |
+| 27 | race on the changed packages (payments, anthropic adapter, support), ×3 | 3 packages ok, 0 data races, exit 0 |
+| 28 | secret scans (tracked files, history, exact R2 rehearsal values) | worktree: the same 10 hits as R1, all gitignored files or synthetic fixtures; history: 4 new credentialed-URL paths, all placeholders (`***`, `<generated>`, `<secret>`); exact-value check of 6 R2 secrets: 0 hits. No real credential |
+| 28a | first worktree scan, run while Playwright was writing traces (condensed) | 17,042 hits, all in Playwright's temporary, gitignored trace directory (test-session JWTs) plus the 10 above; rerun after Playwright finished as 28 |
 
 Scripts written in R2 (each reusable against any base URL):
 - `brief_conformance.sh`
