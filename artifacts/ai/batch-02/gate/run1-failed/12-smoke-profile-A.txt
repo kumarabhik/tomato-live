@@ -1,0 +1,18 @@
+# scripts/smoke.sh against https://localhost:18953 via Caddy (profile A, provider disabled; this project's local CA trusted, no -k), sha=0663117 2026-12-25T13:46:39+05:30. Claude-executed.
+# smoke base=https://localhost:18953 at 2026-12-25T08:16:40Z
+FAIL GET /health/live -> got 000, want 200
+FAIL GET /health/ready -> got 000, want 200
+FAIL GET /docs -> got 000, want 200
+FAIL GET /track (tracker page) -> got 000, want 200
+FAIL GET /track/app.mjs -> got 000, want 200
+FAIL GET /openapi.json -> got 000, want 200
+FAIL unknown path envelope -> got 000, want 404
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '<tmp>/out'
+FAIL envelope keys -> got , want ['code', 'details', 'message', 'request_id']
+FAIL POST /api/eval/actors 100/10/200 -> got 000, want 201
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '<tmp>/out'
+exit=1

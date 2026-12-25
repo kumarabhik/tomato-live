@@ -1,0 +1,10 @@
+
+ RUN  v5.1.2 <worktree>/frontend
+
+
+ Test Files  13 passed (13)
+      Tests  113 passed (113)
+   Start at  13:21:57
+   Duration  20.96s (environment 59%, setup 16%, tests 15%, import 6%, transform 5%, worker 1%)
+
+EXIT=0

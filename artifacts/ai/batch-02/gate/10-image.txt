@@ -1,0 +1,3 @@
+# sha=b57cedb: git archive b57cedb | docker build -t tomato:ai-b2 -  2026-12-25T13:48:58+05:30 (Claude-executed)
+sha256:775dd3a0f114e8bde672c338fb33a2477429358d16fd3cb0431733a166652b1f
+exit=0

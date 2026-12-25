@@ -1,0 +1,14 @@
+# Static checks on a git-archive export of 60690dc (committed tree only). Claude-executed. 2026-12-25T13:28:10+05:30
+$ gofmt -l .
+exit=0
+$ go vet ./...
+exit=0
+$ go vet -tags integration ./tests/integration/
+exit=0
+$ go build ./...
+exit=0
+$ go mod verify
+all modules verified
+exit=0
+$ git diff --stat f31a2e6 60690dc -- go.mod go.sum   (empty = no dependency change since the plan base)
+exit=0

@@ -1,0 +1,16 @@
+# npx playwright test ai-support f3-showcase f2-access (chromium, real backend claude-ai-b2-fe flags-off, SUPPORT_PROVIDER=none). 2026-12-25T13:57:09+05:30 Claude-executed.
+
+Running 9 tests using 1 worker
+
+  ok 1 [chromium] › tests\e2e\ai-support.spec.js:45:1 › real backend: suggested questions get labelled rules-based answers with evidence (10.2s)
+  ok 2 [chromium] › tests\e2e\ai-support.spec.js:90:3 › UI states at 1440px (support endpoint replaced in the browser) (5.0s)
+  ok 3 [chromium] › tests\e2e\ai-support.spec.js:90:3 › UI states at 390px (support endpoint replaced in the browser) (5.0s)
+  ok 4 [chromium] › tests\e2e\f2-access.spec.js:21:1 › read APIs are scoped, redacted, validated and bounded (6.7s)
+  ok 5 [chromium] › tests\e2e\f2-access.spec.js:106:1 › offer decline and expiry are decided by the server and shown honestly (41.3s)
+  ok 6 [chromium] › tests\e2e\f2-access.spec.js:162:1 › rate limiting answers 429 with a retry delay only when the flag is on (1.7s)
+  ok 7 [chromium] › tests\e2e\f3-showcase.spec.js:18:1 › guided journey: all twelve steps confirmed by the server (29.2s)
+  ok 8 [chromium] › tests\e2e\f3-showcase.spec.js:56:1 › feature scenarios report the server's real behaviour (1.2m)
+  ok 9 [chromium] › tests\e2e\f3-showcase.spec.js:106:1 › engineering evidence and research pages render every recorded section (2.7s)
+
+  9 passed (3.5m)
+exit=0

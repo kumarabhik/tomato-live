@@ -35,8 +35,10 @@ pats = {
 _h = pathlib.Path.home()
 home = re.compile("(?i)(" + "|".join(re.escape(x) for x in {str(_h), _h.as_posix(), "/" + _h.as_posix().replace(":", "", 1), _h.name}) + ")")
 # Known, reviewed fixtures (same as earlier batches): the frontend secret-guard
-# test deliberately contains fake secret shapes.
-ALLOW = {("frontend/src/test/secretGuard.test.js", "jwt"), ("frontend/src/test/secretGuard.test.js", "bearer jwt"),
+# test deliberately contains fake secret shapes. The support minimizer test
+# uses a synthetic, unsigned token (header {"alg":"HS256"}, payload
+# {"sub":"1"}, signature "sig") to prove it is masked.
+ALLOW = {("internal/application/support/support_test.go", "bearer jwt"), ("frontend/src/test/secretGuard.test.js", "jwt"), ("frontend/src/test/secretGuard.test.js", "bearer jwt"),
          ("frontend/src/test/secretGuard.test.js", "whsec"), ("artifacts/frontend/F3/security/secret-scan-tracked.txt", "whsec")}
 
 tracked = subprocess.run(["git", "ls-files", "-z"], cwd=wt, capture_output=True).stdout.decode().split("\0")

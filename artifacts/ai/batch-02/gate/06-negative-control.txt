@@ -1,0 +1,18 @@
+# Negative control (mutation) on export of 60690dc: python -I artifacts/ai/batch-02/tools/negative_control.py <export>. Claude-executed. 2026-12-25T13:38:35+05:30
+KILLED evidence cites get_tracking even when it never ran: TestI14EvidenceCitesOnlyExecutedTools
+KILLED payment/refund status never stated: TestI14UnpaidOrderCannotBeReportedPaid, TestRefundStatusQuestions
+KILLED pending refund premise accepted as completed: TestI14InventedRefundIsContradicted
+KILLED unverifiable_claims may be null: TestMarkRequestsAreActionsAndClaimsNeverNull
+KILLED raw question sent to the provider: TestMinimizeForProvider
+KILLED question minimizer disabled: TestMinimizeForProvider
+KILLED free-text timeline details forwarded to the model: TestTimelineToolOmitsFreeTextForModel
+KILLED revalidation skipped (pre-existing guard): TestConcurrentStatusChangeIsRevalidated, TestI14RevalidatesPaymentAndAssignmentChangedDuringCall, TestI14RevalidatesPaymentAndAssignmentChangedDuringCall/payment_confirmed_during_the_call, TestI14RevalidatesPaymentAndAssignmentChangedDuringCall/picked_up_during_the_call, TestI14RevalidatesPaymentAndAssignmentChangedDuringCall/rider_assigned_during_the_call
+KILLED refund-status questions treated as refund requests: TestRefundStatusQuestions
+KILLED 'mark my order delivered' not an action: TestMarkRequestsAreActionsAndClaimsNeverNull
+KILLED 'where is my rider' gets no location: TestWhereIsMyRiderIntent
+KILLED 'collected' questions answered as assignment only: TestSuggestedQuestionIntents
+KILLED 'estimated arrival' not an ETA question: TestSuggestedQuestionIntents
+KILLED 'is delivered' premise not detected: TestDeliveredClaimPhrasings
+KILLED server claim check dropped when the model answers (pre-existing guard): TestServerClaimsSurviveModelOmission
+
+15/15 mutants killed

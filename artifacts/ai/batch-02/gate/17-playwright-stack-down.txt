@@ -1,0 +1,5 @@
+# teardown claude-ai-b2-fe only 2026-12-25T14:01:09+05:30
+ Volume claude-ai-b2-fe_pgdata Removing 
+ Network claude-ai-b2-fe_default Removed 
+ Volume claude-ai-b2-fe_pgdata Removed 
+exit=0

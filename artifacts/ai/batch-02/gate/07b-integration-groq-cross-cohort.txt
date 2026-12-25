@@ -1,0 +1,10 @@
+# sha=dce1f26 (test-only change after the gate SHA 60690dc: tests/integration/support_groq_test.go). gofmt + go vet -tags integration, then all Groq integration tests incl. the new cross-cohort test, real PG/Redis. Claude-executed. 2026-12-25T14:05:07+05:30
+vet exit=0
+--- PASS: TestGroqSupportQuestionsOnRealStack (4.79s)
+--- PASS: TestGroqSupportProviderFailuresHTTP (4.34s)
+--- PASS: TestGroqSupportBudgetsHTTP (11.11s)
+--- PASS: TestGroqSlowProviderDoesNotBlockCore (8.87s)
+--- PASS: TestGroqSupportSecurityAndPrivacy (3.00s)
+--- PASS: TestGroqSupportCrossCohortRefused (1.88s)
+ok  	tomatolive/tests/integration	34.582s
+exit=0

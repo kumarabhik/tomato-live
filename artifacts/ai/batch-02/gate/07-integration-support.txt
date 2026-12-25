@@ -1,0 +1,70 @@
+# Real PostgreSQL/Redis integration (tag integration), export of 60690dc: Groq HTTP-level tests (local fake GroqCloud) + existing support tests. Fresh database per test; Redis db 1. Claude-executed. 2026-12-25T13:40:35+05:30
+=== RUN   TestGroqSupportQuestionsOnRealStack
+    support_groq_test.go:242: 1 where is my order | intent=WHERE_IS_ORDER | delay_reasons=[] | Your food is READY and a rider is assigned and heading to the restaurant (as of 2026-12-25T08:11:05Z). Your order is not past its promised delivery time. Live rider location is available in tracking (last update 2026-12-25T08:11:05Z). Estimated arrival in about 6 minute(s), around 2026-12-25T08:16:32Z, based on the rider's location at 2026-12-25T08:11:05Z; this is an estimate, not a guarantee.
+    support_groq_test.go:242: 2 why is my order late (not late) | intent=WHY_LATE | delay_reasons=[] | Your food is READY and a rider is assigned and heading to the restaurant (as of 2026-12-25T08:11:05Z). Your order is not past its promised delivery time. Estimated arrival in about 6 minute(s), around 2026-12-25T08:16:32Z, based on the rider's location at 2026-12-25T08:11:05Z; this is an estimate, not a guarantee.
+    support_groq_test.go:242: 3 has my order been accepted | intent=ORDER_STATUS | delay_reasons=[] | Your order is ACCEPTED and being prepared by the restaurant (as of 2026-12-25T08:11:05Z).
+    support_groq_test.go:242: 6 when will my order arrive | intent=ETA | delay_reasons=[] | Your food is READY and a rider is assigned and heading to the restaurant (as of 2026-12-25T08:11:05Z). Estimated arrival in about 6 minute(s), around 2026-12-25T08:16:32Z, based on the rider's location at 2026-12-25T08:11:05Z; this is an estimate, not a guarantee.
+    support_groq_test.go:242: 7a has my refund completed (pending) | intent=ORDER_STATUS | delay_reasons=[] | Your order is CANCELLED (as of 2026-12-25T08:11:05Z). A refund is recorded for this order but is still pending, not completed.
+    support_groq_test.go:242: 8 not actually late | intent=WHY_LATE | delay_reasons=[] | Your food is READY and a rider is assigned and heading to the restaurant (as of 2026-12-25T08:11:05Z). Your order is not past its promised delivery time. Estimated arrival in about 6 minute(s), around 2026-12-25T08:16:32Z, based on the rider's location at 2026-12-25T08:11:05Z; this is an estimate, not a guarantee.
+    support_groq_test.go:242: 9 late with unknown cause | intent=WHY_LATE | delay_reasons=[INSUFFICIENT_DATA] | Your food is READY; we are waiting for an eligible rider to accept it (as of 2026-12-25T08:11:05Z). Your order is 6 minute(s) past its promised delivery time. The recorded information doesn't show a specific cause. I don't have a reliable arrival estimate until a rider accepts the order.
+    support_groq_test.go:255: 7b has my refund completed (done) | intent=ORDER_STATUS | delay_reasons=[] | Your order is CANCELLED (as of 2026-12-25T08:11:06Z). Our records show the payment for this order was refunded.
+    support_groq_test.go:258: 4 has my order been picked up | intent=ORDER_STATUS | delay_reasons=[] | Your order is PICKED_UP and on its way (as of 2026-12-25T08:11:06Z).
+    support_groq_test.go:259: 5 where is my rider | intent=WHERE_IS_ORDER | delay_reasons=[] | Your order is PICKED_UP and on its way (as of 2026-12-25T08:11:06Z). Your order is not past its promised delivery time. Live rider location is available in tracking (last update 2026-12-25T08:11:05Z). Estimated arrival in about 4 minute(s), around 2026-12-25T08:14:23Z, based on the rider's location at 2026-12-25T08:11:05Z; this is an estimate, not a guarantee.
+--- PASS: TestGroqSupportQuestionsOnRealStack (4.75s)
+=== RUN   TestGroqSupportProviderFailuresHTTP
+=== RUN   TestGroqSupportProviderFailuresHTTP/400
+=== RUN   TestGroqSupportProviderFailuresHTTP/400_tool_use_failed
+=== RUN   TestGroqSupportProviderFailuresHTTP/401
+=== RUN   TestGroqSupportProviderFailuresHTTP/403
+=== RUN   TestGroqSupportProviderFailuresHTTP/429
+=== RUN   TestGroqSupportProviderFailuresHTTP/500
+=== RUN   TestGroqSupportProviderFailuresHTTP/503
+=== RUN   TestGroqSupportProviderFailuresHTTP/connection_interrupted
+=== RUN   TestGroqSupportProviderFailuresHTTP/malformed_json
+=== RUN   TestGroqSupportProviderFailuresHTTP/empty_response
+=== RUN   TestGroqSupportProviderFailuresHTTP/truncated_output_(length)
+=== RUN   TestGroqSupportProviderFailuresHTTP/oversized_response
+=== RUN   TestGroqSupportProviderFailuresHTTP/unknown_tool
+=== RUN   TestGroqSupportProviderFailuresHTTP/repeated_tool_requests
+--- PASS: TestGroqSupportProviderFailuresHTTP (1.61s)
+    --- PASS: TestGroqSupportProviderFailuresHTTP/400 (0.07s)
+    --- PASS: TestGroqSupportProviderFailuresHTTP/400_tool_use_failed (0.04s)
+    --- PASS: TestGroqSupportProviderFailuresHTTP/401 (0.03s)
+    --- PASS: TestGroqSupportProviderFailuresHTTP/403 (0.03s)
+    --- PASS: TestGroqSupportProviderFailuresHTTP/429 (0.03s)
+    --- PASS: TestGroqSupportProviderFailuresHTTP/500 (0.03s)
+    --- PASS: TestGroqSupportProviderFailuresHTTP/503 (0.02s)
+    --- PASS: TestGroqSupportProviderFailuresHTTP/connection_interrupted (0.03s)
+    --- PASS: TestGroqSupportProviderFailuresHTTP/malformed_json (0.03s)
+    --- PASS: TestGroqSupportProviderFailuresHTTP/empty_response (0.03s)
+    --- PASS: TestGroqSupportProviderFailuresHTTP/truncated_output_(length) (0.03s)
+    --- PASS: TestGroqSupportProviderFailuresHTTP/oversized_response (0.04s)
+    --- PASS: TestGroqSupportProviderFailuresHTTP/unknown_tool (0.03s)
+    --- PASS: TestGroqSupportProviderFailuresHTTP/repeated_tool_requests (0.02s)
+=== RUN   TestGroqSupportBudgetsHTTP
+    support_groq_test.go:454: overall budget: 3 rounds started, answered in 8.0760184s
+--- PASS: TestGroqSupportBudgetsHTTP (9.67s)
+=== RUN   TestGroqSlowProviderDoesNotBlockCore
+    support_groq_test.go:569: order creation: 74ms
+    support_groq_test.go:570: payment webhook: 74ms
+    support_groq_test.go:576: location ingestion: 43ms
+    support_groq_test.go:577: dispatch (offer poll): 9ms
+    support_groq_test.go:582: status change on the order being asked about: 103ms
+    support_groq_test.go:588: SSE tracking snapshot: 6ms
+--- PASS: TestGroqSlowProviderDoesNotBlockCore (7.48s)
+=== RUN   TestGroqSupportSecurityAndPrivacy
+    support_groq_test.go:765: inspected 19 outbound bodies (64605 bytes)
+--- PASS: TestGroqSupportSecurityAndPrivacy (3.36s)
+=== RUN   TestSupportAskGroundedDeterministic
+--- PASS: TestSupportAskGroundedDeterministic (2.07s)
+=== RUN   TestSupportWhyLateUsesRecordedDispatchEvidence
+--- PASS: TestSupportWhyLateUsesRecordedDispatchEvidence (2.20s)
+=== RUN   TestSupportProviderModeAndFallback
+=== RUN   TestSupportProviderModeAndFallback/provider
+=== RUN   TestSupportProviderModeAndFallback/fallback
+--- PASS: TestSupportProviderModeAndFallback (3.68s)
+    --- PASS: TestSupportProviderModeAndFallback/provider (1.21s)
+    --- PASS: TestSupportProviderModeAndFallback/fallback (2.47s)
+PASS
+ok  	tomatolive/tests/integration	35.418s
+exit=0

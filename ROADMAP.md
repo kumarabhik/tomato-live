@@ -485,12 +485,30 @@ Groq here means **GroqCloud**, not xAI Grok. The owner will supply detailed impl
   - strict empty-object arguments; allowlist; at most 3 tool rounds plus `respond` and 5 tool calls;
   - every failure maps to the existing fallback classes;
   - negative control 17/17. **No live GroqCloud call** (no authorized key).
-- [ ] AI-05 (NOT STARTED) Verify grounded answers, evidence selection, ownership and invariant I14.
-- [ ] AI-06 (NOT STARTED) Integrate genuine Groq-backed customer support while preserving the evaluator contract.
-- [ ] AI-07 (NOT STARTED) Verify timeout, rate-limit, provider outage and deterministic fallback behaviour.
-- [ ] AI-08 (NOT STARTED) Verify security, prompt injection, credential redaction and cross-user isolation.
-- [ ] AI-09 (NOT STARTED) Connect Groq provider status and evidence-backed responses to the existing UI.
-- [ ] AI-10 (NOT STARTED) Run integration and regression tests, optionally perform an authorized live Groq call, document evidence and complete the local gate.
+- [x] AI-05 (VERIFIED locally, fake provider) Verify grounded answers, evidence selection, ownership and invariant I14.
+  - 11 `TestI14*` behavioural tests PASS (×5, race ×3), including revalidation when payment or assignment changes during the call;
+  - 0 PostgreSQL connections held while waiting for the provider;
+  - 4 grounding defects fixed (evidence source, payment/refund statement, pending-refund premise, server claim merge test);
+  - mutation 15/15.
+- [x] AI-06 (VERIFIED locally, fake GroqCloud on a real PG/Redis stack) Integrate genuine Groq-backed customer support while preserving the evaluator contract.
+  - ten questions through `POST /api/support/ask`; no new endpoint; OpenAPI unchanged;
+  - intent gaps fixed (refund status, where is my rider, mark-as-delivered, "is delivered");
+  - `unverifiable_claims` is never null.
+- [x] AI-07 (VERIFIED locally, fake provider) Verify timeout, rate-limit, provider outage and deterministic fallback behaviour.
+  - 14 failure modes fall back with the correct reason and metric deltas, and no retry;
+  - one 8 s budget across rounds; tool budget boundary checked; client cancellation propagates;
+  - a slow provider does not block order creation, payment, location, dispatch or SSE.
+- [x] AI-08 (VERIFIED locally, fake provider) Verify security, prompt injection, credential redaction and cross-user isolation.
+  - adversarial and embedded injections; unauthorized and cross-cohort callers never reach the provider;
+  - 19 outbound bodies free of credentials, PII typed into questions, ids and coordinates;
+  - free-text timeline reasons and question PII removed before the model (D46). Residual: free-form names and addresses typed into a question.
+- [x] AI-09 (VERIFIED locally) Connect Groq provider status and evidence-backed responses to the existing UI.
+  - server-derived labels (GroqCloud / Anthropic / rules / fallback / unavailable); a fallback is never labelled as the provider;
+  - suggested questions; evidence without reasoning; showcase and research pages name GroqCloud;
+  - vitest 113/113, build OK, Playwright 9/9.
+- [ ] AI-10 (local gate VERIFIED; **live GroqCloud check BLOCKED: no authorized key available**) Run integration and regression tests, optionally perform an authorized live Groq call, document evidence and complete the local gate.
+  - Gate: `artifacts/ai/batch-02/gate/`.
+  - The 8-step live check needs `deploy/ai.env` with a dedicated key, plus approval.
 
 ### Phase COPILOT — role-specific AI assistance
 
@@ -660,4 +678,35 @@ Never cut batch 0, AI-07/AI-08, FINAL-05 or FINAL-08 for a feature that ships.
   - AI-09: UI provider label;
   - AI-10: optional authorized live call and the local gate. A live call needs owner approval of a dedicated GroqCloud key and data-sharing consent.
 
-**Next action:** stop after AI batch 1 and wait for owner approval. AI-05 … AI-10 and every later phase are NOT STARTED.
+**Next action (batch 1, superseded):** stop after AI batch 1 and wait for owner approval.
+
+#### AI batch 2 record (AI-05 … AI-10; local; Claude-executed; no independent verification)
+
+- **Branch:** `ai/batch-02` from `ai/batch-01` @ `0b047b1`. `release/publication`, `integration/p1` and the RC tags are unchanged. Nothing was merged, pushed, published or deployed.
+- **Tested SHAs:**
+  - Go gate `60690dc`; production Go code is identical to HEAD;
+  - cross-cohort test at `dce1f26`;
+  - smoke image and Playwright at `b57cedb`;
+  - frontend unit tests and build at `ac48c82`.
+- **New dependencies:** none. OpenAPI unchanged.
+- **Results** (`artifacts/ai/batch-02/gate/`):
+  - static checks clean;
+  - unit 41 packages ok;
+  - targeted 150 PASS / 0 FAIL;
+  - ×5 stable;
+  - race ×3 exit 0;
+  - mutation 15/15;
+  - support integration 8/8, plus Groq 6/6 at `dce1f26`;
+  - Redocly valid;
+  - compose PASS;
+  - evaluator smoke (profile A, provider none) 122 PASS + 1 explained (D42), with 0 invariant violations;
+  - Playwright 9/9; vitest 113/113; build OK;
+  - full host integration 143 PASS / 0 FAIL / 4 SKIP (real-engine tests);
+  - secret and path scan 0 hits.
+- **Decisions:** D46 (provider data minimization, grounding fixes, residual limits). Runbook §C1 data-sent list corrected.
+- **Known gaps:**
+  - live GroqCloud BLOCKED (no key), so no claim of service compatibility or live latency;
+  - the fake-Groq demo smoke is in-process only, because the production host is fixed;
+  - free-form names and addresses in questions are still sent.
+
+**Next action:** stop after AI-10 and wait for owner approval. The live GroqCloud check runs only after a key is provided and approved. COPILOT, ML and FINAL are NOT STARTED.
