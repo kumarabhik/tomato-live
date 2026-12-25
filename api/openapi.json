@@ -3878,9 +3878,11 @@
             "default": "1h"
           },
           "cohort_id": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -3907,9 +3909,11 @@
             "type": "string"
           },
           "cohort_id": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
           },
           "intent": {
             "type": "string",
@@ -3933,23 +3937,30 @@
             ]
           },
           "provider": {
-            "type": "string",
-            "nullable": true
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "model": {
-            "type": "string",
-            "nullable": true
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "fallback_reason": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "enum": [
               "TIMEOUT",
               "MALFORMED_OUTPUT",
               "REFUSED",
               "UNSUPPORTED_TOOL",
-              "PROVIDER_UNAVAILABLE"
-            ],
-            "nullable": true
+              "PROVIDER_UNAVAILABLE",
+              null
+            ]
           },
           "answer": {
             "type": "string"
@@ -3973,9 +3984,11 @@
                   "type": "string"
                 },
                 "observed_at": {
-                  "type": "string",
-                  "format": "date-time",
-                  "nullable": true
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
                 }
               }
             }
