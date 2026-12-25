@@ -31,6 +31,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net"
 	"net/http"
 	"net/url"
@@ -75,6 +76,10 @@ type Config struct {
 	MaxCompletionTokens int           // default DefaultMaxCompletionTokens
 	MaxToolRounds       int           // default DefaultMaxToolRounds
 	MaxToolCalls        int           // default DefaultMaxToolCalls
+	// Log, when set, receives one line per Run with sanitized usage: model,
+	// rounds, tool calls, token counts, duration and outcome. Never the
+	// question, tool results, answers or headers.
+	Log *slog.Logger
 }
 
 // Provider calls GroqCloud with a bounded local tool loop.
@@ -87,6 +92,7 @@ type Provider struct {
 	maxTok  int
 	rounds  int
 	calls   int
+	log     *slog.Logger
 }
 
 // New builds a provider for the fixed production endpoint.
@@ -113,7 +119,7 @@ func NewLoopbackForTest(c Config, baseURL string) (*Provider, error) {
 // base URL and client.
 func newProvider(c Config, baseURL string, client *http.Client) *Provider {
 	p := &Provider{apiKey: c.APIKey, model: c.Model, baseURL: strings.TrimRight(baseURL, "/"), timeout: c.Timeout,
-		maxTok: c.MaxCompletionTokens, rounds: c.MaxToolRounds, calls: c.MaxToolCalls}
+		maxTok: c.MaxCompletionTokens, rounds: c.MaxToolRounds, calls: c.MaxToolCalls, log: c.Log}
 	if p.model == "" {
 		p.model = DefaultModel
 	}
@@ -219,6 +225,16 @@ type chatResponse struct {
 			// "reasoning" is intentionally not decoded.
 		} `json:"message"`
 	} `json:"choices"`
+	Usage struct {
+		PromptTokens     int `json:"prompt_tokens"`
+		CompletionTokens int `json:"completion_tokens"`
+		TotalTokens      int `json:"total_tokens"`
+	} `json:"usage"`
+}
+
+// runStats is the sanitized usage of one Run.
+type runStats struct {
+	rounds, toolCalls, prompt, completion, total int
 }
 
 type apiError struct {
@@ -273,6 +289,23 @@ func supportsReasoningControls(model string) bool {
 
 // Run implements support.Provider.
 func (p *Provider) Run(ctx context.Context, req support.ProviderRequest) (support.ProviderResult, error) {
+	st := &runStats{}
+	start := time.Now()
+	res, err := p.run(ctx, req, st)
+	if p.log != nil {
+		outcome := "ok"
+		if err != nil {
+			outcome = "error"
+		}
+		p.log.Info("support provider usage", "provider", "groq", "model", p.model, "outcome", outcome,
+			"rounds", st.rounds, "tool_calls", st.toolCalls, "prompt_tokens", st.prompt,
+			"completion_tokens", st.completion, "total_tokens", st.total,
+			"duration_ms", time.Since(start).Milliseconds())
+	}
+	return res, err
+}
+
+func (p *Provider) run(ctx context.Context, req support.ProviderRequest, st *runStats) (support.ProviderResult, error) {
 	ctx, cancel := context.WithTimeout(ctx, p.timeout) // one deadline for every round
 	defer cancel()
 	allowed := map[string]bool{}
@@ -305,6 +338,10 @@ func (p *Provider) Run(ctx context.Context, req support.ProviderRequest) (suppor
 		if err != nil {
 			return support.ProviderResult{}, err
 		}
+		st.rounds++
+		st.prompt += resp.Usage.PromptTokens
+		st.completion += resp.Usage.CompletionTokens
+		st.total += resp.Usage.TotalTokens
 		if len(resp.Choices) != 1 {
 			return support.ProviderResult{}, fmt.Errorf("%w: %d choices", support.ErrProviderMalformed, len(resp.Choices))
 		}
@@ -359,6 +396,7 @@ func (p *Provider) Run(ctx context.Context, req support.ProviderRequest) (suppor
 		body.Messages = append(body.Messages, message{Role: "assistant", Content: ch.Message.Content, ToolCalls: calls})
 		for _, c := range calls {
 			executed++
+			st.toolCalls++
 			content, err := req.Exec(ctx, c.Function.Name)
 			if err != nil {
 				if errors.Is(err, support.ErrProviderUnsupported) {

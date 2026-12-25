@@ -228,7 +228,7 @@ func services(cfg config.Config, pool *pgxpool.Pool, rdb *redis.Client, tokens *
 	if cfg.SupportProvider == "groq" {
 		// Optional GroqCloud routing (AI-03) behind the same port: same tools,
 		// templates and deterministic fallback. Fixed production host.
-		supSvc.Provider = groqx.New(groqx.Config{APIKey: string(cfg.GroqAPIKey), Model: cfg.SupportModel, Timeout: cfg.SupportTimeout})
+		supSvc.Provider = groqx.New(groqx.Config{APIKey: string(cfg.GroqAPIKey), Model: cfg.SupportModel, Timeout: cfg.SupportTimeout, Log: log})
 	}
 	var surgeSvc *appsurge.Service
 	if cfg.FeatureSurgeHeatmap {

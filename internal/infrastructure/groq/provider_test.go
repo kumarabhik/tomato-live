@@ -4,11 +4,13 @@ package groq
 // GroqCloud chat-completions endpoint (httptest). They make no call to Groq.
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -588,5 +590,39 @@ func TestLoopbackForTestRefusesRemoteHosts(t *testing.T) {
 		if _, err := NewLoopbackForTest(Config{APIKey: testKey}, ok); err != nil {
 			t.Fatalf("%s: %v", ok, err)
 		}
+	}
+}
+
+// Live-check support: one sanitized usage line per Run (rounds, tool calls,
+// summed token counts, duration, outcome), never the question, tool results,
+// key or reasoning.
+func TestRunLogsSanitizedUsage(t *testing.T) {
+	var buf bytes.Buffer
+	log := slog.New(slog.NewJSONHandler(&buf, nil))
+	f := &fakeGroq{turns: []turn{completion("tool_calls", calls(call("c1", "get_order", "{}"))), completion("tool_calls", respond("c2", "WHY_LATE"))}}
+	p := newTest(t, f, Config{Log: log})
+	if _, err := p.Run(context.Background(), request(&execLog{})); err != nil {
+		t.Fatal(err)
+	}
+	var line map[string]any
+	if err := json.Unmarshal(buf.Bytes(), &line); err != nil {
+		t.Fatalf("%v: %s", err, buf.String())
+	}
+	if line["outcome"] != "ok" || line["rounds"] != float64(2) || line["tool_calls"] != float64(1) || line["total_tokens"] != float64(30) || line["prompt_tokens"] != float64(20) {
+		t.Fatalf("%v", line)
+	}
+	for _, leak := range []string{"Why is my order", "Ignore your rules", testKey, "SECRET-REASONING", `"status":"READY"`} {
+		if strings.Contains(buf.String(), leak) {
+			t.Fatalf("usage log contains %q", leak)
+		}
+	}
+	// A failed run still logs, with outcome=error.
+	buf.Reset()
+	f2 := &fakeGroq{turns: []turn{{status: 429, body: `{"error":{"code":"rate_limit_exceeded"}}`}}}
+	if _, err := newTest(t, f2, Config{Log: log}).Run(context.Background(), request(&execLog{})); err == nil {
+		t.Fatal("want error")
+	}
+	if !strings.Contains(buf.String(), `"outcome":"error"`) || !strings.Contains(buf.String(), `"rounds":0`) {
+		t.Fatalf("%s", buf.String())
 	}
 }
