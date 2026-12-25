@@ -18,3 +18,8 @@ Thumbs.db
 
 # Local implementation/research plan (not runtime code or third-party notices)
 /OSS_REUSE_PLAN.md
+
+# research-only local ML outputs (never committed: LaDe terms; weights are local)
+scripts/research/__pycache__/
+*.lgb.txt
+frozen_state.pkl
