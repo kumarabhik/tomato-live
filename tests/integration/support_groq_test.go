@@ -24,6 +24,7 @@ import (
 	dto "github.com/prometheus/client_model/go"
 
 	"tomatolive/internal/application/support"
+	"tomatolive/internal/domain/geo"
 	groqx "tomatolive/internal/infrastructure/groq"
 	"tomatolive/internal/observability"
 )
@@ -763,4 +764,36 @@ func TestGroqSupportSecurityAndPrivacy(t *testing.T) {
 		t.Fatalf("tools offered: %v", names)
 	}
 	t.Logf("inspected %d outbound bodies (%d bytes)", len(f.bodies), len(all))
+}
+
+// TestGroqSupportCrossCohortRefused (AI-08): a customer of another evaluator
+// cohort cannot ask about an order, by id or implicitly, and the provider is
+// never called for the refused request.
+func TestGroqSupportCrossCohortRefused(t *testing.T) {
+	f := &groqFake{}
+	srv := httptest.NewServer(f)
+	t.Cleanup(srv.Close)
+	p, err := groqx.NewLoopbackForTest(groqx.Config{APIKey: groqTestKey, Timeout: 8 * time.Second}, srv.URL+"/openai/v1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := newStack(t, stackOpts{supportProvider: p, supportTimeout: 8 * time.Second, evalMode: true})
+	near := geo.Point{Lat: 12.9716, Lng: 77.5946}
+	a, b := s.cohort(t, 1, near), s.cohort(t, 1, near)
+	if cohortOf(t, s, a.customer.ID) == cohortOf(t, s, b.customer.ID) {
+		t.Fatal("cohorts not distinct")
+	}
+	id := s.evalReadyOrder(t, a)
+	before := f.count()
+	if st, _, raw := s.askGroq(t, b.customer.Token, &id, "Where is my order?"); st != 404 {
+		t.Fatalf("cross-cohort by id: %d %s", st, raw)
+	}
+	// Without an id, cohort B's customer has no active order: no answer about A's.
+	st, ans, raw := s.askGroq(t, b.customer.Token, nil, "Where is my order "+id.String()+"?")
+	if st != 200 || ans.OrderID != nil || strings.Contains(raw, id.String()) {
+		t.Fatalf("cross-cohort implicit: %d %s", st, raw)
+	}
+	if f.count() != before {
+		t.Fatalf("refused cross-cohort requests reached the provider %d times", f.count()-before)
+	}
 }
