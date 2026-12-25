@@ -316,7 +316,10 @@ func TestModelPropagationAndReasoningControls(t *testing.T) {
 // (so the service falls back deterministically) and executes nothing it
 // should not.
 func TestFailureModes(t *testing.T) {
-	big := turn{status: 200, body: `{"choices":[{"finish_reason":"stop","message":{"role":"assistant","content":"` + strings.Repeat("a", maxResponseBytes) + `"}}]}`}
+	// An otherwise valid respond completion padded past the cap: only the
+	// size limit can reject it (negative control: an uncapped reader passes).
+	valid := completion("tool_calls", respond("c1", "ETA"))
+	big := turn{status: 200, body: `{"padding":"` + strings.Repeat("a", maxResponseBytes) + `",` + strings.TrimPrefix(valid.body, "{")}
 	cases := []struct {
 		name     string
 		turns    []turn
