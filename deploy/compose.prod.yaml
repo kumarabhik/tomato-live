@@ -21,6 +21,8 @@ x-app-env: &app-env
   # templates over the same tool evidence). The key is a secret: env file only.
   SUPPORT_PROVIDER: ${SUPPORT_PROVIDER:-none}
   ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  SUPPORT_MODEL: ${SUPPORT_MODEL:-claude-opus-5-5}
+  SUPPORT_TIMEOUT_MS: ${SUPPORT_TIMEOUT_MS:-8000}
 
 x-hardening: &hardening
   read_only: true
