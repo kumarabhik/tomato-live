@@ -23,6 +23,7 @@ import (
 	"tomatolive/internal/application/dispatch"
 	"tomatolive/internal/application/eval"
 	"tomatolive/internal/application/location"
+	"tomatolive/internal/application/opscopilot"
 	"tomatolive/internal/application/orders"
 	"tomatolive/internal/application/payments"
 	"tomatolive/internal/application/ratelimit"
@@ -36,6 +37,7 @@ import (
 	"tomatolive/internal/infrastructure/jobs"
 	"tomatolive/internal/infrastructure/postgres"
 	redisx "tomatolive/internal/infrastructure/redis"
+	"tomatolive/internal/observability"
 	"tomatolive/internal/testutil"
 	httpapi "tomatolive/internal/transport/http"
 	"tomatolive/internal/worker"
@@ -82,6 +84,7 @@ type stack struct {
 	relay    *relay.Service
 	support  *support.Service
 	reads    *readmodel.Service
+	copilot  *opscopilot.Service
 	api      *httpapi.Server
 }
 
@@ -118,6 +121,10 @@ type stackOpts struct {
 	budgets map[ratelimit.Category]ratelimit.Budget
 	// surge enables the optional surge-aware dispatch ordering (P4-03).
 	surge *dispatch.SurgePolicy
+	// copilot wires the optional operations copilot (COPILOT-04) exactly as
+	// cmd/tomato does with FEATURE_OPS_COPILOT=true; the server still
+	// refuses it in eval mode.
+	copilot bool
 }
 
 func newStack(t testing.TB, o stackOpts) *stack {
@@ -185,6 +192,12 @@ func newStack(t testing.TB, o stackOpts) *stack {
 	if g, ok := o.router.(readmodel.Router); ok {
 		readSvc.Router = g
 	}
+	var cop httpapi.CopilotAsker
+	var copSvc *opscopilot.Service
+	if o.copilot {
+		copSvc = &opscopilot.Service{Overview: readSvc, Process: observability.Summary, Provider: o.supportProvider, Timeout: supTimeout, Log: log}
+		cop = copSvc
+	}
 	tc := testTrack
 	if o.track != nil {
 		tc = *o.track
@@ -201,13 +214,14 @@ func newStack(t testing.TB, o stackOpts) *stack {
 		RateLimiter:    o.limiter,
 		RateBudgets:    budgetsOr(o.budgets),
 		Reads:          readSvc,
+		Copilot:        cop,
 	})
 	srv := httptest.NewServer(h)
 	t.Cleanup(srv.Close)
 	return &stack{srv: srv, pool: pool, rdb: rdb, tokens: tokens, auth: authSvc,
 		orders: orderSvc, payments: paySvc, refunder: refunder, queue: queue, worker: wk,
 		dispatch: dispSvc, location: locSvc, loc: loc, dstore: dstore, wake: wakeSvc, wstore: wstore, recovery: recSvc,
-		tracking: trackSvc, tstore: tstore, hub: hub, relay: relaySvc, support: supSvc, reads: readSvc, api: apiSrv}
+		tracking: trackSvc, tstore: tstore, hub: hub, relay: relaySvc, support: supSvc, reads: readSvc, copilot: copSvc, api: apiSrv}
 }
 
 func budgetsOr(b map[ratelimit.Category]ratelimit.Budget) map[ratelimit.Category]ratelimit.Budget {
