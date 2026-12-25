@@ -34,12 +34,15 @@ DC="docker compose -p $P -f deploy/compose.prod.yaml --env-file $(cygpath -m "$S
 { echo "# sha=$SHA: $P up (profile A: EVAL_MODE=true, SUPPORT_PROVIDER=none, every bonus flag off; 127.0.0.1:18990/18953; generated secrets not printed) $(date -Iseconds)"
   $DC up -d --wait 2>&1 | grep -v -i password; echo "exit=${PIPESTATUS[0]}"
   echo "## api/worker support env (names and non-secret values only)"
-  for s in api worker; do docker exec "$P-$s-1" sh -c 'echo "'$s': SUPPORT_PROVIDER=$SUPPORT_PROVIDER GROQ_API_KEY=${GROQ_API_KEY:+set}${GROQ_API_KEY:-empty} ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:+set}${ANTHROPIC_API_KEY:-empty}"' 2>&1; done
+  for s in api worker; do echo "$s:"; docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$P-$s-1" | grep -E '^(SUPPORT_PROVIDER|SUPPORT_MODEL|GROQ_API_KEY|ANTHROPIC_API_KEY|EVAL_MODE|FEATURE_[A-Z_]+)=' | sed -E 's/(API_KEY=).+/\1<set, not printed>/'; done
 } > "$OUT/11-profile-A-up.txt"
 B=https://localhost:18953
 # Trust this project's Caddy local CA (public root certificate only; no -k).
+# Git-for-Windows curl uses Schannel, which cannot check revocation for a
+# local CA: a scratch .curlrc adds ssl-no-revoke; the chain is still verified.
 docker cp "$P-caddy-1:/data/caddy/pki/authorities/local/root.crt" "$SC/root.crt" >/dev/null 2>&1
-export CURL_CA_BUNDLE=$(cygpath -m "$SC/root.crt")
+printf 'ssl-no-revoke\ncacert = "%s"\n' "$(cygpath -m "$SC/root.crt")" > "$SC/.curlrc"
+export CURL_HOME=$(cygpath -m "$SC")
 { echo "# scripts/smoke.sh against $B via Caddy (profile A, provider disabled; this project's local CA trusted, no -k), sha=$SHA $(date -Iseconds). Claude-executed."
   WEBHOOK_SECRET=whsec_aiopen_r2_test bash scripts/smoke.sh "$B" 2>&1; echo "exit=$?"; } > "$OUT/12-smoke-profile-A.txt"
 { echo "# invariants after smoke: artifacts/release/R2/gate/inv.sh (SQL checkers + cmd/invariantcheck), sha=$SHA $(date -Iseconds). Claude-executed."
