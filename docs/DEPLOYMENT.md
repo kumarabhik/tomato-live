@@ -95,7 +95,7 @@ Profile A does **not** need OSRM, VROOM, Prometheus, an LLM key or the web app. 
 #   SUPPORT_PROVIDER=anthropic | groq
 #   ANTHROPIC_API_KEY=<anthropic only; owner's provider account; deploy/ai.env or secret store only>
 #   GROQ_API_KEY=<groq only (GroqCloud); deploy/ai.env or secret store only>
-#   SUPPORT_MODEL=                       (empty = provider default: claude-opus-5-5 / openai/gpt-oss-20b)
+#   SUPPORT_MODEL=                       (empty = provider default: claude-opus-5-5 / openai/gpt-oss-120b, D49)
 #   SUPPORT_TIMEOUT_MS=8000              (default; 500..30000; one deadline across all tool rounds)
 ```
 

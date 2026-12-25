@@ -23,7 +23,7 @@ const EvalWebhookSecret = "whsec_aiopen_r2_test"
 // Default support models per provider (SUPPORT_MODEL overrides).
 const (
 	DefaultAnthropicModel = "claude-opus-5-5"
-	DefaultGroqModel      = "openai/gpt-oss-20b"
+	DefaultGroqModel      = "openai/gpt-oss-120b" // D49: the live-verified model; 20b fails the respond turn provider-side
 )
 
 // validGroqModel accepts a GroqCloud model id: 1..128 characters of
@@ -322,7 +322,7 @@ func LoadFrom(getenv func(string) string) (Config, error) {
 			c.SupportModel = DefaultGroqModel
 		}
 		if !validGroqModel(c.SupportModel) {
-			errs = append(errs, errors.New("SUPPORT_MODEL: a GroqCloud model id (for example openai/gpt-oss-20b), not a Claude model"))
+			errs = append(errs, errors.New("SUPPORT_MODEL: a GroqCloud model id (for example openai/gpt-oss-120b), not a Claude model"))
 		}
 	default:
 		errs = append(errs, errors.New("SUPPORT_PROVIDER: none, anthropic or groq"))

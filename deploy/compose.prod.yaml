@@ -20,7 +20,7 @@ x-app-env: &app-env
   # Optional AI provider for grounded support: none (default, deterministic
   # templates over the same tool evidence), anthropic or groq (GroqCloud).
   # Keys are secrets: deploy/ai.env only. An empty SUPPORT_MODEL means the
-  # selected provider's default (claude-opus-5-5 / openai/gpt-oss-20b).
+  # selected provider's default (claude-opus-5-5 / openai/gpt-oss-120b, D49).
   # Provider base URLs are deliberately not passed through.
   SUPPORT_PROVIDER: ${SUPPORT_PROVIDER:-none}
   ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}

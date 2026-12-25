@@ -127,7 +127,7 @@ func TestSupportModelDefaults(t *testing.T) {
 		{map[string]string{"SUPPORT_PROVIDER": "anthropic", "ANTHROPIC_API_KEY": "k", "SUPPORT_MODEL": "claude-fable-5-2"}, "claude-fable-5-2"},
 		{map[string]string{"SUPPORT_PROVIDER": "groq", "GROQ_API_KEY": "gsk_test"}, DefaultGroqModel},
 		{map[string]string{"SUPPORT_PROVIDER": "groq", "GROQ_API_KEY": "gsk_test", "SUPPORT_MODEL": " "}, DefaultGroqModel},
-		{map[string]string{"SUPPORT_PROVIDER": "groq", "GROQ_API_KEY": "gsk_test", "SUPPORT_MODEL": "openai/gpt-oss-120b"}, "openai/gpt-oss-120b"},
+		{map[string]string{"SUPPORT_PROVIDER": "groq", "GROQ_API_KEY": "gsk_test", "SUPPORT_MODEL": "openai/gpt-oss-20b"}, "openai/gpt-oss-20b"}, // still configurable
 	}
 	for _, c := range cases {
 		m := base()

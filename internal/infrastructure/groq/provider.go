@@ -54,7 +54,7 @@ const ProductionBaseURL = "https://api.groq.com/openai/v1"
 
 // Defaults (ROADMAP AI-02; reconciled with the verified support budgets).
 const (
-	DefaultModel               = "openai/gpt-oss-20b"
+	DefaultModel               = "openai/gpt-oss-120b" // D49
 	DefaultMaxCompletionTokens = 1024
 	DefaultMaxToolCalls        = 5 // tool executions per question (there are five tools)
 	DefaultTimeout             = 8 * time.Second
