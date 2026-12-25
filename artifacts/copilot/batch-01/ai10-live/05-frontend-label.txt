@@ -2,7 +2,7 @@ node:internal/modules/package_json_reader:268
   throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
         ^
 
-Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@playwright/test' imported from C:\Users\kumar\Downloads\XOXO\Accio-plan-ai\artifacts\copilot\batch-01\ai10-live\tools\label_check.mjs
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@playwright/test' imported from <worktree>\artifacts\copilot\batch-01\ai10-live\tools\label_check.mjs
     at Object.getPackageJSONURL (node:internal/modules/package_json_reader:268:9)
     at packageResolve (node:internal/modules/esm/resolve:768:81)
     at moduleResolve (node:internal/modules/esm/resolve:858:18)
@@ -15,3 +15,4 @@ Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@playwright/test' imported fr
 }
 
 Node.js v24.5.0
+# (run 1 step 7 failed locally: Node resolved @playwright/test next to the script; fixed in the r2 driver. Local path redacted to <worktree>.)

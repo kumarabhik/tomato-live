@@ -1,0 +1,1 @@
+{"mode":"deterministic_fallback","data_provider":"","label":"Fallback answer","note":"GroqCloud didn't give a usable reply (malformed output), so the server's rules answered from the order data. No AI model shaped this answer."}

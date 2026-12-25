@@ -728,3 +728,27 @@ Status: accepted. Every item below is either additive (observability, tooling) o
   - `tests/integration`: the `TestGroq*` tests.
   - Mutation evidence: `artifacts/ai/batch-02/gate/06-negative-control.txt`.
 - **Outcome.** Locally verified against fake GroqCloud endpoints. See `artifacts/ai/batch-02/README.md` for the live-provider status.
+
+### D47: Only fixed-vocabulary words of a question reach an external model; live GroqCloud findings
+
+- **Status:** accepted 2026-12-25 (owner request before any real-customer GroqCloud use; AI-10 live check).
+- **Problem.** D46's regexes remove emails, numbers, tokens and ids, but not names, street names or other free text. The owner asked for this risk to be addressed or gated, noting that regex redaction is no guarantee.
+- **Decision.**
+  - `MinimizeForProvider` now runs the D46 regexes and then `restrictToVocabulary`. Every word not on a closed, public list of about 330 ordinary support words (`providerVocabulary`, plus the D46 placeholders) is replaced by "…" before the question leaves the host. This covers names, streets, localities, non-Latin script and any other free text.
+  - The question's shape survives ("Hi, I'm … at … Where is my order? Why's it late?"), so the model can still choose intent and claims.
+  - Intent and claim detection and the deterministic answer use the original text.
+  - This is an allowlist, not detection. A personal detail that is itself a listed word (a surname such as "Rider") would still pass. **It narrows exposure; it does not remove all personal data, and is not claimed to.**
+- **Alternative considered.** Sending only the deterministic intent. Rejected for now: the model would add nothing beyond the rules. Still available as a stricter option if the owner prefers it.
+- **Live findings** (`artifacts/copilot/batch-01/ai10-live/`):
+  - GroqCloud's edge refused a library-default `User-Agent` (Cloudflare 1010), so the adapter now sends `tomatolive-support/1.0`.
+  - `openai/gpt-oss-20b` completed the multi-turn tool loop in 3 of 6 live attempts. Every failure was a 400 `tool_use_failed` on a malformed second-turn tool name; each fell back safely to `MALFORMED_OUTPUT`.
+  - The tier's limit of 8,000 tokens per minute fits about 4–5 assisted questions per minute.
+- **Adapter usage log.** The adapter logs one sanitized usage line per run: rounds, tool calls, token sums, duration and outcome. It never includes the question, tool results or headers.
+- **Regression tests.**
+  - `TestQuestionVocabularyRestriction` (unit);
+  - the typed name, street and locality are banned from every outbound body in `TestGroqSupportSecurityAndPrivacy` (integration);
+  - `TestRunLogsSanitizedUsage`;
+  - `TestRequestsSendExplicitUserAgent`.
+- **Outcome.**
+  - Live grounding is verified for location, delay and false-premise answers.
+  - Live reliability is insufficient for real customers on `gpt-oss-20b` without further work. Keep `SUPPORT_PROVIDER=none` for real customers until the owner decides.
