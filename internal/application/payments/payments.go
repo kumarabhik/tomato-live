@@ -30,8 +30,10 @@ const MaxBodyBytes = 64 << 10
 const EventTypeSucceeded = "payment.succeeded"
 
 var (
-	sigPart  = regexp.MustCompile(`^[0-9]{1,12}$`)
-	hexSig   = regexp.MustCompile(`^[0-9a-f]{64}$`)
+	sigPart = regexp.MustCompile(`^[0-9]{1,12}$`)
+	// Hex case is not fixed by the brief ("<hex HMAC-SHA256>"): either case
+	// decodes to the same 32 bytes, still compared in constant time (D44).
+	hexSig   = regexp.MustCompile(`^[0-9a-fA-F]{64}$`)
 	errForge = apperr.New(apperr.KindUnauthenticated, "INVALID_SIGNATURE", "Webhook signature is missing or invalid.")
 	errStale = apperr.New(apperr.KindUnauthenticated, "STALE_SIGNATURE", "Webhook timestamp is outside the accepted window.")
 )

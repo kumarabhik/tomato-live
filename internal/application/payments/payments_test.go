@@ -19,6 +19,14 @@ func TestVerifySignature(t *testing.T) {
 	if err := VerifySignature(secret, good, body, now, 300*time.Second, 30*time.Second); err != nil {
 		t.Fatalf("valid: %v", err)
 	}
+	// Hex case is not fixed by the brief: an uppercase or mixed-case encoding of
+	// the correct HMAC verifies (D44); the digest bytes are unchanged.
+	digest := strings.SplitN(good, "v1=", 2)[1]
+	for name, d := range map[string]string{"upper": strings.ToUpper(digest), "mixed": strings.ToUpper(digest[:32]) + digest[32:]} {
+		if err := VerifySignature(secret, "t=1800000000,v1="+d, body, now, 300*time.Second, 30*time.Second); err != nil {
+			t.Fatalf("%s-case hex of a valid HMAC: %v", name, err)
+		}
+	}
 	// Order of parts and surrounding spaces do not matter; extra unknown parts are ignored.
 	parts := strings.SplitN(good, ",", 2)
 	if err := VerifySignature(secret, parts[1]+", "+parts[0]+",v0=ignored", body, now, 300*time.Second, 30*time.Second); err != nil {
@@ -42,7 +50,8 @@ func TestVerifySignature(t *testing.T) {
 		"empty":            {"", body, now, "INVALID_SIGNATURE"},
 		"no v1":            {"t=1800000000", body, now, "INVALID_SIGNATURE"},
 		"duplicate t":      {good + ",t=1800000000", body, now, "INVALID_SIGNATURE"},
-		"uppercase hex":    {"t=1800000000,v1=" + strings.ToUpper(strings.SplitN(good, "v1=", 2)[1]), body, now, "INVALID_SIGNATURE"},
+		"non-hex digest":   {"t=1800000000,v1=" + strings.Repeat("g", 64), body, now, "INVALID_SIGNATURE"},
+		"uppercase forged": {"t=1800000000,v1=" + strings.ToUpper(strings.SplitN(Sign([]byte("other-secret-xyz"), now.Unix(), body), "v1=", 2)[1]), body, now, "INVALID_SIGNATURE"},
 		"short digest":     {"t=1800000000,v1=abcd", body, now, "INVALID_SIGNATURE"},
 		"non-numeric t":    {"t=18e8,v1=" + strings.Repeat("a", 64), body, now, "INVALID_SIGNATURE"},
 		"stale 301s":       {good, body, now.Add(301 * time.Second), "STALE_SIGNATURE"},

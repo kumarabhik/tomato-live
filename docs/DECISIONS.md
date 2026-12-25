@@ -654,3 +654,13 @@ Status: accepted. Every item below is either additive (observability, tooling) o
   - **OpenAPI.** The route-table match.
   - **Frontend.** `frontend/src/app/app.test.jsx` (backend route first, signer only on 404, no fallback on 429).
   - **Browser.** `frontend/tests/e2e/f3-showcase.spec.js` and `visual-f3.spec.js` in both flag profiles.
+
+### D44: Release R2 — webhook signature accepts hex digits in either case
+
+- **Status:** accepted 2026-12-25 (Release R2, R2-01). Evidence-driven: found by comparing the original brief, received in R2, against the release candidate `v1.0.0-rc1`.
+- **Repro.** The brief defines `X-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256>` and does not fix the case of the hex digits. At `v1.0.0-rc1` the verifier accepted only `^[0-9a-f]{64}$`. A request signed with the correct secret but an uppercase or mixed-case digest got `401 INVALID_SIGNATURE`, and the unit test asserted that rejection. Common signers (Node `digest('hex')`, Python `hexdigest()`, Go `hex.EncodeToString`) emit lowercase, so the likelihood was low, but the rejection contradicts the brief's literal format.
+- **Decision.** Accept `^[0-9a-fA-F]{64}$`. The digest is decoded to its 32 bytes and compared with `hmac.Equal` exactly as before. Nothing else changes: the signature is still checked before freshness, forged and stale headers are still 401, duplicate `t` or `v1` parts are still rejected, and a non-hex or short digest is still rejected.
+- **Invariants.** None affected: dedup, amount check, receipts and refunds are downstream and unchanged.
+- **Alternatives.** Keep lowercase-only and document it: rejected, because the brief's grammar admits either case and a valid evaluator signature must not be refused. Normalize the header with `strings.ToLower`: equivalent, but the regex change is the smaller diff.
+- **Regression test.** `internal/application/payments/payments_test.go` (`TestVerifySignature`): an uppercase and a mixed-case encoding of a valid HMAC verify; an uppercase encoding of a forged HMAC and a non-hex digest are still `INVALID_SIGNATURE`. **Negative control:** restoring the old regex makes the test fail (`artifacts/release/R2/gate/01-webhook-hex-case.txt`).
+- **Outcome.** Webhook verification at `v1.0.0-rc2` (release R2); `api/openapi.json` notes that either case is accepted.

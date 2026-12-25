@@ -1,0 +1,18 @@
+# R2-01 webhook hex case (D44). Claude-executed. base=de5ac6a 2026-12-25T08:02:13+05:30
+## negative control: old regex ^[0-9a-f]{64}$ restored temporarily
+36:	hexSig   = regexp.MustCompile(`^[0-9a-f]{64}$`)
+--- FAIL: TestVerifySignature (0.00s)
+    payments_test.go:27: upper-case hex of a valid HMAC: INVALID_SIGNATURE: Webhook signature is missing or invalid.
+FAIL
+FAIL	tomatolive/internal/application/payments	1.303s
+FAIL
+exit=1
+## with fix
+36:	hexSig   = regexp.MustCompile(`^[0-9a-fA-F]{64}$`)
+=== RUN   TestVerifySignature
+--- PASS: TestVerifySignature (0.00s)
+=== RUN   TestParseEventAndHash
+--- PASS: TestParseEventAndHash (0.00s)
+PASS
+ok  	tomatolive/internal/application/payments	1.018s
+exit=0
