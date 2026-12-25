@@ -83,7 +83,7 @@ Both calls were audit-logged (`audit: ops copilot`, actor redacted). Both stayed
 | race (groq, opscopilot, support, config) | ok (`gate/race.txt`) |
 | integration (full) | 146 PASS / 0 FAIL / 4 SKIP, exit 0 (`gate/integration.txt`) |
 | vitest, build (one ResearchPage text line changed) | 119/119, build OK (`gate/frontend.txt`) |
-| secret scan | 2 hits, both known non-credential test fixtures (`sk-ant-test-not-real`, a redaction-test bearer string); the real key value is absent (`gate/secret-scan.txt`) |
+| secret scan | 2 hits, both known non-credential test fixtures (an Anthropic-style dummy key in `anthropic/profile_test.go` and a redaction-test bearer string in `support_test.go`); the real key value is absent (`gate/secret-scan.txt`) |
 
 ## Files
 
