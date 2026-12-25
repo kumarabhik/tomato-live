@@ -1,0 +1,139 @@
+{
+ "protocol_commit": "174969f",
+ "script": "scripts/research/lade_ml.py",
+ "versions": {
+  "python": "3.11.9",
+  "numpy": "2.2.6",
+  "lightgbm": "4.7.0",
+  "sklearn": "1.9.0",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "cpu_only": true
+ },
+ "seed": 42,
+ "lightgbm_point_base": {
+  "n_estimators": 300,
+  "learning_rate": 0.03,
+  "num_leaves": 31,
+  "max_depth": 6,
+  "min_child_samples": 30,
+  "reg_lambda": 1.0,
+  "random_state": 42,
+  "n_jobs": 1,
+  "deterministic": true,
+  "force_col_wise": true,
+  "verbose": -1
+ },
+ "objectives": {
+  "l2": "regression",
+  "l1": "regression_l1",
+  "huber": "huber (alpha=60 min, fixed a priori)"
+ },
+ "early_stopping": {
+  "rounds": 30,
+  "data": "valid_sel 0811-0825",
+  "cap_n_estimators": 300
+ },
+ "lightgbm_quantile": {
+  "objective": "quantile",
+  "n_estimators": 300,
+  "learning_rate": 0.03,
+  "num_leaves": 31,
+  "random_state": 42,
+  "n_jobs": 1,
+  "deterministic": true,
+  "force_col_wise": true,
+  "verbose": -1,
+  "alpha": [
+   0.5,
+   0.9
+  ],
+  "early_stopping": null
+ },
+ "previous_models": {
+  "hgb": {
+   "max_iter": 200,
+   "random_state": 20261223,
+   "features": [
+    "dist_m",
+    "hour",
+    "aoi_type",
+    "prior_accepts"
+   ],
+   "losses": [
+    "absolute_error",
+    "squared_error"
+   ],
+   "start": "B1_distance_linear"
+  }
+ },
+ "features": [
+  "dist_m",
+  "hour",
+  "aoi_type",
+  "prior_accepts",
+  "batch_size",
+  "outstanding",
+  "route_dist_m",
+  "stops_before",
+  "courier_hist_n",
+  "courier_hist_mean_y",
+  "courier_hist_min_per_km",
+  "active_tasks"
+ ],
+ "categorical": [
+  "aoi_type"
+ ],
+ "splits": {
+  "train": {
+   "rows": 16140,
+   "ds": [
+    "0513",
+    "0810"
+   ]
+  },
+  "valid_sel": {
+   "rows": 4198,
+   "ds": [
+    "0811",
+    "0825"
+   ]
+  },
+  "valid_cal": {
+   "rows": 2753,
+   "ds": [
+    "0826",
+    "0904"
+   ]
+  },
+  "benchmark": {
+   "rows": 7309,
+   "ds": [
+    "0905",
+    "1028"
+   ]
+  }
+ },
+ "calibration": {
+  "correction_min": 75.48,
+  "constant_band": {
+   "q50": -22.04171308253234,
+   "q90": 138.97733621258925,
+   "correction": 40.78787163010927
+  },
+  "calibration_rows": 2753
+ },
+ "data": {
+  "jilin": {
+   "file": "delivery/delivery_jl.csv",
+   "sha256": "12e2cf4664dd5b4475d39dddee8872f5a03b3082f08f0eece7f103baee6c6e73"
+  },
+  "yantai": {
+   "file": "delivery/delivery_yt.csv",
+   "sha256": "aa5bca7fdaa8c89d4ab50a2ed2b94fb09f608acc49fc1108a1a612e9c0f5a7ad"
+  },
+  "hf_repo": "Cainiao-AI/LaDe",
+  "revision": "be2cec02775cafc8d52230303f32134382bcc50b"
+ },
+ "hardware": "CPU only, n_jobs=1, deterministic=True",
+ "weights": "local scratch only; not committed"
+}

@@ -533,7 +533,7 @@ Groq here means **GroqCloud**, not xAI Grok. The owner will supply detailed impl
 
 ### Phase ML — LaDe research experiment
 
-**DEFERRED (owner decision, 2026-12-25)** until the public submission is ready (batch 0: public repository, deployment and public smoke). The tickets below are kept unchanged; none has started. The owner approved resuming ML-01…04 once the Groq demonstration gate passes. That gate was not met as specified in the final verification (`artifacts/ai/final-verification/`), so ML was not resumed then. **RESUMED (owner authorization, 2026-12-25)**: ML-01…04 were authorized independently of the Groq result, and executed in ML batch 01 (`artifacts/ml/batch-01/README.md`). ML-05 and later are NOT STARTED.
+**DEFERRED (owner decision, 2026-12-25)** until the public submission is ready (batch 0: public repository, deployment and public smoke). The tickets below are kept unchanged; none has started. The owner approved resuming ML-01…04 once the Groq demonstration gate passes. That gate was not met as specified in the final verification (`artifacts/ai/final-verification/`), so ML was not resumed then. **RESUMED (owner authorization, 2026-12-25)**: ML-01…04 were authorized independently of the Groq result, and executed in ML batch 01 (`artifacts/ml/batch-01/README.md`). ML-05…08 were executed in ML batch 02 (`artifacts/ml/batch-02/BENCHMARK.md`; protocol frozen at `174969f` before any result). ML-09 and later are NOT STARTED.
 
 - [x] ML-01 (VERIFIED, research only) Reproduce and investigate the earlier LaDe experiment and its tail-error regression.
   - The batch-9 script re-run is identical to the committed output.
@@ -549,10 +549,20 @@ Groq here means **GroqCloud**, not xAI Grok. The owner will supply detailed impl
 - [x] ML-04 (VERIFIED) Establish matched historical SPEED, median and route-aware baselines.
   - Same 7,309 test rows for every model. MAE / p95: global median 106.9 / 318.0; SPEED 97.8 / 325.1; B1 103.9 / 290.2; route-aware 105.2 / 284.6; previous R2 92.7 / 297.1.
   - The bar for ML-05+ is tail and bias, not only MAE.
-- [ ] ML-05 (NOT STARTED) Train direct LightGBM ETA regression.
-- [ ] ML-06 (NOT STARTED) Train residual LightGBM ETA correction.
-- [ ] ML-07 (NOT STARTED) Train and calibrate P50/P90 quantile residual models.
-- [ ] ML-08 (NOT STARTED) Evaluate accuracy, tail errors, calibration, subgroup performance and latency.
+- [x] ML-05 (DONE, research only; evidence `artifacts/ml/batch-02/`) Train direct LightGBM ETA regression.
+  - L2, L1 and Huber, with early stopping on validation.
+  - The L1/median objective increased under-prediction as predicted: benchmark bias −14.1, against +14.2 for L2. L2 over-predicts cross-city (Yantai +32.1).
+- [x] ML-06 (DONE, research only) Train residual LightGBM ETA correction.
+  - Mean, median and Huber residuals, each on ROUTE, SPEED and B1. The ML-01 mean-residual trial was reproduced in the new harness.
+  - Selection on validation chose direct Huber over every residual variant.
+- [x] ML-07 (DONE; quantile gate FAIL) Train and calibrate P50/P90 quantile residual models.
+  - Calibrated P90 coverage: 0.898 on the benchmark, 0.887 on Yantai. Raw crossing rate 1.35%.
+  - Fails on long-delivery coverage (0.33 / 0.53) and, on Yantai, on width.
+- [x] ML-08 (DONE; point gate FAIL on the benchmark, PASS on Yantai; **no model adopted**) Evaluate accuracy, tail errors, calibration, subgroup performance and latency.
+  - The Jilin benchmark was previously examined, so it is exploratory. The Yantai holdout was untouched and scored once.
+  - Direct Huber vs SPEED: MAE −0.8% on the benchmark (gate needs ≥ 5%), −6.8% on Yantai. RMSE, p90 and p95 are better on both.
+  - Long deliveries and single-task orders remain weak. The October shift is unexplained by the features.
+  - No transfer to food delivery is claimed.
 - [ ] ML-09 (NOT STARTED; optional) If time permits, test FDNET-inspired route-conditioned features and M2G4RTP-inspired spatial features.
 - [ ] ML-10 (NOT STARTED) Integrate a winning predictor only if the acceptance gates pass.
 - [ ] ML-11 (NOT STARTED) Verify model fallback, stale-assignment fencing, inference limits and unchanged API behaviour.
