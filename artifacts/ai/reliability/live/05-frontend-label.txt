@@ -1,0 +1,1 @@
+{"mode":"provider","data_provider":"groq","label":"GroqCloud-assisted answer","note":"GroqCloud (openai/gpt-oss-120b) chose which order lookups to run and what the question asks. The server checked that against its records and wrote this answer from the order data."}

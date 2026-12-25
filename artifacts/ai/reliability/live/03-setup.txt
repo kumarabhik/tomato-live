@@ -1,0 +1,1 @@
+setup ok: 3 synthetic paid orders (PICKED_UP, CANCELLED+REFUNDED, READY); no provider request

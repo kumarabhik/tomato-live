@@ -775,3 +775,30 @@ Status: accepted. Every item below is either additive (observability, tooling) o
   - `TestOpsCopilotOnRealStack` and `TestOpsCopilotCohortIsolationAndEvalMode` (real PostgreSQL and Redis, fake GroqCloud);
   - `OpsCopilot.test.jsx` (labels, fallback, 404 disabled state).
 - **Outcome.** Locally verified with a fake provider and with `SUPPORT_PROVIDER=none`. Not exercised against live GroqCloud. Given D47's live reliability finding, a live operator answer would often be a labelled fallback.
+
+### D49: Two-stage Groq tool protocol; live GPT-OSS reliability findings
+
+- **Status:** accepted 2026-12-25 (owner-authorized Groq reliability batch; AI-10).
+- **Problem.** Live, `openai/gpt-oss-20b` completed the support tool loop in 3 of 6 attempts (D47).
+- **Root cause.**
+  - **What failed.** All 3 failures were HTTP 400 `tool_use_failed` at the turn after a tool result. The model emitted the tool name `assistant<|channel|>respond`: Harmony channel markup leaked into the name, and GroqCloud's validator rejected the call before any output reached us.
+  - **What did not fail.** The first turn (evidence selection, valid `{}` arguments) succeeded 6 of 6. The failed runs took 0.85–1.2 s of an 8 s budget and 24–32 completion tokens. So not timeout, token exhaustion, arguments, sequencing, claims, free text or grounding; the server never reached claim validation.
+  - **Request shape.** Not proven at fault. A missing `name` on tool messages was considered: Groq's tool-use examples send it, but its OpenAI-compatibility page lists `messages[].name` as unsupported (400). It was not tried, and D45's choice to omit it stands.
+- **Decision.** The adapter runs exactly two requests per question; it previously used up to three tool rounds plus respond.
+  - Stage 1 offers only the evidence tools, with `tool_choice: "required"`.
+  - The server validates and executes the chosen tools (argument-free, allowlisted, within the call budget).
+  - Stage 2 offers the same tools plus `respond`, and forces `respond` by name (`{"type":"function","function":{"name":"respond"}}`).
+  - `respond` is never offered before evidence. Anything other than exactly one `respond` call in stage 2 is MALFORMED_OUTPUT.
+  - Unchanged: the provider port, the server-side authorization, the closed enums, the service's re-validation, server-composed answers from the required tools, the 8 s single budget, the 5-call cap, and the fallbacks.
+  - The sanitized usage log now carries `failure` (a fixed class such as `tool_use_failed`, `rate_limited`, `timeout`, `malformed`) and `failed_stage`. It never logs `failed_generation`.
+- **Live results** (`artifacts/ai/reliability/`; 8 requests, synthetic orders):
+  - `gpt-oss-20b`, two-stage: 0 of 1, the same `tool_use_failed` at stage 2. Forcing the function name did not stop the leak on this model.
+  - `gpt-oss-120b`, two-stage: 3 of 3 validated provider answers. These were rider pickup, refund and "where is my order" through the real frontend, which showed the "GroqCloud-assisted answer" label. Each took about 1.3k tokens and 0.75–0.89 s of provider time.
+  - The sample is tiny. It indicates, but does not establish, that the failure is model-specific. The protocol change and the model switch are confounded, because 120b was not run on the old protocol.
+- **Kept and not done.**
+  - The default model stays `openai/gpt-oss-20b`; `SUPPORT_MODEL` is configurable. Switching to 120b is an owner decision (cost and rate limits).
+  - Grounding and claim validation were not relaxed. Genuine tool calling remains: the model must pick evidence in stage 1.
+- **Regression tests.**
+  - groq: `TestRequestShapeAndTwoStageToolCalling`, `TestExactlyTwoRequests`, `TestToolCallBudget`; the new `TestFailureModes` cases (respond before evidence, a non-respond stage 2, stage-2 `tool_use_failed`); the failure class and stage in `TestRunLogsSanitizedUsage`.
+  - I14: `TestI14MinimalRetrievalStillGrounded`.
+  - integration: `TestGroqSupportSecurityAndPrivacy` (stage-1 and stage-2 tools and `tool_choice`), `TestGroqSupportBudgetsHTTP` (8 s across two stages), and the repeated-tool case.

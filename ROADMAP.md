@@ -51,7 +51,7 @@
 | Release R1 | **Release Preparation R1 (local)**, branch `release/r1` from `integration/p1` @ `bac07a9`, with `codex/batch-11` merged (`68f815d`). RC tag `v1.0.0-rc1` (local). Evidence: `artifacts/release/R1/README.md`. **Stopped after R1; waiting for owner approval.** No deployment or publication. |
 | Release R2 | **Release Preparation R2 (local)**. `integration/p1` fast-forwarded `bac07a9` → `6697d7f` (`v1.0.0-rc1`) with owner approval, after checking ancestry and a clean tree. Branch `release/r2` from `de5ac6a`; R2 candidate tag `v1.0.0-rc2` (local; SHA in `artifacts/release/R2/README.md`). One evidence-driven backend change: D44, webhook hex case. Codex was unavailable, so every R2 check is Claude-executed. Evidence: `artifacts/release/R2/README.md`. **Stopped after R2; waiting for owner approval.** No deployment or publication. |
 | Publication prep | **Publication Preparation (local)**. R2 approved; `integration/p1` fast-forwarded `6697d7f` → `0f4f342` (`v1.0.0-rc2`) with owner approval, after checking ancestry and a clean tree; `release/r2` @ `b95b50b` preserved. Branch `release/publication` from `b95b50b`. Source maps disabled (build plus Caddy). Publication-scope secret scan clean. Email/path sanitization and MIT licence proposed, not applied. Exact deployment runbook. Claude-executed; Codex unavailable. Evidence: `artifacts/release/PUB/README.md`. **Stopped; waiting for the owner's decisions** (`artifacts/release/PUB/OWNER_CHECKLIST.md`). |
-| Next recommended batch | After the owner decides `OWNER_CHECKLIST.md` items 1–6: apply the approved sanitization (P1, E1 or E2) and licence, fast-forward `integration/p1`, tag the release, create `tomato-live` and push (`sanitization-proposal.md` §3). Then, when authorized, hosting and DNS and the public checks (`docs/DEPLOY_RUNBOOK.md`). The isolated LaDe ML batch only when separately approved. |
+| Next recommended batch | (2026-12-25: the LaDe ML phase is DEFERRED until the public submission is ready.) After the owner decides `OWNER_CHECKLIST.md` items 1–6: apply the approved sanitization (P1, E1 or E2) and licence, fast-forward `integration/p1`, tag the release, create `tomato-live` and push (`sanitization-proposal.md` §3). Then, when authorized, hosting and DNS and the public checks (`docs/DEPLOY_RUNBOOK.md`). The isolated LaDe ML batch only when separately approved. |
 
 ## Evidence and gate protocol
 
@@ -506,12 +506,13 @@ Groq here means **GroqCloud**, not xAI Grok. The owner will supply detailed impl
   - server-derived labels (GroqCloud / Anthropic / rules / fallback / unavailable); a fallback is never labelled as the provider;
   - suggested questions; evidence without reasoning; showcase and research pages name GroqCloud;
   - vitest 113/113, build OK, Playwright 9/9.
-- [ ] AI-10 (local gate VERIFIED; **live GroqCloud check PARTIAL, not verified**) Run integration and regression tests, optionally perform an authorized live Groq call, document evidence and complete the local gate.
-  - Gate: `artifacts/ai/batch-02/gate/`. Live: `artifacts/copilot/batch-01/ai10-live/README.md` (owner-authorized key, synthetic orders only, 16 of 25 requests used).
-  - PASS: model discovery, basic completion, "where is my order", "why is it late" (no invented cause), false premise contradicted, usage recorded.
-  - PARTIAL: multi-turn tool calling 3 of 6 live attempts; every failure was a 400 `tool_use_failed` (malformed second-turn tool name) and fell back safely (MALFORMED_OUTPUT).
-  - Frontend: the live fallback label was correct; a live "GroqCloud-assisted" label was not observed (2 of 2 attempts fell back).
-  - Free-text names and addresses: gated by the D47 vocabulary restriction (narrows exposure; not a guarantee that all personal data is removed). Keep `SUPPORT_PROVIDER=none` for real customers until the owner decides.
+- [ ] AI-10 (local gate VERIFIED; **live GroqCloud check PARTIAL: verified on `openai/gpt-oss-120b` in a 3-question smoke, not on the default `openai/gpt-oss-20b`**) Run integration and regression tests, optionally perform an authorized live Groq call, document evidence and complete the local gate.
+  - Gate: `artifacts/ai/batch-02/gate/`. Live: `artifacts/copilot/batch-01/ai10-live/README.md` (batch 1, 16 requests) and `artifacts/ai/reliability/README.md` (reliability batch, 8 requests; 24 of 25 authorized used in total).
+  - Root cause (D49): every live failure (4 of 4) was GroqCloud rejecting the model's malformed respond-turn tool name (400 `tool_use_failed`, Harmony markup in the name) at the turn after a tool result. None was arguments, sequencing, claims, free text, token exhaustion, timeout or grounding.
+  - The Groq adapter now uses two stages: evidence tools with `required`, then `respond` forced by name. That is exactly two requests per question. Fake-provider and integration tests are green.
+  - Live after the change: `gpt-oss-20b` 0 of 1 (the same `tool_use_failed` at stage 2); `gpt-oss-120b` 3 of 3 validated provider answers, including the real frontend's "GroqCloud-assisted answer" label and the rider-pickup and refund questions. The sample is tiny, so this is no statistical reliability claim.
+  - Not re-run live under the new protocol: "why is my order late", false premise, and the operations copilot (budget). These are covered by fake-provider tests.
+  - Free-text names and addresses: gated by D47 (narrows exposure; not a guarantee). Keep `SUPPORT_PROVIDER=none` for real customers until the owner decides.
 
 ### Phase COPILOT — role-specific AI assistance
 
@@ -527,6 +528,8 @@ Groq here means **GroqCloud**, not xAI Grok. The owner will supply detailed impl
 - [ ] COPILOT-08 (NOT STARTED) Verify all applicable role journeys, security boundaries and fallback behaviour.
 
 ### Phase ML — LaDe research experiment
+
+**DEFERRED (owner decision, 2026-12-25)** until the public submission is ready (batch 0: public repository, deployment and public smoke). The tickets below are kept unchanged; none has started.
 
 - [ ] ML-01 (NOT STARTED) Reproduce and investigate the earlier LaDe experiment and its tail-error regression.
 - [ ] ML-02 (NOT STARTED) Verify research dataset permissions, provenance and cached dataset availability.
@@ -600,9 +603,9 @@ Constraints for this phase:
 | 0 | **Publication and deployment track** (not part of these phases) | `OWNER_CHECKLIST.md` 1–10, `docs/DEPLOY_RUNBOOK.md` | 2–3 h after the owner's decisions, plus hosting and DNS lead time | Public repo, CI, live evaluator URL and public smoke, all on the verified rc2 line |
 | 1 | AI-A | AI-01 … AI-04 | 3 h | Groq adapter behind the existing port; fake-server tool-calling tests green; profile A unchanged |
 | 2 | AI-B | AI-05 … AI-10 | 3–4 h | Grounding, fallback, security and UI verified; live call only with an approved key |
-| 3 | ML-A | ML-01 … ML-04 | 3 h | Reproduced baseline, provenance verified, leakage-free splits, matched baselines |
-| 4 | ML-B | ML-05 … ML-08 | 3–4 h (CPU-bound; nothing else running) | Direct, residual and quantile models evaluated on tail, calibration and subgroups |
-| 5 | ML-C | ML-10 … ML-12 (ML-09 only if time permits) | 2–3 h | Adoption decision with model card; integration only if the gates pass, and then shadow-only |
+| 3 | ML-A (DEFERRED until the public submission is ready) | ML-01 … ML-04 | 3 h | Reproduced baseline, provenance verified, leakage-free splits, matched baselines |
+| 4 | ML-B (DEFERRED) | ML-05 … ML-08 | 3–4 h (CPU-bound; nothing else running) | Direct, residual and quantile models evaluated on tail, calibration and subgroups |
+| 5 | ML-C (DEFERRED) | ML-10 … ML-12 (ML-09 only if time permits) | 2–3 h | Adoption decision with model card; integration only if the gates pass, and then shadow-only |
 | 6 | COPILOT-A | COPILOT-01 … 05 | 3–4 h | Role tools read-only and isolated; flag off in eval |
 | 7 | COPILOT-B | COPILOT-06 … 08 | 3 h | Role journeys and fallback verified in the UI |
 | 8 | FINAL-A | FINAL-01 … 06 (FINAL-03 optional) | 3 h | Combined regression green; docs updated |
@@ -741,3 +744,21 @@ Never cut batch 0, AI-07/AI-08, FINAL-05 or FINAL-08 for a feature that ships.
   - restaurant and rider copilots, the showcase step and COPILOT-08 are NOT STARTED.
 
 **Next action:** stop after copilot batch 01 and wait for owner approval. ML and FINAL are NOT STARTED. The COPILOT phase is not verified.
+
+#### Groq reliability batch record (AI-10 live; local; Claude-executed; no independent verification)
+
+- **Branch:** `ai/reliability` from `copilot/batch-01` @ `18d101a`. Application code `0f3d934`. Nothing was merged, pushed, published or deployed.
+- **Change (D49):** a two-stage Groq tool protocol. The provider port, the server-side authorization, the closed enums, the server-composed answers and the 8 s budget are unchanged. Exactly two requests per question, where there were previously up to four. Failure class and stage are now in the sanitized usage log.
+- **Live:** 8 requests (4 questions). Results by model:
+  - `gpt-oss-20b`: 0 of 1;
+  - `gpt-oss-120b`: 3 of 3, including the live frontend label.
+  - About 1.3k tokens and 0.75–0.89 s provider time per answer.
+  - Every answer was grounded; the one failure fell back with an honest label.
+- **Evidence:** `artifacts/ai/reliability/README.md`.
+- **ML phase:** DEFERRED until the public submission is ready (tickets kept).
+
+**Next action:** stop and wait for owner approval. Owner decisions:
+- whether to set `SUPPORT_MODEL=openai/gpt-oss-120b`;
+- whether to authorize a larger live sample.
+
+Publication and deployment come before ML.

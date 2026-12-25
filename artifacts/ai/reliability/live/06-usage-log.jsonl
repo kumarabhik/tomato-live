@@ -1,0 +1,8 @@
+# sanitized adapter usage lines (one per provider run) from the api log 2026-12-25T16:21:35+05:30
+{"time":"2026-12-25T10:50:56.057191669Z","level":"INFO","msg":"support provider usage","provider":"groq","model":"openai/gpt-oss-120b","outcome":"ok","rounds":2,"tool_calls":1,"prompt_tokens":1232,"completion_tokens":128,"total_tokens":1360,"failure":"","failed_stage":0,"duration_ms":891}
+{"time":"2026-12-25T10:51:10.613734834Z","level":"INFO","msg":"support provider usage","provider":"groq","model":"openai/gpt-oss-120b","outcome":"ok","rounds":2,"tool_calls":1,"prompt_tokens":1223,"completion_tokens":73,"total_tokens":1296,"failure":"","failed_stage":0,"duration_ms":879}
+{"time":"2026-12-25T10:51:22.358477264Z","level":"INFO","msg":"support provider usage","provider":"groq","model":"openai/gpt-oss-120b","outcome":"ok","rounds":2,"tool_calls":1,"prompt_tokens":1226,"completion_tokens":84,"total_tokens":1310,"failure":"","failed_stage":0,"duration_ms":748}
+# The api container was recreated for the model switch (20b -> 120b), which discarded its earlier log.
+# The 20b run's two lines below are transcribed verbatim from the console capture taken right after that question (same session):
+{"time":"2026-12-25T10:49:39.706562016Z","level":"INFO","msg":"support provider usage","provider":"groq","model":"openai/gpt-oss-20b","outcome":"error","rounds":1,"tool_calls":1,"prompt_tokens":511,"completion_tokens":30,"total_tokens":541,"failure":"tool_use_failed","failed_stage":2,"duration_ms":881}
+{"time":"2026-12-25T10:49:39.70998865Z","level":"WARN","msg":"support provider failed; deterministic answer","provider":"groq","reason":"MALFORMED_OUTPUT"}

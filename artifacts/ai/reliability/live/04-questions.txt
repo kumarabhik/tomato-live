@@ -1,0 +1,3 @@
+{"order": "pickedup", "http": 200, "client_ms": 3055, "mode": "deterministic_fallback", "model": null, "fallback_reason": "MALFORMED_OUTPUT", "intent": "ORDER_STATUS", "status": "PICKED_UP"}
+{"order": "pickedup", "http": 200, "client_ms": 3092, "mode": "provider", "model": "openai/gpt-oss-120b", "fallback_reason": null, "intent": "ORDER_STATUS", "status": "PICKED_UP"}
+{"order": "refund", "http": 200, "client_ms": 2869, "mode": "provider", "model": "openai/gpt-oss-120b", "fallback_reason": null, "intent": "ORDER_STATUS", "status": "CANCELLED"}

@@ -1,0 +1,50 @@
+# sha=0f3d934 2026-12-25T16:22:11+05:30
+## gofmt
+## go vet
+vet_exit=0
+## go test ./... (unit)
+ok  	tomatolive/internal/application/apperr	1.868s
+ok  	tomatolive/internal/application/auth	6.407s
+ok  	tomatolive/internal/application/batching	1.520s
+ok  	tomatolive/internal/application/dispatch	3.426s
+ok  	tomatolive/internal/application/eval	2.711s
+ok  	tomatolive/internal/application/location	3.884s
+ok  	tomatolive/internal/application/opscopilot	1.743s
+ok  	tomatolive/internal/application/orders	1.657s
+ok  	tomatolive/internal/application/payments	1.431s
+ok  	tomatolive/internal/application/ratelimit	1.077s
+ok  	tomatolive/internal/application/readmodel	2.781s
+ok  	tomatolive/internal/application/support	1.141s
+ok  	tomatolive/internal/application/surge	0.918s
+ok  	tomatolive/internal/application/tracking	0.963s
+ok  	tomatolive/internal/application/wake	0.966s
+ok  	tomatolive/internal/archtest	2.356s
+ok  	tomatolive/internal/config	0.798s
+ok  	tomatolive/internal/domain/batch	0.822s
+ok  	tomatolive/internal/domain/delay	0.660s
+ok  	tomatolive/internal/domain/dispatch	0.788s
+ok  	tomatolive/internal/domain/eta	0.763s
+ok  	tomatolive/internal/domain/geo	0.900s
+ok  	tomatolive/internal/domain/money	0.672s
+ok  	tomatolive/internal/domain/order	0.853s
+ok  	tomatolive/internal/domain/presence	0.763s
+ok  	tomatolive/internal/domain/surge	1.040s
+ok  	tomatolive/internal/infrastructure/anthropic	3.160s
+ok  	tomatolive/internal/infrastructure/groq	5.734s
+ok  	tomatolive/internal/infrastructure/jobs	0.706s
+ok  	tomatolive/internal/infrastructure/osrm	1.838s
+ok  	tomatolive/internal/infrastructure/postgres	0.997s
+ok  	tomatolive/internal/infrastructure/promquery	0.665s
+ok  	tomatolive/internal/infrastructure/redis	0.974s
+ok  	tomatolive/internal/infrastructure/vroom	1.652s
+ok  	tomatolive/internal/invariantcheck	0.951s
+ok  	tomatolive/internal/observability	0.632s
+ok  	tomatolive/internal/transport/http	1.946s
+ok  	tomatolive/internal/verification	0.838s
+ok  	tomatolive/spikes/osrm	1.188s
+ok  	tomatolive/tests/blackbox	1.187s
+ok  	tomatolive/tests/property	0.733s
+ok  	tomatolive/tests/simulator	9.288s
+unit_exit=0
+## host integration (real PG/Redis)
+integration_exit=0

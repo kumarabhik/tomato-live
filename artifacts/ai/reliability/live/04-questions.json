@@ -1,0 +1,70 @@
+{
+ "questions": [
+  {
+   "order": "pickedup",
+   "question": "Has my rider picked up the order?",
+   "http": 200,
+   "client_ms": 3055,
+   "mode": "deterministic_fallback",
+   "provider": "groq",
+   "model": null,
+   "fallback_reason": "MALFORMED_OUTPUT",
+   "intent": "ORDER_STATUS",
+   "status": "PICKED_UP",
+   "unverifiable_claims": [],
+   "tool_calls": [
+    "get_order:model:ok"
+   ],
+   "evidence": [
+    "order_status=PICKED_UP (get_order)",
+    "payment_status=PAID (get_order)",
+    "promised_at=2026-12-25T11:24:28.696796Z (get_order)"
+   ],
+   "answer": "Your order is PICKED_UP and on its way (as of 2026-12-25T10:49:38Z)."
+  },
+  {
+   "order": "pickedup",
+   "question": "Has my rider picked up the order?",
+   "http": 200,
+   "client_ms": 3092,
+   "mode": "provider",
+   "provider": "groq",
+   "model": "openai/gpt-oss-120b",
+   "fallback_reason": null,
+   "intent": "ORDER_STATUS",
+   "status": "PICKED_UP",
+   "unverifiable_claims": [],
+   "tool_calls": [
+    "get_order:model:ok"
+   ],
+   "evidence": [
+    "order_status=PICKED_UP (get_order)",
+    "payment_status=PAID (get_order)",
+    "promised_at=2026-12-25T11:24:28.696796Z (get_order)"
+   ],
+   "answer": "Your order is PICKED_UP and on its way (as of 2026-12-25T10:50:55Z)."
+  },
+  {
+   "order": "refund",
+   "question": "Has my refund completed?",
+   "http": 200,
+   "client_ms": 2869,
+   "mode": "provider",
+   "provider": "groq",
+   "model": "openai/gpt-oss-120b",
+   "fallback_reason": null,
+   "intent": "ORDER_STATUS",
+   "status": "CANCELLED",
+   "unverifiable_claims": [],
+   "tool_calls": [
+    "get_order:model:ok"
+   ],
+   "evidence": [
+    "order_status=CANCELLED (get_order)",
+    "payment_status=REFUNDED (get_order)",
+    "promised_at=2026-12-25T11:24:51.637754Z (get_order)"
+   ],
+   "answer": "Your order is CANCELLED (as of 2026-12-25T10:51:21Z). Our records show the payment for this order was refunded."
+  }
+ ]
+}

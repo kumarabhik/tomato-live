@@ -1,0 +1,7 @@
+# frontend, sha=0f3d934 (frontend/src unchanged since 26f563c) 2026-12-25T16:37:34+05:30
+ Test Files  14 passed (14)
+      Tests  119 passed (119)
+   Start at  16:37:53
+   Duration  23.88s (environment 73%, tests 11%, setup 9%, import 5%, transform 2%)
+
+build_exit=0
