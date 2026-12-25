@@ -1,0 +1,4 @@
+# sanitized adapter usage lines (one per provider run) from the api log 2026-12-25T14:31:51+05:30
+{"time":"2026-12-25T09:01:44.67026377Z","level":"INFO","msg":"support provider usage","provider":"groq","model":"openai/gpt-oss-20b","outcome":"ok","rounds":2,"tool_calls":1,"prompt_tokens":1353,"completion_tokens":82,"total_tokens":1435,"duration_ms":947}
+{"time":"2026-12-25T09:01:47.966308012Z","level":"INFO","msg":"support provider usage","provider":"groq","model":"openai/gpt-oss-20b","outcome":"ok","rounds":3,"tool_calls":2,"prompt_tokens":2120,"completion_tokens":96,"total_tokens":2216,"duration_ms":1215}
+{"time":"2026-12-25T09:01:50.86582146Z","level":"INFO","msg":"support provider usage","provider":"groq","model":"openai/gpt-oss-20b","outcome":"ok","rounds":2,"tool_calls":1,"prompt_tokens":1375,"completion_tokens":80,"total_tokens":1455,"duration_ms":830}

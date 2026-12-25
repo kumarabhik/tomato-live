@@ -1,0 +1,3 @@
+# sha=5edcd7a image tomato:ai-live (git archive | docker build) 2026-12-25T14:26:30+05:30
+sha256:d41ff542ce4dd2df12e653bb7e8ae4d58848b38f3359e1cb3d7afaccb70a8fea
+exit=0

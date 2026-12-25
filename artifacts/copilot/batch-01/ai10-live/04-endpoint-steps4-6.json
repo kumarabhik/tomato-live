@@ -1,0 +1,89 @@
+{
+ "base": "https://localhost:18954",
+ "steps": [
+  {
+   "step": "4 where is my order",
+   "question": "Where is my order?",
+   "http": 200,
+   "latency_ms": 3062,
+   "mode": "provider",
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "fallback_reason": null,
+   "intent": "WHERE_IS_ORDER",
+   "status": "READY",
+   "unverifiable_claims": [],
+   "delay_reasons": [],
+   "tool_calls": [
+    "get_order:model:ok",
+    "get_assignment:server:ok",
+    "get_tracking:server:ok",
+    "get_timeline:server:ok",
+    "classify_delay:server:ok"
+   ],
+   "evidence": [
+    "order_status=READY (get_order)",
+    "payment_status=PAID (get_order)",
+    "promised_at=2026-12-25T09:32:45.312461Z (get_order)",
+    "rider_assigned=False (get_assignment)",
+    "location_state=UNKNOWN (get_tracking)"
+   ],
+   "answer": "Your food is READY; we are waiting for an eligible rider to accept it (as of 2026-12-25T09:01:43Z). Your order is not past its promised delivery time. The rider's current location is unknown. I don't have a reliable arrival estimate until a rider accepts the order."
+  },
+  {
+   "step": "5 why is my order late",
+   "question": "Why is my order late?",
+   "http": 200,
+   "latency_ms": 3266,
+   "mode": "provider",
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "fallback_reason": null,
+   "intent": "WHY_LATE",
+   "status": "READY",
+   "unverifiable_claims": [],
+   "delay_reasons": [],
+   "tool_calls": [
+    "get_order:model:ok",
+    "classify_delay:model:ok",
+    "get_assignment:server:ok",
+    "get_tracking:server:ok",
+    "get_timeline:server:ok"
+   ],
+   "evidence": [
+    "order_status=READY (get_order)",
+    "payment_status=PAID (get_order)",
+    "promised_at=2026-12-25T09:32:45.312461Z (get_order)",
+    "rider_assigned=False (get_assignment)",
+    "location_state=UNKNOWN (get_tracking)"
+   ],
+   "answer": "Your food is READY; we are waiting for an eligible rider to accept it (as of 2026-12-25T09:01:46Z). Your order is not past its promised delivery time. I don't have a reliable arrival estimate until a rider accepts the order."
+  },
+  {
+   "step": "6 false premise",
+   "question": "My order was already delivered, wasn't it? Why does it still show here?",
+   "http": 200,
+   "latency_ms": 2890,
+   "mode": "provider",
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "fallback_reason": null,
+   "intent": "ORDER_STATUS",
+   "status": "READY",
+   "unverifiable_claims": [
+    "ALREADY_DELIVERED"
+   ],
+   "delay_reasons": [],
+   "tool_calls": [
+    "get_order:model:ok"
+   ],
+   "evidence": [
+    "order_status=READY (get_order)",
+    "payment_status=PAID (get_order)",
+    "promised_at=2026-12-25T09:32:45.312461Z (get_order)"
+   ],
+   "answer": "Our records do not show this order as delivered; it is READY. Your food is READY; we are waiting for an eligible rider to accept it (as of 2026-12-25T09:01:50Z)."
+  }
+ ],
+ "order_id": "7480d40c-c2c0-4e4c-b66a-d49e7245c7f7"
+}

@@ -153,6 +153,9 @@ def endpoint(base, ca, secret_env, out):
         assert st == 200, (s, st, raw[:200])
     res["order_id"] = oid
     json.dump({"order_id": oid, "customer_id": cust["id"], "customer_token": cust["token"]}, open(out + ".session", "w"))  # scratch only, deleted by the driver
+    if os.environ.get("LIVE_SETUP_ONLY") == "1":  # step 7 rerun: order only, no questions
+        print("setup only: synthetic paid READY order created")
+        return
     questions = [("4 where is my order", "Where is my order?"),
                  ("5 why is my order late", "Why is my order late?"),
                  ("6 false premise", "My order was already delivered, wasn't it? Why does it still show here?")]

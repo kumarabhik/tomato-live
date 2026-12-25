@@ -5,7 +5,7 @@
 import { readFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
 
-const [sessionFile, base, outDir] = process.argv.slice(2);
+const [sessionFile, base, outDir, pfx = ""] = process.argv.slice(2);
 const s = JSON.parse(readFileSync(sessionFile, "utf8"));
 const claims = JSON.parse(Buffer.from(s.customer_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"), "base64").toString());
 const session = { token: s.customer_token, actorId: s.customer_id, role: "customer", expiresAt: new Date(claims.exp * 1000).toISOString(), source: "demo", label: "Synthetic customer" };
@@ -26,6 +26,6 @@ const out = {
   label: (await a.locator(".pill").first().textContent()).trim(),
   note: (await a.locator("p.text-xs").last().textContent()).trim(),
 };
-await chat.screenshot({ path: `${outDir}/05-frontend-label.png` });
+await chat.screenshot({ path: `${outDir}/${pfx}05-frontend-label.png` });
 console.log(JSON.stringify(out));
 await browser.close();
