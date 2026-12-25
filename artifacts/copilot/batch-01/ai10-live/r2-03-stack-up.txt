@@ -1,0 +1,64 @@
+# claude-ai-live up: EVAL_MODE=true, SUPPORT_PROVIDER=groq, SUPPORT_MODEL=openai/gpt-oss-20b, key from scratch ai.env (mode 600), sha=1d7aa2c 2026-12-25T14:37:34+05:30
+ Network claude-ai-live_edge Creating 
+ Network claude-ai-live_edge Created 
+ Network claude-ai-live_backend Creating 
+ Network claude-ai-live_backend Created 
+ Volume claude-ai-live_pgdata Creating 
+ Volume claude-ai-live_pgdata Created 
+ Volume claude-ai-live_caddy_data Creating 
+ Volume claude-ai-live_caddy_data Created 
+ Volume claude-ai-live_caddy_config Creating 
+ Volume claude-ai-live_caddy_config Created 
+ Container claude-ai-live-postgres-1 Creating 
+ Container claude-ai-live-redis-1 Creating 
+ Container claude-ai-live-redis-1 Created 
+ Container claude-ai-live-postgres-1 Created 
+ Container claude-ai-live-migrate-1 Creating 
+ Container claude-ai-live-migrate-1 Created 
+ Container claude-ai-live-worker-1 Creating 
+ Container claude-ai-live-api-1 Creating 
+ Container claude-ai-live-api-1 Created 
+ Container claude-ai-live-caddy-1 Creating 
+ Container claude-ai-live-worker-1 Created 
+ Container claude-ai-live-caddy-1 Created 
+ Container claude-ai-live-redis-1 Starting 
+ Container claude-ai-live-postgres-1 Starting 
+ Container claude-ai-live-postgres-1 Started 
+ Container claude-ai-live-postgres-1 Waiting 
+ Container claude-ai-live-redis-1 Started 
+ Container claude-ai-live-postgres-1 Healthy 
+ Container claude-ai-live-migrate-1 Starting 
+ Container claude-ai-live-migrate-1 Started 
+ Container claude-ai-live-migrate-1 Waiting 
+ Container claude-ai-live-migrate-1 Waiting 
+ Container claude-ai-live-redis-1 Waiting 
+ Container claude-ai-live-redis-1 Healthy 
+ Container claude-ai-live-migrate-1 Exited 
+ Container claude-ai-live-api-1 Starting 
+ Container claude-ai-live-migrate-1 Exited 
+ Container claude-ai-live-worker-1 Starting 
+ Container claude-ai-live-worker-1 Started 
+ Container claude-ai-live-api-1 Started 
+ Container claude-ai-live-api-1 Waiting 
+ Container claude-ai-live-api-1 Healthy 
+ Container claude-ai-live-caddy-1 Starting 
+ Container claude-ai-live-caddy-1 Started 
+ Container claude-ai-live-redis-1 Waiting 
+ Container claude-ai-live-migrate-1 Waiting 
+ Container claude-ai-live-api-1 Waiting 
+ Container claude-ai-live-worker-1 Waiting 
+ Container claude-ai-live-caddy-1 Waiting 
+ Container claude-ai-live-postgres-1 Waiting 
+ Container claude-ai-live-postgres-1 Healthy 
+ Container claude-ai-live-api-1 Healthy 
+ Container claude-ai-live-worker-1 Healthy 
+ Container claude-ai-live-migrate-1 Exited 
+ Container claude-ai-live-redis-1 Healthy 
+ Container claude-ai-live-caddy-1 Healthy 
+exit=0
+## which containers receive the key (presence and length only)
+api: SUPPORT_PROVIDER=groq SUPPORT_MODEL=openai/gpt-oss-20b GROQ_API_KEY=set (56 chars)
+worker: SUPPORT_PROVIDER=none SUPPORT_MODEL=openai/gpt-oss-20b GROQ_API_KEY=empty
+caddy: SUPPORT_PROVIDER=(unset) SUPPORT_MODEL=(unset) GROQ_API_KEY=absent
+## starting line (support provider; secrets redacted by the app)
+{'msg': 'starting api'}

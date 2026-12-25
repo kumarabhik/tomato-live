@@ -5,7 +5,7 @@
 # removed on exit. SUPPORT_PROVIDER=groq, SUPPORT_MODEL=openai/gpt-oss-20b.
 # usage (worktree root): bash live_stack.sh <key_env> <outdir>
 set -u
-W=$(pwd); KEYENV=$1; OUT=$2; MODE=${3:-full}; PFX=""; [ "$MODE" = label-only ] && PFX="r2-"; SHA=$(git rev-parse --short HEAD); P=claude-ai-live
+W=$(pwd); KEYENV=$1; OUT=$2; MODE=${3:-full}; PFX=""; [ "$MODE" = label-only ] && PFX="${4:-r2}-"; SHA=$(git rev-parse --short HEAD); P=claude-ai-live
 SC=$(mktemp -d); trap 'rm -rf "$SC"' EXIT
 umask 077
 PW=$(openssl rand -hex 24); JK=$(openssl rand -hex 32)
