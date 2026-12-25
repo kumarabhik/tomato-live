@@ -1,25 +1,51 @@
 // Grounded support chat (F2-09) for one order, on POST /api/support/ask.
 // The server answers from its own read-only tools (order, ETA, delay
-// classification) and says how: "provider" (an LLM that called those tools),
-// "deterministic_fallback" (the LLM failed; rules answered) or
-// "deterministic" (no LLM configured). This component shows exactly what the
-// server returned: its evidence and the tool calls it reports. It adds no
-// answers, tool calls or facts of its own.
+// classification) and says how: "provider" (a model picked the tools and the
+// intent; the server checked the result and wrote the answer),
+// "deterministic_fallback" (the model failed; rules answered) or
+// "deterministic" (no model configured). The label comes only from the
+// server's mode and provider fields: a fallback after a GroqCloud failure is
+// labelled a fallback, never a GroqCloud answer (AI-09). This component shows
+// exactly what the server returned: its evidence and the tool calls it
+// reports. It adds no answers, tool calls or facts of its own, and the server
+// never returns model reasoning, so there is none to show.
 import { useRef, useState } from "react";
 import { MessageCircle, Send } from "lucide-react";
 import { askSupport } from "../../services/api.js";
 import { errorText } from "../../services/errors.js";
 import { fmtClock } from "../../components/ui.jsx";
 
-export const SUGGESTED = ["Where is my order?", "Why is my order late?", "What is the current ETA?", "Has my rider picked up the order?"];
+export const SUGGESTED = ["Where is my order?", "Why is my order late?", "Has my rider collected the order?", "What is the estimated arrival?"];
 const MAX = 2000;
 const TIMEOUT_MS = 20000;
 
-export const MODE = {
-  provider: { label: "AI answer", tone: "pill-sky", note: (a) => `Written by ${a.provider || "an AI model"}${a.model ? ` (${a.model})` : ""} from the server's order data.` },
-  deterministic_fallback: { label: "Fallback answer", tone: "pill-saffron", note: (a) => `The AI model didn't answer (${(a.fallback_reason || "unavailable").toLowerCase().replace(/_/g, " ")}), so rules built this from the order data.` },
-  deterministic: { label: "Rules-based answer", tone: "pill-neutral", note: () => "No AI model is configured on this server. Rules built this from the order data." },
-};
+// Display names for the provider ids the server reports (support.Provider.Name).
+export const PROVIDER_NAMES = { groq: "GroqCloud", anthropic: "Anthropic" };
+export const providerName = (id) => PROVIDER_NAMES[id] || (id ? String(id) : "The AI model");
+const reasonText = (r) => (r || "unavailable").toLowerCase().replace(/_/g, " ");
+
+// describeMode maps the server's answer to a label, pill tone and note.
+export function describeMode(a) {
+  if (a.mode === "provider") {
+    const name = providerName(a.provider);
+    return {
+      label: a.provider && PROVIDER_NAMES[a.provider] ? `${name}-assisted answer` : "AI-assisted answer",
+      tone: "pill-sky",
+      note: `${name}${a.model ? ` (${a.model})` : ""} chose which order lookups to run and what the question asks. The server checked that against its records and wrote this answer from the order data.`,
+    };
+  }
+  if (a.mode === "deterministic_fallback") {
+    return {
+      label: "Fallback answer",
+      tone: "pill-saffron",
+      note: `${providerName(a.provider)} didn't give a usable reply (${reasonText(a.fallback_reason)}), so the server's rules answered from the order data. No AI model shaped this answer.`,
+    };
+  }
+  if (a.mode === "deterministic") {
+    return { label: "Rules-based answer", tone: "pill-neutral", note: "No AI model is configured on this server. Its rules answered from the order data." };
+  }
+  return { label: String(a.mode || "Answer"), tone: "pill-neutral", note: "" };
+}
 
 function fmtValue(v) {
   if (v == null) return "—";
@@ -64,7 +90,7 @@ export function SupportChat({ token, orderId }) {
       <h2 id="support-title" className="flex items-center gap-2 font-semibold"><MessageCircle className="size-4" aria-hidden="true" /> Ask about this order</h2>
       <p className="text-xs text-muted">Answers come only from this order's live server data. Support can't cancel, refund or change orders.</p>
       {msgs.length > 0 && (
-        <ol ref={listRef} className="grid max-h-[420px] gap-3 overflow-y-auto" aria-live="polite">
+        <ol ref={listRef} className="grid max-h-[420px] gap-3 overflow-y-auto" aria-live="polite" aria-busy={busy} aria-label="Conversation">
           {msgs.map((m) => (
             <li key={m.id} className={m.role === "user" ? "justify-self-end rounded-2xl bg-ink px-3 py-2 text-sm text-bg" : ""}>
               {m.role === "user" && m.text}
@@ -72,7 +98,7 @@ export function SupportChat({ token, orderId }) {
               {m.role === "answer" && <Answer a={m.answer} />}
             </li>
           ))}
-          {busy && <li className="text-sm text-muted">Checking the order…</li>}
+          {busy && <li role="status" className="text-sm text-muted" data-testid="support-loading">Checking the order…</li>}
         </ol>
       )}
       <div className="flex flex-wrap gap-2" aria-label="Suggested questions">
@@ -91,18 +117,18 @@ export function SupportChat({ token, orderId }) {
 }
 
 function Answer({ a }) {
-  const mode = MODE[a.mode] || { label: a.mode, tone: "pill-neutral", note: () => "" };
+  const mode = describeMode(a);
   return (
-    <div className="grid gap-2 rounded-2xl border border-line bg-surface-2 p-3 text-sm" data-testid="support-answer" data-mode={a.mode}>
+    <div className="grid gap-2 rounded-2xl border border-line bg-surface-2 p-3 text-sm" data-testid="support-answer" data-mode={a.mode} data-provider={a.mode === "provider" ? a.provider || "" : ""}>
       <div className="flex flex-wrap items-center gap-2">
         <span className={`pill ${mode.tone}`}>{mode.label}</span>
         <span className="text-xs text-muted">as of {fmtClock(a.as_of)}</span>
       </div>
       <p className="whitespace-pre-line text-ink">{a.answer}</p>
       {a.unverifiable_claims?.length > 0 && (
-        <p className="text-xs text-muted">The server has no data on: {a.unverifiable_claims.map((c) => c.toLowerCase().replace(/_/g, " ")).join(", ")}. It won't confirm or deny those.</p>
+        <p className="text-xs text-muted">Your question mentioned: {a.unverifiable_claims.map((c) => c.toLowerCase().replace(/_/g, " ")).join(", ")}. The server doesn't confirm these unless its records show them; where its records disagree, the answer says so.</p>
       )}
-      <p className="text-xs text-muted">{mode.note(a)}</p>
+      {mode.note && <p className="text-xs text-muted">{mode.note}</p>}
       {(a.evidence?.length > 0 || a.tool_calls?.length > 0) && (
         <details className="text-xs">
           <summary className="cursor-pointer text-muted">What this answer is based on</summary>

@@ -105,7 +105,7 @@ function Architecture() {
         <div className={box}><p className="font-semibold">Redis: ephemeral</p><p className="text-muted">Presence and GEO, latest positions, session-epoch cache, change fan-out, optional rate limits. Losing it loses no business state.</p></div>
       </div>
       <div className="grid gap-3 sm:grid-cols-4">
-        {[["OSRM", "optional road ETA and geometry"], ["VROOM", "optional route solver"], ["Prometheus / OTel", "private metrics and traces"], ["Anthropic SDK", "optional support model"]].map(([t, d]) => (
+        {[["OSRM", "optional road ETA and geometry"], ["VROOM", "optional route solver"], ["Prometheus / OTel", "private metrics and traces"], ["GroqCloud / Anthropic", "optional support model"]].map(([t, d]) => (
           <div key={t} className={`${box} border-dashed`}><p className="font-semibold">{t}</p><p className="text-muted">{d}</p></div>
         ))}
       </div>

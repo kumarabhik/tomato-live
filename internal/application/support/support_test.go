@@ -381,6 +381,24 @@ func TestWhereIsMyRiderIntent(t *testing.T) {
 	}
 }
 
+// AI-09: the frontend's suggested questions map to the intents whose tools
+// answer them.
+func TestSuggestedQuestionIntents(t *testing.T) {
+	for q, want := range map[string]Intent{
+		"Where is my order?":                IntentWhere,
+		"Why is my order late?":             IntentWhyLate,
+		"Has my rider collected the order?": IntentStatus,
+		"Has my rider picked up the order?": IntentStatus,
+		"What is the estimated arrival?":    IntentETA,
+		"Has a rider been assigned?":        IntentRider,
+		"Why hasn't the rider picked up?":   IntentWhyLate,
+	} {
+		if got := DetectIntent(q); got != want {
+			t.Fatalf("%q -> %s, want %s", q, got, want)
+		}
+	}
+}
+
 // AI-08: status-change requests are action requests (read-only refusal), and
 // unverifiable_claims is always an array (api/openapi.json), never null.
 func TestMarkRequestsAreActionsAndClaimsNeverNull(t *testing.T) {

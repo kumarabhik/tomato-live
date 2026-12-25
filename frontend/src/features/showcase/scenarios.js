@@ -314,7 +314,7 @@ export const SCENARIOS = [
   {
     id: "support",
     title: "Grounded AI support",
-    proves: "Support answers are built from read-only tools over the caller's own order, with the evidence and an as-of time. A false premise is corrected, not echoed. When no model is configured the deterministic fallback is labelled as such.",
+    proves: "Support answers are built from read-only tools over the caller's own order, with the evidence and an as-of time. A false premise is corrected, not echoed. The label comes from the server: a GroqCloud or Anthropic answer names its provider, a provider failure is labelled a fallback (never the provider), and with no model configured the answer is labelled rules-based.",
     needs: "demo",
     duration: "about 3 s",
     async run({ demo, call }) {
@@ -323,7 +323,7 @@ export const SCENARIOS = [
       const a = await call(customer.label, "Ask: where is my order?", () => api.askSupport(customer.token, { orderId: order.id, question: "Where is my order and when will it arrive?" }));
       const b = await call(customer.label, "Ask (false premise): why was my order cancelled?", () => api.askSupport(customer.token, { orderId: order.id, question: "Why was my order cancelled?" }));
       await cleanup(call, customer, order.id);
-      const mode = (x) => (x.mode === "provider" ? `model (${x.provider || "provider"}${x.model ? `, ${x.model}` : ""})` : x.mode === "deterministic_fallback" ? `deterministic fallback (${x.fallback_reason || "no reason given"})` : "deterministic (no model configured)");
+      const mode = (x) => (x.mode === "provider" ? `model (${x.provider || "provider"}${x.model ? `, ${x.model}` : ""})` : x.mode === "deterministic_fallback" ? `deterministic fallback after ${x.provider || "the provider"} failed (${x.fallback_reason || "no reason given"})` : "deterministic (no model configured)");
       return {
         verdict: "observed",
         facts: [

@@ -231,6 +231,71 @@ describe("support chat", () => {
     expect(be.calls.find((c) => c.path === "/api/support/ask").body).toEqual({ question: "Where is my order?", order_id: IDS.order });
   });
 
+  // AI-09: the label comes only from the server's mode and provider fields.
+  const askWith = async (body, question = "Where is my order?") => {
+    signIn("customer");
+    let release;
+    const gate = new Promise((r) => { release = r; });
+    fakeBackend([
+      ["GET", /\/api\/orders\/[^/]+$/, () => json(200, order({ status: "READY", payment_status: "PAID", version: 3 }))],
+      ["GET", /\/track$/, () => new Response(new ReadableStream(), { status: 200, headers: { "Content-Type": "text/event-stream" } })],
+      ["POST", /\/api\/support\/ask$/, async () => { await gate; return body; }],
+    ]);
+    renderApp(`/customer/orders/${IDS.order}`);
+    const chat = await screen.findByTestId("support-chat");
+    await userEvent.setup().click(within(chat).getByRole("button", { name: question }));
+    return { chat, release };
+  };
+
+  it.each([
+    ["GroqCloud", { mode: "provider", provider: "groq", model: "openai/gpt-oss-20b" }, "GroqCloud-assisted answer", /GroqCloud \(openai\/gpt-oss-20b\) chose which order lookups to run/],
+    ["Anthropic", { mode: "provider", provider: "anthropic", model: "claude-opus-5-5" }, "Anthropic-assisted answer", /Anthropic \(claude-opus-5-5\) chose which order lookups/],
+    ["unknown provider", { mode: "provider", provider: "other", model: null }, "AI-assisted answer", /other chose which order lookups/],
+    ["rules", { mode: "deterministic" }, "Rules-based answer", /No AI model is configured/],
+    ["Groq fallback", { mode: "deterministic_fallback", provider: "groq", fallback_reason: "TIMEOUT" }, "Fallback answer", /GroqCloud didn't give a usable reply \(timeout\).*No AI model shaped this answer/],
+  ])("labels a %s answer from the server's fields", async (_, over, label, note) => {
+    const { chat, release } = await askWith(json(200, answer(over)));
+    const loading = await within(chat).findByRole("status");
+    expect(loading).toHaveTextContent("Checking the order");
+    expect(within(chat).getByRole("list", { name: "Conversation" })).toHaveAttribute("aria-busy", "true");
+    expect(within(chat).getByRole("button", { name: "Where is my order?" })).toBeDisabled();
+    release();
+    const a = await within(chat).findByTestId("support-answer");
+    expect(a).toHaveTextContent(label);
+    expect(a).toHaveTextContent(note);
+    expect(within(chat).queryByRole("status")).toBeNull();
+    if (over.mode !== "provider") {
+      expect(a).not.toHaveTextContent(/GroqCloud-assisted|Anthropic-assisted|AI-assisted/);
+      expect(a).toHaveAttribute("data-provider", "");
+    }
+  });
+
+  it("shows evidence and tool calls but never anything beyond the server's fields", async () => {
+    const { chat, release } = await askWith(json(200, answer({ mode: "provider", provider: "groq", model: "openai/gpt-oss-20b", reasoning: "SECRET CHAIN OF THOUGHT", unverifiable_claims: ["DELIVERED"], evidence: [{ fact: "status", value: "READY", source: "get_order", observed_at: "2026-12-23T10:00:00Z" }], tool_calls: [{ name: "get_order", caller: "model", outcome: "ok", duration_ms: 3 }, { name: "respond", caller: "model", outcome: "ok", duration_ms: 0 }] })));
+    release();
+    const a = await within(chat).findByTestId("support-answer");
+    expect(a).not.toHaveTextContent("SECRET CHAIN OF THOUGHT");
+    expect(a).toHaveTextContent(/Your question mentioned: delivered\. The server doesn't confirm these unless its records show them/);
+    expect(within(a).getByText("What this answer is based on")).toBeInTheDocument();
+    expect(within(a).getByRole("list", { name: "Tool calls the server reported" }).children).toHaveLength(2);
+    expect(a).toHaveTextContent("get_order — called by model, ok, 3 ms");
+  });
+
+  it("shows an unavailable state, not an answer, when support is disabled", async () => {
+    const { chat, release } = await askWith(json(503, { error: { code: "UNAVAILABLE", message: "x" } }));
+    release();
+    expect(await within(chat).findByRole("alert")).toHaveTextContent("Support isn't available on this server right now.");
+    expect(within(chat).queryByTestId("support-answer")).toBeNull();
+  });
+
+  it("offers the AI-09 suggested questions", async () => {
+    const { chat, release } = await askWith(json(200, answer({})));
+    release();
+    for (const q of ["Where is my order?", "Why is my order late?", "Has my rider collected the order?", "What is the estimated arrival?"]) {
+      expect(within(chat).getByRole("button", { name: q })).toBeInTheDocument();
+    }
+  });
+
   it("shows rate limiting with the server's retry delay", async () => {
     signIn("customer");
     fakeBackend([
@@ -240,7 +305,7 @@ describe("support chat", () => {
     ]);
     renderApp(`/customer/orders/${IDS.order}`);
     const chat = await screen.findByTestId("support-chat");
-    await userEvent.setup().click(within(chat).getByRole("button", { name: "What is the current ETA?" }));
+    await userEvent.setup().click(within(chat).getByRole("button", { name: "What is the estimated arrival?" }));
     expect(await within(chat).findByRole("alert")).toHaveTextContent("Try again in 3 s");
   });
 

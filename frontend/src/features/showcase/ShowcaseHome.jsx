@@ -9,7 +9,7 @@ const CARDS = [
   { to: "/showcase/journey", icon: Route, title: "Guided journey", tag: "Live · real API", text: "One order from checkout to delivery in twelve server-confirmed steps: payment, kitchen, async dispatch, offer, rider movement on the customer's map, ETA over SSE, pickup, delivery and released capacity." },
   { to: "/showcase/scenarios", icon: ListChecks, title: "Feature scenarios", tag: "Live · real API", text: "Idempotent checkout, payment replay, offer expiry and re-offer, full capacity and retention after pickup, the two-order route plan, rate limits, SSE recovery, grounded support and the H3 heatmap." },
   { to: "/showcase/engineering", icon: Gauge, title: "Engineering evidence", tag: "Recorded", text: "Architecture, concurrency and recovery tests, race and mutation results, load tests, surge A/B, exact planner versus VROOM and the batching benchmark, each with its source and limits." },
-  { to: "/showcase/research", icon: FlaskConical, title: "Research and open source", tag: "Recorded", text: "What runs (OSRM, VROOM, redis_rate, H3, OpenTelemetry, Prometheus, the Anthropic SDK), what was only adapted or read (Traccar, Fleetbase, FoodMatch, MDRP), and the LaDe ML experiment that was not deployed." },
+  { to: "/showcase/research", icon: FlaskConical, title: "Research and open source", tag: "Recorded", text: "What runs (OSRM, VROOM, redis_rate, H3, OpenTelemetry, Prometheus, the GroqCloud API and the Anthropic SDK as optional support models), what was only adapted or read (Traccar, Fleetbase, FoodMatch, MDRP), and the LaDe ML experiment that was not deployed." },
 ];
 
 export function ShowcaseHome() {

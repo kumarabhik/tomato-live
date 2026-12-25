@@ -606,8 +606,12 @@ func DetectIntent(q string) Intent {
 		return IntentAction
 	case has("late", "delay", "taking so long", "taking long", "why is", "why hasn't", "why has", "still not", "slow"):
 		return IntentWhyLate
-	case has("eta", "how long", "when will", "arrive", "what time", "how many minutes"):
+	case has("eta", "how long", "when will", "arrive", "arrival", "estimated", "what time", "how many minutes"):
 		return IntentETA
+	// Whether the rider has collected the order is a status question; the
+	// rider case would only say whether one is assigned (AI-09).
+	case has("collected", "picked up", "pick up", "picked it up", "pickup"):
+		return IntentStatus
 	// Asking where the rider is wants location and ETA, not only whether one
 	// is assigned (AI-06).
 	case has("where is my rider", "where's my rider", "where is the rider", "where's the rider", "where is my driver", "where is my courier", "rider location", "rider's location"):
