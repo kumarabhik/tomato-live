@@ -563,10 +563,10 @@ Groq here means **GroqCloud**, not xAI Grok. The owner will supply detailed impl
   - Direct Huber vs SPEED: MAE −0.8% on the benchmark (gate needs ≥ 5%), −6.8% on Yantai. RMSE, p90 and p95 are better on both.
   - Long deliveries and single-task orders remain weak. The October shift is unexplained by the features.
   - No transfer to food delivery is claimed.
-- [ ] ML-09 (NOT STARTED; optional) If time permits, test FDNET-inspired route-conditioned features and M2G4RTP-inspired spatial features.
-- [ ] ML-10 (NOT STARTED) Integrate a winning predictor only if the acceptance gates pass.
-- [ ] ML-11 (NOT STARTED) Verify model fallback, stale-assignment fencing, inference limits and unchanged API behaviour.
-- [ ] ML-12 (NOT STARTED) Produce reproducible benchmark evidence, a model card and the final adoption decision.
+- [ ] ML-09 (**DEFERRED**, owner decision 2026-12-26) FDNET-inspired route-conditioned and M2G4RTP-inspired spatial features. Revisit only with target-domain data and another fresh holdout (Yantai is now spent). See `artifacts/ml/RESEARCH_CLOSURE.md`.
+- [x] ML-10 (**NOT ADOPTED**; owner accepted 2026-12-26) No production model integration. The selected model failed the frozen Jilin MAE gate and the quantile gate failed; the deterministic ETA stays.
+- [x] ML-11 (**NOT APPLICABLE**: no model adopted) No inference path to verify. Deterministic ETA, OSRM routing and route-aware planning are unchanged, and no model metrics were added.
+- [x] ML-12 (DONE) Research documentation finalized: `artifacts/ml/RESEARCH_CLOSURE.md`, `artifacts/ml/batch-02/BENCHMARK.md`, `MODEL_CARD.md`.
 
 Constraints for this phase:
 - LaDe-only results cannot establish food-delivery production accuracy.
