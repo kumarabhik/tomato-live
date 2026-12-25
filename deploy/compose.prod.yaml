@@ -99,7 +99,13 @@ services:
   worker:
     image: tomato:${IMAGE_TAG:-prod}
     command: ["worker"]
-    environment: *app-env
+    environment:
+      <<: *app-env
+      # The worker never calls a model (its delay aggregation clears the
+      # provider), so provider keys stay in the api container only.
+      SUPPORT_PROVIDER: "none"
+      ANTHROPIC_API_KEY: ""
+      GROQ_API_KEY: ""
     depends_on:
       migrate: {condition: service_completed_successfully}
     stop_grace_period: 40s

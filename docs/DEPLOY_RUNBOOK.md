@@ -266,6 +266,7 @@ docker compose -f deploy/compose.prod.yaml --env-file deploy/prod.env --env-file
 - provider errors never carry the key or the upstream message, even when the upstream echoes the key;
 - the browser bundle contains no key or provider variable (the frontend has no access to server env);
 - `ANTHROPIC_BASE_URL` is not passed by the compose file, so the endpoint cannot be redirected through the env file;
+- the worker container gets `SUPPORT_PROVIDER=none` and empty provider keys (it never calls a model), so a key lives only in the `api` container;
 - the GroqCloud endpoint is a constant in the code (no environment variable at all), and the adapter refuses HTTP redirects, so the key cannot be sent to another host (`artifacts/ai/batch-01/`).
 
 **Rotate or revoke:** create a new key, rewrite `deploy/ai.env`, and run C3 again; then revoke the old key in the provider console. To switch the provider off, delete `deploy/ai.env` and run `up -d --wait api` without it.
