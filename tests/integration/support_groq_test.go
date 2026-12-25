@@ -732,6 +732,12 @@ func TestGroqSupportSecurityAndPrivacy(t *testing.T) {
 		"customer id":            w.Customer.ID.String(),
 		"rider id":               r.ID.String(),
 		"restaurant id":          w.Restaurant.ID.String(),
+		// No coordinates of any kind (rider GPS included): the tools send
+		// location state and timestamps only.
+		"latitude key":  `"lat`,
+		"longitude key": `"lng`,
+		"lon key":       `"lon`,
+		"position key":  `"position"`,
 	}
 	if pw != "" {
 		banned["database password"] = pw
