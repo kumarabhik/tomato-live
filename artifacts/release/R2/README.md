@@ -11,7 +11,7 @@
 | R2 branch | `release/r2`, from `de5ac6a` (rc1 plus the R1 SHA record) |
 | R2 application tree under test | `9b42c05` (Go/compose changes: D44 and the provider settings pass-through) |
 | R2 image | `tomato:r2`, `sha256:8f45dc7443311c7c21b315bee50a906ba352573f715818f9b19c954c92e00219` (`git archive 9b42c05`) |
-| R2 candidate tag | `v1.0.0-rc2` (local, annotated). SHA: recorded in the commit after the tag. Not merged into `integration/p1` (needs approval) |
+| R2 candidate tag | `v1.0.0-rc2` (local, annotated; tag object `dd05990`) on commit `0f4f342fe94cae788071eb46f927b4d13f0c8e2a`. This index row was recorded in the next commit, so the tagged tree says "recorded in the commit after the tag". Not merged into `integration/p1` (needs approval) |
 
 ## Documents
 
