@@ -67,6 +67,9 @@ type Deps struct {
 	// them at 501. Prom is the optional private-Prometheus adapter.
 	Reads *readmodel.Service
 	Prom  MetricsQuerier
+	// Copilot (COPILOT-04) is the optional admin operations copilot; nil
+	// (the default and always in EVAL_MODE) answers 404 on its route.
+	Copilot CopilotAsker
 }
 
 // Server holds handler state.
@@ -97,6 +100,7 @@ type Server struct {
 	surge      SurgeReader
 	reads      *readmodel.Service
 	prom       MetricsQuerier
+	copilot    CopilotAsker
 }
 
 // Route describes a registered route; used by the OpenAPI contract test.
@@ -122,6 +126,9 @@ func New(d Deps) (http.Handler, *Server) {
 		pg: d.Postgres, redis: d.Redis, openapi: d.OpenAPI, mux: http.NewServeMux(),
 		tracking: d.Tracking, bus: d.Bus, trackCfg: d.Track.withDefaults(), support: d.Support, closing: make(chan struct{}),
 		limiter: d.RateLimiter, budgets: d.RateBudgets, surge: d.Surge, reads: d.Reads, prom: d.Prom}
+	if !d.EvalMode {
+		s.copilot = d.Copilot // never in EVAL_MODE, whatever the wiring
+	}
 	rl := s.rateLimited
 
 	s.handle("GET", "/health/live", true, s.live)
@@ -165,6 +172,8 @@ func New(d Deps) (http.Handler, *Server) {
 	// Optional surge heatmap (P4-02), admin only. Always registered so the
 	// contract is stable; it reports enabled=false when aggregation is off.
 	s.handle("GET", "/api/admin/surge", true, s.requireAuth(adminOnly, rl(ratelimit.Admin, s.adminSurge)))
+	// Optional operations copilot (COPILOT-04), admin only; 404 when off.
+	s.handle("POST", "/api/admin/copilot/ask", true, s.requireAuth(adminOnly, rl(ratelimit.Admin, s.adminCopilotAsk)))
 
 	// Role-scoped read APIs for the optional web workspaces (frontend F2-02,
 	// ADR D40). Additive: no existing route, body or response changes.

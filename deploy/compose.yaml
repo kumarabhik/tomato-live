@@ -23,6 +23,7 @@ x-app-env: &app-env
   # Optional P4 bonuses, all off by default (empty = config default). The
   # evaluator baseline runs with every flag off (EVAL_COMPATIBILITY A24).
   FEATURE_RATE_LIMIT: ${FEATURE_RATE_LIMIT:-false}
+  FEATURE_OPS_COPILOT: ${FEATURE_OPS_COPILOT:-false}
   RATE_LIMIT_BUDGETS: ${RATE_LIMIT_BUDGETS:-}
   FEATURE_SURGE: ${FEATURE_SURGE:-false}
   FEATURE_SURGE_HEATMAP: ${FEATURE_SURGE_HEATMAP:-}

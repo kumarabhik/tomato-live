@@ -18,6 +18,7 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
+	"tomatolive/internal/application/opscopilot"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
@@ -479,6 +480,22 @@ func runAPI() error {
 		hub.Run(ctx)
 	}()
 	defer func() { <-hubDone }()
+	reads, prom := newReads(cfg, pool, a, log), newProm(cfg)
+	var copilot httpapi.CopilotAsker
+	if cfg.FeatureOpsCopilot && cfg.EvalMode {
+		log.Warn("FEATURE_OPS_COPILOT ignored: the operations copilot is never enabled in EVAL_MODE")
+	} else if cfg.FeatureOpsCopilot {
+		// Optional admin operations copilot (COPILOT-04): existing read
+		// models only; the same provider and deterministic fallback as support.
+		cs := &opscopilot.Service{Overview: reads, Process: observability.Summary, Provider: a.support.Provider, Timeout: cfg.SupportTimeout, Log: log}
+		if surgeReader != nil {
+			cs.Surge = surgeReader
+		}
+		if prom != nil {
+			cs.Prom = prom
+		}
+		copilot = cs
+	}
 	handler, apiSrv := httpapi.New(httpapi.Deps{
 		Tracking: a.tracking, Bus: hub, Support: supportAdapter{a.support},
 		Log: log, Auth: authSvc, Eval: evalSvc, EvalMode: cfg.EvalMode, DemoPayments: cfg.DemoPayments,
@@ -491,8 +508,9 @@ func runAPI() error {
 		RateLimiter:    limiter,
 		RateBudgets:    cfg.RateBudgets,
 		Surge:          surgeReader,
-		Reads:          newReads(cfg, pool, a, log),
-		Prom:           newProm(cfg),
+		Reads:          reads,
+		Prom:           prom,
+		Copilot:        copilot,
 	})
 	if observability.TracingEnabled() {
 		handler = observability.TraceHTTP(handler)

@@ -1581,6 +1581,63 @@
           }
         ]
       }
+    },
+    "/api/admin/copilot/ask": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "adminCopilotAsk",
+        "summary": "Optional operations copilot (admin only, read-only, advisory)",
+        "x-implementation-status": "implemented",
+        "x-roadmap-ticket": "COPILOT-04",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Answers a dispatch-operations question from fixed, server-controlled read-only tools (admin overview, queue health, delay breakdown, rider supply, surge summary, fixed process/Prometheus counters). No SQL, PromQL, URL or write tools. Facts carry their source and observation time; unmeasured values are listed under unknowns, never invented. Recommendations are advisory only and never change dispatch, payments, assignments or surge. Enabled only when FEATURE_OPS_COPILOT=true and EVAL_MODE=false; otherwise 404 NOT_FOUND. With SUPPORT_PROVIDER=none, or on any provider failure, the deterministic composer answers (mode=deterministic, fallback_reason set when a provider failed).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CopilotRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Grounded answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopilotAnswer"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3794,6 +3851,172 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          }
+        }
+      },
+      "CopilotRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "question"
+        ],
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "window": {
+            "type": "string",
+            "enum": [
+              "15m",
+              "1h",
+              "6h",
+              "24h"
+            ],
+            "default": "1h"
+          },
+          "cohort_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        }
+      },
+      "CopilotAnswer": {
+        "type": "object",
+        "required": [
+          "as_of",
+          "window",
+          "intent",
+          "mode",
+          "provider",
+          "answer",
+          "facts",
+          "unknowns",
+          "recommendations",
+          "tool_calls"
+        ],
+        "properties": {
+          "as_of": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "window": {
+            "type": "string"
+          },
+          "cohort_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "intent": {
+            "type": "string",
+            "enum": [
+              "DISPATCH_HEALTH",
+              "ORDERS_WAITING",
+              "RIDER_SHORTAGE",
+              "DELAYED_ORDERS",
+              "QUEUE_HEALTH",
+              "RIDER_PRESENCE",
+              "SURGE_REGIONS",
+              "UNSUPPORTED"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "provider",
+              "deterministic_fallback",
+              "deterministic"
+            ]
+          },
+          "provider": {
+            "type": "string",
+            "nullable": true
+          },
+          "model": {
+            "type": "string",
+            "nullable": true
+          },
+          "fallback_reason": {
+            "type": "string",
+            "enum": [
+              "TIMEOUT",
+              "MALFORMED_OUTPUT",
+              "REFUSED",
+              "UNSUPPORTED_TOOL",
+              "PROVIDER_UNAVAILABLE"
+            ],
+            "nullable": true
+          },
+          "answer": {
+            "type": "string"
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "fact",
+                "value",
+                "source",
+                "observed_at"
+              ],
+              "properties": {
+                "fact": {
+                  "type": "string"
+                },
+                "value": {},
+                "source": {
+                  "type": "string"
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "nullable": true
+                }
+              }
+            }
+          },
+          "unknowns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recommendations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "unverifiable_claims": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tool_calls": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "caller": {
+                  "type": "string",
+                  "enum": [
+                    "model",
+                    "server"
+                  ]
+                },
+                "ok": {
+                  "type": "boolean"
+                }
+              }
             }
           }
         }

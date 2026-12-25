@@ -130,11 +130,14 @@ type Config struct {
 	// heatmap. FeatureSurgeHeatmap: H3 zone aggregation + admin view (P4-02).
 	FeatureSurge        bool
 	FeatureSurgeHeatmap bool
-	SurgeResolution     int
-	SurgeInterval       time.Duration
-	SurgeAlpha          float64
-	SurgeWindowM        float64
-	SurgeAgeGuard       time.Duration
+	// FeatureOpsCopilot enables the admin operations copilot (COPILOT-04);
+	// ignored in EVAL_MODE.
+	FeatureOpsCopilot bool
+	SurgeResolution   int
+	SurgeInterval     time.Duration
+	SurgeAlpha        float64
+	SurgeWindowM      float64
+	SurgeAgeGuard     time.Duration
 
 	// Optional route-aware batching (P5, ADR D38), default off; off wires
 	// nothing. BatchingEngine "exact" (pure Go enumeration) or "vroom" (a
@@ -352,6 +355,7 @@ func LoadFrom(getenv func(string) string) (Config, error) {
 	} else {
 		c.RateLimitRedisTimeout = time.Duration(ms) * time.Millisecond
 	}
+	c.FeatureOpsCopilot = boolVar("FEATURE_OPS_COPILOT", false)
 	c.FeatureSurge = boolVar("FEATURE_SURGE", false)
 	c.FeatureSurgeHeatmap = boolVar("FEATURE_SURGE_HEATMAP", c.FeatureSurge)
 	if c.FeatureSurge && !c.FeatureSurgeHeatmap {
