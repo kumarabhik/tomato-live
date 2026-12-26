@@ -1,0 +1,43 @@
+# FINAL-09 pre-publication checks of release/publication-final @ 79ab726, Claude-executed 2026-12-26T18:56:59+05:30
+## 1. publication scan (every reachable blob and commit message; values compared, never printed)
+scope: 79ab726 (79ab726); commits: 161; blobs: 2506
+exact-value check: 16 values from 6 local secret files (key names only): ['.e2e/stack.env:ADMIN_PASSWORD', '.e2e/stack.env:JWT_SIGNING_KEY', '.e2e/stack.env:PAYMENT_WEBHOOK_SECRET', '.e2e/stack.env:POSTGRES_PASSWORD', 'deploy/.env:GROQ_API_KEY', 'deploy/.env:JWT_SIGNING_KEY', 'deploy/.env:POSTGRES_PASSWORD', 'final-rc/demo.env:JWT_SIGNING_KEY', 'final-rc/demo.env:PAYMENT_WEBHOOK_SECRET', 'final-rc/demo.env:POSTGRES_PASSWORD', 'final-rc/eval.env:JWT_SIGNING_KEY', 'final-rc/eval.env:POSTGRES_PASSWORD']
+exact-value hits in blobs: 0 {}
+commit-message hits: {}
+pattern jwt: 1 path(s)
+pattern bearer_jwt: 2 path(s)
+pattern whsec_non_test: 0 path(s)
+pattern anthropic_key: 0 path(s)
+pattern groq_key: 0 path(s)
+pattern credentialed_url: 1 path(s)
+pattern private_windows_path: 28 path(s)
+pattern private_posix_path: 0 path(s)
+pattern lade_raw_header: 1 path(s)
+model-weight-like files: []
+LaDe raw-data CSV blobs: []
+email domains in blobs (masked, counts): {'example.com': 19, 'users.noreply.github.com': 4, 'github.com': 2, 'gryski.com': 1, 'rl.fax': 1, 't.qe': 1, 'anthropic.com': 1}
+commit author email domains (counts): {'ch.iitr.ac.in': 161}
+exit=0
+## 2. private paths in the TREE of 79ab726 (P1 applied)
+none (history keeps older blobs; not rewritten, by decision)
+## 3. tracked private config / keys
+none
+## 4. model weights / restricted datasets
+none
+## 5. repository secret scan of the worktree (scripts/p4/secret_scan.py, deploy/.env values of the main checkout)
+files scanned: 15231
+hits: 14
+(value-of hits listed above: none means 0)
+   classification: the 14 pattern hits are the known fixtures (frontend/node_modules/.vitest-cache [gitignored], secretGuard.test.js,
+   support_test.go, anthropic profile_test.go "sk-ant-test...", and earlier evidence quoting them); 0 "value of" hits.
+## 6. item 12: README, licence notices, architecture docs and evidence paths
+- LICENSE (MIT, Abhishek Kumar) at the root; THIRD_PARTY_NOTICES.md states the project licence and the photo/font exceptions;
+  frontend/public/photos/CREDITS.md present; LICENSES/third-party/ present; image ships /licenses/LICENSE.
+- Link check over README.md, ROADMAP.md, THIRD_PARTY_NOTICES.md, LICENSE, every docs/*.md, the final-candidate and FINAL-09 indexes:
+  621 references (markdown links and backticked repository paths) in 28 files. Markdown links broken: 0.
+  44 backticked paths are not tracked files, all intentional: branch names (frontend/f1..f3), operator-created env files
+  (deploy/.env, prod.env, demo.env, ai.env), build output (frontend/dist, deploy/osrm/data), Go symbols (batching.Policy),
+  gate-number prefixes that resolve to files (PUB/gate/01, 05, 08; R1/gate/11), upstream-project paths quoted in
+  OSS_INTEGRATION_MATRIX.md / RESEARCH_REFERENCES.md (docs/http.md, docs/API.md, internal/pkg/otel/...), the design-layout
+  name api/openapi.yaml explained in ROUTE_MAP.md, and files created only at publication or after deployment
+  (docs/HISTORY_MAP.md under E2, artifacts/release/FINAL-09/public).
