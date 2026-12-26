@@ -6,7 +6,7 @@ Placeholders, replaced by the operator:
 
 | Placeholder | Meaning |
 |---|---|
-| `<owner>` | GitHub account or organisation that owns `tomato-live` |
+| `kumarabhik` | GitHub account that owns `tomato-live` (public: github.com/kumarabhik/tomato-live) |
 | `<eval-host>` | DNS name of the evaluator host, e.g. `eval.example.org` |
 | `<demo-host>` | DNS name of the demo host (a different VM) |
 | `<operator-ip>` | the operator's public IP, for SSH |
@@ -44,7 +44,7 @@ No OSRM, VROOM, Prometheus, LLM key or web build is needed.
 **A1. Code** (as `ops`)
 
 ```sh
-git clone https://github.com/<owner>/tomato-live.git && cd tomato-live
+git clone https://github.com/kumarabhik/tomato-live.git && cd tomato-live
 git checkout <tag>
 ```
 
