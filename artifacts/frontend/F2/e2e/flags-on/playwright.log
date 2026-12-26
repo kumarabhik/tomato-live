@@ -190,7 +190,7 @@ Running 12 tests using 1 worker
       131 |     await expect(next.getByRole("button", { name: /Accept/ })).toHaveCount(0);
       132 |     const late = await call(api, "POST", `/api/riders/${r.id}/offers/${id2}/accept`, r.token);
       133 |     expect(late.status).toBe(409);
-        at C:\Users\kumar\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\f2-access.spec.js:130:43
+        at <home>\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\f2-access.spec.js:130:43
 
     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
     test-results\f2-access-offer-decline-an-09294-e-server-and-shown-honestly-chromium\test-failed-3.png

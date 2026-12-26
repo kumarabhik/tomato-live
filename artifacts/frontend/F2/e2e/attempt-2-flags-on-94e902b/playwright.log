@@ -218,9 +218,9 @@ Running 12 tests using 1 worker
       15 | }
       16 |
       17 | async function setTheme(page, theme) {
-        at noOverflow (C:\Users\kumar\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\visual-f2.spec.js:14:41)
-        at shoot (C:\Users\kumar\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\visual-f2.spec.js:39:7)
-        at C:\Users\kumar\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\visual-f2.spec.js:140:3
+        at noOverflow (<home>\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\visual-f2.spec.js:14:41)
+        at shoot (<home>\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\visual-f2.spec.js:39:7)
+        at <home>\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\visual-f2.spec.js:140:3
 
     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
     test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\test-failed-8.png

@@ -31,7 +31,7 @@ Running 15 tests using 1 worker
       57 |   const filtered = (await call(api, "GET", `/api/orders?cohort=${bCohort}`, admin)).body.orders;
       58 |   expect(filtered.map((o) => o.id)).not.toContain(orderId);
       59 |
-        at C:\Users\kumar\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\f2-access.spec.js:56:143
+        at <home>\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\f2-access.spec.js:56:143
 
     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
     test-results\f2-access-read-APIs-are-sc-7c414-acted-validated-and-bounded-chromium-repeat1\test-failed-1.png
@@ -58,7 +58,7 @@ Running 15 tests using 1 worker
       57 |   const filtered = (await call(api, "GET", `/api/orders?cohort=${bCohort}`, admin)).body.orders;
       58 |   expect(filtered.map((o) => o.id)).not.toContain(orderId);
       59 |
-        at C:\Users\kumar\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\f2-access.spec.js:56:143
+        at <home>\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\f2-access.spec.js:56:143
 
     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
     test-results\f2-access-read-APIs-are-sc-7c414-acted-validated-and-bounded-chromium-repeat2\test-failed-1.png

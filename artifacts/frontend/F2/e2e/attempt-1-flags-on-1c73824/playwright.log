@@ -127,7 +127,7 @@ Running 12 tests using 1 worker
       64 |     expect(r.body.error.code, q).toBeTruthy();
       65 |   }
       66 |   const p1 = (await call(api, "GET", "/api/orders?limit=1", admin)).body;
-        at C:\Users\kumar\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\f2-access.spec.js:63:25
+        at <home>\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\f2-access.spec.js:63:25
 
     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
     test-results\f2-access-read-APIs-are-sc-7c414-acted-validated-and-bounded-chromium\test-failed-1.png
@@ -159,9 +159,9 @@ Running 12 tests using 1 worker
       21 |     await page.waitForTimeout(1500); // maps rebuild with the other basemap
       22 |   }
       23 | }
-        at setTheme (C:\Users\kumar\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\visual-f2.spec.js:20:78)
-        at shoot (C:\Users\kumar\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\visual-f2.spec.js:29:7)
-        at C:\Users\kumar\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\visual-f2.spec.js:76:3
+        at setTheme (<home>\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\visual-f2.spec.js:20:78)
+        at shoot (<home>\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\visual-f2.spec.js:29:7)
+        at <home>\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\visual-f2.spec.js:76:3
 
     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
     test-results\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\test-failed-3.png

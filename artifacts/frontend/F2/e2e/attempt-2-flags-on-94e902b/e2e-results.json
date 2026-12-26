@@ -2,11 +2,11 @@
   "config": {
     "argv": [
       "C:\\nvm4w\\nodejs\\node.exe",
-      "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\node_modules\\@playwright\\test\\cli.js",
+      "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\node_modules\\@playwright\\test\\cli.js",
       "test"
     ],
-    "configFile": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\playwright.config.js",
-    "rootDir": "C:/Users/kumar/Downloads/XOXO/Accio-frontend/frontend/tests/e2e",
+    "configFile": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\playwright.config.js",
+    "rootDir": "<home>/Downloads/XOXO/Accio-frontend/frontend/tests/e2e",
     "failOnFlakyTests": false,
     "forbidOnly": false,
     "fullyParallel": false,
@@ -22,7 +22,7 @@
     "preserveOutput": "always",
     "projects": [
       {
-        "outputDir": "C:/Users/kumar/Downloads/XOXO/Accio-frontend/frontend/test-results",
+        "outputDir": "<home>/Downloads/XOXO/Accio-frontend/frontend/test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -30,7 +30,7 @@
         },
         "id": "chromium",
         "name": "chromium",
-        "testDir": "C:/Users/kumar/Downloads/XOXO/Accio-frontend/frontend/tests/e2e",
+        "testDir": "<home>/Downloads/XOXO/Accio-frontend/frontend/tests/e2e",
         "testIgnore": [],
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
@@ -42,15 +42,15 @@
       {
         "grep": {},
         "grepInvert": null,
-        "outputDir": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results",
+        "outputDir": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
           "actualWorkers": 1
         },
         "name": "chromium",
-        "testDir": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e",
-        "snapshotDir": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e",
+        "testDir": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e",
+        "snapshotDir": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e",
         "testIgnore": [],
         "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
         "timeout": 180000,
@@ -506,9 +506,9 @@
                   "duration": 214191,
                   "error": {
                     "message": "Error: horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m0\u001b[39m\nReceived:    \u001b[31m115\u001b[39m",
-                    "stack": "Error: horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m0\u001b[39m\nReceived:    \u001b[31m115\u001b[39m\n    at noOverflow (C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\visual-f2.spec.js:14:41)\n    at shoot (C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\visual-f2.spec.js:39:7)\n    at C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\visual-f2.spec.js:140:3",
+                    "stack": "Error: horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m0\u001b[39m\nReceived:    \u001b[31m115\u001b[39m\n    at noOverflow (<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\visual-f2.spec.js:14:41)\n    at shoot (<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\visual-f2.spec.js:39:7)\n    at <home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\visual-f2.spec.js:140:3",
                     "location": {
-                      "file": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\visual-f2.spec.js",
+                      "file": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\visual-f2.spec.js",
                       "column": 41,
                       "line": 14
                     },
@@ -517,11 +517,11 @@
                   "errors": [
                     {
                       "location": {
-                        "file": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\visual-f2.spec.js",
+                        "file": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\visual-f2.spec.js",
                         "column": 41,
                         "line": 14
                       },
-                      "message": "Error: horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m0\u001b[39m\nReceived:    \u001b[31m115\u001b[39m\n\n  12 | async function noOverflow(page) {\n  13 |   const o = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);\n> 14 |   expect(o, \"horizontal overflow (px)\").toBeLessThanOrEqual(0);\n     |                                         ^\n  15 | }\n  16 |\n  17 | async function setTheme(page, theme) {\n    at noOverflow (C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\visual-f2.spec.js:14:41)\n    at shoot (C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\visual-f2.spec.js:39:7)\n    at C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\visual-f2.spec.js:140:3"
+                      "message": "Error: horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m0\u001b[39m\nReceived:    \u001b[31m115\u001b[39m\n\n  12 | async function noOverflow(page) {\n  13 |   const o = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);\n> 14 |   expect(o, \"horizontal overflow (px)\").toBeLessThanOrEqual(0);\n     |                                         ^\n  15 | }\n  16 |\n  17 | async function setTheme(page, theme) {\n    at noOverflow (<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\visual-f2.spec.js:14:41)\n    at shoot (<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\visual-f2.spec.js:39:7)\n    at <home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\visual-f2.spec.js:140:3"
                     }
                   ],
                   "stdout": [],
@@ -533,86 +533,86 @@
                     {
                       "name": "screenshot",
                       "contentType": "image/png",
-                      "path": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\\test-failed-8.png"
+                      "path": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\\test-failed-8.png"
                     },
                     {
                       "name": "screenshot",
                       "contentType": "image/png",
-                      "path": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\\test-failed-1.png"
+                      "path": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\\test-failed-1.png"
                     },
                     {
                       "name": "screenshot",
                       "contentType": "image/png",
-                      "path": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\\test-failed-13.png"
+                      "path": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\\test-failed-13.png"
                     },
                     {
                       "name": "screenshot",
                       "contentType": "image/png",
-                      "path": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\\test-failed-4.png"
+                      "path": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\\test-failed-4.png"
                     },
                     {
                       "name": "screenshot",
                       "contentType": "image/png",
-                      "path": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\\test-failed-2.png"
+                      "path": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\\test-failed-2.png"
                     },
                     {
                       "name": "screenshot",
                       "contentType": "image/png",
-                      "path": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\\test-failed-14.png"
+                      "path": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\\test-failed-14.png"
                     },
                     {
                       "name": "screenshot",
                       "contentType": "image/png",
-                      "path": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\\test-failed-3.png"
+                      "path": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\\test-failed-3.png"
                     },
                     {
                       "name": "screenshot",
                       "contentType": "image/png",
-                      "path": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\\test-failed-11.png"
+                      "path": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\\test-failed-11.png"
                     },
                     {
                       "name": "screenshot",
                       "contentType": "image/png",
-                      "path": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\\test-failed-10.png"
+                      "path": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\\test-failed-10.png"
                     },
                     {
                       "name": "screenshot",
                       "contentType": "image/png",
-                      "path": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\\test-failed-7.png"
+                      "path": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\\test-failed-7.png"
                     },
                     {
                       "name": "screenshot",
                       "contentType": "image/png",
-                      "path": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\\test-failed-12.png"
+                      "path": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\\test-failed-12.png"
                     },
                     {
                       "name": "screenshot",
                       "contentType": "image/png",
-                      "path": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\\test-failed-9.png"
+                      "path": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\\test-failed-9.png"
                     },
                     {
                       "name": "screenshot",
                       "contentType": "image/png",
-                      "path": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\\test-failed-6.png"
+                      "path": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\\test-failed-6.png"
                     },
                     {
                       "name": "screenshot",
                       "contentType": "image/png",
-                      "path": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\\test-failed-5.png"
+                      "path": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\\test-failed-5.png"
                     },
                     {
                       "name": "error-context",
                       "contentType": "text/markdown",
-                      "path": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\\error-context.md"
+                      "path": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\\error-context.md"
                     },
                     {
                       "name": "trace",
                       "contentType": "application/zip",
-                      "path": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\\trace.zip"
+                      "path": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\visual-f2-capture-the-F2-w-29061-440-1024-390-light-and-dark-chromium\\trace.zip"
                     }
                   ],
                   "errorLocation": {
-                    "file": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\visual-f2.spec.js",
+                    "file": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\visual-f2.spec.js",
                     "column": 41,
                     "line": 14
                   }

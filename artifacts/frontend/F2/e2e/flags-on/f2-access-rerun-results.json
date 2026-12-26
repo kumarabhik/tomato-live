@@ -2,12 +2,12 @@
   "config": {
     "argv": [
       "C:\\nvm4w\\nodejs\\node.exe",
-      "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\node_modules\\@playwright\\test\\cli.js",
+      "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\node_modules\\@playwright\\test\\cli.js",
       "test",
       "tests/e2e/f2-access.spec.js"
     ],
-    "configFile": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\playwright.config.js",
-    "rootDir": "C:/Users/kumar/Downloads/XOXO/Accio-frontend/frontend/tests/e2e",
+    "configFile": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\playwright.config.js",
+    "rootDir": "<home>/Downloads/XOXO/Accio-frontend/frontend/tests/e2e",
     "failOnFlakyTests": false,
     "forbidOnly": false,
     "fullyParallel": false,
@@ -23,7 +23,7 @@
     "preserveOutput": "always",
     "projects": [
       {
-        "outputDir": "C:/Users/kumar/Downloads/XOXO/Accio-frontend/frontend/test-results",
+        "outputDir": "<home>/Downloads/XOXO/Accio-frontend/frontend/test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -31,7 +31,7 @@
         },
         "id": "chromium",
         "name": "chromium",
-        "testDir": "C:/Users/kumar/Downloads/XOXO/Accio-frontend/frontend/tests/e2e",
+        "testDir": "<home>/Downloads/XOXO/Accio-frontend/frontend/tests/e2e",
         "testIgnore": [],
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
@@ -43,15 +43,15 @@
       {
         "grep": {},
         "grepInvert": null,
-        "outputDir": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results",
+        "outputDir": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
           "actualWorkers": 1
         },
         "name": "chromium",
-        "testDir": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e",
-        "snapshotDir": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e",
+        "testDir": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e",
+        "snapshotDir": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e",
         "testIgnore": [],
         "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
         "timeout": 180000,

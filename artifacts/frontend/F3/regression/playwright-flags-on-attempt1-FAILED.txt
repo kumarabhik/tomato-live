@@ -43,7 +43,7 @@ Running 19 tests using 1 worker
       72 |   if (flags.feature_rate_limit) await expect(rl).toContainText(/429 RATE_LIMITED/);
       73 |   else await expect(rl).toContainText(/Rate limiting is off on this server/);
       74 |
-        at C:\Users\kumar\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\f3-showcase.spec.js:71:20
+        at <home>\Downloads\XOXO\Accio-frontend\frontend\tests\e2e\f3-showcase.spec.js:71:20
 
     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
     test-results\f3-showcase-feature-scenar-b04dd-the-server-s-real-behaviour-chromium\test-failed-9.png

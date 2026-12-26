@@ -2,14 +2,14 @@
   "config": {
     "argv": [
       "C:\\nvm4w\\nodejs\\node.exe",
-      "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\node_modules\\@playwright\\test\\cli.js",
+      "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\node_modules\\@playwright\\test\\cli.js",
       "test",
       "f2-journey",
       "-g",
       "batched"
     ],
-    "configFile": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\playwright.config.js",
-    "rootDir": "C:/Users/kumar/Downloads/XOXO/Accio-frontend/frontend/tests/e2e",
+    "configFile": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\playwright.config.js",
+    "rootDir": "<home>/Downloads/XOXO/Accio-frontend/frontend/tests/e2e",
     "failOnFlakyTests": false,
     "forbidOnly": false,
     "fullyParallel": false,
@@ -25,7 +25,7 @@
     "preserveOutput": "always",
     "projects": [
       {
-        "outputDir": "C:/Users/kumar/Downloads/XOXO/Accio-frontend/frontend/test-results",
+        "outputDir": "<home>/Downloads/XOXO/Accio-frontend/frontend/test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -33,7 +33,7 @@
         },
         "id": "chromium",
         "name": "chromium",
-        "testDir": "C:/Users/kumar/Downloads/XOXO/Accio-frontend/frontend/tests/e2e",
+        "testDir": "<home>/Downloads/XOXO/Accio-frontend/frontend/tests/e2e",
         "testIgnore": [],
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
@@ -45,15 +45,15 @@
       {
         "grep": {},
         "grepInvert": null,
-        "outputDir": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results",
+        "outputDir": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
           "actualWorkers": 1
         },
         "name": "chromium",
-        "testDir": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e",
-        "snapshotDir": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e",
+        "testDir": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e",
+        "snapshotDir": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e",
         "testIgnore": [],
         "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
         "timeout": 180000,
@@ -137,9 +137,9 @@
                   "duration": 8904,
                   "error": {
                     "message": "Error: apiRequestContext.fetch: read ECONNRESET\nCall log:\n\u001b[2m  - → POST http://127.0.0.1:18190/api/auth/login\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/161.0.8219.4 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n\u001b[2m    - Content-Type: application/json\u001b[22m\n\u001b[2m    - content-length: 60\u001b[22m\n",
-                    "stack": "Error: apiRequestContext.fetch: read ECONNRESET\nCall log:\n\u001b[2m  - → POST http://127.0.0.1:18190/api/auth/login\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/161.0.8219.4 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n\u001b[2m    - Content-Type: application/json\u001b[22m\n\u001b[2m    - content-length: 60\u001b[22m\n\n    at adminToken (C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\helpers.js:139:23)\n    at features (C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\helpers.js:147:19)\n    at C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\f2-journey.spec.js:109:23",
+                    "stack": "Error: apiRequestContext.fetch: read ECONNRESET\nCall log:\n\u001b[2m  - → POST http://127.0.0.1:18190/api/auth/login\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/161.0.8219.4 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n\u001b[2m    - Content-Type: application/json\u001b[22m\n\u001b[2m    - content-length: 60\u001b[22m\n\n    at adminToken (<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\helpers.js:139:23)\n    at features (<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\helpers.js:147:19)\n    at <home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\f2-journey.spec.js:109:23",
                     "location": {
-                      "file": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\helpers.js",
+                      "file": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\helpers.js",
                       "column": 23,
                       "line": 139
                     },
@@ -148,11 +148,11 @@
                   "errors": [
                     {
                       "location": {
-                        "file": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\helpers.js",
+                        "file": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\helpers.js",
                         "column": 23,
                         "line": 139
                       },
-                      "message": "Error: apiRequestContext.fetch: read ECONNRESET\nCall log:\n\u001b[2m  - → POST http://127.0.0.1:18190/api/auth/login\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/161.0.8219.4 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n\u001b[2m    - Content-Type: application/json\u001b[22m\n\u001b[2m    - content-length: 60\u001b[22m\n\n\n   at helpers.js:139\n\n  137 | export async function adminToken(api) {\n  138 |   const env = stackEnv();\n> 139 |   const r = await api.fetch(\"/api/auth/login\", { method: \"POST\", headers: { \"Content-Type\": \"application/json\" }, data: JSON.stringify({ username: env.ADMIN_USERNAME, password: env.ADMIN_PASSWORD }) });\n      |                       ^\n  140 |   expect(r.status()).toBe(200);\n  141 |   return (await r.json()).token;\n  142 | }\n    at adminToken (C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\helpers.js:139:23)\n    at features (C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\helpers.js:147:19)\n    at C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\f2-journey.spec.js:109:23"
+                      "message": "Error: apiRequestContext.fetch: read ECONNRESET\nCall log:\n\u001b[2m  - → POST http://127.0.0.1:18190/api/auth/login\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/161.0.8219.4 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n\u001b[2m    - Content-Type: application/json\u001b[22m\n\u001b[2m    - content-length: 60\u001b[22m\n\n\n   at helpers.js:139\n\n  137 | export async function adminToken(api) {\n  138 |   const env = stackEnv();\n> 139 |   const r = await api.fetch(\"/api/auth/login\", { method: \"POST\", headers: { \"Content-Type\": \"application/json\" }, data: JSON.stringify({ username: env.ADMIN_USERNAME, password: env.ADMIN_PASSWORD }) });\n      |                       ^\n  140 |   expect(r.status()).toBe(200);\n  141 |   return (await r.json()).token;\n  142 | }\n    at adminToken (<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\helpers.js:139:23)\n    at features (<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\helpers.js:147:19)\n    at <home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\f2-journey.spec.js:109:23"
                     }
                   ],
                   "stdout": [],
@@ -164,16 +164,16 @@
                     {
                       "name": "error-context",
                       "contentType": "text/markdown",
-                      "path": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\f2-journey-two-orders-batc-99283-ith-the-server-s-route-plan-chromium\\error-context.md"
+                      "path": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\f2-journey-two-orders-batc-99283-ith-the-server-s-route-plan-chromium\\error-context.md"
                     },
                     {
                       "name": "trace",
                       "contentType": "application/zip",
-                      "path": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\f2-journey-two-orders-batc-99283-ith-the-server-s-route-plan-chromium\\trace.zip"
+                      "path": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\test-results\\f2-journey-two-orders-batc-99283-ith-the-server-s-route-plan-chromium\\trace.zip"
                     }
                   ],
                   "errorLocation": {
-                    "file": "C:\\Users\\kumar\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\helpers.js",
+                    "file": "<home>\\Downloads\\XOXO\\Accio-frontend\\frontend\\tests\\e2e\\helpers.js",
                     "column": 23,
                     "line": 139
                   }

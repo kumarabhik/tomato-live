@@ -5,7 +5,7 @@
 > vitest run
 
 
- RUN  v5.1.2 C:/Users/kumar/Downloads/XOXO/Accio-frontend/frontend
+ RUN  v5.1.2 <home>/Downloads/XOXO/Accio-frontend/frontend
 
 
  Test Files  13 passed (13)

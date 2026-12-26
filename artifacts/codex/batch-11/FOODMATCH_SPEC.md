@@ -1,7 +1,7 @@
 # Independent FoodMatch source review and specification
 
 Date: 2026-12-24  
-Research checkout: `C:\Users\kumar\Downloads\XOXO\_codex11_foodmatch` (shallow checkout, latest commit inspected locally)  
+Research checkout: `<home>\Downloads\XOXO\_codex11_foodmatch` (shallow checkout, latest commit inspected locally)  
 References: [FoodMatch repository](https://github.com/idea-iitd/FoodMatch), [paper](https://arxiv.org/abs/2008.12905)
 
 The checkout contains C++ implementations under `Swiggy/include/` and

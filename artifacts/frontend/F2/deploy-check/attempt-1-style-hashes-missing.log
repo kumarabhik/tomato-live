@@ -58,7 +58,7 @@ Running 5 tests using 1 worker
           |                                             ^
       144 | });
       145 |
-        at C:\Users\kumar\Downloads\XOXO\Accio-frontend\frontend\tests\deploy\caddy.spec.js:143:45
+        at <home>\Downloads\XOXO\Accio-frontend\frontend\tests\deploy\caddy.spec.js:143:45
 
     Error Context: test-results\caddy-the-web-app-runs-under-its-CSP-with-no-violations-chromium\error-context.md
 
