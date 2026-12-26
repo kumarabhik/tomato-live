@@ -4,7 +4,20 @@ Tomato Live is compiled into one Go binary. The binary statically links the Go m
 
 The full license text of each module, taken from the exact pinned version in the Go module cache, is stored in [LICENSES/third-party/](LICENSES/third-party/). The container image ships those files plus this notice under `/licenses/`.
 
-Tomato Live is MIT-licensed (see [LICENSE](LICENSE)); this file covers third-party code only. The food photos in `frontend/public/photos/` stay under the Unsplash License (credits in `frontend/public/photos/CREDITS.md`), and the self-hosted Inter and Fraunces fonts under the SIL Open Font License 1.1.
+Tomato Live is MIT-licensed (see [LICENSE](LICENSE)); this file covers third-party code only.
+
+**Scope of the project licence.** The MIT License in [LICENSE](LICENSE) covers the source code, configuration, tests and
+documentation written for this repository. It does not cover:
+
+- frontend/public/photos/*.webp: photographs used under the Unsplash License
+  (https://unsplash.com/license); photographers are credited in
+  frontend/public/photos/CREDITS.md.
+- LICENSES/third-party/*: the license texts of third-party components, each
+  under its own terms.
+- Third-party components installed from package registries (Go modules, npm
+  packages including the self-hosted Inter and Fraunces fonts, which are under
+  the SIL Open Font License 1.1) and container images. They keep their own
+  licenses, listed below.
 
 ## Direct dependencies
 

@@ -400,7 +400,7 @@ Architectural references (not integrated source): [Traccar](https://github.com/t
   - image rollback r2 → r1 → r2 at the same migration level.
 
   Not rehearsed: a production-sized restore, off-host backup storage, or a binary rollback across a migration ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) §6).
-- **Licence.** Tomato Live is released under the MIT License, copyright (c) 2026 Abhishek Kumar ([LICENSE](LICENSE)). The scope note in `LICENSE` excludes separately licensed material: the food photos (`frontend/public/photos/*.webp`, Unsplash License, credited in `CREDITS.md`), the third-party licence texts in `LICENSES/third-party/`, and installed dependencies, fonts (SIL OFL 1.1) and container images, which keep their own licences ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
+- **Licence.** Tomato Live is released under the MIT License, copyright (c) 2026 Abhishek Kumar ([LICENSE](LICENSE)). The scope note in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) excludes separately licensed material: the food photos (`frontend/public/photos/*.webp`, Unsplash License, credited in `CREDITS.md`), the third-party licence texts in `LICENSES/third-party/`, and installed dependencies, fonts (SIL OFL 1.1) and container images, which keep their own licences ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 
 ## Errors
 
