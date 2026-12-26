@@ -1,6 +1,7 @@
 {
   "name": "tomato-live-frontend",
   "private": true,
+  "license": "MIT",
   "version": "0.1.0",
   "type": "module",
   "description": "Tomato Live web frontend (optional; the backend API is independent of it)",

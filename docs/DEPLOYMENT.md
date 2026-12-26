@@ -41,7 +41,7 @@ Profile B adds VROOM, optional OSRM (its memory depends on the extract) and opti
 | O6 | Enable GitHub Actions CI | Repository admin |
 | O7 | Optional: provision an LLM API key for `SUPPORT_PROVIDER=anthropic` or `SUPPORT_PROVIDER=groq` (GroqCloud) | Provider account and spending limit; key stored only in the server env file or secret store |
 | O8 | Optional: choose an OSRM extract of map data you are licensed to use (OpenStreetMap: ODbL attribution) | Licence decision |
-| O9 | Choose the project licence (`LICENSE` at the root) | Owner decision; MIT proposed (`artifacts/release/PUB/license-proposal.md`) |
+| O9 | Choose the project licence (`LICENSE` at the root) | **Decided (owner, 2026-12-26):** MIT, copyright Abhishek Kumar; `LICENSE` at the root, also shipped in the image under `/licenses/LICENSE` |
 | O10 | Publish the URLs in the README and the submission | Owner approval |
 | O11 | Off-host backup storage (object storage or a second machine) | Provider account; it may cost money |
 
