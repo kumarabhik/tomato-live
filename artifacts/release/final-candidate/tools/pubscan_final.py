@@ -37,7 +37,7 @@ PATTERNS = {
     "credentialed_url": re.compile(rb"[a-z]+://[A-Za-z0-9_.-]+:[^@\s/'\"<>{}$]{6,}@"),
     "private_windows_path": re.compile(rb"(?i)[a-z]:[\\/]+users[\\/]+kuma[r]"),
     "private_posix_path": re.compile(rb"(?i)/c/users/kuma[r]/|/home/kuma[r]/"),
-    "lade_raw_header": re.compile(rb"accept_gps_lng,accept_gps_lat,delivery_time"),
+    "lade_raw_header": re.compile(rb"accept_gps_lng," rb"accept_gps_lat,delivery_time"),  # split so this file does not match itself
 }
 EMAIL = re.compile(rb"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 WEIGHT_EXT = (".lgb.txt", ".pkl", ".joblib", ".onnx", ".pt", ".npz", ".parquet")
@@ -98,7 +98,7 @@ print(f"exact-value hits in blobs: {sum(len(v) for v in exact.values())} {dict((
 print(f"commit-message hits: {dict(msg_hits)}")
 for name in PATTERNS:
     ps = sorted(hits.get(name, ()))
-    print(f"pattern {name}: {len(ps)} path(s)" + (f": {ps[:25]}" + (" …" if len(ps) > 25 else "") if ps else ""))
+    print(f"pattern {name}: {len(ps)} path(s)" + ("".join(f"\n    {x}" for x in ps) if ps else ""))
 print(f"model-weight-like files: {sorted(weights)}")
 print(f"LaDe raw-data CSV blobs: {sorted(rawcsv)}")
 print(f"email domains in blobs (masked, counts): {dict(emails.most_common(12))}")

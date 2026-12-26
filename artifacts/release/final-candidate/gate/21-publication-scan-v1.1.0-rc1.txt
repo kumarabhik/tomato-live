@@ -1,0 +1,60 @@
+# FINAL-08 publication scan of tag v1.1.0-rc1 (every reachable blob and commit message), Claude-executed 2026-12-26T16:06:00+05:30. Tool: tools/pubscan_final.py (version after the tag: full path lists, LaDe literal split). Secret values are compared, never printed. Env files: main checkout deploy/.env (GROQ_API_KEY, JWT, Postgres), codex-batch-07 deploy/.env, two Playwright .e2e/stack.env of other worktrees, this rehearsal's eval.env and demo.env (the rehearsal Playwright stack.env was already removed by stack.sh down; its values were ephemeral).
+scope: v1.1.0-rc1 (e169f49); commits: 154; blobs: 2424
+exact-value check: 16 values from 6 local secret files (key names only): ['.e2e/stack.env:ADMIN_PASSWORD', '.e2e/stack.env:JWT_SIGNING_KEY', '.e2e/stack.env:PAYMENT_WEBHOOK_SECRET', '.e2e/stack.env:POSTGRES_PASSWORD', 'deploy/.env:GROQ_API_KEY', 'deploy/.env:JWT_SIGNING_KEY', 'deploy/.env:POSTGRES_PASSWORD', 'final-rc/demo.env:JWT_SIGNING_KEY', 'final-rc/demo.env:PAYMENT_WEBHOOK_SECRET', 'final-rc/demo.env:POSTGRES_PASSWORD', 'final-rc/eval.env:JWT_SIGNING_KEY', 'final-rc/eval.env:POSTGRES_PASSWORD']
+exact-value hits in blobs: 0 {}
+commit-message hits: {}
+pattern jwt: 1 path(s)
+    frontend/src/test/secretGuard.test.js
+pattern bearer_jwt: 2 path(s)
+    frontend/src/test/secretGuard.test.js
+    internal/application/support/support_test.go
+pattern whsec_non_test: 0 path(s)
+pattern anthropic_key: 0 path(s)
+pattern groq_key: 0 path(s)
+pattern credentialed_url: 1 path(s)
+    .github/workflows/ci.yml
+pattern private_windows_path: 28 path(s)
+    artifacts/codex/batch-11/FOODMATCH_SPEC.md
+    artifacts/copilot/batch-01/ai10-live/05-frontend-label.txt
+    artifacts/frontend/F1/logs/e2e-results.json
+    artifacts/frontend/F1/logs/vitest.log
+    artifacts/frontend/F2/deploy-check/attempt-1-style-hashes-missing.log
+    artifacts/frontend/F2/e2e/attempt-1-flags-on-1c73824/e2e-results.json
+    artifacts/frontend/F2/e2e/attempt-1-flags-on-1c73824/playwright.log
+    artifacts/frontend/F2/e2e/attempt-2-flags-on-94e902b/e2e-results.json
+    artifacts/frontend/F2/e2e/attempt-2-flags-on-94e902b/playwright.log
+    artifacts/frontend/F2/e2e/flags-off/e2e-results.json
+    artifacts/frontend/F2/e2e/flags-off/f2-access-rerun-results.json
+    artifacts/frontend/F2/e2e/flags-off/stability-f2-access-repeat3-results.json
+    artifacts/frontend/F2/e2e/flags-off/stability-repeat3-results.json
+    artifacts/frontend/F2/e2e/flags-off/stability-repeat3.log
+    artifacts/frontend/F2/e2e/flags-on/e2e-results.json
+    artifacts/frontend/F2/e2e/flags-on/f2-access-rerun-results.json
+    artifacts/frontend/F2/e2e/flags-on/playwright.log
+    artifacts/frontend/F2/e2e/flags-on/stability-f2-access-repeat3-results.json
+    artifacts/frontend/F2/e2e/flags-on/stability-repeat3-results.json
+    artifacts/frontend/F2/e2e/flags-on/stability-repeat3.log
+    artifacts/frontend/F2/interrupted/batched-run-e2e-results.json
+    artifacts/frontend/F3/regression/playwright-flags-on-attempt1-FAILED.txt
+    artifacts/frontend/F3/regression/vitest.txt
+    artifacts/frontend/F3/security/secret-scan-tracked.txt
+    artifacts/release/R1/gate/07-smoke-profile-A.txt
+    artifacts/release/R1/gate/12-smoke-profile-B.txt
+    artifacts/release/R1/gate/18-frontend-unit-build.txt
+    artifacts/release/R1/gate/19-secret-scans.txt
+pattern private_posix_path: 0 path(s)
+pattern lade_raw_header: 1 path(s)
+    artifacts/release/final-candidate/tools/pubscan_final.py
+model-weight-like files: []
+LaDe raw-data CSV blobs: []
+email domains in blobs (masked, counts): {'example.com': 19, 'users.noreply.github.com': 2, 'github.com': 2, 'gryski.com': 1, 'rl.fax': 1, 't.qe': 1, 'anthropic.com': 1}
+commit author email domains (counts): {'ch.iitr.ac.in': 154}
+exit=0
+## classification (Claude, masked inspection)
+- Credentials: 0 exact-value hits for 16 local secret values (incl. the GroqCloud key) in 2,424 blobs and 154 commit messages; 0 groq (gsk_), anthropic, or non-test whsec keys. jwt/bearer_jwt hits are the deliberate fake fixtures in frontend/src/test/secretGuard.test.js and internal/application/support/support_test.go. credentialed_url is .github/workflows/ci.yml: postgres://tomato:<pw>@127.0.0.1:55432 with the documented POSTGRES_PASSWORD "ci-only-password" of the CI service container.
+- Private paths (PUB-03, owner decision pending): the tree of v1.1.0-rc1 has the identical 27-file set as release/publication (git grep diff: none only-in-RC, none only-in-publication). The 28th path is history-only (artifacts/copilot/batch-01/ai10-live/05-frontend-label.txt in an earlier blob). This batch's new evidence was redacted to <worktree>/<scratch>/<home> before commit. The publication path-redaction tool and decision in artifacts/release/PUB/OWNER_CHECKLIST.md are unchanged.
+- lade_raw_header: 1 hit is this scanner's own pattern literal in the tag's copy of tools/pubscan_final.py (split after the tag); LaDe raw-data CSV blobs: none. CSV files in the tree are the project's own P3 monitoring outputs. artifacts/ml/batch-02/metrics.json (94 KB) holds aggregate metrics only: no order_id, courier_id, accept_gps or coordinate fields.
+- Model weights: none (no .lgb/.pkl/.onnx/.joblib/.npy/.pt/.bin files).
+- Emails: example.com fixtures, github noreply/links, one licence text (LICENSES/third-party/github.com_dgryski_go-rendezvous.txt), and minified-text false positives quoted in artifacts/release/PUB/gate/06. Commit author domain: ch.iitr.ac.in on all 154 commits (the known personal-address item; the email-rewrite rehearsal and decision stay with the owner).
+- Dependencies: go.mod, go.sum, frontend package.json/package-lock.json, LICENSES/ and notices are unchanged since v1.0.0-rc2, so the R1 licence audit applies; frontend lint:licenses exit 0 (gate 22).
+- Nothing was pushed, published, provisioned or rewritten.

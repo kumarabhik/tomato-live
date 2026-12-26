@@ -1,0 +1,25 @@
+# FINAL-08 frontend assets at v1.1.0-rc1 (frontend sources identical to the tag), Claude-executed 2026-12-26T16:06:29+05:30
+## npm run build
+dist/assets/index-NpJUZfL6.js                                 542.49 kB │ gzip: 169.85 kB
+dist/assets/maplibre-gl-XCSuQNyM.js                         1,035.74 kB │ gzip: 272.90 kB
+
+[32m✓ built in 1.11s[39m
+exit=0
+## source maps in dist: 0
+## npm run scan:secrets
+
+> tomato-live-frontend@0.1.0 scan:secrets
+> node scripts/secret-scan.mjs
+
+secret-scan: 96 text files scanned in dist, test-results, playwright-report, ../artifacts/frontend; 0 stack secret values checked
+secret-scan: no secrets found
+exit=0
+## npm run lint:licenses
+ok   dev     @testing-library/user-event@14.6.15 MIT
+ok   dev     @vitejs/plugin-react@6.4.0 MIT
+ok   dev     jsdom@29.1.1 MIT
+ok   dev     tailwindcss@4.3.5 MIT
+ok   dev     vite@8.4.5 MIT
+ok   dev     vitest@5.1.2 MIT
+exit=0
+## exact-value check of dist against 16 secret values from 6 env files (names only): files=50 hits=0 []; key/JWT pattern hits=0
