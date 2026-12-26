@@ -56,8 +56,21 @@ check "GET /docs" 200 "$(req GET /docs "" "")"
 check "GET /track (tracker page)" 200 "$(req GET /track "" "")"
 check "GET /track/app.mjs" 200 "$(req GET /track/app.mjs "" "")"
 check "GET /openapi.json" 200 "$(req GET /openapi.json "" "")"
-check "unknown path envelope" 404 "$(req GET /definitely/not/here "" "")"
+# Unknown API routes always reach the API and get the JSON error envelope,
+# with or without the optional web build (Caddy proxies /api/* first).
+check "unknown API route -> JSON 404" 404 "$(req GET /api/definitely/not/here "" "")"
 check "envelope keys" "['code', 'details', 'message', 'request_id']" "$(js 'sorted(d["error"])')"
+check "unknown API route (POST) -> JSON 404" 404 "$(req POST /api/definitely/not/here "" "$(body '{}' unk.json)")"
+check "envelope keys (POST)" "['code', 'details', 'message', 'request_id']" "$(js 'sorted(d["error"])')"
+# Unknown non-API path: the API alone answers the JSON 404 envelope; with the
+# web build mounted, Caddy's documented SPA fallback answers index.html (200,
+# text/html). Anything else (for example a 200 JSON or a 5xx) fails.
+code=$(curl -s -o "$TMP/out" -w '%{http_code} %{content_type}' "$B/definitely/not/here")
+case "$code" in
+  "404 application/json"*) check "unknown non-API path (API alone) -> JSON 404" "['code', 'details', 'message', 'request_id']" "$(js 'sorted(d["error"])')" ;;
+  "200 text/html"*) check "unknown non-API path (web build) -> SPA index.html" "yes" "$(grep -qi '<div id="root"' "$TMP/out" && echo yes || echo no)" ;;
+  *) check "unknown non-API path -> JSON 404 or SPA page" "404 application/json | 200 text/html" "$code" ;;
+esac
 
 # --- evaluator actor hook (exact shape, no auth header) ---
 check "POST /api/eval/actors 100/10/200" 201 "$(req POST /api/eval/actors "" "$(body '{"riders":100,"restaurants":10,"customers":200,"near":{"lat":12.9716,"lng":77.5946},"rider_capacity":2}' hook.json)")"

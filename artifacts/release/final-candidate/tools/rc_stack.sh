@@ -37,9 +37,9 @@ JWT_SIGNING_KEY=$(openssl rand -hex 32)
 EVAL_MODE=true
 PAYMENT_WEBHOOK_SECRET=whsec_aiopen_r2_test
 LOG_LEVEL=info
-IMAGE_TAG=final-rc
+IMAGE_TAG=${RC_IMAGE_TAG:-final-rc}
 EOF
-  { echo "# sha=$SHA image tomato:final-rc profile A $(date -Iseconds) (Claude-executed)"
+  { echo "# sha=$SHA image tomato:${RC_IMAGE_TAG:-final-rc} profile A $(date -Iseconds) (Claude-executed)"
     echo "# docker compose -p claude-final-eval -f deploy/compose.prod.yaml --env-file <scratch eval.env: DOMAIN=localhost, tls internal, 127.0.0.1:18982/18945, EVAL_MODE=true, evaluator webhook secret, generated DB/JWT secrets, IMAGE_TAG=final-rc> up -d --wait"
     DCA up -d --wait 2>&1 | grep -v -i -E 'password|secret'; echo "exit=${PIPESTATUS[0]}"
     docker logs claude-final-eval-api-1 2>&1 | grep '"starting api"' | python -I -c "import sys,json; [print({k:v for k,v in json.loads(l).items() if k in ('msg','config')}) for l in sys.stdin]"
@@ -83,7 +83,7 @@ JWT_SIGNING_KEY=$(openssl rand -hex 32)
 EVAL_MODE=true
 PAYMENT_WEBHOOK_SECRET=whsec_$(openssl rand -hex 16)
 LOG_LEVEL=info
-IMAGE_TAG=final-rc
+IMAGE_TAG=${RC_IMAGE_TAG:-final-rc}
 FRONTEND_DIST=$(cygpath -m "$W/frontend/dist")
 FEATURE_SURGE=true
 BATCHING_ENGINE=vroom
@@ -94,7 +94,7 @@ OSRM_URL=http://osrm:5000
 OSRM_DATA_DIR=$(cygpath -m "$OSRM")
 PROMETHEUS_URL=http://prometheus:9090
 EOF
-  { echo "# sha=$SHA image tomato:final-rc profile B: compose.prod.yaml + compose.demo.yaml --profile vroom --profile osrm --profile metrics (synthetic OSRM grid; BATCHING_SOLVER_TIMEOUT_MS=1500; SUPPORT_PROVIDER=none: no GroqCloud request in this rehearsal). $(date -Iseconds)"
+  { echo "# sha=$SHA image tomato:${RC_IMAGE_TAG:-final-rc} profile B: compose.prod.yaml + compose.demo.yaml --profile vroom --profile osrm --profile metrics (synthetic OSRM grid; BATCHING_SOLVER_TIMEOUT_MS=1500; SUPPORT_PROVIDER=none: no GroqCloud request in this rehearsal). $(date -Iseconds)"
     echo "## docker compose config validation (both profiles)"
     DCA config -q 2>&1; echo "profile A config exit=$?"; DCB config -q 2>&1; echo "profile B config exit=$?"
     DCB up -d --wait 2>&1 | grep -v -i -E 'password|secret'; echo "exit=${PIPESTATUS[0]}"
