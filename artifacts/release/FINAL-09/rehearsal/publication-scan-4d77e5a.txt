@@ -1,0 +1,62 @@
+# FINAL-09 item 7: publication scan of release/publication-final @ 4d77e5a (every reachable blob and commit message), Claude-executed 2026-12-26T18:32:58+05:30. Secret values compared, never printed. Env files: main checkout deploy/.env, codex-batch-07 deploy/.env, two Playwright .e2e/stack.env of other worktrees, this rehearsal's eval.env and demo.env.
+scope: 4d77e5a (4d77e5a); commits: 158; blobs: 2472
+exact-value check: 16 values from 6 local secret files (key names only): ['.e2e/stack.env:ADMIN_PASSWORD', '.e2e/stack.env:JWT_SIGNING_KEY', '.e2e/stack.env:PAYMENT_WEBHOOK_SECRET', '.e2e/stack.env:POSTGRES_PASSWORD', 'deploy/.env:GROQ_API_KEY', 'deploy/.env:JWT_SIGNING_KEY', 'deploy/.env:POSTGRES_PASSWORD', 'final-rc/demo.env:JWT_SIGNING_KEY', 'final-rc/demo.env:PAYMENT_WEBHOOK_SECRET', 'final-rc/demo.env:POSTGRES_PASSWORD', 'final-rc/eval.env:JWT_SIGNING_KEY', 'final-rc/eval.env:POSTGRES_PASSWORD']
+exact-value hits in blobs: 0 {}
+commit-message hits: {}
+pattern jwt: 1 path(s)
+    frontend/src/test/secretGuard.test.js
+pattern bearer_jwt: 2 path(s)
+    frontend/src/test/secretGuard.test.js
+    internal/application/support/support_test.go
+pattern whsec_non_test: 0 path(s)
+pattern anthropic_key: 0 path(s)
+pattern groq_key: 0 path(s)
+pattern credentialed_url: 1 path(s)
+    .github/workflows/ci.yml
+pattern private_windows_path: 28 path(s)
+    artifacts/codex/batch-11/FOODMATCH_SPEC.md
+    artifacts/copilot/batch-01/ai10-live/05-frontend-label.txt
+    artifacts/frontend/F1/logs/e2e-results.json
+    artifacts/frontend/F1/logs/vitest.log
+    artifacts/frontend/F2/deploy-check/attempt-1-style-hashes-missing.log
+    artifacts/frontend/F2/e2e/attempt-1-flags-on-1c73824/e2e-results.json
+    artifacts/frontend/F2/e2e/attempt-1-flags-on-1c73824/playwright.log
+    artifacts/frontend/F2/e2e/attempt-2-flags-on-94e902b/e2e-results.json
+    artifacts/frontend/F2/e2e/attempt-2-flags-on-94e902b/playwright.log
+    artifacts/frontend/F2/e2e/flags-off/e2e-results.json
+    artifacts/frontend/F2/e2e/flags-off/f2-access-rerun-results.json
+    artifacts/frontend/F2/e2e/flags-off/stability-f2-access-repeat3-results.json
+    artifacts/frontend/F2/e2e/flags-off/stability-repeat3-results.json
+    artifacts/frontend/F2/e2e/flags-off/stability-repeat3.log
+    artifacts/frontend/F2/e2e/flags-on/e2e-results.json
+    artifacts/frontend/F2/e2e/flags-on/f2-access-rerun-results.json
+    artifacts/frontend/F2/e2e/flags-on/playwright.log
+    artifacts/frontend/F2/e2e/flags-on/stability-f2-access-repeat3-results.json
+    artifacts/frontend/F2/e2e/flags-on/stability-repeat3-results.json
+    artifacts/frontend/F2/e2e/flags-on/stability-repeat3.log
+    artifacts/frontend/F2/interrupted/batched-run-e2e-results.json
+    artifacts/frontend/F3/regression/playwright-flags-on-attempt1-FAILED.txt
+    artifacts/frontend/F3/regression/vitest.txt
+    artifacts/frontend/F3/security/secret-scan-tracked.txt
+    artifacts/release/R1/gate/07-smoke-profile-A.txt
+    artifacts/release/R1/gate/12-smoke-profile-B.txt
+    artifacts/release/R1/gate/18-frontend-unit-build.txt
+    artifacts/release/R1/gate/19-secret-scans.txt
+pattern private_posix_path: 0 path(s)
+pattern lade_raw_header: 1 path(s)
+    artifacts/release/final-candidate/tools/pubscan_final.py
+model-weight-like files: []
+LaDe raw-data CSV blobs: []
+email domains in blobs (masked, counts): {'example.com': 19, 'users.noreply.github.com': 4, 'github.com': 2, 'gryski.com': 1, 'rl.fax': 1, 't.qe': 1, 'anthropic.com': 1}
+commit author email domains (counts): {'ch.iitr.ac.in': 158}
+exit=0
+## tracked private config files
+none
+## tracked model weights / datasets
+none
+## classification (Claude)
+- 0 of 16 secret values in 2,472 blobs and 158 commit messages; 0 groq, anthropic or non-test whsec keys. jwt/bearer_jwt and credentialed_url are the known fixtures and the CI-only password (see final-candidate gate 21).
+- Private paths: the tree has the same 27 files as v1.1.0-rc1 (git grep diff: none added); the FINAL-09 files add none. P1 (SANITIZATION_OPTIONS.md) would clear them from the tree.
+- lade_raw_header: the historical copy of the scanner in v1.1.0-rc1 (split since); no LaDe CSV.
+- users.noreply.github.com: placeholder noreply addresses in the FINAL-09 docs and the E2 rehearsal note; not a real address.
+- Commit author domain: ch.iitr.ac.in on all 158 commits (decision D3: E1 or E2).
