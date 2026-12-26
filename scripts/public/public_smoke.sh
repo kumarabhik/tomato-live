@@ -91,7 +91,7 @@ fi
 cat >> "$SUM" <<EOF
 # host-side checks (run ON the host, from the repository at the deployed tag):
 #   SQL invariants + cmd/invariantcheck: docs/DEPLOYMENT.md §7
-#   demo host only: NET=<project>_backend PGC=<project>-postgres-1 bash artifacts/release/R1/gate/bonus_live.sh $B
+#   demo host only: NET=<project>_backend PGC=<project>-postgres-1 bash scripts/public/bonus_live.sh $B
 #                   ADMIN_USER=.. ADMIN_PASSWORD=.. PGC=<project>-postgres-1 bash artifacts/release/R2/gate/demopay_live.sh $B https://<eval-host> <curl home>
 EOF
 echo "summary: $SUM"; ! grep -q 'exit=[1-9]' "$SUM"
