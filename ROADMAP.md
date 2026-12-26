@@ -521,15 +521,15 @@ Groq here means **GroqCloud**, not xAI Grok. The owner will supply detailed impl
 ### Phase COPILOT — role-specific AI assistance
 
 - [x] COPILOT-01 (VERIFIED: audit, D48) Audit the existing restaurant, rider and operations read models for reusable tools.
-- [ ] COPILOT-02 (NOT STARTED) Restaurant AI assistant using existing authorized kitchen data.
-- [ ] COPILOT-03 (NOT STARTED) Rider AI assistant using existing assignments, route, capacity and presence data.
+- [ ] COPILOT-02 (**DEFERRED**, optional; not implemented, 2026-12-26) Restaurant AI assistant using existing authorized kitchen data.
+- [ ] COPILOT-03 (**DEFERRED**, optional; not implemented, 2026-12-26) Rider AI assistant using existing assignments, route, capacity and presence data.
 - [ ] COPILOT-04 (VERIFIED locally with a fake provider and with provider `none`; not exercised against live GroqCloud) Operations AI copilot using existing dispatch evidence, Prometheus and H3 data.
   - `internal/application/opscopilot`, `POST /api/admin/copilot/ask`, `FEATURE_OPS_COPILOT` (default off); six fixed read-only tools; grounded facts with source and time; unknowns; advisory recommendations (D48).
 - [ ] COPILOT-05 (operations copilot part VERIFIED locally; restaurant and rider parts NOT STARTED) Enforce read-only role-specific tools and cohort isolation.
   - admin only (customer, rider, restaurant 403 before any read or provider call); cohort filter isolates on real PostgreSQL; strict body; no SQL, PromQL, URL or write tools; no identifiers or coordinates in tool views; bounded windows and sizes; single time budget; fallback; 404 in evaluator mode.
 - [ ] COPILOT-06 (PARTIAL: operations control tower only) Extend the existing React support components across all role workspaces.
 - [ ] COPILOT-07 (PARTIAL: operations panel with suggested questions, labels, metrics and advisory states; no showcase step yet) Extend the existing showcase with genuine AI-backed functionality.
-- [ ] COPILOT-08 (NOT STARTED) Verify all applicable role journeys, security boundaries and fallback behaviour.
+- [ ] COPILOT-08 (**DEFERRED** with COPILOT-02/03; the operations copilot's journey, security boundaries and fallback were verified in copilot batch 01 and live in AI-10) Verify all applicable role journeys, security boundaries and fallback behaviour.
 
 ### Phase ML — LaDe research experiment
 
@@ -575,12 +575,12 @@ Constraints for this phase:
 
 ### Phase FINAL — conditional integration and release
 
-- [ ] FINAL-01 (NOT STARTED) Connect validated ETA and delay-risk evidence to AI assistance where appropriate.
-- [ ] FINAL-02 (NOT STARTED) Display model provenance, uncertainty and fallback honestly in the frontend.
-- [ ] FINAL-03 (NOT STARTED; optional) Lightweight H3 demand forecasting, only with sufficient data and time.
-- [ ] FINAL-04 (NOT STARTED) Verify AI/ML observability and bounded resource usage.
-- [ ] FINAL-05 (NOT STARTED) Run the final combined backend, frontend, security and invariant regression.
-- [ ] FINAL-06 (NOT STARTED) Update the architecture, research, walkthrough and submission documentation.
+- [x] FINAL-01 (VERIFIED, 2026-12-26) Grounded Groq assistance retained unchanged: support and ops copilot answer only from the server's read-only tools (deterministic ETA, order and assignment state). No experimental LaDe prediction reaches the service: `cmd/` and `internal/` contain no LaDe, LightGBM or ONNX reference. Evidence: `artifacts/release/final-candidate/README.md`.
+- [x] FINAL-02 (VERIFIED, 2026-12-26, `2975d06`) Evidence and research pages separate the production deterministic ETA, published LaDe research, Tomato Live offline experiments and rejected models, using recorded numbers only. No ML prediction is displayed. vitest 120/120.
+- [ ] FINAL-03 (**DEFERRED**, owner decision 2026-12-26) H3 demand forecasting. Not started; no target-domain demand data.
+- [x] FINAL-04 (VERIFIED, 2026-12-26) Existing support, ETA, dispatch, worker and SSE series present on the private :9090 metrics port in both release profiles (gate files 11 and 17). The Groq provider is bounded by the 8 s timeout and the two-stage protocol (D49). No model metric exists and none was added, because no model runs.
+- [x] FINAL-05 (VERIFIED, 2026-12-26) Combined regression on the application tree of `f2fe34e` (no merge needed: every release, AI and ML branch is an ancestor; `codex/batch-06` and `infra/codex-simulator` stay unmerged, D50). Static/unit, full race + integration in a container (430 passed, 0 failures, 0 races, 10 env-gated external-engine/probe skips listed), concurrency ×5 (280 passed), Redocly, both release profiles live (brief 68/68, support 51/51, batching 18/18, bonus 17/17, demo payments 31/31, invariants PASS; smoke 122/123 with the known SPA-fallback check), Playwright flags off 22/22 and flags on 22/22, secret scan 0 real credentials. Evidence: `artifacts/release/final-candidate/gate/`.
+- [x] FINAL-06 (DONE, 2026-12-26) README, ROADMAP, DECISIONS (D50), WALKTHROUGH, RESEARCH_REFERENCES, SUBMISSION_CHECKLIST and DEPLOY_RUNBOOK updated with actual results and non-claims. Restaurant and rider copilots are marked deferred.
 - [ ] FINAL-07 (NOT STARTED) Prepare the final release candidate without modifying existing verified tags.
 - [ ] FINAL-08 (NOT STARTED) Repeat the publication security checks on the final candidate.
 - [ ] FINAL-09 (NOT STARTED) Complete the authorized public repository, CI, deployment and public smoke verification.

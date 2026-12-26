@@ -1,0 +1,8 @@
+# docker run --rm -v <repo>/api:/spec:ro redocly/cli:1.25.15 lint /spec/openapi.json (sha=f2fe34e)
+
+/openapi.json: validated in 1260ms
+
+Woohoo! Your API description is valid. 🎉
+You have 6 warnings.
+
+exit=0

@@ -109,7 +109,7 @@ test("engineering evidence and research pages render every recorded section", as
   await page.goto("/showcase/engineering");
   for (const h of ["Architecture and module boundaries", "Transactional assignment safety", "Payment idempotency", "Rider capacity guarantees",
     "Worker crash recovery and Redis outage", "SSE replay and reconnect", "Race detector and mutation tests", "Recorded load tests (k6)",
-    "Surge fairness experiment (A/B)", "Exact planner versus VROOM", "Synthetic batching experiments", "ML research: residual ETA on LaDe",
+    "Surge fairness experiment (A/B)", "Exact planner versus VROOM", "Synthetic batching experiments", "ML research: LaDe ETA experiments (offline; no model adopted)",
     "What the numbers do not prove", "Independent test evidence"]) {
     await expect(page.getByRole("heading", { name: h, exact: true })).toBeVisible();
   }

@@ -1,0 +1,4 @@
+# Playwright flags-on, Claude-executed, same isolated harness as 18 (claude-final-fe, image tomato:final-rc sha256:a50b6326040b; flags-on overlay compose.fe.flags.yaml: rate limit, surge heatmap, batching with VROOM, OSRM on a synthetic grid). Fresh stack, quiet host (after the 18 remediation).
+# start 2026-12-26T15:48:27+05:30 flags-on
+  22 passed (11.9m)
+playwright exit=0 end 2026-12-26T16:00:23+05:30

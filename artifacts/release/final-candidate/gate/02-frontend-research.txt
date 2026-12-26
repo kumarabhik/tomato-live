@@ -1,0 +1,31 @@
+# sha=f2fe34e 2026-12-26T04:33:34+05:30 frontend unit, build, licences; research tests
+## vitest
+ Test Files  14 passed (14)
+      Tests  120 passed (120)
+   Start at  04:34:17
+   Duration  55.53s (environment 84%, import 6%, setup 5%, tests 4%, transform 2%)
+
+vitest exit=0
+## build
+Some callbacks overlapped, so the rows add up to more than 4.4s.
+
+Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+
+build exit=0
+## sourcemaps in dist
+0
+## licences
+npm error
+npm error To see a list of scripts, run:
+npm error   npm run
+npm error A complete log of this run can be found in: <home>\AppData\Local\npm-cache\_logs\2026-12-25T23_05_29_947Z-debug-0.log
+licenses exit=1
+## research pytest
+20 passed, 3 warnings in 19.58s
+## licences (rerun: the first attempt above used a wrong script name 'licenses'; the script is 'lint:licenses')
+ok   dev     @vitejs/plugin-react@6.4.0 MIT
+ok   dev     jsdom@29.1.1 MIT
+ok   dev     tailwindcss@4.3.5 MIT
+ok   dev     vite@8.4.5 MIT
+ok   dev     vitest@5.1.2 MIT
+lint:licenses exit=0

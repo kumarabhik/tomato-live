@@ -10,7 +10,7 @@ Placeholders, replaced by the operator:
 | `<eval-host>` | DNS name of the evaluator host, e.g. `eval.example.org` |
 | `<demo-host>` | DNS name of the demo host (a different VM) |
 | `<operator-ip>` | the operator's public IP, for SSH |
-| `<tag>` | the approved release tag, e.g. `v1.0.0-rc2` |
+| `<tag>` | the approved release tag, e.g. `v1.1.0-rc1` (final local candidate; `v1.0.0-rc2` remains available) |
 
 Every secret is generated on the server by `openssl` and written to a file with mode 600 under `deploy/`, which is gitignored. No secret is typed into a command line that lands in shell history, except the admin password prompt in step A6, which reads from the terminal.
 
@@ -218,6 +218,12 @@ Then run the demo-payment checks in `artifacts/release/R2/gate/demopay_live.sh` 
 ---
 
 ## C. Optional live AI provider (either host; off by default)
+
+**Profile rule (final candidate).**
+- The **evaluator host keeps `SUPPORT_PROVIDER=none`**: there is no `deploy/ai.env`, so no customer question leaves the host.
+- GroqCloud belongs only on the separately configured **demo host**, with a dedicated, spend-limited key and synthetic data. It is a bounded demonstration (11 of 12 live, `artifacts/ai/final-verification/eval12/`), not a reliability guarantee.
+- `FEATURE_OPS_COPILOT` is always off while `EVAL_MODE=true`, and both release profiles (evaluator and demo) use `EVAL_MODE=true`. The copilot is therefore available only on a separate non-evaluator deployment (`EVAL_MODE=false`, private webhook secret). That is how it was demonstrated live (`artifacts/ai/final-verification/live/08-ops-up.txt`).
+- No ML model exists to deploy. The ETA is deterministic.
 
 The deterministic support path is the verified one. A live provider changes only how the question is routed: the model picks read-only tools and an intent, the server composes every answer from tool results, and any provider error, timeout or refusal falls back to the deterministic answer, labelled `deterministic_fallback`.
 

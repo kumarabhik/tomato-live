@@ -1,0 +1,45 @@
+# Playwright flags-off, Claude-executed. Image tomato:final-rc (sha256:a50b6326040b), isolated copy of frontend/ from f2fe34e with project/ports renamed (claude-final-fe, 18191/55591/56591; harness diff below) so no other session's stack is touched. Synthetic cohorts only.
+## attempt 1 (full suite, host under load from an unrelated desktop game plus 27 idle containers of other sessions; host CPU 71-85%): 20 passed, 2 failed, exit=1
+- f3-showcase.spec.js:106: expected the old ML heading 'ML research: residual ETA on LaDe'. Cause: FINAL-02 (2975d06) renamed the section; the e2e spec was not updated. Fix: spec now expects 'ML research: LaDe ETA experiments (offline; no model adopted)' (frontend/tests/e2e/f3-showcase.spec.js, committed with this evidence). No assertion removed.
+- visual-f2.spec.js:63: getByTestId('ops-kpis') not visible within 20 s after operator sign-in. API log: POST /api/auth/login took 20971 ms (bcrypt under CPU contention); a rerun took 12934 ms for login and 8361 ms for GET /api/admin/overview. Environmental; timeouts and assertions unchanged.
+## attempt 2 (the two failed tests only, still loaded): f3-showcase passed; visual-f2 failed again at the same step (contention). Attempt 3 was interrupted when Docker Desktop was stopped; no result.
+## remediation: game closed; the six inactive stacks of other sessions (codex-b12, codex-batch03, codex-batch06, codex-batch06a, tomato, tomato-fe: 0 non-health API requests in the previous 30 min) were stopped with docker stop on owner instruction; nothing deleted. Host CPU then 10-27%.
+## attempt 4 (final, fresh stack, full suite):
+# start 2026-12-26T15:37:10+05:30 host cpu idle-sampled 10-27%
+  22 passed (10.3m)
+playwright exit=0 end 2026-12-26T15:47:49+05:30
+## isolated-harness diff (names/ports only)
+3,4c3,4
+< #   tests/e2e/stack.sh up [flags-off|flags-on]   start PostgreSQL + Redis + migrate + api + worker (project tomato-fe)
+< #   tests/e2e/stack.sh down                      stop it and delete ITS OWN volumes (project tomato-fe only)
+---
+> #   tests/e2e/stack.sh up [flags-off|flags-on]   start PostgreSQL + Redis + migrate + api + worker (project claude-final-fe)
+> #   tests/e2e/stack.sh down                      stop it and delete ITS OWN volumes (project claude-final-fe only)
+21c21
+< DC=(docker compose -p tomato-fe -f "$ROOT/deploy/compose.yaml" -f tests/e2e/compose.fe.yaml --env-file "$ENV_FILE")
+---
+> DC=(docker compose -p claude-final-fe -f "$ROOT/deploy/compose.yaml" -f tests/e2e/compose.fe.yaml --env-file "$ENV_FILE")
+54,56c54,56
+<         echo "API_PORT=18190"
+<         echo "PG_PORT=55590"
+<         echo "REDIS_PORT=56590"
+---
+>         echo "API_PORT=18191"
+>         echo "PG_PORT=55591"
+>         echo "REDIS_PORT=56591"
+65c65
+<     echo "tomato-fe backend ready on http://127.0.0.1:${API_PORT} (profile $PROFILE, image $IMAGE $(docker image inspect -f '{{.Id}}' "$IMAGE" | cut -c1-19))"
+---
+>     echo "claude-final-fe backend ready on http://127.0.0.1:${API_PORT} (profile $PROFILE, image $IMAGE $(docker image inspect -f '{{.Id}}' "$IMAGE" | cut -c1-19))"
+70c70
+<     docker compose -p tomato-fe -f "$ROOT/deploy/compose.yaml" -f tests/e2e/compose.fe.yaml -f "$ROOT/deploy/compose.vroom.yaml" -f tests/e2e/compose.fe.flags.yaml --env-file "$ENV_FILE" down -v --remove-orphans
+---
+>     docker compose -p claude-final-fe -f "$ROOT/deploy/compose.yaml" -f tests/e2e/compose.fe.yaml -f "$ROOT/deploy/compose.vroom.yaml" -f tests/e2e/compose.fe.flags.yaml --env-file "$ENV_FILE" down -v --remove-orphans
+101c101
+<   execFileSync("docker", ["restart", "tomato-fe-api-1"], { stdio: "ignore" });
+---
+>   execFileSync("docker", ["restart", "claude-final-fe-api-1"], { stdio: "ignore" });
+2c2
+< # (tomato-fe) running the image built from the exact backend commit
+---
+> # (claude-final-fe) running the image built from the exact backend commit

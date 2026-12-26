@@ -27,7 +27,7 @@
 | 9 | traccar/traccar | `fa9e6b2` (2026-12-22) | Apache-2.0 (`LICENSE.txt`) | `handler/FilterHandler.java` (`filterInvalid`, `filterZero`, `filterDuplicate`, `filterOutdated`, `filterFuture`, `filterPast`, `filterAccuracy`, `filterApproximate`, `filterStatic`, `filterDistance`, `filterMaxSpeed`, `filterMinPeriod`, `filterDailyLimit`); `session/ConnectionManager.java` | GPS position quality and session liveness | **Adapted (ideas, earlier batches)** and **no new adoption** in Batch 9. See "Traccar review" below |
 | 10 | fleetbase/fleetops | `dc21be2` (2026-12-23) | **AGPL-3.0** (`LICENSE.md`) | `server/src/Orchestration/OrchestrationEngineRegistry.php` (`allocateWithFallback`), `Engines/VroomOrchestrationEngine.php`, `Engines/GreedyOrchestrationEngine.php` (inspected in Batch 4 at `a70247e`) | Order orchestration with solver engines and fallback | **Reference only.** We use the concept "optional engine with automatic fallback and the engine recorded" (`application/batching.Policy`, `route_proposals.engine`). No code was read into or copied into the repository; the AGPL obligations therefore do not arise |
 | 11 | wenhaomin/LaDe (code) | `4d64660` (2026-11-08) | **None** (no license file; GitHub reports none) | `route_prediction/algorithm/*` (DeepRoute, Graph2Route, …) | Route and ETA prediction models for parcels | **Rejected** (unlicensed code; neural models are out of scope) |
-| 12 | Cainiao-AI/LaDe (Hugging Face dataset) | revision `be2cec0` (2024-05-07) | Card metadata `license: apache-2.0`. The card text also says it "can be used for research purposes" | `delivery/delivery_jl.csv` (sha256 `12e2cf46…6e73`) | 10.7 M last-mile parcel records | **Benchmark-only.** Used for an offline residual-ETA experiment (`artifacts/P5/batch-09/ml/`). No data is redistributed; only aggregate metrics are committed. Not integrated |
+| 12 | Cainiao-AI/LaDe (Hugging Face dataset) | revision `be2cec0` (2024-05-07) | Card metadata `license: apache-2.0`. The card text also says it "can be used for research purposes" | `delivery/delivery_jl.csv` (sha256 `12e2cf46…6e73`) | 10.7 M last-mile parcel records | **Benchmark-only.** Used for offline ETA experiments (`artifacts/P5/batch-09/ml/`, `artifacts/ml/`; Yantai `delivery_yt.csv` as a fresh holdout in ML batch 02; no model adopted). No data is redistributed; only aggregate metrics are committed. Not integrated |
 
 ## Why FoodMatch-style backlog matching is not integrated (P5-04)
 
@@ -130,3 +130,16 @@ domain-transfer limitations are recorded in
   - **Fleetbase Fleet-Ops:** AGPL. Only the "engine with fallback" concept, no code.
   - **Cainiao LaDe:** an offline research experiment. No model is deployed or used at runtime.
 - **The engineering evidence page (`/showcase/engineering`)** labels each recorded result by class: historical measurement, synthetic benchmark, independent verification, research only or projection. It presents 50 000 orders/day only as a projection.
+
+## ML batches 01–02 and closure (2026-12-25 … 26): LaDe ETA experiments; no new literature
+
+- **No new literature was read.** The owner supplied the training specification. FDNET and M2G4RTP were not implemented (ML-09 deferred).
+- **Data used.** `delivery/delivery_jl.csv` (sha256 `12e2cf46…6e73`) and, as a fresh holdout, `delivery/delivery_yt.csv` (sha256 `aa5bca7f…f5a7ad`).
+  - Both come from the same pinned revision `be2cec0` and the same Apache-2.0 card (research use).
+  - Both stayed outside the repository. No raw data, snapshots or model weights are committed or redistributed; only aggregate metrics and hashes are.
+- **Code used.** Our own scripts (`scripts/research/lade_*.py`), with scikit-learn and LightGBM 4.7.0 (MIT). No LaDe code was used: that repository is unlicensed.
+- **Outcome.**
+  - The selected LightGBM model improved MAE by 6.8% on the Yantai holdout and by 0.8% on the previously examined Jilin benchmark, which is below the frozen 5% gate. The quantile model failed its calibration gate.
+  - **No model was adopted.** Tomato Live keeps the deterministic ETA.
+  - Evidence: `artifacts/ml/RESEARCH_CLOSURE.md`, `artifacts/ml/batch-02/BENCHMARK.md`, `MODEL_CARD.md`.
+- **Wording rules (unchanged).** Published LaDe work is the authors'. Our numbers are offline parcel-delivery experiments and do not transfer to food delivery.

@@ -816,3 +816,16 @@ Status: accepted. Every item below is either additive (observability, tooling) o
     - Outcomes: zero unsupported claims, zero unauthorized exposure, every failure a labelled fallback.
   - **Gate verdict.** The mixed sample above did not meet the owner's gate (at least 10 of 12 on one configuration). A clean 12-question evaluation at `07ca2d1` then passed with **11 of 12**, using one immutable configuration and 24 requests (`artifacts/ai/final-verification/eval12/`). Its one failure was a stage-2 `tool_use_failed` that fell back correctly. AI-10 is verified as a bounded live demonstration. This is a demonstration, not a reliability claim.
   - **Regression evidence for the fix.** Unit tests, the integration Groq/Copilot/Support tests and race tests pass at `265526e`. The prompt is intent text; behaviour is pinned by the existing two-stage tests.
+
+### D50: Final local candidate v1.1.0-rc1; LaDe ML closed with no model adopted
+
+- **Status:** accepted 2026-12-26 (owner approval of ML-05…08 at `ee9c53d`, and acceptance of non-adoption).
+- **ML decision.** No learned ETA model is integrated (ML-10 NOT ADOPTED; ML-11 NOT APPLICABLE; ML-09 DEFERRED). The deterministic route-plan ETA, OSRM routing and route-aware planning are unchanged, and no model metrics were added. Evidence: `artifacts/ml/RESEARCH_CLOSURE.md`.
+  - **Why.** Under the protocol frozen at `174969f`, the selected LightGBM model improved MAE by 0.8% on the previously examined Jilin benchmark, below the 5% gate. It improved by 6.8% on the fresh Yantai holdout, with tail errors better on both. The quantile model failed its gate: long-delivery coverage, and width on Yantai. LaDe is parcel delivery, so nothing transfers to food delivery without target-domain data.
+  - **Gate wording note.** The "longest deliveries" subgroup is defined by the observed outcome, so conditional P90 coverage there is structurally low. The frozen gate was nevertheless kept unchanged, and future protocols should define subgroups from features known at prediction time.
+- **Release candidate.** `release/final-candidate` is `ml/batch-01` plus FINAL documentation and the research-page update. Every release, AI, copilot and ML branch was already an ancestor, so there are no merge commits and no duplicated commits.
+  - Two branches stay unmerged, as previously recorded: `codex/batch-06` (simulator conflict) and `infra/codex-simulator` (superseded).
+  - Existing tags (`v1.0.0-rc1`, `v1.0.0-rc2`, `p3-local-baseline`), branches and worktrees are untouched.
+- **Profiles.** The evaluator profile is unchanged (`EVAL_MODE=true`, every bonus flag off, `SUPPORT_PROVIDER=none`, copilot off). GroqCloud only on a separately configured demo host. The operations copilot only on a non-evaluator deployment.
+- **Not claimed:** 50,000 orders/day capacity, production-grade Groq reliability, production ML ETA improvement, public deployment, or independent (Codex) verification of the AI, ML and final batches.
+

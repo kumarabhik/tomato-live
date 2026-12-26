@@ -1,0 +1,84 @@
+# sha=f2fe34e image tomato:final-rc profile B: compose.prod.yaml + compose.demo.yaml --profile vroom --profile osrm --profile metrics (synthetic OSRM grid; BATCHING_SOLVER_TIMEOUT_MS=1500; SUPPORT_PROVIDER=none: no GroqCloud request in this rehearsal). 2026-12-26T11:13:52+05:30
+## docker compose config validation (both profiles)
+profile A config exit=0
+profile B config exit=0
+ Network claude-final-demo_backend Creating 
+ Network claude-final-demo_backend Created 
+ Network claude-final-demo_edge Creating 
+ Network claude-final-demo_edge Created 
+ Volume claude-final-demo_caddy_data Creating 
+ Volume claude-final-demo_caddy_data Created 
+ Volume claude-final-demo_caddy_config Creating 
+ Volume claude-final-demo_caddy_config Created 
+ Volume claude-final-demo_pgdata Creating 
+ Volume claude-final-demo_pgdata Created 
+ Container claude-final-demo-prometheus-1 Creating 
+ Container claude-final-demo-osrm-1 Creating 
+ Container claude-final-demo-redis-1 Creating 
+ Container claude-final-demo-postgres-1 Creating 
+ Container claude-final-demo-vroom-1 Creating 
+ Container claude-final-demo-prometheus-1 Created 
+ Container claude-final-demo-osrm-1 Created 
+ Container claude-final-demo-vroom-1 Created 
+ Container claude-final-demo-postgres-1 Created 
+ Container claude-final-demo-migrate-1 Creating 
+ Container claude-final-demo-redis-1 Created 
+ Container claude-final-demo-migrate-1 Created 
+ Container claude-final-demo-worker-1 Creating 
+ Container claude-final-demo-api-1 Creating 
+ Container claude-final-demo-worker-1 Created 
+ Container claude-final-demo-api-1 Created 
+ Container claude-final-demo-caddy-1 Creating 
+ Container claude-final-demo-caddy-1 Created 
+ Container claude-final-demo-vroom-1 Starting 
+ Container claude-final-demo-prometheus-1 Starting 
+ Container claude-final-demo-redis-1 Starting 
+ Container claude-final-demo-postgres-1 Starting 
+ Container claude-final-demo-osrm-1 Starting 
+ Container claude-final-demo-redis-1 Started 
+ Container claude-final-demo-osrm-1 Started 
+ Container claude-final-demo-vroom-1 Started 
+ Container claude-final-demo-postgres-1 Started 
+ Container claude-final-demo-postgres-1 Waiting 
+ Container claude-final-demo-prometheus-1 Started 
+ Container claude-final-demo-postgres-1 Healthy 
+ Container claude-final-demo-migrate-1 Starting 
+ Container claude-final-demo-migrate-1 Started 
+ Container claude-final-demo-migrate-1 Waiting 
+ Container claude-final-demo-migrate-1 Waiting 
+ Container claude-final-demo-redis-1 Waiting 
+ Container claude-final-demo-redis-1 Healthy 
+ Container claude-final-demo-migrate-1 Exited 
+ Container claude-final-demo-api-1 Starting 
+ Container claude-final-demo-migrate-1 Exited 
+ Container claude-final-demo-worker-1 Starting 
+ Container claude-final-demo-worker-1 Started 
+ Container claude-final-demo-api-1 Started 
+ Container claude-final-demo-api-1 Waiting 
+ Container claude-final-demo-api-1 Healthy 
+ Container claude-final-demo-caddy-1 Starting 
+ Container claude-final-demo-caddy-1 Started 
+ Container claude-final-demo-redis-1 Waiting 
+ Container claude-final-demo-api-1 Waiting 
+ Container claude-final-demo-worker-1 Waiting 
+ Container claude-final-demo-caddy-1 Waiting 
+ Container claude-final-demo-osrm-1 Waiting 
+ Container claude-final-demo-prometheus-1 Waiting 
+ Container claude-final-demo-postgres-1 Waiting 
+ Container claude-final-demo-migrate-1 Waiting 
+ Container claude-final-demo-vroom-1 Waiting 
+ Container claude-final-demo-caddy-1 Healthy 
+ Container claude-final-demo-vroom-1 Healthy 
+ Container claude-final-demo-postgres-1 Healthy 
+ Container claude-final-demo-redis-1 Healthy 
+ Container claude-final-demo-migrate-1 Exited 
+ Container claude-final-demo-prometheus-1 Healthy 
+ Container claude-final-demo-osrm-1 Healthy 
+ Container claude-final-demo-worker-1 Healthy 
+ Container claude-final-demo-api-1 Healthy 
+exit=0
+## engine containers after 15 s (restart counts must be 0)
+osrm: running restarts=0
+vroom: running restarts=0
+{'msg': 'starting api', 'config': 'addr=:8080 metrics_addr=:9090 eval_mode=true demo_payments=true offer_ttl=30s rider_offline=1m0s revoke_grace=10m0s auto_cancel_unpaid=false auto_cancel_unaccepted=false cors_origins=0 jwt_issuer=tomato-live jwt_audience=tomato-live-api routing=osrm support=none feature_rate_limit=true feature_surge=true feature_surge_heatmap=true surge_h3_res=8 feature_batching=true batching_engine=vroom feature_ops_copilot=false prometheus_configured=true secrets=redacted'}
+## note (Claude-executed): a first profile-B start used OSRM files named grid.osrm.* while compose.demo.yaml serves /data/region.osrm, so the OSRM container restart-looped and that b-check run (13-17) ran against a torn-down stack. Those outputs were discarded, not kept as evidence. Fix in tools/rc_stack.sh: the grid is built as region.osm(.osrm) and b-up now records engine restart counts after 15 s (osrm/vroom restarts=0 above). Profile B was then recreated and b-check rerun from scratch; gate files 13-17 are from that rerun.

@@ -108,7 +108,8 @@ It runs 122 checks, including one real 30-second offer expiry.
 - **Tools** read real state: the order, its events, dispatch attempts and skip reasons, the assignment and the ETA. The answer is built from tool results by fixed templates, and states what is known **as of** a timestamp. The response includes `evidence` and `tool_calls`.
 - **False premises** are rejected ("I have no information about any accident and cannot confirm one."). Traffic, weather or accidents are never invented. Ambiguous requests get a clarifying answer.
 - **Delay classification for operations.** Every reason is a typed code (`NO_ELIGIBLE_RIDER`, `OFFER_TIMEOUT`, `RIDER_OFFLINE`, `PAYMENT_PENDING`, …) emitted only when a recorded fact supports it, with that fact and its time (`delay.reasons[].evidence`, `observed_at`). Admins see the counts per reason in `GET /api/admin/overview` (`delay.counts`).
-- **Optional model provider.** `SUPPORT_PROVIDER=anthropic` (model `SUPPORT_MODEL`, default `claude-opus-5-5`) may only choose read-only tools and a closed-enum *intent*; it never writes customer text, and the facts still come from the tools. Any provider failure falls back to the deterministic path, and `mode` reports which path answered (`deterministic_fallback` with `fallback_reason`). `SUPPORT_PROVIDER=groq` (default model `openai/gpt-oss-120b`) works the same way. A bounded live GroqCloud demonstration on synthetic orders is recorded in `artifacts/ai/final-verification/`: a clean 12-question evaluation gave 11 of 12 provider-assisted answers, and the operations copilot 2 of 2, and every failure was a labelled fallback. It is a demonstration, not a reliability claim; the evaluator profile keeps `SUPPORT_PROVIDER=none`.
+- **Optional model provider.** `SUPPORT_PROVIDER=anthropic` (model `SUPPORT_MODEL`, default `claude-opus-5-5`) may only choose read-only tools and a closed-enum *intent*; it never writes customer text, and the facts still come from the tools. Any provider failure falls back to the deterministic path, and `mode` reports which path answered (`deterministic_fallback` with `fallback_reason`). `SUPPORT_PROVIDER=groq` (default model `openai/gpt-oss-120b`) works the same way. A bounded live GroqCloud demonstration on synthetic orders is recorded in `artifacts/ai/final-verification/`: a clean 12-question evaluation gave 11 of 12 provider-assisted answers, and the operations copilot 2 of 2, and every failure was a labelled fallback. It is a demonstration, not a reliability claim; the evaluator profile keeps `SUPPORT_PROVIDER=none`. No experimental ML prediction is ever presented as an order fact: support and the copilot read only the deterministic ETA and recorded evidence.
+- **Operations copilot** (`FEATURE_OPS_COPILOT`, admin only, off and 404 in evaluator mode): six fixed read-only tools over real metrics (dispatch, rider supply, delays, queue, surge, system health), audit-logged, no mutations (D48). The restaurant and rider copilots are optional and **deferred** (not implemented).
 
 **Proof:**
 - `TestSupportAskGroundedDeterministic`, `TestSupportWhyLateUsesRecordedDispatchEvidence`, `TestSupportProviderModeAndFallback`.
@@ -133,7 +134,7 @@ Both are **off** in the evaluator profile. With them off, dispatch is strict nea
   - Each proposal records the engine that produced it. On a timeout or error, VROOM falls back to the exact planner (seen live in R1: `fallback=timeout`).
   - Gains were measured **offline on synthetic workloads only** (ADR D38). No live improvement is claimed.
 
-## 10. Why is the ML ETA research-only?
+## 10. Why is there no ML ETA?
 
 An offline residual-ETA experiment on the public LaDe parcel dataset (`artifacts/P5/batch-09/ml/README.md`) found:
 
@@ -142,4 +143,21 @@ An offline residual-ETA experiment on the public LaDe parcel dataset (`artifacts
 - **No in-domain training data exists.** Training on simulator deliveries would only learn the simulator.
 - **Licensing:** the LaDe code repository has no licence, so none of its code was used. Only aggregate metrics are committed.
 
-So the service keeps the **deterministic, explainable route-plan ETA** and records predicted versus actual (`eta_predictions`). A learned residual is worth revisiting only once real food-delivery outcomes exist, and only if it improves tail error.
+So the service keeps the **deterministic, explainable route-plan ETA** and records predicted versus actual (`eta_predictions`).
+
+**Follow-up research, closed with no model adopted** (`artifacts/ml/RESEARCH_CLOSURE.md`, `artifacts/ml/batch-02/BENCHMARK.md`):
+
+- **Setup.**
+  - Batch 9 was reproduced exactly.
+  - Leakage-free accept-time snapshots were built, along with matched deterministic baselines (historical SPEED, distance-linear, route-aware).
+  - LightGBM direct, residual and P50/P90 quantile models were trained.
+  - The selection rules and gates were committed **before** any result.
+- **Two evaluation sets.**
+  - The 7,309 Jilin test rows had been **examined before**, so their results are exploratory.
+  - A fresh **Yantai** holdout (63,924 rows, a different city) was scored once.
+- **Results for the selected model (LightGBM, Huber loss), versus SPEED.**
+  - MAE: **0.8%** better on Jilin (95% CI of the difference −3.5 … +1.7 min; the frozen gate needs 5%), and **6.8%** better on Yantai (CI −9.9 … −7.4 min).
+  - p90 and p95 error improve on both sets.
+  - Calibrated P90 coverage is 0.90 and 0.89 overall. It is only 0.33 and 0.53 on the longest deliveries; that subgroup is defined by the observed outcome, which limits what it says about conditional calibration.
+  - Single-task orders, the most food-like case, are the weakest subgroup. A Jilin October shift is not explained by the features.
+- **Decision:** not adopted. It fails the frozen Jilin gate and the quantile gate, and parcel results do not transfer to food delivery. Future work needs real food-delivery outcomes and a new untouched holdout.

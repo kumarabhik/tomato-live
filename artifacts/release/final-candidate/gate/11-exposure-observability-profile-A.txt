@@ -1,0 +1,31 @@
+# exposure + observability, profile A. sha=f2fe34e. 2026-12-26T05:31:34+05:30
+## published host ports (expect caddy only, loopback)
+claude-final-eval-caddy-1 127.0.0.1:18982->80/tcp, 127.0.0.1:18945->443/tcp
+claude-final-eval-api-1 8080/tcp
+claude-final-eval-worker-1 8080/tcp
+claude-final-eval-postgres-1 5432/tcp
+claude-final-eval-redis-1 6379/tcp
+## through Caddy
+/metrics -> 200
+/api/admin/copilot/ask -> 405
+/demo/payments -> 404
+## config: support provider and copilot in the evaluator profile
+eval_mode=true
+feature_ops_copilot=false
+support=none
+## GROQ_API_KEY presence in containers (expect absent/empty)
+api: empty
+worker: empty
+## FINAL-04 observability: series present on api :9090/metrics and worker :9090/metrics (profile A, private network claude-final-eval_backend)
+api: 559 series lines; http_requests_total support_answers_total support_tool_calls_total eta_computations_total offer_outcomes_total sse_events_total 
+worker: 414 series lines; dispatch_attempts_total worker_executions_total 
+(no model / ML series exist or were added; ML not adopted)
+0
+## follow-up (Claude-executed 2026-12-26T11:08:19+05:30): /metrics body type and copilot POST under EVAL_MODE
+/metrics -> 200 text/html; charset=utf-8 prometheus_HELP_lines=0
+POST /api/admin/copilot/ask (no token) -> 401 {"error":{"code":"UNAUTHENTICATED","message":"A valid bearer token is required.","request_id":"a1f40927-aac6-4cb9-bed6-c09f4a98e190","details":{}}}
+note: GET 405 = route method mismatch; the Prometheus endpoint is only on the private :9090 port; the SPA fallback answers /metrics and unknown paths with index.html (same as R1/R2, the known smoke 'unknown path envelope' failure)
+# teardown claude-final-eval only 2026-12-26T11:24:52+05:30
+ Volume claude-final-eval_caddy_data Removed 
+ Volume claude-final-eval_caddy_config Removed 
+exit=0

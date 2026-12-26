@@ -1,0 +1,40 @@
+# demo payments artifacts/release/R2/gate/demopay_live.sh, sha=f2fe34e: profile B (DEMO_PAYMENTS on) and profile A https://localhost:18945 (off; still up for this check only). 2026-12-26T11:19:58+05:30
+PASS hook cohort (demo) -> 201
+PASS admin login -> 200
+PASS order (total 321.50) -> 201
+## Absent on the evaluator profile (DEMO_PAYMENTS off)
+PASS evaluator profile: route is 404 -> 404
+## Authorization
+PASS no token -> 401
+PASS rider -> 403
+PASS restaurant -> 403
+PASS admin -> 403
+PASS another customer: same as missing -> 404
+PASS unknown order -> 404
+PASS bad uuid -> 400
+PASS no receipt after refused attempts -> 0
+## Payment: server-authoritative amount; body ignored
+PASS pay with a hostile body (amount 1, other order id) -> 200
+PASS   APPLIED, mock, not duplicate -> APPLIED True False
+PASS   fixed event id -> evt_demo_fd040d20-47cc-4bd1-b705-e4bc40c729be
+PASS   Cache-Control no-store -> yes
+PASS   no signature or secret material in the response -> False
+PASS   DB: one receipt at the stored total -> 1|321.50
+PASS   attacker event id never recorded -> 0
+PASS   order payment_status PAID, lifecycle still PLACED -> PLACED PAID
+PASS replay -> 200
+PASS   duplicate -> True
+PASS   still one receipt -> 1
+## Late payment after cancellation: refunded exactly once
+PASS order 2 -> 201
+PASS customer cancels unpaid order -> 200
+PASS demo pay after cancellation -> 200
+PASS   LATE_PAYMENT_CANCELLED -> LATE_PAYMENT_CANCELLED
+PASS   replay is a duplicate -> True
+PASS   DB: exactly one refund for the receipt amount -> 1|77.00
+PASS   DB: order stays CANCELLED, receipt not applied -> CANCELLED|false
+## Rate-limit category (FEATURE_RATE_LIMIT on in this profile)
+   80 sequential demo-pay replays via Caddy: 0 x 429 (order_status budget 20/s burst 60; sequential TLS may stay under it)
+PASS   still exactly one receipt after the replays -> 1
+# demo pay live: passed=31 failed=0
+exit=0
