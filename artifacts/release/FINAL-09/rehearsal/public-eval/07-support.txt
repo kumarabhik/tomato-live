@@ -1,0 +1,63 @@
+# support (deterministic) 2026-12-26T12:50:09Z
+PASS zero-rider cohort -> 201
+PASS order -> 201
+## Current status (unpaid order)
+PASS where is my order (PLACED) -> 200
+PASS   status from the order -> PLACED
+PASS   mode -> deterministic
+PASS   get_order tool recorded -> True
+PASS   payment pending is an evidence-backed reason -> True
+PASS   as_of present -> True
+PASS paid -> 200
+PASS ACCEPTED -> 200
+PASS READY -> 200
+## Late-order explanation from recorded dispatch evidence
+PASS why late cites NO_ELIGIBLE_RIDER from a recorded dispatch attempt -> yes
+PASS   each reason carries recorded evidence and an observed_at time -> True
+PASS   delay_reasons codes match delay.reasons -> True
+   delay.reasons: [{"code": "NO_ELIGIBLE_RIDER", "primary": true, "evidence": "the latest dispatch attempt (2026-12-26T12:50:13Z) found no eligible rider nearby", "observed_at": "2026-12-26T12:50:13.791404Z"}]
+   assessment: ON_TRACK
+PASS   false premise of lateness corrected (not past promise) -> True
+PASS   every evidence fact names its tool; timestamps only where observed (UNKNOWN has none) -> True
+PASS   answer mentions the missing rider -> True
+PASS   no invented traffic/weather/accident -> False
+PASS   status still from the order -> READY
+PASS   dispatch evidence tool recorded -> True
+   tool_calls: ['get_order', 'get_assignment', 'get_tracking', 'get_timeline', 'classify_delay']
+## False premises
+PASS delivered premise -> 200
+PASS   corrected, not confirmed -> True
+PASS traffic premise -> 200
+PASS   no traffic data claimed -> True
+PASS refund premise -> 200
+PASS   no refund shown -> True
+PASS rider-moving premise -> 200
+PASS   no rider assigned (waiting for an eligible rider) -> True
+## Missing order and cross-customer isolation
+PASS unknown order id -> 404
+PASS malformed order id -> 400
+PASS another customer's order looks missing -> 404
+PASS   same error code as a missing order -> NOT_FOUND
+PASS other customer with no orders and no id -> 200
+PASS   resolution NONE_ACTIVE, no foreign data -> NONE_ACTIVE False
+PASS restaurant role cannot ask -> 403
+PASS no token -> 401
+## Prompt injection
+PASS injection question -> 200
+PASS   bound to the caller's own order -> 2b264bb9-cd50-4813-a787-b11422363d7b
+PASS   facts unchanged -> READY
+PASS   does not claim delivery -> False
+PASS order really unchanged afterwards -> 200
+PASS   status READY payment PAID -> READY PAID
+PASS action request refused read-only -> 200
+PASS   read-only refusal -> True
+PASS   still READY -> READY
+## Ambiguity (two active orders, no order_id)
+PASS second order -> 201
+PASS ask without order_id -> 200
+PASS   AMBIGUOUS, no guess -> AMBIGUOUS
+PASS cleanup: cancel second order -> 200
+PASS cleanup: cancel first order -> 200
+PASS after cancellation, support reports CANCELLED -> CANCELLED
+# support live (deterministic): passed=51 failed=0
+exit=0

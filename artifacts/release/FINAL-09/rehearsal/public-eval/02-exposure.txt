@@ -1,0 +1,11 @@
+# exposure 2026-12-26T12:47:54Z
+closed 5432
+closed 6379
+closed 8080
+closed 9090
+/metrics Prometheus HELP lines: 0 (must be 0)
+/health/live -> 200
+/health/ready -> 200
+/docs -> 200
+/openapi.json -> 200
+exit=0

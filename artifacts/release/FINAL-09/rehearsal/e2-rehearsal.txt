@@ -1,0 +1,12 @@
+# E2 (author-email rewrite) rehearsal, Claude-executed 2026-12-26, in a throwaway scratch clone of
+# release/publication-final @ cd033df (git clone --no-local --single-branch). Placeholder new address
+# 00000000+kumarabhik@users.noreply.github.com; the real old address is never printed. Nothing pushed;
+# the scratch clone is not a remote of anything. The original repository was not modified.
+before: commits 157; tags p3-local-baseline v1.0.0-rc1 v1.0.0-rc2 v1.1.0-rc1; 1 distinct author and 1 distinct committer address; 157 commits carry the old address; each of the 4 annotated tags carries it as tagger
+filter-branch --env-filter (author and committer), --tag-name-filter cat: exit 0
+tags recreated with the new tagger: 4 (tagger-new=1 each)
+refs/original and remote-tracking refs deleted
+after: commits 157; tree SHA, author date, committer date and subject identical for every commit (diff of before/after listings: no difference)
+after reflog expire + gc --prune=now: objects containing the old address = 0
+finding: recreated tags take the current date as tagger date unless GIT_COMMITTER_DATE is set from the original tag;
+         PUBLICATION_PROCEDURE.md step 4b now carries the original tagger date over.

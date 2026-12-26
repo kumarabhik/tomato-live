@@ -1,0 +1,84 @@
+# brief conformance 2026-12-26T12:49:42Z
+## Exact test hook: POST /api/eval/actors with the brief's request body
+PASS actors hook, no auth header -> 201
+PASS response top-level keys -> ['customers', 'restaurants', 'riders']
+PASS rider element keys exactly id/token/capacity -> ['capacity', 'id', 'token']
+PASS every rider capacity = rider_capacity -> True
+PASS restaurant element keys exactly id/token -> ['id', 'token']
+PASS customer element keys exactly id/token -> ['id', 'token']
+PASS counts 3/1/2 -> 3 1 2
+## POST /api/riders/:id/location (pings)
+PASS rider A ping -> 200
+PASS rider B ping (farther) -> 200
+PASS rider cannot ping as another rider -> 403
+## POST /api/orders with Idempotency-Key; order JSON has id/status/total
+PASS create 201 -> 201
+PASS create response has id,status,total -> id,status,total
+PASS create status and exact total -> PLACED 249.50
+PASS same key replay -> 201
+PASS replay returns the same order -> 9ad58652-55ec-43d2-8531-658f8148ddcf
+PASS missing Idempotency-Key rejected -> 400
+PASS rider cannot create orders (role) -> 403
+PASS no token -> 401
+PASS one error format -> ['code', 'message', 'request_id']
+## M6: only accept after payment; signed webhook exactly as the brief
+PASS ACCEPTED before payment refused -> 409
+PASS forged signature 401 -> 401
+PASS stale signature 401 -> 401
+PASS valid lowercase-hex signature 200 -> 200
+PASS applied -> APPLIED
+PASS fresh duplicate 200 -> 200
+PASS duplicate has no effect -> True
+## D44: uppercase-hex signature of the correct HMAC (second order)
+PASS second order -> 201
+PASS uppercase-hex signature 200 -> 200
+PASS applied (integer 99 equals total 99.00) -> APPLIED
+PASS customer cancels second order -> 200
+## POST /api/orders/:id/status: legal transitions with roles
+PASS customer cannot mark ACCEPTED -> 403
+PASS restaurant ACCEPTED -> 200
+PASS status response has id,status,total -> id,status,total
+PASS restaurant cannot mark DELIVERED (role before transition) -> 403
+PASS restaurant READY -> 200
+PASS READY response is immediate (dispatch async) -> READY
+PASS illegal backward READY->ACCEPTED refused -> 409
+## GET /api/riders/:id/offers exact shape; nearest rider gets the offer
+PASS offer reached nearest rider within 20 s -> yes
+PASS offers body keys -> ['offers']
+PASS offer element keys exactly offer_id/order_id -> ['offer_id', 'order_id']
+PASS offer is for this order -> 9ad58652-55ec-43d2-8531-658f8148ddcf
+PASS farther rider has none -> {"offers":[]}
+## POST /api/riders/:id/offers/:offerId/accept
+PASS accept 200 (no body) -> 200
+PASS accept response has id,status,total -> id,status,total
+PASS other rider cannot accept it -> 404
+## GET /api/orders/:id
+PASS GET order 200 -> 200
+PASS GET has id,status,total -> id,status,total
+PASS GET values -> 9ad58652-55ec-43d2-8531-658f8148ddcf READY 249.50
+PASS other customer cannot read it -> 404
+## GET /api/orders/:id/track (SSE) with live rider location and ETA
+PASS text/event-stream first event is order_status -> order_status
+PASS snapshot carries status READY -> yes
+PASS live rider_location event after a ping -> yes
+PASS ETA present in stream -> yes
+PASS track without token 401 -> 401
+## M7: the brief's two support questions, from real order data via tools
+PASS support: Where is my order? -> 200
+PASS   status equals the order's real status -> READY
+PASS   answered through tool calls -> True
+PASS   delay_reasons is a typed list -> True
+PASS support: Why is it late? -> 200
+PASS   status equals the order's real status -> READY
+PASS   answered through tool calls -> True
+PASS   delay_reasons is a typed list -> True
+## Rider completes; terminal state
+PASS rider PICKED_UP -> 200
+PASS rider DELIVERED -> 200
+PASS delivered response has id,status,total -> id,status,total DELIVERED
+## /docs and OpenAPI list every required route
+PASS GET /docs -> 200
+PASS GET /openapi.json -> 200
+PASS required paths documented -> True
+# brief conformance: passed=68 failed=0
+exit=0

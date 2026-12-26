@@ -1,0 +1,132 @@
+# contract smoke (smoke.sh) 2026-12-26T12:51:53Z
+# smoke base=https://localhost:18946 at 2026-12-26T12:51:53Z
+PASS GET /health/live -> 200
+PASS GET /health/ready -> 200
+PASS GET /docs -> 200
+PASS GET /track (tracker page) -> 200
+PASS GET /track/app.mjs -> 200
+PASS GET /openapi.json -> 200
+PASS unknown API route -> JSON 404 -> 404
+PASS envelope keys -> ['code', 'details', 'message', 'request_id']
+PASS unknown API route (POST) -> JSON 404 -> 404
+PASS envelope keys (POST) -> ['code', 'details', 'message', 'request_id']
+PASS unknown non-API path (web build) -> SPA index.html -> yes
+PASS POST /api/eval/actors 100/10/200 -> 201
+PASS actor hook exact shape and counts 100/10/200
+PASS rider A -> rider B offers (ownership) -> 403
+PASS rider A own offers -> 200
+PASS offers exact empty shape -> {"offers":[]}
+PASS restaurant cannot create orders -> 403
+PASS no token -> 401
+PASS forged token -> 401
+PASS create order -> 201
+PASS order shape id/status/total -> PLACED 499.00 PENDING 1
+PASS missing Idempotency-Key -> 400
+PASS identical retry replays -> 201
+PASS replay is byte-identical -> same
+PASS equivalent normalized retry -> 201
+PASS equivalent retry -> same order id -> 903ca280-7050-40cd-82a9-940bb4d92a4c
+PASS same key, different body -> 409
+PASS GET own order -> 200
+PASS GET other customer's order (no leak) -> 404
+PASS GET as owning restaurant -> 200
+PASS GET as other restaurant -> 404
+PASS accept before payment -> 409
+PASS accept before payment code -> PAYMENT_REQUIRED
+PASS forged signature -> 401
+PASS stale signature (400s old) -> 401
+PASS body modified after signing -> 401
+PASS valid signed payment -> 200
+PASS payment outcome -> APPLIED False
+PASS fresh duplicate -> 200
+PASS duplicate has no effect -> APPLIED True
+PASS same event id, different content -> 409
+PASS order is PAID, version 2 -> PAID 2
+PASS distinct extra payment -> 200
+PASS extra payment outcome -> EXTRA_PAYMENT
+PASS create second order -> 201
+PASS wrong amount rejected -> 422
+PASS corrected event, same id -> 200
+PASS corrected event applied -> APPLIED
+PASS restaurant ACCEPTED after payment -> 200
+PASS customer cancels paid order -> 200
+PASS cancel -> refund pending -> CANCELLED REFUND_PENDING
+PASS repeat cancel is a no-op -> 200
+PASS worker completes the mock refund -> REFUNDED
+PASS late payment on cancelled order -> 200
+PASS late payment does not resurrect -> LATE_PAYMENT_CANCELLED
+PASS order still CANCELLED -> CANCELLED
+PASS POST /api/eval/actors dispatch cohort -> 201
+PASS rider location ping (legacy lat/lng) -> 200
+PASS ping response -> True good
+PASS second rider ping -> 200
+PASS invalid coordinates -> 400
+PASS quoted coordinates rejected -> 400
+PASS ping as another rider -> 403
+PASS dispatch order created -> 201
+PASS dispatch order paid -> 200
+PASS dispatch order ACCEPTED -> 200
+PASS READY returns after commit -> 200
+PASS READY response: no assignment yet -> READY None
+PASS nearest rider receives the offer asynchronously -> 1
+PASS offer element exact keys -> ['offer_id', 'order_id']
+PASS offer is for the READY order -> 39c1fe62-0354-4848-89bd-1da795cb5c5f
+PASS farther rider has no offer -> {"offers":[]}
+PASS another rider cannot accept this offer -> 404
+PASS offer expires at the deployed 30 s deadline (observed 31s after first seen) -> yes
+PASS after expiry the next eligible rider is offered -> 1
+PASS next offer is the same order -> 39c1fe62-0354-4848-89bd-1da795cb5c5f
+PASS next offer is a new offer id -> yes
+PASS expired offer cannot be accepted -> 409
+PASS expired accept code -> OFFER_EXPIRED
+PASS accept the current offer -> 200
+PASS accept returns the order with its assignment -> READY 14011a84-7b18-4963-ade6-2ea09ccd6f49 True
+PASS accept replay is 200 -> 200
+PASS accepted offer leaves the offers list -> {"offers":[]}
+PASS customer sees the assignment -> 14011a84-7b18-4963-ade6-2ea09ccd6f49
+PASS other rider cannot pick up -> 404
+PASS assigned rider picks up -> 200
+PASS no cancellation after pickup -> 409
+PASS assigned rider delivers -> 200
+PASS delivered order, assignment historical -> DELIVERED False
+PASS delivery replay is 200 -> 200
+PASS accept replay after delivery is 200 -> 200
+PASS second dispatch order created -> 201
+PASS second order paid -> 200
+PASS second order ACCEPTED -> 200
+PASS second order READY -> 200
+PASS nearest rider offered the second order -> 1
+PASS rider declines -> 200
+PASS decline result -> DECLINED
+PASS declined offer cannot be accepted -> 409
+PASS after decline the other rider is offered -> 1
+PASS cancel order holding a pending offer -> 200
+PASS cancel released the offer -> {"offers":[]}
+# dispatch timing: READY->offer visible 1s, offer visible->expired 31s
+PASS tracked order created -> 201
+PASS tracked order paid -> 200
+PASS tracked order ACCEPTED -> 200
+PASS support: no rider before READY -> False
+PASS tracked order READY -> 200
+PASS nearest rider offered the tracked order -> 1
+PASS rider accepts the tracked order -> 200
+PASS foreign customer cannot open the stream -> 404
+PASS support: rider assigned -> True
+PASS assigned rider picks up tracked order -> 200
+PASS support ETA answer -> 200
+PASS support ETA grounded -> ETA PICKED_UP True True
+PASS support mode labelled -> yes
+PASS support tool calls recorded -> True
+PASS support false premise rejected -> True
+PASS support cross-order denied -> 404
+PASS assigned rider delivers tracked order -> 200
+PASS stream closed by the server after DELIVERED (curl exit 0, not timeout) -> 0
+PASS SSE first frame is the snapshot -> True
+PASS SSE status sequence -> READY-PICKED_UP-DELIVERED
+PASS SSE ids strictly increasing -> True
+PASS SSE live rider locations while moving -> True
+PASS SSE locations only for the current assignment -> True
+PASS SSE location/ETA frames carry no id -> True
+PASS SSE ETA updates -> True
+# smoke done: passed=127 failed=0
+exit=0

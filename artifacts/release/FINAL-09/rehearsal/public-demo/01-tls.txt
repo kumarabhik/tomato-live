@@ -1,0 +1,7 @@
+# TLS and redirect 2026-12-26T12:51:28Z
+https 200 ssl_verify=0
+http -> 308 https://localhost/health/ready
+subject=
+issuer=CN=Caddy Local Authority - ECC Intermediate
+notAfter=Dec 27 00:51:10 2026 GMT
+exit=0

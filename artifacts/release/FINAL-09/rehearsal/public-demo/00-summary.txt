@@ -1,0 +1,13 @@
+# public smoke profile=demo base=https://localhost:18946 sha=b7ab4f7 2026-12-26T12:51:28Z
+TLS and redirect: exit=0 
+exposure: exit=0 
+unknown API routes -> JSON 404: exit=0 
+contract smoke (smoke.sh): exit=0 # smoke done: passed=127 failed=0
+brief conformance: exit=0 # brief conformance: passed=68 failed=0
+batching demo: exit=0 # batching demo done: passed=18 failed=0
+support live provider: skipped (set PROVIDER_CHECK=1 only with owner authorization)
+web app public checks (Playwright): exit=0 
+# host-side checks (run ON the host, from the repository at the deployed tag):
+#   SQL invariants + cmd/invariantcheck: docs/DEPLOYMENT.md §7
+#   demo host only: NET=<project>_backend PGC=<project>-postgres-1 bash artifacts/release/R1/gate/bonus_live.sh https://localhost:18946
+#                   ADMIN_USER=.. ADMIN_PASSWORD=.. PGC=<project>-postgres-1 bash artifacts/release/R2/gate/demopay_live.sh https://localhost:18946 https://<eval-host> <curl home>

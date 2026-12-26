@@ -1,0 +1,4 @@
+# unknown API routes -> JSON 404 2026-12-26T12:51:51Z
+GET /api/definitely/not/here -> 404 application/json; charset=utf-8 keys=['code', 'details', 'message', 'request_id']
+POST /api/definitely/not/here -> 404 application/json; charset=utf-8 keys=['code', 'details', 'message', 'request_id']
+exit=0

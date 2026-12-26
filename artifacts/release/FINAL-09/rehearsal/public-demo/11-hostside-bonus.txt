@@ -1,0 +1,26 @@
+PASS hook cohort -> 201
+== rate limit: offer_poll budget 5/s burst 10, one rider
+context: 40 polls via Caddy TLS took 3.1 s on this host:      22 status=200      18 status=429 
+burst from a container on the internal backend network straight to api:8080 (as batch 9 poll_burst.sh), 60 polls, 30 parallel:
+elapsed_s=0
+     51 retry-after: N status=429
+      9 status=200
+PASS some polls limited (429) -> True
+FAIL within-burst polls allowed (>=10 x 200) -> got False, want True
+PASS every 429 carries Retry-After -> True
+PASS 429 envelope code -> RATE_LIMITED
+PASS after the window refills, a poll is allowed -> 200
+PASS the evaluator hook is not limited by a rider's burst (separate category) -> 201
+== demo payment route (DEMO_PAYMENTS=true): server-authoritative amount, fixed event id
+PASS order created -> 201
+PASS no token -> 401 -> 401
+PASS foreign customer -> 404 -> 404
+PASS restaurant (wrong role) -> 403 -> 403
+PASS pay with a client body {amount:1} -> 200 (body ignored) -> 200
+PASS first pay applied (not duplicate) -> False
+PASS order payment_status PAID, lifecycle still PLACED -> PAID PLACED
+PASS raw wire total is exactly 150.00 (no float rounding) -> 1
+PASS DB: one receipt at the server total (amount 1 never used) -> 1|150.00
+PASS repeat pay -> 200 duplicate, no effect -> 200 True
+# bonus live done: passed=16 failed=1
+ORDER_ID=eea33786-9add-47c7-9738-68ec22016eaa
