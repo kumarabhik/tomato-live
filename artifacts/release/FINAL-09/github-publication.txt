@@ -1,0 +1,40 @@
+# FINAL-09 GitHub publication record, Claude-executed 2026-12-26
+repository: https://github.com/kumarabhik/tomato-live (public, created with gh as kumarabhik; wiki disabled)
+identity: commit author/committer email is the address GitHub links to the kumarabhik login in 11 of the owner's public repositories (verified on the account); no history rewrite (owner decision 3)
+pushed from a fresh --single-branch clone of release/publication-final: main = a7d5938; tag v1.1.0 (annotated) -> a7d5938. No other branch or tag pushed.
+remote branches: main; remote tags: v1.1.0->a7d5938
+actions: enabled=true allowed=all
+## CI run on a7d5938
+https://github.com/kumarabhik/tomato-live/actions/runs/51955039776 push a7d5938 completed success
+job frontend: success (2026-12-26T13:33:49Z -> 2026-12-26T13:34:21Z)
+  Set up job: success
+  Run actions/checkout@v4: success
+  Run actions/setup-node@v4: success
+  install (lockfile only): success
+  unit tests (vitest): success
+  production build (no source maps): success
+  dependency licences: success
+  bundle secret scan: success
+  Post Run actions/setup-node@v4: success
+  Post Run actions/checkout@v4: success
+  Complete job: success
+job test: success (2026-12-26T13:33:49Z -> 2026-12-26T13:46:05Z)
+  Set up job: success
+  Initialize containers: success
+  Run actions/checkout@v4: success
+  Run actions/setup-go@v5: success
+  Redis noeviction (service containers cannot take a command): success
+  gofmt: success
+  vet: success
+  unit tests: success
+  integration tests (real PostgreSQL + Redis): success
+  race detector: success
+  repeated concurrency suites (x5, race detector): success
+  OpenAPI lint: success
+  compose files and scripts: success
+  docker image: success
+  Post Run actions/setup-go@v5: success
+  Post Run actions/checkout@v4: success
+  Stop containers: success
+  Complete job: success
+## private paths: forward redaction 79ab726 cleared them from the tree; older commits in the public history still contain the earlier versions of 27 evidence files with Windows home-directory paths (user name only, no secrets). History was not rewritten, by decision.
