@@ -1,6 +1,6 @@
 # Final deployment and submission checklist
 
-**Status:** prepared in Batch 9 (2026-12-23); updated in Frontend F3 (2026-12-24) for the web app, the demo profile and recovery; updated in Release Preparation R1 (2026-12-25) for the release candidate, the two profiles and the deployment procedure ([DEPLOYMENT.md](DEPLOYMENT.md), [RELEASE_PROFILES.md](RELEASE_PROFILES.md), `artifacts/release/R1/`). **Nothing here has been executed against a public target.** Every step marked *(authorization)* needs explicit owner approval first. These are: creating the public repository, choosing a hosting provider and spending money, adding DNS records, running GitHub CI, and publishing the URL. Run each step only after its predecessors succeed. Record the real outputs under `artifacts/P0/<run-id>/` (or `artifacts/P3/…` for scenarios). Never record secrets. Updated in Release Preparation R2 (2026-12-25): original brief received and audited, D44 fixed, Codex handoff items executed by Claude, backup/restore and rollback rehearsed, publication review. Updated in Publication Preparation (2026-12-25): `integration/p1` at `v1.0.0-rc2`, source maps disabled, sanitization and MIT proposals, exact runbook; owner decisions in `artifacts/release/PUB/OWNER_CHECKLIST.md`. Updated in FINAL (2026-12-26): local final candidate `v1.1.0-rc1` on `release/final-candidate` (GroqCloud support, operations copilot, ML research closed with no model adopted); combined regression and publication scan in `artifacts/release/final-candidate/`.
+**Status:** prepared in Batch 9 (2026-12-23); updated in Frontend F3 (2026-12-24) for the web app, the demo profile and recovery; updated in Release Preparation R1 (2026-12-25) for the release candidate, the two profiles and the deployment procedure ([DEPLOYMENT.md](DEPLOYMENT.md), [RELEASE_PROFILES.md](RELEASE_PROFILES.md), `artifacts/release/R1/`). **Deployed 2026-12-27:** web app https://tomato-live-weld-ten.vercel.app, API https://devoted-generosity-production-e9f378e2.up.railway.app; section D shows what was run publicly. Every step marked *(authorization)* needs explicit owner approval first. These are: creating the public repository, choosing a hosting provider and spending money, adding DNS records, running GitHub CI, and publishing the URL. Run each step only after its predecessors succeed. Record the real outputs under `artifacts/P0/<run-id>/` (or `artifacts/P3/…` for scenarios). Never record secrets. Updated in Release Preparation R2 (2026-12-25): original brief received and audited, D44 fixed, Codex handoff items executed by Claude, backup/restore and rollback rehearsed, publication review. Updated in Publication Preparation (2026-12-25): `integration/p1` at `v1.0.0-rc2`, source maps disabled, sanitization and MIT proposals, exact runbook; owner decisions in `artifacts/release/PUB/OWNER_CHECKLIST.md`. Updated in FINAL (2026-12-26): local final candidate `v1.1.0-rc1` on `release/final-candidate` (GroqCloud support, operations copilot, ML research closed with no model adopted); combined regression and publication scan in `artifacts/release/final-candidate/`.
 
 ## A. Before anything is published
 
@@ -13,9 +13,9 @@
 | A5 | The evaluator profile is decided: `EVAL_MODE=true`, `PAYMENT_WEBHOOK_SECRET=whsec_aiopen_r2_test`, **all bonus flags off**: `FEATURE_RATE_LIMIT`, `FEATURE_SURGE_HEATMAP`, `FEATURE_SURGE`, `FEATURE_BATCHING` (A24). `ROUTING_PROVIDER=none` unless a self-hosted OSRM with licensed map data exists. `SUPPORT_PROVIDER=none` unless a key is provisioned | `deploy/prod.env.example`; `deploy/compose.prod.yaml` does not pass any `FEATURE_*`, so they default to off. Rehearsed in R1 as profile A ([RELEASE_PROFILES.md](RELEASE_PROFILES.md)) | READY (rehearsed locally) |
 | A6 | Release tag at the reviewed `integration/p1` commit (local tag only until the repo exists) | `integration/p1` fast-forwarded to `v1.0.0-rc1` (`6697d7f`) in R2 with owner approval. The R2 candidate is on `release/r2` with local tag `v1.0.0-rc2` (SHA in `artifacts/release/R2/README.md`); fast-forward of `integration/p1` to it awaits approval | DONE locally: `integration/p1` fast-forwarded to `v1.0.0-rc2` (`0f4f342`) with owner approval. Final candidate: local annotated tag `v1.1.0-rc1` on `release/final-candidate` (SHA in `artifacts/release/final-candidate/README.md`); `integration/p1` is not moved. The final release tag waits for the owner (`OWNER_CHECKLIST.md` item 5) |
 | A7 | Frontend F3 local gate at the release commit: Go unit/vet/gofmt, host integration with real VROOM, full race (container), vitest, build, license check, Playwright flags off and flags on, Caddy check, secret scans of files, bundle, reports, screenshots and Git history | `artifacts/frontend/F3/` (F3); rerun at the RC in `artifacts/release/R1/gate/` | DONE locally (F3 and R1) |
-| A8 | Web app decision: ship `frontend/dist` with the evaluator deployment (same origin, `/demo/*` disabled, no demo payment route) or serve the API alone. Either way the evaluator contract is the API's | `FRONTEND_DIST` in `deploy/prod.env`; the API is unaffected when no build is mounted | OPEN (owner) |
+| A8 | Web app decision: ship `frontend/dist` with the evaluator deployment (same origin, `/demo/*` disabled, no demo payment route) or serve the API alone. Either way the evaluator contract is the API's | `FRONTEND_DIST` in `deploy/prod.env`; the API is unaffected when no build is mounted. Shipped on Vercel (`frontend/vercel.json`) | DONE (2026-12-27) |
 | A9 | Source maps are not published: the build emits none and Caddy answers `*.map` with 404 | `frontend/vite.config.js` `build.sourcemap: false`; `deploy/Caddyfile`; `artifacts/release/PUB/gate/01`–`04` | DONE (owner instruction, PUB-07) |
-| A10 | Submission documents: README has setup, `.env.example`, test logins, feature status and an AI usage log; `ARCHITECTURE.md` has the diagram, data model and trade-offs | README sections [Quick start](../README.md#quick-start), [Test logins](../README.md#test-logins), [Feature status](../README.md#feature-status), [AI usage log](../README.md#ai-usage-log); root [`.env.example`](../.env.example) (loads with `config.LoadFrom` in both modes); [ARCHITECTURE.md](../ARCHITECTURE.md) | DONE (published to GitHub); live URL in README pending deployment (D7) |
+| A10 | Submission documents: README has setup, `.env.example`, test logins, feature status and an AI usage log; `ARCHITECTURE.md` has the diagram, data model and trade-offs | README sections [Quick start](../README.md#quick-start), [Test logins](../README.md#test-logins), [Feature status](../README.md#feature-status), [AI usage log](../README.md#ai-usage-log); root [`.env.example`](../.env.example) (loads with `config.LoadFrom` in both modes); [ARCHITECTURE.md](../ARCHITECTURE.md) | DONE (published to GitHub); live URLs in README (D7) |
 
 ## B. Public repository (P0-02) *(authorization)*
 
@@ -47,6 +47,18 @@ The provider-neutral requirements, the owner-authorization actions (O1–O11) an
 | D6 | Bonus demonstration **on a separate, non-evaluator deployment or after the evaluator window**: flags on (`FEATURE_RATE_LIMIT`, `FEATURE_SURGE`, `FEATURE_BATCHING`, optional VROOM overlay) | `scripts/p4/smoke_flags_on.sh <url>` plus the batching smoke in `artifacts/P5/batch-09/gate/` |
 | D7 | Record the URL, SHA, image digest and sanitized outputs; update README "Public URL" and ROADMAP statuses | manual |
 
+**Public status, 2026-12-27** (`d3c9924`; evidence `artifacts/release/PUBLIC/README.md`):
+
+| Item | Status |
+|---|---|
+| D1 | PARTIAL: one-order lifecycle 38/38 on Railway, 37/38 through Vercel (delayed SSE burst tail). The full smoke, which creates many orders, was not run |
+| D2, D3 | NOT RUN: need read access to the live database |
+| D4 | NOT RUN: no load on free hosting |
+| D5 | DONE: `/docs`, `/openapi.json`, `/track` over TLS; SSE 150 s on Railway (unbuffered), 165 s through Vercel (some events delayed) |
+| D6 | NOT RUN: optional features stay off |
+| D7 | DONE for URLs, commit and outputs; image digest not recorded |
+| Operator login | NOT RUN: no operator account was provisioned at check time |
+
 ## D′. Bonus demo deployment (optional, F3) *(authorization)*
 
 Only on a **separate host with its own database and Redis**. Never on the evaluator deployment.
@@ -75,10 +87,9 @@ Everything that can be done locally is done. These remain, and each needs the ow
 
 | Blocker | Unblocks | Needed from the owner |
 |---|---|---|
-| No hosting target | C, D, D′ | provider choice, credentials, cost approval (DEPLOYMENT.md O1–O4) |
-| No DNS name | C2, TLS | a domain for the evaluator host and a separate one for the demo |
-| No public repository | B, CI, submission | authorization to create it (and its visibility) |
-| No project licence | A3, repository | licence choice |
+| Resolved: hosting (Railway, Vercel, Supabase), TLS on provider domains, public repository, licence | — | — |
+| No separate demo host | D′, D6 | whether to run one at all |
+| Live database checks | D2, D3 | run the invariant SQL, or authorize it |
 | Author email in commit history is a personal address | publication | publish as-is, or authorize a mailmap history rewrite (changes every SHA) — `artifacts/release/R2/publication-readiness.md` |
 | No off-host backup storage | daily backups off the VM | storage choice (DEPLOYMENT.md O11) |
 | Optional: LLM provider on the demo host | live GroqCloud support on the demo host only (bounded demonstration 11/12, `artifacts/ai/final-verification/eval12/`) | whether to enable it there; a dedicated spend-limited key stored only in `deploy/ai.env` on that host. The evaluator host keeps `SUPPORT_PROVIDER=none` |
@@ -86,7 +97,7 @@ Everything that can be done locally is done. These remain, and each needs the ow
 
 ## Rollback and recovery (F3-11)
 
-Nothing is deployed yet. These steps apply once a deployment exists. They never use `down -v`, never delete volumes and never rewrite Git history.
+These steps were written for the Compose deployment on one VM. On Railway and Vercel, roll back by redeploying the previous deployment from the provider's dashboard. They never use `down -v`, never delete volumes and never rewrite Git history.
 
 - **Bad release (application).**
   1. Note the previous good image digest and SHA (D7).

@@ -1,0 +1,12 @@
+# auth and deterministic support through Vercel (finished order, nothing created)
+PASS login, unknown user 401
+PASS tampered token 401
+PASS customer refused admin overview 403
+PASS restaurant refused admin overview 403
+PASS rider refused admin overview 403
+PASS customer list holds only the own order ['8b96a31b-22e3-40e6-81d8-5fb5c9f3dc69']
+PASS support: Where is my order? [200, 'DELIVERED', True]
+   answer: Your order is DELIVERED (as of 2026-12-27T16:01:43Z).
+PASS support: Why is it late? [200, 'DELIVERED', True]
+   answer: Your order is DELIVERED (as of 2026-12-27T16:01:44Z).
+PASS other customer refused support 404

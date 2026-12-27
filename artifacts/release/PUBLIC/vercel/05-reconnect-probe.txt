@@ -1,0 +1,8 @@
+PASS tomato-live-weld-ten.v Last-Event-ID 1 status 200 replayed [2, 3, 4, 5, 6, 7] last [('order_status', 7)] first byte 0.83 s, closed 0.83 s
+PASS tomato-live-weld-ten.v Last-Event-ID 4 status 200 replayed [5, 6, 7] last [('order_status', 7)] first byte 0.66 s, closed 0.66 s
+PASS tomato-live-weld-ten.v Last-Event-ID 6 status 200 replayed [7] last [('order_status', 7)] first byte 0.7 s, closed 0.7 s
+PASS tomato-live-weld-ten.v Last-Event-ID None status 200 replayed [] last [('order_status', 7)] first byte 0.71 s, closed 0.72 s
+PASS devoted-generosity-pro Last-Event-ID 1 status 200 replayed [2, 3, 4, 5, 6, 7] last [('order_status', 7)] first byte 0.7 s, closed 0.7 s
+PASS devoted-generosity-pro Last-Event-ID 4 status 200 replayed [5, 6, 7] last [('order_status', 7)] first byte 0.53 s, closed 0.53 s
+PASS devoted-generosity-pro Last-Event-ID 6 status 200 replayed [7] last [('order_status', 7)] first byte 0.51 s, closed 0.51 s
+PASS devoted-generosity-pro Last-Event-ID None status 200 replayed [] last [('order_status', 7)] first byte 0.48 s, closed 0.55 s

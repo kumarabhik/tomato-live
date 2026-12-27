@@ -1,0 +1,14 @@
+PASS 29.6 phone: no horizontal overflow while live 
+PASS 30.8 direct refresh of the order URL is 200 and stays signed in 
+PASS 175.8 desktop page followed the order to DELIVERED without a refresh 
+PASS 175.8 phone page shows DELIVERED 
+PASS 175.8 page showed live rider position and ETA 
+PASS 177.2 another customer is refused the order in the UI 
+PASS 178.3 restaurant opens /kitchen; phone layout fits 
+PASS 179.9 rider opens /rider; phone layout fits 
+PASS 182.5 customer cannot reach the operations screen 
+PASS 183.2 signed-out visitor is sent to /login 
+track requests: [{"page":"desktop","t":8,"last_event_id":"1"},{"page":"phone","t":8.7,"last_event_id":"1"},{"page":"phone","t":30.3,"last_event_id":"6"}]
+errors: [
+  'other-customer console: Failed to load resource: the server responded with a status of 404 ()'
+]

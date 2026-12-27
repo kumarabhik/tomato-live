@@ -1,0 +1,16 @@
+
+Running 12 tests using 1 worker
+
+[1/12] [chromium] › tests\public\public.spec.js:10:3 › accessibility basics: /
+[2/12] [chromium] › tests\public\public.spec.js:10:3 › accessibility basics: /showcase
+[3/12] [chromium] › tests\public\public.spec.js:10:3 › accessibility basics: /showcase/journey
+[4/12] [chromium] › tests\public\public.spec.js:10:3 › accessibility basics: /showcase/scenarios
+[5/12] [chromium] › tests\public\public.spec.js:10:3 › accessibility basics: /showcase/engineering
+[6/12] [chromium] › tests\public\public.spec.js:10:3 › accessibility basics: /showcase/research
+[7/12] [chromium] › tests\public\public.spec.js:10:3 › accessibility basics: /login
+[8/12] [chromium] › tests\public\public.spec.js:10:3 › accessibility basics: /demo
+[9/12] [chromium] › tests\public\public.spec.js:40:1 › security headers on the web app
+[10/12] [chromium] › tests\public\public.spec.js:50:1 › client routes use the SPA fallback; unknown API routes return the JSON 404 envelope
+[11/12] [chromium] › tests\public\public.spec.js:65:1 › source maps are not served
+[12/12] [chromium] › tests\public\public.spec.js:73:1 › API docs and OpenAPI are reachable through the same origin
+  12 passed (25.5s)

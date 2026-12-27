@@ -2,7 +2,7 @@
 
 Tomato Live is a food-delivery dispatch and live-tracking backend: a Go modular monolith with **PostgreSQL as the transactional authority** and Redis for live location and presence. It implements the challenge API: authentication, the order state machine, idempotent ordering, the signed payment webhook, asynchronous rider dispatch with 30-second offers, offline detection, live SSE tracking with ETA, and grounded AI support. It also includes three optional bonuses (rate limiting, surge-aware assignment, route-aware two-order batching), a moving rider/order simulator and an optional web app.
 
-> **Status: release `v1.1.0`, published at [github.com/kumarabhik/tomato-live](https://github.com/kumarabhik/tomato-live); not deployed.** The application is identical to the locally verified final candidate `v1.1.0-rc1`; `v1.1.0` adds the MIT licence, the public smoke harness and publication hygiene (`artifacts/release/FINAL-09/README.md`). CI runs on GitHub Actions for every push. It adds GroqCloud-assisted support, the operations copilot and the closed LaDe ML research to R2 (`artifacts/release/final-candidate/README.md`). Every mandatory requirement (M1–M7), both good-to-haves (G1, G2) and the three bonuses are implemented and verified on one workstation (`artifacts/release/R1/`, `artifacts/release/R2/`). The release was audited against the original challenge brief, with literal brief payloads checked live (`artifacts/release/R2/compliance.md`). That audit found and fixed one incompatibility: webhook signature hex case (D44). No hosting has been deployed yet, so **there is no public application URL**, and no public smoke or load result exists (see [Known limitations](#known-limitations)).
+> **Status: release `v1.1.0`, published at [github.com/kumarabhik/tomato-live](https://github.com/kumarabhik/tomato-live) and deployed (see [Live deployment](#live-deployment)).** The application is identical to the locally verified final candidate `v1.1.0-rc1`; `v1.1.0` adds the MIT licence, the public smoke harness and publication hygiene (`artifacts/release/FINAL-09/README.md`). CI runs on GitHub Actions for every push. It adds GroqCloud-assisted support, the operations copilot and the closed LaDe ML research to R2 (`artifacts/release/final-candidate/README.md`). Every mandatory requirement (M1–M7), both good-to-haves (G1, G2) and the three bonuses are implemented and verified on one workstation (`artifacts/release/R1/`, `artifacts/release/R2/`). The release was audited against the original challenge brief, with literal brief payloads checked live (`artifacts/release/R2/compliance.md`). That audit found and fixed one incompatibility: webhook signature hex case (D44). The public deployment passed a bounded check on 2026-12-27, with one recorded failure (`artifacts/release/PUBLIC/README.md`); no public load test was run.
 
 **Contents:** [Architecture](#architecture) · [Quick start](#quick-start) · [Test logins](#test-logins) · [Feature status](#feature-status) · [API](#api-documentation) · [Auth](#authentication-and-roles) · [Evaluator hook](#evaluator-actor-hook-eval_modetrue-only) · [Payment webhook](#orders-and-the-signed-payment-webhook) · [Order lifecycle](#order-lifecycle) · [Dispatch](#dispatch-and-concurrency) · [Offline detection](#location-and-offline-detection) · [SSE and ETA](#live-tracking-sse-eta-and-ai-support) · [Bonuses](#optional-bonus-features-all-off-by-default) · [Simulator and performance](#simulator-and-measured-performance) · [Web app](#web-app-and-screenshots) · [Demo](#demo-instructions) · [OSS](#open-source-components-and-acknowledgements) · [AI usage log](#ai-usage-log) · [Limitations](#known-limitations) · [Walkthrough](docs/WALKTHROUGH.md)
 
@@ -31,6 +31,18 @@ Tomato Live is a food-delivery dispatch and live-tracking backend: a Go modular 
 - **Redis only holds what can be rebuilt.** If it is lost, locations become UNKNOWN; nothing is treated as offline because data is missing.
 - **Two release profiles:** A, the mandatory evaluator profile with every bonus off; B, the full demo. Details: [docs/RELEASE_PROFILES.md](docs/RELEASE_PROFILES.md). Module boundaries: [SYSTEM.md](SYSTEM.md). Design: [docs/design_doc_v1.1.md](docs/design_doc_v1.1.md).
 - **Diagrams, data model and trade-offs:** [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Live deployment
+
+| What | URL |
+|---|---|
+| Web app | https://tomato-live-weld-ten.vercel.app |
+| API base URL (use this for automated evaluation) | https://devoted-generosity-production-e9f378e2.up.railway.app |
+| API docs | https://devoted-generosity-production-e9f378e2.up.railway.app/docs |
+| OpenAPI | https://devoted-generosity-production-e9f378e2.up.railway.app/openapi.json |
+| Evaluator actor hook | `POST https://devoted-generosity-production-e9f378e2.up.railway.app/api/eval/actors` |
+
+The web app is on Vercel and forwards API paths to Railway (API, worker, Redis; PostgreSQL on Supabase). It runs the evaluator profile: every bonus, demo payments and the LLM provider are off, so the web app's **Pay** button cannot complete a payment there; pay through the signed webhook. Use synthetic data only. Evidence: `artifacts/release/PUBLIC/README.md`.
 
 ## Quick start
 
@@ -445,7 +457,9 @@ Guardrails: the model can only pick read-only tools bound to the server-authoriz
 
 ## Known limitations
 
-- **No public deployment.** There is no public URL, public smoke, public load result or real ACME certificate. The repository is public; hosting awaits the owner's deployment decision ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) §2). Exact deployment commands for both profiles are prepared in [docs/DEPLOY_RUNBOOK.md](docs/DEPLOY_RUNBOOK.md); the owner's open decisions are in `artifacts/release/PUB/OWNER_CHECKLIST.md`.
+- **Bounded public verification.** The live deployment was checked with two orders, not under load, and the SQL invariants were not run on the live database (`artifacts/release/PUBLIC/README.md`).
+- **Live updates through Vercel can lag.** Vercel's proxy sometimes holds the last events of a burst until the next write, up to about 15 s. No event was lost, and the Railway URL is not affected.
+- **No abuse protection on the evaluator deployment.** The actor hook is public by design and rate limiting is off, so anyone can create test data.
 - **Where the brief is silent.** The create-order body, several status codes, money units, the webhook freshness window, SSE frame names and who sends `ACCEPTED` are our documented choices, not evaluator facts (`artifacts/release/R2/compliance.md`, "Interpretations").
 - **AI assistance is a bounded demonstration, not a reliability claim.** Support runs deterministically by default (`SUPPORT_PROVIDER=none`, also in the evaluator profile).
   - With GroqCloud on synthetic orders, a clean 12-question live evaluation on `openai/gpt-oss-120b` gave 11 of 12 provider-assisted answers, and the operations copilot 2 of 2. The one failure fell back to the deterministic answer, and no answer made an unsupported claim (`artifacts/ai/final-verification/`).

@@ -1,0 +1,783 @@
+{
+ "base": "https://tomato-live-weld-ten.vercel.app",
+ "started_utc": "2026-12-27T15:57:34Z",
+ "order_id": "8b96a31b-22e3-40e6-81d8-5fb5c9f3dc69",
+ "create_headers": {
+  "cache-control": "no-store",
+  "cdn-cache-control": "no-store",
+  "x-vercel-cache": "MISS",
+  "content-type": "application/json; charset=utf-8",
+  "server": "Vercel",
+  "x-request-id": "db30bfd8-24ad-454f-bb7e-573a3c33ad37",
+  "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "DENY"
+ },
+ "idempotency_conflict": [
+  409,
+  "IDEMPOTENCY_KEY_CONFLICT"
+ ],
+ "dispatch_seconds_after_ready": 1.04,
+ "stream_alive_at_hold_end": true,
+ "read_headers": [
+  {
+   "cache-control": "no-store",
+   "cdn-cache-control": "no-store",
+   "x-vercel-cache": "MISS",
+   "content-type": "application/json; charset=utf-8",
+   "server": "Vercel",
+   "x-request-id": "557316fb-1325-4eed-bf11-879edc3f9b37",
+   "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+   "x-content-type-options": "nosniff",
+   "x-frame-options": "DENY"
+  },
+  {
+   "cache-control": "no-store",
+   "cdn-cache-control": "no-store",
+   "x-vercel-cache": "MISS",
+   "content-type": "application/json; charset=utf-8",
+   "server": "Vercel",
+   "x-request-id": "89673b93-6d54-4a52-b8e5-b314e55d88c7",
+   "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+   "x-content-type-options": "nosniff",
+   "x-frame-options": "DENY"
+  }
+ ],
+ "stream_long": {
+  "http_status": 200,
+  "headers": {
+   "cache-control": "no-cache, no-transform",
+   "cdn-cache-control": "no-store",
+   "content-type": "text/event-stream",
+   "server": "Vercel",
+   "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+   "x-content-type-options": "nosniff",
+   "x-frame-options": "DENY",
+   "x-request-id": "71435ecf-0a34-461f-aa48-f9629826dd50",
+   "x-vercel-cache": "MISS"
+  },
+  "duration_s": 165.0,
+  "end": "server closed cleanly",
+  "keepalives_at": [
+   27.39,
+   42.27,
+   57.34,
+   72.29,
+   87.26,
+   102.26,
+   117.26,
+   132.26,
+   147.26,
+   162.26
+  ],
+  "events": [
+   {
+    "t": 12.27,
+    "event": "order_status",
+    "id": "1",
+    "status": "PLACED",
+    "version": 1
+   },
+   {
+    "t": 16.83,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 1663
+   },
+   {
+    "t": 16.83,
+    "event": "order_status",
+    "id": "2",
+    "status": "PLACED",
+    "version": 2
+   },
+   {
+    "t": 19.9,
+    "event": "order_status",
+    "id": "3",
+    "status": "ACCEPTED",
+    "version": 3
+   },
+   {
+    "t": 20.96,
+    "event": "order_status",
+    "id": "4",
+    "status": "READY",
+    "version": 4
+   },
+   {
+    "t": 20.96,
+    "event": "tracking_stale",
+    "id": null,
+    "status": "READY",
+    "eta_seconds": null,
+    "reason": "AWAITING_RIDER"
+   },
+   {
+    "t": 24.38,
+    "event": "order_status",
+    "id": "5",
+    "status": "READY",
+    "version": 5
+   },
+   {
+    "t": 26.85,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 650
+   },
+   {
+    "t": 26.85,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 650
+   },
+   {
+    "t": 26.85,
+    "event": "order_status",
+    "id": "6",
+    "status": "PICKED_UP",
+    "version": 6
+   },
+   {
+    "t": 27.39,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 589
+   },
+   {
+    "t": 27.75,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 601
+   },
+   {
+    "t": 27.75,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 601
+   },
+   {
+    "t": 33.31,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 612
+   },
+   {
+    "t": 38.96,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 612
+   },
+   {
+    "t": 38.96,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 624
+   },
+   {
+    "t": 38.96,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 624
+   },
+   {
+    "t": 44.6,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 636
+   },
+   {
+    "t": 44.6,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 636
+   },
+   {
+    "t": 50.28,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 648
+   },
+   {
+    "t": 50.28,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 648
+   },
+   {
+    "t": 56.43,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 660
+   },
+   {
+    "t": 56.43,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 660
+   },
+   {
+    "t": 62.15,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 672
+   },
+   {
+    "t": 62.15,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 672
+   },
+   {
+    "t": 68.3,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 684
+   },
+   {
+    "t": 72.29,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 684
+   },
+   {
+    "t": 73.56,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 696
+   },
+   {
+    "t": 73.56,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 696
+   },
+   {
+    "t": 79.31,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 708
+   },
+   {
+    "t": 85.02,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 708
+   },
+   {
+    "t": 85.02,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 720
+   },
+   {
+    "t": 87.26,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 720
+   },
+   {
+    "t": 90.64,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 732
+   },
+   {
+    "t": 90.64,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 732
+   },
+   {
+    "t": 96.36,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 744
+   },
+   {
+    "t": 96.36,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 744
+   },
+   {
+    "t": 102.14,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 756
+   },
+   {
+    "t": 102.14,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 756
+   },
+   {
+    "t": 108.33,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 768
+   },
+   {
+    "t": 108.33,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 768
+   },
+   {
+    "t": 113.62,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 780
+   },
+   {
+    "t": 113.62,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 780
+   },
+   {
+    "t": 119.24,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 792
+   },
+   {
+    "t": 119.24,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 792
+   },
+   {
+    "t": 124.94,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 804
+   },
+   {
+    "t": 124.94,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 804
+   },
+   {
+    "t": 130.72,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 816
+   },
+   {
+    "t": 130.72,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 816
+   },
+   {
+    "t": 136.43,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 828
+   },
+   {
+    "t": 136.43,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 828
+   },
+   {
+    "t": 142.46,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 840
+   },
+   {
+    "t": 142.46,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 840
+   },
+   {
+    "t": 148.3,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 852
+   },
+   {
+    "t": 154.07,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 852
+   },
+   {
+    "t": 154.07,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 864
+   },
+   {
+    "t": 154.07,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 864
+   },
+   {
+    "t": 176.03,
+    "event": "order_status",
+    "id": "7",
+    "status": "DELIVERED",
+    "version": 7
+   },
+   {
+    "t": 176.03,
+    "event": "tracking_stale",
+    "id": null,
+    "status": "DELIVERED",
+    "eta_seconds": null,
+    "reason": "DELIVERED"
+   }
+  ]
+ },
+ "stream_reconnect": {
+  "http_status": 200,
+  "headers": {
+   "cache-control": "no-cache, no-transform",
+   "cdn-cache-control": "no-store",
+   "content-type": "text/event-stream",
+   "server": "Vercel",
+   "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+   "x-content-type-options": "nosniff",
+   "x-frame-options": "DENY",
+   "x-request-id": "13bf97f0-723b-4457-ad0d-e02a8eeb41ff",
+   "x-vercel-cache": "MISS"
+  },
+  "duration_s": 15.8,
+  "end": "client stopped",
+  "keepalives_at": [],
+  "events": [
+   {
+    "t": 159.81,
+    "event": "order_event",
+    "id": "2",
+    "version": 2,
+    "type": "payment_succeeded"
+   }
+  ]
+ },
+ "checks": [
+  {
+   "t": 1.53,
+   "check": "actor hook 201",
+   "want": 201,
+   "got": 201,
+   "pass": true
+  },
+  {
+   "t": 2.43,
+   "check": "near rider ping",
+   "want": 200,
+   "got": 200,
+   "pass": true
+  },
+  {
+   "t": 3.4,
+   "check": "far rider ping",
+   "want": 200,
+   "got": 200,
+   "pass": true
+  },
+  {
+   "t": 4.0,
+   "check": "order without Idempotency-Key 400",
+   "want": 400,
+   "got": 400,
+   "pass": true
+  },
+  {
+   "t": 4.75,
+   "check": "order without token 401",
+   "want": 401,
+   "got": 401,
+   "pass": true
+  },
+  {
+   "t": 5.45,
+   "check": "rider cannot create order 403",
+   "want": 403,
+   "got": 403,
+   "pass": true
+  },
+  {
+   "t": 6.6,
+   "check": "create order 201",
+   "want": 201,
+   "got": 201,
+   "pass": true
+  },
+  {
+   "t": 7.34,
+   "check": "same key replays the same order",
+   "want": [
+    "8b96a31b-22e3-40e6-81d8-5fb5c9f3dc69",
+    "true"
+   ],
+   "got": [
+    "8b96a31b-22e3-40e6-81d8-5fb5c9f3dc69",
+    "true"
+   ],
+   "pass": true
+  },
+  {
+   "t": 8.11,
+   "check": "same key, different body refused 4xx",
+   "want": true,
+   "got": true,
+   "pass": true
+  },
+  {
+   "t": 9.1,
+   "check": "other customer cannot read order 404",
+   "want": 404,
+   "got": 404,
+   "pass": true
+  },
+  {
+   "t": 10.11,
+   "check": "no token 401",
+   "want": 401,
+   "got": 401,
+   "pass": true
+  },
+  {
+   "t": 11.06,
+   "check": "other customer cannot track 404",
+   "want": 404,
+   "got": 404,
+   "pass": true
+  },
+  {
+   "t": 12.28,
+   "check": "stream delivers the first snapshot",
+   "want": true,
+   "got": true,
+   "pass": true
+  },
+  {
+   "t": 12.28,
+   "check": "stream is text/event-stream",
+   "want": true,
+   "got": true,
+   "pass": true
+  },
+  {
+   "t": 13.28,
+   "check": "ACCEPTED before payment refused 409",
+   "want": 409,
+   "got": 409,
+   "pass": true
+  },
+  {
+   "t": 14.33,
+   "check": "forged signature 401",
+   "want": 401,
+   "got": 401,
+   "pass": true
+  },
+  {
+   "t": 15.52,
+   "check": "stale signature 401",
+   "want": 401,
+   "got": 401,
+   "pass": true
+  },
+  {
+   "t": 16.45,
+   "check": "signed payment applied",
+   "want": [
+    200,
+    "APPLIED"
+   ],
+   "got": [
+    200,
+    "APPLIED"
+   ],
+   "pass": true
+  },
+  {
+   "t": 17.39,
+   "check": "duplicate payment has no effect",
+   "want": [
+    200,
+    true
+   ],
+   "got": [
+    200,
+    true
+   ],
+   "pass": true
+  },
+  {
+   "t": 18.3,
+   "check": "customer cannot mark ACCEPTED 403",
+   "want": 403,
+   "got": 403,
+   "pass": true
+  },
+  {
+   "t": 19.25,
+   "check": "restaurant ACCEPTED",
+   "want": 200,
+   "got": 200,
+   "pass": true
+  },
+  {
+   "t": 20.51,
+   "check": "restaurant READY",
+   "want": [
+    200,
+    "READY"
+   ],
+   "got": [
+    200,
+    "READY"
+   ],
+   "pass": true
+  },
+  {
+   "t": 21.54,
+   "check": "worker dispatched an offer to the nearest rider",
+   "want": "8b96a31b-22e3-40e6-81d8-5fb5c9f3dc69",
+   "got": "8b96a31b-22e3-40e6-81d8-5fb5c9f3dc69",
+   "pass": true
+  },
+  {
+   "t": 22.51,
+   "check": "far rider has no offer",
+   "want": [],
+   "got": [],
+   "pass": true
+  },
+  {
+   "t": 23.29,
+   "check": "other rider cannot accept 404",
+   "want": 404,
+   "got": 404,
+   "pass": true
+  },
+  {
+   "t": 24.22,
+   "check": "nearest rider accepts",
+   "want": 200,
+   "got": 200,
+   "pass": true
+  },
+  {
+   "t": 24.95,
+   "check": "same accept again 200",
+   "want": 200,
+   "got": 200,
+   "pass": true
+  },
+  {
+   "t": 25.73,
+   "check": "other rider cannot pick up",
+   "want": true,
+   "got": true,
+   "pass": true
+  },
+  {
+   "t": 26.56,
+   "check": "rider PICKED_UP",
+   "want": 200,
+   "got": 200,
+   "pass": true
+  },
+  {
+   "t": 174.81,
+   "check": "reconnect with Last-Event-ID replays only newer events, in order",
+   "want": true,
+   "got": true,
+   "pass": true
+  },
+  {
+   "t": 174.81,
+   "check": "reconnect ends on the current snapshot",
+   "want": "PICKED_UP",
+   "got": null,
+   "pass": false
+  },
+  {
+   "t": 175.95,
+   "check": "rider DELIVERED",
+   "want": [
+    200,
+    "DELIVERED"
+   ],
+   "got": [
+    200,
+    "DELIVERED"
+   ],
+   "pass": true
+  },
+  {
+   "t": 176.03,
+   "check": "open stream shows DELIVERED and closes",
+   "want": [
+    "DELIVERED",
+    false
+   ],
+   "got": [
+    "DELIVERED",
+    false
+   ],
+   "pass": true
+  },
+  {
+   "t": 176.03,
+   "check": "location updates arrived on the stream",
+   "want": true,
+   "got": true,
+   "pass": true
+  },
+  {
+   "t": 176.03,
+   "check": "ETA present on the stream",
+   "want": true,
+   "got": true,
+   "pass": true
+  },
+  {
+   "t": 176.91,
+   "check": "DELIVERED cannot go back 409",
+   "want": 409,
+   "got": 409,
+   "pass": true
+  },
+  {
+   "t": 178.41,
+   "check": "final order DELIVERED, PAID, 249.5",
+   "want": [
+    "DELIVERED",
+    "PAID",
+    249.5
+   ],
+   "got": [
+    "DELIVERED",
+    "PAID",
+    249.5
+   ],
+   "pass": true
+  },
+  {
+   "t": 178.41,
+   "check": "authenticated reads are no-store and distinct",
+   "want": true,
+   "got": true,
+   "pass": true
+  }
+ ],
+ "passed": 37,
+ "failed": [
+  "reconnect ends on the current snapshot"
+ ]
+}
