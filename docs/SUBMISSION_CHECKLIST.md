@@ -15,6 +15,7 @@
 | A7 | Frontend F3 local gate at the release commit: Go unit/vet/gofmt, host integration with real VROOM, full race (container), vitest, build, license check, Playwright flags off and flags on, Caddy check, secret scans of files, bundle, reports, screenshots and Git history | `artifacts/frontend/F3/` (F3); rerun at the RC in `artifacts/release/R1/gate/` | DONE locally (F3 and R1) |
 | A8 | Web app decision: ship `frontend/dist` with the evaluator deployment (same origin, `/demo/*` disabled, no demo payment route) or serve the API alone. Either way the evaluator contract is the API's | `FRONTEND_DIST` in `deploy/prod.env`; the API is unaffected when no build is mounted | OPEN (owner) |
 | A9 | Source maps are not published: the build emits none and Caddy answers `*.map` with 404 | `frontend/vite.config.js` `build.sourcemap: false`; `deploy/Caddyfile`; `artifacts/release/PUB/gate/01`–`04` | DONE (owner instruction, PUB-07) |
+| A10 | Submission documents: README has setup, `.env.example`, test logins, feature status and an AI usage log; `ARCHITECTURE.md` has the diagram, data model and trade-offs | README sections [Quick start](../README.md#quick-start), [Test logins](../README.md#test-logins), [Feature status](../README.md#feature-status), [AI usage log](../README.md#ai-usage-log); root [`.env.example`](../.env.example) (loads with `config.LoadFrom` in both modes); [ARCHITECTURE.md](../ARCHITECTURE.md) | DONE (published to GitHub); live URL in README pending deployment (D7) |
 
 ## B. Public repository (P0-02) *(authorization)*
 

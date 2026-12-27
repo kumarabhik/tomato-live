@@ -4,7 +4,7 @@ Tomato Live is a food-delivery dispatch and live-tracking backend: a Go modular 
 
 > **Status: release `v1.1.0`, published at [github.com/kumarabhik/tomato-live](https://github.com/kumarabhik/tomato-live); not deployed.** The application is identical to the locally verified final candidate `v1.1.0-rc1`; `v1.1.0` adds the MIT licence, the public smoke harness and publication hygiene (`artifacts/release/FINAL-09/README.md`). CI runs on GitHub Actions for every push. It adds GroqCloud-assisted support, the operations copilot and the closed LaDe ML research to R2 (`artifacts/release/final-candidate/README.md`). Every mandatory requirement (M1–M7), both good-to-haves (G1, G2) and the three bonuses are implemented and verified on one workstation (`artifacts/release/R1/`, `artifacts/release/R2/`). The release was audited against the original challenge brief, with literal brief payloads checked live (`artifacts/release/R2/compliance.md`). That audit found and fixed one incompatibility: webhook signature hex case (D44). No hosting has been deployed yet, so **there is no public application URL**, and no public smoke or load result exists (see [Known limitations](#known-limitations)).
 
-**Contents:** [Architecture](#architecture) · [Quick start](#quick-start) · [API](#api-documentation) · [Auth](#authentication-and-roles) · [Evaluator hook](#evaluator-actor-hook-eval_modetrue-only) · [Payment webhook](#orders-and-the-signed-payment-webhook) · [Order lifecycle](#order-lifecycle) · [Dispatch](#dispatch-and-concurrency) · [Offline detection](#location-and-offline-detection) · [SSE and ETA](#live-tracking-sse-eta-and-ai-support) · [Bonuses](#optional-bonus-features-all-off-by-default) · [Simulator and performance](#simulator-and-measured-performance) · [Web app](#web-app-and-screenshots) · [Demo](#demo-instructions) · [OSS](#open-source-components-and-acknowledgements) · [Limitations](#known-limitations) · [Walkthrough](docs/WALKTHROUGH.md)
+**Contents:** [Architecture](#architecture) · [Quick start](#quick-start) · [Test logins](#test-logins) · [Feature status](#feature-status) · [API](#api-documentation) · [Auth](#authentication-and-roles) · [Evaluator hook](#evaluator-actor-hook-eval_modetrue-only) · [Payment webhook](#orders-and-the-signed-payment-webhook) · [Order lifecycle](#order-lifecycle) · [Dispatch](#dispatch-and-concurrency) · [Offline detection](#location-and-offline-detection) · [SSE and ETA](#live-tracking-sse-eta-and-ai-support) · [Bonuses](#optional-bonus-features-all-off-by-default) · [Simulator and performance](#simulator-and-measured-performance) · [Web app](#web-app-and-screenshots) · [Demo](#demo-instructions) · [OSS](#open-source-components-and-acknowledgements) · [AI usage log](#ai-usage-log) · [Limitations](#known-limitations) · [Walkthrough](docs/WALKTHROUGH.md)
 
 ## Architecture
 
@@ -30,6 +30,7 @@ Tomato Live is a food-delivery dispatch and live-tracking backend: a Go modular 
   - durable jobs with lease tokens and generation fences.
 - **Redis only holds what can be rebuilt.** If it is lost, locations become UNKNOWN; nothing is treated as offline because data is missing.
 - **Two release profiles:** A, the mandatory evaluator profile with every bonus off; B, the full demo. Details: [docs/RELEASE_PROFILES.md](docs/RELEASE_PROFILES.md). Module boundaries: [SYSTEM.md](SYSTEM.md). Design: [docs/design_doc_v1.1.md](docs/design_doc_v1.1.md).
+- **Diagrams, data model and trade-offs:** [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Quick start
 
@@ -43,7 +44,47 @@ open http://localhost:8080/docs         # Swagger UI over /openapi.json
 WEBHOOK_SECRET=<PAYMENT_WEBHOOK_SECRET from deploy/.env> bash scripts/smoke.sh http://localhost:8080   # M1–M7 end to end
 ```
 
+Environment templates: `deploy/.env.example` (development), `deploy/prod.env.example` (evaluator profile A) and `deploy/demo.env.example` (demo profile B) for Compose. The root [`.env.example`](.env.example) lists every variable for running the binary directly or on a host that injects env vars. All of them contain placeholders only.
+
 The development stack runs `postgres`, `redis`, a one-shot `migrate`, `api` and `worker`. The PostgreSQL and Redis ports bind to `127.0.0.1` only. The production-shaped stack (Caddy, TLS, the internal network) is `deploy/compose.prod.yaml`; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+## Test logins
+
+There are **no shared passwords in this repository**, and none are needed to test it:
+
+| Who | How to get a login | Where |
+|---|---|---|
+| Customer, restaurant, rider (evaluator) | `POST /api/eval/actors` returns real JWTs for a fresh, isolated cohort. Needs `EVAL_MODE=true`; no auth header. | [Evaluator hook](#evaluator-actor-hook-eval_modetrue-only) |
+| Customer, kitchen, rider (web app) | `/demo` or `/showcase` → "Create demo city": the page calls the same hook and signs in with the tokens it returns. Each tab keeps its token in `sessionStorage` only. | [Web app](#web-app-and-screenshots) |
+| Operator (admin) | Created out of band by whoever runs the deployment: `tomato provision-admin --username <name>` with `ADMIN_PASSWORD` (12+ chars). Sign in at `/login` or `POST /api/auth/login`. The hook never creates admins. | [Admin](#admin-operator-provisioned-never-via-http) |
+
+On a hosted evaluator deployment, the operator account's credentials are given to reviewers privately, never committed. Every account is synthetic; use synthetic orders only.
+
+## Feature status
+
+Status means what was actually executed. **Verified locally** = automated tests and live runs on one workstation (evidence linked). Nothing is verified on public hosting yet.
+
+| Area | Requirement | Status | Evidence |
+|---|---|---|---|
+| M1 | JWT auth for customer, restaurant, rider, admin; validation; one error format | Verified locally | `artifacts/release/R2/compliance.md` |
+| M2 | Order lifecycle PLACED → … → DELIVERED, cancellation rules, idempotent create | Verified locally | `scripts/smoke.sh`, integration suite |
+| M3 | High-frequency location pings; 60 s silence ⇒ offline | Verified locally | integration suite, [docs/RECOVERY_MATRIX.md](docs/RECOVERY_MATRIX.md) |
+| M4 | Nearest rider within radius, 30 s offer, never two riders, never over capacity | Verified locally | race suite ×5, SQL invariants, simulator saturation |
+| M5 | Live tracking over SSE: status, location, updating ETA | Verified locally | SSE tests, `scripts/smoke.sh` |
+| M6 | Signed mock payment webhook, idempotent; accept only after payment | Verified locally | brief conformance 68/68, webhook tests |
+| M7 | `POST /api/support/ask` grounded in tool calls; delay classification | Verified locally (deterministic + fallback paths) | `artifacts/release/R2/gate/`, support 51/51 |
+| G1 | Integration tests for dispatch races | Verified locally; runs in GitHub Actions on every push | `.github/workflows/ci.yml` |
+| G2 | Simulator: 100 moving riders, 200 orders | Verified locally (200/200 delivered) | [docs/P3_RESULTS.md](docs/P3_RESULTS.md) |
+| Bonus | Rate limiting (`FEATURE_RATE_LIMIT`) | Implemented, off by default; verified locally | ADR D35, `artifacts/release/R1/gate/` |
+| Bonus | Surge heatmap and surge-aware ordering (`FEATURE_SURGE*`) | Implemented, off by default; simulator A/B only | ADR D36 |
+| Bonus | Route-aware two-order batching (`FEATURE_BATCHING`, optional VROOM) | Implemented, off by default; offline benchmark only, no live gain claimed | ADR D38 |
+| Optional | Web app (customer, kitchen, rider, operations, showcase) | Implemented; vitest + Playwright (flags off and on) | [FRONTEND_COVERAGE.md](FRONTEND_COVERAGE.md) |
+| Optional | LLM-assisted support (GroqCloud / Anthropic) | Implemented, off by default; bounded live demo (11/12) | `artifacts/ai/final-verification/` |
+| Optional | Operations copilot | Implemented, admin-only, never on in `EVAL_MODE` | ADR D48 |
+| Optional | Restaurant and rider copilots | **Not implemented** (deferred) | |
+| Research | ML ETA (LaDe) | **Closed, no model adopted**; ETA is deterministic | `artifacts/ml/RESEARCH_CLOSURE.md` |
+| Release | Public repository + CI | Done: GitHub Actions green on `main` | [Actions](https://github.com/kumarabhik/tomato-live/actions) |
+| Release | Public deployment and public smoke | **Not done yet** | [docs/VERCEL_DEPLOYMENT.md](docs/VERCEL_DEPLOYMENT.md), [docs/DEPLOY_RUNBOOK.md](docs/DEPLOY_RUNBOOK.md) |
 
 ## API documentation
 
@@ -380,6 +421,28 @@ Architectural references (not integrated source): [Traccar](https://github.com/t
 
 **Research references** (studied, not integrated): FoodMatch, OR-Tools, MDRP, jsprit, vrp, LaDe. They are listed with licences and verdicts in [docs/RESEARCH_REFERENCES.md](docs/RESEARCH_REFERENCES.md). The R1 FoodMatch review (`artifacts/release/R1/foodmatch-review.md`) adopts nothing, because no advantage was demonstrated over the verified dispatch.
 
+## AI usage log
+
+AI tools were used to build this project. This log says which, for what, and how their output was checked. It does not claim any AI output was correct without the evidence linked here.
+
+**Development assistants**
+
+| Tool | Used for | How the output was checked |
+|---|---|---|
+| Claude Code (Anthropic; Claude Opus models) | Most of the implementation, tests, migrations, docs and evidence collection, worked in owner-approved batches (P0 → P5, F1–F3, R1–R2, AI, ML, FINAL). Commits it wrote carry a `Co-Authored-By: Claude` trailer. | Every batch closed on executed commands with recorded exit codes: unit, integration on real PostgreSQL/Redis, race (×5 for the critical set), SQL invariant checker, smoke, brief conformance, Playwright. Evidence: `artifacts/<phase>/`. The owner approved each batch before the next. |
+| OpenAI Codex | A separate agent with non-overlapping ownership: the independent public-API simulator, the SSE parser used by tests, OSRM/rate-limit/H3/observability spikes, and independent verification runs of integrated builds. | Its evidence is kept separately (`artifacts/codex/`, [docs/CODEX_STATUS.md](docs/CODEX_STATUS.md)). Code moved from its spikes is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The final release candidate was **not** independently verified by Codex. |
+
+The owner set the requirements, approved the design baseline and each batch, chose the licence and made every publication decision. Claude Code created and pushed this public GitHub repository on the owner's explicit authorization; no AI agent bought services, changed paid plans or deployed hosting.
+
+**AI inside the product (runtime)**
+
+| Feature | Provider | Default | What was actually run |
+|---|---|---|---|
+| Customer support (`POST /api/support/ask`) | none (deterministic) / GroqCloud / Anthropic | `SUPPORT_PROVIDER=none`, also in the evaluator profile | Bounded live GroqCloud runs on **synthetic orders only**, within owner-authorized request budgets (for example 29 of 30 requests in AI-10). Clean 12-question evaluation on `openai/gpt-oss-120b`: 11/12 provider-assisted, 1 labelled fallback, 0 unsupported claims (`artifacts/ai/final-verification/eval12/`). No live Anthropic call was made. |
+| Operations copilot | Same provider port, admin-only | Off; never active with `EVAL_MODE=true` | 2/2 provider-assisted in the same evaluation |
+
+Guardrails: the model can only pick read-only tools bound to the server-authorized order and a closed-enum intent. Answers are built from tool results by templates, and only fixed-vocabulary words of a question reach the model (ADR D47). API keys stay server-side in env or a secret store, never in the frontend or the repository. These results are a demonstration, not a reliability claim (n = 12).
+
 ## Known limitations
 
 - **No public deployment.** There is no public URL, public smoke, public load result or real ACME certificate. The repository is public; hosting awaits the owner's deployment decision ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) §2). Exact deployment commands for both profiles are prepared in [docs/DEPLOY_RUNBOOK.md](docs/DEPLOY_RUNBOOK.md); the owner's open decisions are in `artifacts/release/PUB/OWNER_CHECKLIST.md`.
@@ -412,4 +475,4 @@ Every error uses one envelope:
 
 ## Documents
 
-[AGENTS.md](AGENTS.md) · [SYSTEM.md](SYSTEM.md) · [ROADMAP.md](ROADMAP.md) · [docs/design_doc_v1.1.md](docs/design_doc_v1.1.md) · [docs/DECISIONS.md](docs/DECISIONS.md) · [docs/EVAL_COMPATIBILITY.md](docs/EVAL_COMPATIBILITY.md) · [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) · [docs/DEPLOY_RUNBOOK.md](docs/DEPLOY_RUNBOOK.md) · [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md) · [docs/RUNBOOK.md](docs/RUNBOOK.md) · [docs/INVARIANT_MAP.md](docs/INVARIANT_MAP.md) · [docs/P3_RESULTS.md](docs/P3_RESULTS.md) · [docs/RESEARCH_REFERENCES.md](docs/RESEARCH_REFERENCES.md) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) · [FRONTEND_README.md](FRONTEND_README.md) · [FRONTEND_COVERAGE.md](FRONTEND_COVERAGE.md) · [docs/SUBMISSION_CHECKLIST.md](docs/SUBMISSION_CHECKLIST.md) · [docs/RELEASE_PROFILES.md](docs/RELEASE_PROFILES.md) · [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md)
+[ARCHITECTURE.md](ARCHITECTURE.md) · [AGENTS.md](AGENTS.md) · [SYSTEM.md](SYSTEM.md) · [ROADMAP.md](ROADMAP.md) · [docs/design_doc_v1.1.md](docs/design_doc_v1.1.md) · [docs/DECISIONS.md](docs/DECISIONS.md) · [docs/EVAL_COMPATIBILITY.md](docs/EVAL_COMPATIBILITY.md) · [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) · [docs/DEPLOY_RUNBOOK.md](docs/DEPLOY_RUNBOOK.md) · [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md) · [docs/RUNBOOK.md](docs/RUNBOOK.md) · [docs/INVARIANT_MAP.md](docs/INVARIANT_MAP.md) · [docs/P3_RESULTS.md](docs/P3_RESULTS.md) · [docs/RESEARCH_REFERENCES.md](docs/RESEARCH_REFERENCES.md) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) · [FRONTEND_README.md](FRONTEND_README.md) · [FRONTEND_COVERAGE.md](FRONTEND_COVERAGE.md) · [docs/SUBMISSION_CHECKLIST.md](docs/SUBMISSION_CHECKLIST.md) · [docs/RELEASE_PROFILES.md](docs/RELEASE_PROFILES.md) · [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md)
