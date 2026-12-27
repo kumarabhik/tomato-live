@@ -1,0 +1,805 @@
+{
+ "base": "https://devoted-generosity-production-e9f378e2.up.railway.app",
+ "started_utc": "2026-12-27T15:46:19Z",
+ "order_id": "4b8b709b-489e-4070-b51d-a87ece509d98",
+ "create_headers": {
+  "cache-control": "no-store",
+  "content-type": "application/json; charset=utf-8",
+  "server": "railway-hikari",
+  "x-request-id": "9d3aa1b9-0114-4177-9ec5-29b7c32bbeca",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "DENY"
+ },
+ "idempotency_conflict": [
+  409,
+  "IDEMPOTENCY_KEY_CONFLICT"
+ ],
+ "dispatch_seconds_after_ready": 0.52,
+ "stream_alive_at_hold_end": true,
+ "read_headers": [
+  {
+   "cache-control": "no-store",
+   "content-type": "application/json; charset=utf-8",
+   "server": "railway-hikari",
+   "x-request-id": "362d7fb6-78f7-4025-9676-80bcbb427823",
+   "x-content-type-options": "nosniff",
+   "x-frame-options": "DENY"
+  },
+  {
+   "cache-control": "no-store",
+   "content-type": "application/json; charset=utf-8",
+   "server": "railway-hikari",
+   "x-request-id": "9c2193ac-a710-4034-9646-7ff75a5771a3",
+   "x-content-type-options": "nosniff",
+   "x-frame-options": "DENY"
+  }
+ ],
+ "stream_long": {
+  "http_status": 200,
+  "headers": {
+   "cache-control": "no-cache, no-transform",
+   "content-type": "text/event-stream",
+   "server": "railway-hikari",
+   "x-content-type-options": "nosniff",
+   "x-frame-options": "DENY",
+   "x-request-id": "61717ec3-5f40-4f8f-a093-714db6cb31d0"
+  },
+  "duration_s": 150.5,
+  "end": "server closed cleanly",
+  "keepalives_at": [
+   22.04,
+   37.02,
+   52.02,
+   67.07,
+   82.12,
+   97.11,
+   112.01,
+   127.08,
+   142.04
+  ],
+  "events": [
+   {
+    "t": 7.02,
+    "event": "order_status",
+    "id": "1",
+    "status": "PLACED",
+    "version": 1
+   },
+   {
+    "t": 7.02,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 1424
+   },
+   {
+    "t": 9.39,
+    "event": "order_status",
+    "id": "2",
+    "status": "PLACED",
+    "version": 2
+   },
+   {
+    "t": 10.8,
+    "event": "order_status",
+    "id": "3",
+    "status": "ACCEPTED",
+    "version": 3
+   },
+   {
+    "t": 11.79,
+    "event": "order_status",
+    "id": "4",
+    "status": "READY",
+    "version": 4
+   },
+   {
+    "t": 11.79,
+    "event": "tracking_stale",
+    "id": null,
+    "status": "READY",
+    "eta_seconds": null,
+    "reason": "AWAITING_RIDER"
+   },
+   {
+    "t": 13.15,
+    "event": "order_status",
+    "id": "5",
+    "status": "READY",
+    "version": 5
+   },
+   {
+    "t": 13.15,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 411
+   },
+   {
+    "t": 13.15,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 411
+   },
+   {
+    "t": 14.62,
+    "event": "order_status",
+    "id": "6",
+    "status": "PICKED_UP",
+    "version": 6
+   },
+   {
+    "t": 14.62,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 341
+   },
+   {
+    "t": 15.61,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 340
+   },
+   {
+    "t": 15.61,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 340
+   },
+   {
+    "t": 20.37,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 340
+   },
+   {
+    "t": 25.84,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 339
+   },
+   {
+    "t": 25.84,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 339
+   },
+   {
+    "t": 31.31,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 339
+   },
+   {
+    "t": 36.82,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 340
+   },
+   {
+    "t": 36.82,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 340
+   },
+   {
+    "t": 43.07,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 341
+   },
+   {
+    "t": 43.07,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 341
+   },
+   {
+    "t": 48.06,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 342
+   },
+   {
+    "t": 48.06,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 342
+   },
+   {
+    "t": 53.52,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 344
+   },
+   {
+    "t": 53.52,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 344
+   },
+   {
+    "t": 58.97,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 347
+   },
+   {
+    "t": 58.97,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 347
+   },
+   {
+    "t": 64.55,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 349
+   },
+   {
+    "t": 64.56,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 349
+   },
+   {
+    "t": 70.0,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 352
+   },
+   {
+    "t": 70.0,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 352
+   },
+   {
+    "t": 75.59,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 356
+   },
+   {
+    "t": 75.6,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 356
+   },
+   {
+    "t": 81.07,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 360
+   },
+   {
+    "t": 81.07,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 360
+   },
+   {
+    "t": 86.55,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 364
+   },
+   {
+    "t": 86.55,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 364
+   },
+   {
+    "t": 91.99,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 368
+   },
+   {
+    "t": 91.99,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 368
+   },
+   {
+    "t": 98.11,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 373
+   },
+   {
+    "t": 98.11,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 373
+   },
+   {
+    "t": 103.06,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 378
+   },
+   {
+    "t": 103.06,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 378
+   },
+   {
+    "t": 108.33,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 384
+   },
+   {
+    "t": 108.34,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 384
+   },
+   {
+    "t": 113.74,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 390
+   },
+   {
+    "t": 113.74,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 390
+   },
+   {
+    "t": 119.18,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 396
+   },
+   {
+    "t": 119.18,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 396
+   },
+   {
+    "t": 124.7,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 402
+   },
+   {
+    "t": 124.7,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 402
+   },
+   {
+    "t": 130.3,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 409
+   },
+   {
+    "t": 130.3,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 409
+   },
+   {
+    "t": 135.73,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 416
+   },
+   {
+    "t": 135.73,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 416
+   },
+   {
+    "t": 156.86,
+    "event": "order_status",
+    "id": "7",
+    "status": "DELIVERED",
+    "version": 7
+   },
+   {
+    "t": 156.87,
+    "event": "tracking_stale",
+    "id": null,
+    "status": "DELIVERED",
+    "eta_seconds": null,
+    "reason": "DELIVERED"
+   }
+  ]
+ },
+ "stream_reconnect": {
+  "http_status": 200,
+  "headers": {
+   "cache-control": "no-cache, no-transform",
+   "content-type": "text/event-stream",
+   "server": "railway-hikari",
+   "x-content-type-options": "nosniff",
+   "x-frame-options": "DENY",
+   "x-request-id": "bd52fb6a-a777-4682-ae27-c62d14e73ab0"
+  },
+  "duration_s": 15.5,
+  "end": "client stopped",
+  "keepalives_at": [
+   156.24
+  ],
+  "events": [
+   {
+    "t": 141.23,
+    "event": "order_event",
+    "id": "2",
+    "version": 2,
+    "type": "payment_succeeded"
+   },
+   {
+    "t": 141.24,
+    "event": "order_event",
+    "id": "3",
+    "status": "ACCEPTED",
+    "version": 3,
+    "type": "status_accepted"
+   },
+   {
+    "t": 141.24,
+    "event": "order_event",
+    "id": "4",
+    "status": "READY",
+    "version": 4,
+    "type": "status_ready"
+   },
+   {
+    "t": 141.24,
+    "event": "order_event",
+    "id": "5",
+    "version": 5,
+    "type": "assignment_confirmed"
+   },
+   {
+    "t": 141.24,
+    "event": "order_event",
+    "id": "6",
+    "status": "PICKED_UP",
+    "version": 6,
+    "type": "status_picked_up"
+   },
+   {
+    "t": 141.24,
+    "event": "order_status",
+    "id": "6",
+    "status": "PICKED_UP",
+    "version": 6
+   },
+   {
+    "t": 141.24,
+    "event": "rider_location",
+    "id": null,
+    "eta_seconds": 416
+   },
+   {
+    "t": 141.24,
+    "event": "eta_update",
+    "id": null,
+    "eta_seconds": 416
+   }
+  ]
+ },
+ "checks": [
+  {
+   "t": 0.88,
+   "check": "actor hook 201",
+   "want": 201,
+   "got": 201,
+   "pass": true
+  },
+  {
+   "t": 1.43,
+   "check": "near rider ping",
+   "want": 200,
+   "got": 200,
+   "pass": true
+  },
+  {
+   "t": 1.9,
+   "check": "far rider ping",
+   "want": 200,
+   "got": 200,
+   "pass": true
+  },
+  {
+   "t": 2.35,
+   "check": "order without Idempotency-Key 400",
+   "want": 400,
+   "got": 400,
+   "pass": true
+  },
+  {
+   "t": 2.78,
+   "check": "order without token 401",
+   "want": 401,
+   "got": 401,
+   "pass": true
+  },
+  {
+   "t": 3.22,
+   "check": "rider cannot create order 403",
+   "want": 403,
+   "got": 403,
+   "pass": true
+  },
+  {
+   "t": 3.8,
+   "check": "create order 201",
+   "want": 201,
+   "got": 201,
+   "pass": true
+  },
+  {
+   "t": 4.4,
+   "check": "same key replays the same order",
+   "want": [
+    "4b8b709b-489e-4070-b51d-a87ece509d98",
+    "true"
+   ],
+   "got": [
+    "4b8b709b-489e-4070-b51d-a87ece509d98",
+    "true"
+   ],
+   "pass": true
+  },
+  {
+   "t": 4.86,
+   "check": "same key, different body refused 4xx",
+   "want": true,
+   "got": true,
+   "pass": true
+  },
+  {
+   "t": 5.34,
+   "check": "other customer cannot read order 404",
+   "want": 404,
+   "got": 404,
+   "pass": true
+  },
+  {
+   "t": 5.9,
+   "check": "no token 401",
+   "want": 401,
+   "got": 401,
+   "pass": true
+  },
+  {
+   "t": 6.37,
+   "check": "other customer cannot track 404",
+   "want": 404,
+   "got": 404,
+   "pass": true
+  },
+  {
+   "t": 7.12,
+   "check": "stream delivers the first snapshot",
+   "want": true,
+   "got": true,
+   "pass": true
+  },
+  {
+   "t": 7.12,
+   "check": "stream is text/event-stream",
+   "want": true,
+   "got": true,
+   "pass": true
+  },
+  {
+   "t": 7.66,
+   "check": "ACCEPTED before payment refused 409",
+   "want": 409,
+   "got": 409,
+   "pass": true
+  },
+  {
+   "t": 8.18,
+   "check": "forged signature 401",
+   "want": 401,
+   "got": 401,
+   "pass": true
+  },
+  {
+   "t": 8.66,
+   "check": "stale signature 401",
+   "want": 401,
+   "got": 401,
+   "pass": true
+  },
+  {
+   "t": 9.24,
+   "check": "signed payment applied",
+   "want": [
+    200,
+    "APPLIED"
+   ],
+   "got": [
+    200,
+    "APPLIED"
+   ],
+   "pass": true
+  },
+  {
+   "t": 9.64,
+   "check": "duplicate payment has no effect",
+   "want": [
+    200,
+    true
+   ],
+   "got": [
+    200,
+    true
+   ],
+   "pass": true
+  },
+  {
+   "t": 10.13,
+   "check": "customer cannot mark ACCEPTED 403",
+   "want": 403,
+   "got": 403,
+   "pass": true
+  },
+  {
+   "t": 10.65,
+   "check": "restaurant ACCEPTED",
+   "want": 200,
+   "got": 200,
+   "pass": true
+  },
+  {
+   "t": 11.12,
+   "check": "restaurant READY",
+   "want": [
+    200,
+    "READY"
+   ],
+   "got": [
+    200,
+    "READY"
+   ],
+   "pass": true
+  },
+  {
+   "t": 11.64,
+   "check": "worker dispatched an offer to the nearest rider",
+   "want": "4b8b709b-489e-4070-b51d-a87ece509d98",
+   "got": "4b8b709b-489e-4070-b51d-a87ece509d98",
+   "pass": true
+  },
+  {
+   "t": 12.02,
+   "check": "far rider has no offer",
+   "want": [],
+   "got": [],
+   "pass": true
+  },
+  {
+   "t": 12.47,
+   "check": "other rider cannot accept 404",
+   "want": 404,
+   "got": 404,
+   "pass": true
+  },
+  {
+   "t": 13.0,
+   "check": "nearest rider accepts",
+   "want": 200,
+   "got": 200,
+   "pass": true
+  },
+  {
+   "t": 13.55,
+   "check": "same accept again 200",
+   "want": 200,
+   "got": 200,
+   "pass": true
+  },
+  {
+   "t": 13.98,
+   "check": "other rider cannot pick up",
+   "want": true,
+   "got": true,
+   "pass": true
+  },
+  {
+   "t": 14.48,
+   "check": "rider PICKED_UP",
+   "want": 200,
+   "got": 200,
+   "pass": true
+  },
+  {
+   "t": 156.25,
+   "check": "reconnect with Last-Event-ID replays only newer events, in order",
+   "want": true,
+   "got": true,
+   "pass": true
+  },
+  {
+   "t": 156.25,
+   "check": "reconnect ends on the current snapshot",
+   "want": "PICKED_UP",
+   "got": "PICKED_UP",
+   "pass": true
+  },
+  {
+   "t": 156.8,
+   "check": "rider DELIVERED",
+   "want": [
+    200,
+    "DELIVERED"
+   ],
+   "got": [
+    200,
+    "DELIVERED"
+   ],
+   "pass": true
+  },
+  {
+   "t": 156.87,
+   "check": "open stream shows DELIVERED and closes",
+   "want": [
+    "DELIVERED",
+    false
+   ],
+   "got": [
+    "DELIVERED",
+    false
+   ],
+   "pass": true
+  },
+  {
+   "t": 156.87,
+   "check": "location updates arrived on the stream",
+   "want": true,
+   "got": true,
+   "pass": true
+  },
+  {
+   "t": 156.87,
+   "check": "ETA present on the stream",
+   "want": true,
+   "got": true,
+   "pass": true
+  },
+  {
+   "t": 157.34,
+   "check": "DELIVERED cannot go back 409",
+   "want": 409,
+   "got": 409,
+   "pass": true
+  },
+  {
+   "t": 158.12,
+   "check": "final order DELIVERED, PAID, 249.5",
+   "want": [
+    "DELIVERED",
+    "PAID",
+    249.5
+   ],
+   "got": [
+    "DELIVERED",
+    "PAID",
+    249.5
+   ],
+   "pass": true
+  },
+  {
+   "t": 158.12,
+   "check": "authenticated reads are no-store and distinct",
+   "want": true,
+   "got": true,
+   "pass": true
+  }
+ ],
+ "passed": 38,
+ "failed": []
+}

@@ -1,0 +1,14 @@
+# read-only checks https://devoted-generosity-production-e9f378e2.up.railway.app 2026-12-27T15:45:10Z
+https 200 tls_verify=0 (0=ok)
+http -> 301 https://devoted-generosity-production-e9f378e2.up.railway.app/health/ready
+/metrics prometheus lines: 0 (want 0)
+GET /health/live -> HTTP/1.1 200 OK|Content-Type: application/json; charset=utf-8|referrer-policy: no-referrer|x-content-type-options: nosniff|x-frame-options: DENY
+GET /health/ready -> HTTP/1.1 200 OK|Content-Type: application/json; charset=utf-8|referrer-policy: no-referrer|x-content-type-options: nosniff|x-frame-options: DENY
+GET /docs -> HTTP/1.1 200 OK|Content-Type: text/html; charset=utf-8|referrer-policy: no-referrer|x-content-type-options: nosniff|x-frame-options: DENY
+GET /openapi.json -> HTTP/1.1 200 OK|Content-Type: application/json; charset=utf-8|referrer-policy: no-referrer|x-content-type-options: nosniff|x-frame-options: DENY
+GET /track -> HTTP/1.1 200 OK|Cache-Control: no-cache|Content-Type: text/html; charset=utf-8|referrer-policy: no-referrer|x-content-type-options: nosniff|x-frame-options: DENY
+GET /api/orders -> HTTP/1.1 401 Unauthorized|Cache-Control: no-store|Content-Type: application/json; charset=utf-8|referrer-policy: no-referrer|x-content-type-options: nosniff|x-frame-options: DENY
+GET /api/definitely/not/here -> HTTP/1.1 404 Not Found|Cache-Control: no-store|Content-Type: application/json; charset=utf-8|referrer-policy: no-referrer|x-content-type-options: nosniff|x-frame-options: DENY
+POST /api/definitely/not/here -> HTTP/1.1 404 Not Found|Cache-Control: no-store|Content-Type: application/json; charset=utf-8|referrer-policy: no-referrer|x-content-type-options: nosniff|x-frame-options: DENY
+POST /api/demo/orders/00000000-0000-4000-8000-000000000000/pay -> HTTP/1.1 404 Not Found|Cache-Control: no-store|Content-Type: application/json; charset=utf-8|referrer-policy: no-referrer|x-content-type-options: nosniff|x-frame-options: DENY
+GET /api/admin/overview -> HTTP/1.1 401 Unauthorized|Cache-Control: no-store|Content-Type: application/json; charset=utf-8|referrer-policy: no-referrer|x-content-type-options: nosniff|x-frame-options: DENY

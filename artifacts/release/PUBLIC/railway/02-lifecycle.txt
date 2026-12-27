@@ -1,0 +1,39 @@
+PASS 0.88 actor hook 201 
+PASS 1.43 near rider ping 
+PASS 1.9 far rider ping 
+PASS 2.35 order without Idempotency-Key 400 
+PASS 2.78 order without token 401 
+PASS 3.22 rider cannot create order 403 
+PASS 3.8 create order 201 
+PASS 4.4 same key replays the same order 
+PASS 4.86 same key, different body refused 4xx 
+PASS 5.34 other customer cannot read order 404 
+PASS 5.9 no token 401 
+PASS 6.37 other customer cannot track 404 
+PASS 7.12 stream delivers the first snapshot 
+PASS 7.12 stream is text/event-stream 
+PASS 7.66 ACCEPTED before payment refused 409 
+PASS 8.18 forged signature 401 
+PASS 8.66 stale signature 401 
+PASS 9.24 signed payment applied 
+PASS 9.64 duplicate payment has no effect 
+PASS 10.13 customer cannot mark ACCEPTED 403 
+PASS 10.65 restaurant ACCEPTED 
+PASS 11.12 restaurant READY 
+PASS 11.64 worker dispatched an offer to the nearest rider 
+PASS 12.02 far rider has no offer 
+PASS 12.47 other rider cannot accept 404 
+PASS 13.0 nearest rider accepts 
+PASS 13.55 same accept again 200 
+PASS 13.98 other rider cannot pick up 
+PASS 14.48 rider PICKED_UP 
+PASS 156.25 reconnect with Last-Event-ID replays only newer events, in order 
+PASS 156.25 reconnect ends on the current snapshot 
+PASS 156.8 rider DELIVERED 
+PASS 156.87 open stream shows DELIVERED and closes 
+PASS 156.87 location updates arrived on the stream 
+PASS 156.87 ETA present on the stream 
+PASS 157.34 DELIVERED cannot go back 409 
+PASS 158.12 final order DELIVERED, PAID, 249.5 
+PASS 158.12 authenticated reads are no-store and distinct 
+passed=38 failed=0 dispatch=0.52s stream=150.5s end=server closed cleanly
